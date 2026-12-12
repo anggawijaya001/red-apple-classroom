@@ -13787,7 +13787,7 @@ function acDraw(){if(SCR!=="scr-portal")return;
   themeIcons();
   const U=$("#a-user");
   U.innerHTML=!LOGIN_OK?"":AUTH.tok?`<span title="${esc(AUTH.email)}">👤 ${esc(AUTH.email)}</span><button class="a-btn sm" id="a-out">Keluar</button>`:`<button class="a-btn pri sm" id="a-in">Masuk</button>`;
-  if($("#a-out"))$("#a-out").onclick=()=>{AC.mat=null;setTimeout(acLoadPub,0);AUTH.tok="";AUTH.email="";AC.me=null;AC.kls="";AC.lat={};AC.do=null;AC.live={};AC.uj=null;AC.tm=null;SYNCING=null;FETCHING=false;stopTimers();CLD.list=[];CLD.admin=false;CLD.dosen=[];CLD.done=false;
+  if($("#a-out"))$("#a-out").onclick=()=>{AC.mat=null;setTimeout(acLoadPub,0);AUTH.tok="";AUTH.email="";AC.me=null;AC.kls="";AC.lat={};AC.do=null;AC.live={};AC.uj=null;AC.tm=null;ujAktifHapus();SYNCING=null;FETCHING=false;stopTimers();CLD.list=[];CLD.admin=false;CLD.dosen=[];CLD.done=false;
     try{sessionStorage.removeItem("raa-tok");google.accounts.id.disableAutoSelect()}catch(e){}AC.view="home";acDraw();toast("👋 Anda sudah keluar")};
   if($("#a-in"))$("#a-in").onclick=()=>{sfx("click");acGo("masuk")};
   const B=$("#a-body"),v=AC.view;
@@ -13953,7 +13953,7 @@ let UJW=0;
 const ujNow=U=>Date.now()+(U.off||0);
 function ujTunggu(U){clearTimeout(UJW);UJW=setTimeout(async()=>{if(AC.uj!==U||AC.view!=="ujian"||!U.wait)return;const k=acKls(U.key);
   try{const j=await api("ujianTunggu",{id:U.id},connById(k.cid));if(AC.uj!==U||!U.wait)return;U.off=(+j.time||Date.now())-Date.now();
-    if(j.tutup){U.wait=0;U.err="Ujian ini sudah ditutup dosen.";acDraw();return}
+    if(j.tutup){U.wait=0;U.err="Ujian ini sudah ditutup dosen.";ujAktifHapus();acDraw();return}
     if(+j.openAt){U.openAt=+j.openAt;U.dur=+j.dur||0;acDraw();const lead=U.openAt-ujNow(U);
       setTimeout(()=>ujAmbilSoal(U),Math.max(0,Math.random()*Math.min(3000,lead-2500)));return}}
   catch(e){}
@@ -13962,13 +13962,22 @@ async function ujAmbilSoal(U,ulang){if(AC.uj!==U)return;const k=acKls(U.key);
   try{const j=await api("ujianAmbil",{id:U.id},connById(k.cid));if(AC.uj!==U)return;
     if(j.tunggu){U.wait=1;acDraw();ujTunggu(U);return}
     Object.assign(U,{wait:0,nama:j.nama||U.nama,openAt:+j.openAt||0,dur:+j.dur||0,off:(+j.time||Date.now())-Date.now()});
-    if(j.sudah){U.res={t:+j.sudah,dulu:1};U.soal=[]}else U.soal=j.soal||[];acDraw();ujTimer()}
-  catch(e){if(AC.uj!==U)return;if(!ulang&&!/ditutup|tidak terdaftar|Google Form/i.test(e.message)){setTimeout(()=>ujAmbilSoal(U,1),1200+Math.random()*1500);return}U.err=e.message;acDraw()}}
+    if(j.sudah){U.res={t:+j.sudah,dulu:1};U.soal=[];ujBersih(U.id)}else U.soal=j.soal||[];acDraw();ujTimer()}
+  catch(e){if(AC.uj!==U)return;if(!ulang&&!/ditutup|tidak terdaftar|Google Form/i.test(e.message)){setTimeout(()=>ujAmbilSoal(U,1),1200+Math.random()*1500);return}
+    if(/sudah ditutup|sudah habis/i.test(e.message))ujGagal(U);if(/ditutup|tidak terdaftar|tidak dikenal|khusus akun/i.test(e.message))ujAktifHapus();U.err=e.message;acDraw()}}
 /* --- mengerjakan ujian --- */
-const ujSimpan=()=>{const U=AC.uj;if(U&&!U.res)try{localStorage.setItem("raa-uj-"+U.id,JSON.stringify(U.jawab))}catch(e){}};
+const ujSimpan=()=>{const U=AC.uj;if(U&&!U.res)try{localStorage.setItem("raa-uj-"+U.id,JSON.stringify(U.jawab));localStorage.setItem("raa-ujt-"+U.id,String(Date.now()))}catch(e){}};
+/* versi 7.8: penanda ujian yang sedang dibuka — bila mahasiswa tak sengaja keluar, membuka situs lagi langsung kembali ke ujian ini */
+const UJA="raa-ujaktif";
+function ujAktif(){try{const a=JSON.parse(localStorage.getItem(UJA)||"null");if(a&&a.uj&&Date.now()-(+a.t||0)<12*3600e3)return a;localStorage.removeItem(UJA)}catch(e){}return null}
+function ujAktifHapus(){try{localStorage.removeItem(UJA)}catch(e){}}
+function ujBersih(id){ujAktifHapus();try{localStorage.removeItem("raa-uj-"+id);localStorage.removeItem("raa-ujt-"+id)}catch(e){}}
+/* waktu habis / ujian ditutup padahal ada jawaban di HP yang belum terkirim */
+function ujGagal(U){const jw=U.jawab||{},n=Object.keys(jw).length;if(!n)return false;let t=0;try{t=+localStorage.getItem("raa-ujt-"+U.id)||0}catch(e){}
+  U.gagal={n,m:(U.soal&&U.soal.length)||0,t,jw:Object.assign({},jw)};ujAktifHapus();return true}
 async function acOpenUj(id){const key=AC.kls,k=acKls(key);if(!k)return;sfx("click");let jw={};try{jw=JSON.parse(localStorage.getItem("raa-uj-"+id)||"{}")||{}}catch(e){}
   const L=AC.live[key],x=L&&[...(L.ujian||[]),...(L.siap||[])].find(y=>y.id===id);
-  AC.uj={key,id,nama:x?x.nama:"Ujian",soal:null,jawab:jw,res:null,busy:0,err:""};AC.view="ujian";acDraw();window.scrollTo(0,0);
+  AC.uj={key,id,nama:x?x.nama:"Ujian",soal:null,jawab:jw,res:null,busy:0,err:""};try{localStorage.setItem(UJA,JSON.stringify({uj:id,k:k.kode,cid:k.cid,t:Date.now()}))}catch(e){}AC.view="ujian";acDraw();window.scrollTo(0,0);
   ujAmbilSoal(AC.uj)}
 const ujSisa=U=>U.dur?U.openAt+U.dur*1000-(Date.now()+(U.off||0)):Infinity;
 function ujTimer(){clearInterval(UJT);UJT=setInterval(()=>{const U=AC.uj;if(!U||AC.view!=="ujian"||SCR!=="scr-portal"||U.res){clearInterval(UJT);return}
@@ -13985,6 +13994,8 @@ async function ujCekWaktu(U){const k=acKls(U.key);
   if(AC.uj===U)acKirimUj(true)}
 function acUjHTML(){const U=AC.uj;if(!U)return acKelasHTML();
   let h=`<section class="a-sec"><button class="a-btn sm" id="a-uback">← Kembali ke kelas</button><div class="a-head" style="margin-top:18px"><div><span class="a-eye">Ujian di kelas</span><h2>${esc(U.nama)}</h2>${U.soal&&U.soal.length?`<p>${U.soal.length} soal pilihan ganda • satu kali kirim</p>`:""}</div></div>`;
+  if(U.gagal){const G=U.gagal,pl=Object.keys(G.jw).map(Number).sort((a,b)=>a-b).map(i=>`${i+1}${HRF[G.jw[i]]||"?"}`).join(", ");
+    return h+`<div class="a-err"><b>⏰ Jawaban Anda TIDAK tercatat.</b><br>Waktu ujian sudah habis atau ujian sudah ditutup dosen sebelum jawaban dari HP ini terkirim.<br><br>Tersimpan di HP ini: <b>${G.n}${G.m?` dari ${G.m}`:""} jawaban</b>${G.t?`, terakhir dipilih pukul <b>${new Date(G.t).toLocaleTimeString("id-ID")}</b>`:""}.<br><small>Pilihan: ${pl}</small><br><br><b>Segera lapor ke dosen pengampu</b> dan tunjukkan layar ini.</div></section>`}
   if(U.err)return h+`<div class="a-err">⚠️ ${esc(U.err)}</div></section>`;
   if(U.wait||(!U.soal&&U.openAt&&ujNow(U)<U.openAt))return h+`<div class="a-panel a-tunggu"><div class="ic">⏳</div><h3 class="a-h3">${U.openAt?"Ujian segera dimulai…":"Menunggu dosen membuka ujian"}</h3><p>Tetap di halaman ini. Saat dosen menekan <b>Buka</b>, hitung mundur muncul dan <b>soal tampil serentak</b> di HP semua mahasiswa.</p><p class="a-mut" style="margin:0">Jangan menutup atau memuat ulang halaman. Layar HP sebaiknya tetap menyala.</p></div></section>`;
   if(!U.soal)return h+acLoading("Memuat soal…")+`</section>`;
@@ -13993,7 +14004,7 @@ function acUjHTML(){const U=AC.uj;if(!U)return acKelasHTML();
   const n=U.soal.length,isi=Object.keys(U.jawab).length,tm=U.dur;
   h+=`<div class="a-ujbar"><span>⏳ Sisa waktu</span><b id="a-ujt" class="a-ujt">${tm?"--:--":"∞"}</b><span class="a-mut" id="a-ujn">${isi}/${n} terjawab</span><span style="flex:1"></span><button class="a-btn sm pri" id="a-ukirim" ${U.busy?"disabled":""}>${U.busy?"⏳ Mengirim…":"Kirim jawaban"}</button></div>`;
   h+=U.soal.map((q,i)=>`<div class="a-soal"><b>${i+1}.</b> ${esc(q.q)}${q.p>1?` <small class="a-mut">(${q.p} poin)</small>`:""}${imgTag(q.img)}${q.o.map((o,j)=>`<button class="a-op${U.jawab[i]===j?" sel":""}" data-uq="${i}" data-uo="${j}"><b>${HRF[j]}.</b> ${esc(o.t)}${imgTag(o.img)}</button>`).join("")}</div>`).join("");
-  h+=`<p class="a-mut" style="text-align:center">${tm?"Saat waktu habis, jawaban yang sudah dipilih <b>dikirim otomatis</b>.":"Kirim sebelum dosen menutup ujian."} Jawaban tersimpan sementara di perangkat ini bila halaman dimuat ulang.</p>`;
+  h+=`<p class="a-mut" style="text-align:center">${tm?"Saat waktu habis, jawaban yang sudah dipilih <b>dikirim otomatis</b>.":"Kirim sebelum dosen menutup ujian."} Jawaban tersimpan sementara di perangkat ini. Bila tidak sengaja keluar, buka lagi situs ini — ujian dilanjutkan otomatis, <b>tetapi waktu tetap berjalan</b>.</p>`;
   return h+`</section>`}
 async function acKirimUj(auto){const U=AC.uj;if(!U||U.busy||U.res||!U.soal)return;const n=U.soal.length,isi=Object.keys(U.jawab).length;
   if(!auto&&isi<n&&!await askYes("📨 Kirim jawaban","Ya, kirim",0,`Masih ada ${n-isi} soal yang belum dijawab (dihitung salah). Jawaban hanya bisa dikirim SEKALI. Kirim sekarang?`))return;
@@ -14001,8 +14012,8 @@ async function acKirimUj(auto){const U=AC.uj;if(!U||U.busy||U.res||!U.soal)retur
   const k=acKls(U.key);U.busy=1;acDraw();let ok=false;
   for(let c=0;c<5&&!ok;c++){
     try{const r=await apiPost("ujianKirim",{id:U.id,jawab:U.soal.map((_,i)=>U.jawab[i]==null?-1:U.jawab[i])},connById(k.cid));U.res={t:+r.t,auto};ok=true}
-    catch(e){if(/sudah terkirim/i.test(e.message)){U.res={dulu:1};ok=true;break}if(/habis|ditutup|tidak terdaftar|tidak dikenal/i.test(e.message)||c===4){toast("⚠️ "+e.message);break}await new Promise(r=>setTimeout(r,1000+Math.random()*1500))}}
-  U.busy=0;if(ok){try{localStorage.removeItem("raa-uj-"+U.id)}catch(e){}sfx("quest");toast(auto?"⏰ Waktu habis — jawaban terkirim otomatis":"✅ Jawaban terkirim","gold");const L=AC.live[U.key],x=L&&L.ujian&&L.ujian.find(y=>y.id===U.id);if(x)x.sudah=Date.now()}
+    catch(e){if(/sudah terkirim/i.test(e.message)){U.res={dulu:1};ok=true;break}if(/habis|ditutup|tidak terdaftar|tidak dikenal/i.test(e.message)||c===4){if(/habis|ditutup/i.test(e.message)&&ujGagal(U))U.err=e.message;toast("⚠️ "+e.message);break}await new Promise(r=>setTimeout(r,1000+Math.random()*1500))}}
+  U.busy=0;if(ok){ujBersih(U.id);sfx("quest");toast(auto?"⏰ Waktu habis — jawaban terkirim otomatis":"✅ Jawaban terkirim","gold");const L=AC.live[U.key],x=L&&L.ujian&&L.ujian.find(y=>y.id===U.id);if(x)x.sudah=Date.now()}
   acDraw();window.scrollTo(0,0)}
 /* --- pendaftaran tim --- */
 async function acOpenTim(){const key=AC.kls,k=acKls(key);if(!k)return;sfx("click");AC.tm={key,d:null,pick:"",busy:0,err:""};AC.view="tim";acDraw();window.scrollTo(0,0);
@@ -14028,7 +14039,7 @@ function acWireUj(B){
   $$("[data-uq]",B).forEach(b=>b.onclick=()=>{const U=AC.uj;if(!U||U.res||U.busy||U.habis)return;sfx("click");const i=+b.dataset.uq;U.jawab[i]=+b.dataset.uo;ujSimpan();
     $$(`[data-uq="${i}"]`,B).forEach(x=>x.classList.toggle("sel",x===b));const c=$("#a-ujn",B);if(c)c.textContent=`${Object.keys(U.jawab).length}/${U.soal.length} terjawab`});
   if($("#a-ukirim",B))$("#a-ukirim").onclick=()=>acKirimUj(false);
-  if($("#a-uback",B))$("#a-uback").onclick=()=>{sfx("click");clearTimeout(UJW);UJW=0;AC.view="kelas";if(AC.uj)acLoadLive(AC.uj.key);AC.uj=null;acDraw();window.scrollTo(0,0)};
+  if($("#a-uback",B))$("#a-uback").onclick=()=>{sfx("click");ujAktifHapus();clearTimeout(UJW);UJW=0;AC.view="kelas";if(AC.uj)acLoadLive(AC.uj.key);AC.uj=null;acDraw();window.scrollTo(0,0)};
   if($("#a-tback",B))$("#a-tback").onclick=()=>{sfx("click");AC.view="kelas";AC.tm=null;acDraw();window.scrollTo(0,0)};
   $$("[data-tp]",B).forEach(b=>b.onclick=()=>{const T=AC.tm;if(!T||T.busy)return;sfx("click");T.pick=b.dataset.tp;$$("[data-tp]",B).forEach(x=>x.classList.toggle("sel",x===b));const s=$("#a-tsave",B);if(s)s.disabled=T.pick===T.d.pilih});
   if($("#a-tsave",B))$("#a-tsave").onclick=()=>acSimpanTim();
@@ -14036,20 +14047,31 @@ function acWireUj(B){
   if(AC.view==="ujian"&&AC.uj&&AC.uj.wait&&!UJW)ujTunggu(AC.uj)}
 /* tautan QR: ?ujian=<id>&k=<kode kelas> atau ?tim=<kode kelas> — dibuka setelah login mahasiswa */
 let ACDL_DONE=false;
-function acDeepLink(){if(!ACDL||ACDL_DONE||!AC.me||!AC.me.kelas)return;ACDL_DONE=true;const kode=ACDL.k||ACDL.tim,k=AC.me.kelas.find(x=>x.kode===kode&&!x.arsip)||AC.me.kelas.find(x=>x.kode===kode);
-  if(!k){toast("⚠️ Anda tidak terdaftar di kelas "+kode);return}
-  AC.kls=acKey(k);AC.sem=k.semester||"—";if(ACDL.uj)acOpenUj(ACDL.uj);else acOpenTim()}
-async function acLoadMe(){if(!AUTH.tok||!LOGIN_OK)return;AC.me={loading:1};acLoadPub();acDraw();const C=CLOUD_CONNS();
-  try{const S=await Promise.all(C.map(c=>api("saya",{},c).catch(e=>({err:e.message})))),ok=S.filter(x=>!x.err);
+function acDeepLink(){const DL=ACDL||ujAktif();if(!DL||ACDL_DONE||!AC.me||!AC.me.kelas)return;ACDL_DONE=true;const kode=DL.k||DL.tim,cocok=x=>x.kode===kode&&(!DL.cid||x.cid===DL.cid),
+    k=AC.me.kelas.find(x=>cocok(x)&&!x.arsip)||AC.me.kelas.find(cocok)||AC.me.kelas.find(x=>x.kode===kode);
+  if(!k){if(!ACDL)ujAktifHapus();else toast("⚠️ Anda tidak terdaftar di kelas "+kode);return}
+  AC.kls=acKey(k);AC.sem=k.semester||"—";if(DL.uj){if(!ACDL)toast("📜 Melanjutkan ujian yang tadi Anda buka");acOpenUj(DL.uj)}else acOpenTim()}
+/* versi 7.9: login = SATU permintaan "masuk" per mata kuliah (peran + karakter + kelas + latihan & ujian kelas pertama).
+   Script lama (belum punya "masuk") → otomatis cara lama: saya, lalu daftarAmbil/mhsSaya, lalu latSaya/ujianSaya. */
+var SAYA_MEMO=null;
+async function acLoadMe(){if(!AUTH.tok||!LOGIN_OK)return;AC.me={loading:1};acLoadPub();acDraw();const C=CLOUD_CONNS(),kk=String(AC.kls||"").split("|")[1]||"";
+  try{const M=await Promise.all(C.map((c,i)=>api("masuk",{daftar:i?0:1,lat:kk},c).then(j=>j&&j.saya?j:Promise.reject(new Error("lama")))
+      .catch(()=>api("saya",{},c).then(j=>({saya:j,time:j.time}),e=>({err:e.message}))))),
+      S=M.map(m=>m.err?m:m.saya),ok=S.filter(x=>!x.err);
     if(!ok.length)throw new Error(S[0].err);
+    SAYA_MEMO={t:Date.now(),m:Object.fromEntries(C.map((c,i)=>[c.id,M[i].err?null:M[i].saya]))};
     const mhs=ok.some(x=>x.mhs),staff=ok.some(x=>x.admin||x.dosen||(x.kelas||[]).length);
     if(!mhs){AC.me=staff?{staff:1,admin:ok.some(x=>x.admin)}:{bukan:1};if(["kelas","saya","lat","masuk","ujian","tim"].includes(AC.view)||(!staff&&AC.view==="ruang"))AC.view="home";if(staff&&AC.view==="ruang"&&!CLD.loading&&!CLD.done)cloudHome();return acDraw()}
-    const[d,...K]=await Promise.all([api("daftarAmbil",{},C[0]),...C.map(c=>api("mhsSaya",{},c).then(j=>(j.kelas||[]).map(k=>Object.assign(k,{mk:c.name,cid:c.id}))).catch(()=>[]))]);
+    const[d,...K]=await Promise.all([M[0].daftar||api("daftarAmbil",{},C[0]),...C.map((c,i)=>(M[i].mhsSaya?Promise.resolve(M[i].mhsSaya):api("mhsSaya",{},c)).then(j=>(j.kelas||[]).map(k=>Object.assign(k,{mk:c.name,cid:c.id}))).catch(()=>[]))]);
     const kelas=K.flat(),g=d.gender||(kelas[0]||{}).gender||"L",sems=[...new Set(kelas.map(k=>k.semester||"—"))];
     AC.me={d,kelas,g,gTahu:!!(d.gender||(kelas[0]||{}).gender)};if(!sems.includes(AC.sem))AC.sem=((kelas.find(k=>!k.arsip)||kelas[0]||{}).semester)||"—";
     if(!kelas.some(k=>acKey(k)===AC.kls)){const k0=kelas.find(k=>(k.semester||"—")===AC.sem&&!k.arsip)||kelas.find(k=>(k.semester||"—")===AC.sem);AC.kls=k0?acKey(k0):""}
     AC.edit=!d.terdaftar;if(AC.view==="ruang")AC.view="kelas";if(!d.terdaftar)AC.view="saya";   /* login pertama: langsung diminta memilih karakter */
-    AC.pick=d.terdaftar?(avFromReg(d.jenis,g)||""):pickR(AV_SORT.filter(a=>a.sex===sexOf(g))).id;AC.lat={};AC.live={};if(AC.kls)acLoadLat(AC.kls);acDraw();acDeepLink()}
+    AC.pick=d.terdaftar?(avFromReg(d.jenis,g)||""):pickR(AV_SORT.filter(a=>a.sex===sexOf(g))).id;AC.lat={};AC.live={};
+    if(AC.kls){const k=acKls(AC.kls),i=k?C.findIndex(c=>c.id===k.cid):-1,w=i>=0&&M[i].awal;   /* latihan & ujian kelas pertama sudah ikut dalam "masuk" */
+      if(w&&w.kelas===k.kode&&w.lat&&w.live){AC.lat[AC.kls]=Object.assign({ok:true,time:M[i].time},w.lat);AC.live[AC.kls]={ujian:w.live.ujian||[],siap:w.live.siap||[],tim:w.live.tim,off:(+M[i].time||Date.now())-Date.now()}}
+      else acLoadLat(AC.kls)}
+    acDraw();acDeepLink()}
   catch(e){AC.me={err:e.message};acDraw()}}
 function acWire(B){
   $$("[data-go]",B).forEach(b=>b.onclick=()=>{sfx("click");acGo(b.dataset.go)});
@@ -14161,8 +14183,8 @@ function cloudLogout(){AC.mat=null;AUTH.tok="";AUTH.email="";AUTH.exp=0;CLD.list
 /* daftar kelas dari semua mata kuliah */
 async function cloudHome(){
   if(!AUTH.tok){cloudTitle();return}
-  CLD.loading=true;cloudTitle();const L=[],E=[];let adm=false,mh=false;
-  await Promise.all(CLOUD_CONNS().map(async c=>{try{const j=await api("saya",{},c);if(j.admin)adm=true;if(j.mhs)mh=true;(j.kelas||[]).forEach(k=>L.push({conn:c.id,mk:c.name,code:k.kode,title:k.nama||k.kode,dosen:k.dosen||[],semester:k.semester||"",arsip:!!k.arsip}))}
+  CLD.loading=true;cloudTitle();const L=[],E=[];let adm=false,mh=false;const memo=SAYA_MEMO&&Date.now()-SAYA_MEMO.t<15000?SAYA_MEMO.m:null;SAYA_MEMO=null;   /* versi 7.9: pakai hasil login barusan */
+  await Promise.all(CLOUD_CONNS().map(async c=>{try{const j=(memo&&memo[c.id])||await api("saya",{},c);if(j.admin)adm=true;if(j.mhs)mh=true;(j.kelas||[]).forEach(k=>L.push({conn:c.id,mk:c.name,code:k.kode,title:k.nama||k.kode,dosen:k.dosen||[],semester:k.semester||"",arsip:!!k.arsip}))}
     catch(e){E.push(c.name+": "+e.message)}}));
   const C0=CLOUD_CONNS()[0];
   await Promise.all([matLogin().then(L=>L||pubCall(C0,"pubMateri").then(j=>j.materi||[])).then(L=>{CLD.mat=L}).catch(()=>{}),adm?api("dosenDaftar",{},C0).then(j=>{CLD.dosen=j.dosen||[]}).catch(e=>E.push("Daftar dosen: "+e.message)):0]);
