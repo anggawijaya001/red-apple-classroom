@@ -13680,6 +13680,11 @@ async function pubCall(c,action,p={}){if(c.demo)return demoApi(action,p);
   const u=c.url+(c.url.includes("?")?"&":"?")+new URLSearchParams(Object.assign({},p,{action,_:Date.now()})).toString();let j=null;
   try{try{const r=await fetch(u,{redirect:"follow"});j=await r.json()}catch(e){JSONP_T=60000;j=await jsonp(u)}}catch(e){throw new Error("Portal mata kuliah ini tidak bisa dihubungi. Periksa internet, lalu coba lagi.")}
   if(!j||!j.ok){const m=(j&&j.error)||"";throw new Error(/Kunci salah/.test(m)?"Mata kuliah ini belum memasang script versi 4.0 (portal publik).":m||"Portal tidak memberi jawaban")}return j}
+/* aksi publik lewat POST — dipakai undian: Google menolak parameter URL bernama "c" (HTTP 400), di badan POST aman */
+async function pubPost(c,action,p={}){if(c.demo)return demoApi(action,p);let j=null;
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);const r=await fetch(c.url,{method:"POST",redirect:"follow",body:JSON.stringify(Object.assign({},p,{action})),signal:ac.signal});clearTimeout(to);j=await r.json()}
+  catch(e){throw new Error("Portal mata kuliah ini tidak bisa dihubungi. Periksa internet, lalu coba lagi.")}
+  if(!j||!j.ok)throw new Error((j&&j.error)||"Portal tidak memberi jawaban");return j}
 /* ================= RED APPLE CLASSROOM: beranda (versi 7.1) =================
    Tamu: materi. Mahasiswa (email kampus): materi, Ruang Kelas (dasbor, latihan terstruktur, poin, nilai), pilih karakter.
    Dosen: materi, Ruang Kelas, daftar karakter. Admin: + kelola dosen. */
@@ -13754,7 +13759,7 @@ function acWireAr(B){const A=AC.ar;
   $("#ar-go",B).onclick=()=>acArenaMulai(B,upd);wire();upd()}
 async function acArenaMulai(B,upd){const A=AC.ar,I=A.info;if(!I||A.pick.length<UN_MIN||A.busy)return;sfx("click");A.busy=1;upd();
   const c=CLOUD_CONNS().find(x=>x.id===A.sel.cid),pick=A.pick.slice(),by=Object.fromEntries(I.chars.map(x=>[x.c,x]));
-  try{const j=await pubCall(c,"pubUndi",{kelas:I.kode,c:pick.join(",")});
+  try{const j=await pubPost(c,"pubUndi",{kelas:I.kode,c:pick.join(","),peserta:pick.join(",")});
     const studs=pick.map(k=>{const x=by[k];return{id:k,name:x.n,real:x.n,avatar:avFromReg(x.j,x.g)||`ksatria-${sexOf(x.g)}`}});
     startBattle([],"Pertandingan custom • "+I.nama,()=>{},pickR(BT_BG).k,{studs,winId:j.menang,winHTML:w=>`<span>🏆 <b>${esc(w.s.name)}</b> memenangkan pertandingan custom ini. <small style="opacity:.8">Hanya hiburan — poin tidak berubah.</small></span><button class="btn big" id="bt-close">✔ Tutup</button>`})}
   catch(e){toast("⚠️ "+e.message)}finally{A.busy=0;if($("#ar-go",B))upd()}}
