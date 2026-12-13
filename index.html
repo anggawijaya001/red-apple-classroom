@@ -811,7 +811,8 @@ body.raa .a-cari input,body.raa .a-cari input:focus{border:0!important;backgroun
 @media (max-width:560px){.a-lip>summary{display:grid;grid-template-columns:1fr auto;gap:4px 10px}.a-lip>summary .a-h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.a-lip-i{grid-column:2;grid-row:1/span 2;align-self:center;margin-left:0}.a-lip-r{grid-column:1;justify-self:start}}
 .cinfo-w{display:inline-flex;align-items:center;gap:10px}
 .a-tile.par{border-color:#d4a017;background:linear-gradient(135deg,rgba(242,193,78,.16),var(--a-sf) 70%)}
-.ar-rand{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;border:2px dashed #d4a017;border-radius:12px;background:rgba(242,193,78,.08);font-size:14px}.ar-rand>b{color:#b7791f}.ar-rand input{width:72px;text-align:center;font:inherit;font-size:17px;font-weight:700;padding:5px 6px;border:1px solid var(--a-line);border-radius:10px;background:var(--a-sf);color:var(--a-ink)}.ar-rh{flex-basis:100%;font-size:12.5px}
+.ar-rand{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;border:2px dashed #d4a017;border-radius:12px;background:rgba(242,193,78,.08);font-size:14px}.ar-rand>b{color:#b7791f}
+.ar-map{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-size:14px}.ar-map>b{white-space:nowrap}.ar-map select{font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--a-line);border-radius:10px;background:var(--a-sf);color:var(--a-ink);min-width:220px;max-width:100%}.ar-rand input{width:72px;text-align:center;font:inherit;font-size:17px;font-weight:700;padding:5px 6px;border:1px solid var(--a-line);border-radius:10px;background:var(--a-sf);color:var(--a-ink)}.ar-rh{flex-basis:100%;font-size:12.5px}
 .ar-c.flash{border-color:#f2c14e;background:rgba(242,193,78,.22);box-shadow:0 0 14px rgba(242,193,78,.75)}
 .a-info{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;background:transparent;color:#c8102e;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:0}
 .a-info svg{width:30px;height:30px;display:block;flex:0 0 auto}.a-info:hover{color:#fff;background:#c8102e}.a-info:hover svg circle:first-child{stroke:#c8102e}
@@ -15221,6 +15222,9 @@ async function acArenaBuka(cid,kode){const A=AC.ar,c=CLOUD_CONNS().find(x=>x.id=
 const arAv=x=>avOf(avFromReg(x.j,x.g)||`ksatria-${sexOf(x.g)}`);
 function arChHTML(){const A=AC.ar,q=cariNorm(A.q),L=A.info.chars.filter(x=>!q||cariNorm(x.n+" "+arAv(x).name).includes(q));
   return L.map(x=>{const a=arAv(x);return `<button type="button" class="ar-c${A.pick.includes(x.c)?" on":""}" data-c="${esc(x.c)}" title="${esc(x.n)} • ${esc(a.name)} • ${a.sex==="m"?"Pria":"Wanita"}${x.k?" • "+esc(x.k):""}">${avHTML(a)}<b>${esc(x.n)}</b><small>${esc(a.name)}</small></button>`}).join("")||`<p class="a-mut">Tidak ada karakter yang cocok.</p>`}
+/* versi 8.4: pilihan map pertandingan custom ("" = acak), diingat di browser pengunjung */
+const AR_MAP_K="raa-ar-map",arMapGet=()=>{try{const v=localStorage.getItem(AR_MAP_K)||"";return BT_BG.some(b=>b.k===v)?v:""}catch(e){return""}};
+const arMapOpts=()=>{const v=arMapGet();return `<option value="">🎲 Acak</option>`+BT_BG.map(b=>`<option value="${b.k}"${b.k===v?" selected":""}>${esc(b.s)}</option>`).join("")};
 function acArenaHTML(){const A=AC.ar,tamu=acRole()==="tamu";let h=`<section class="a-sec">`;
   if(!A.sel){h+=`<div class="a-head"><div><span class="a-eye">${tamu?"Terbuka untuk umum":"Semua kelas"}</span><h2>${tamu?"Ruang Kelas":"Arena Kelas"}</h2><p>Lihat 10 besar poin keaktifan tiap kelas atau 🏛️ Peringkat Paralel (gabungan semua kelas di semua mata kuliah), lalu coba ⚔️ pertandingan custom dengan karakter mahasiswanya.</p></div></div>`;
     if(!A.L)return h+acLoading("Memuat daftar kelas…")+`</section>`;
@@ -15237,7 +15241,7 @@ function acArenaHTML(){const A=AC.ar,tamu=acRole()==="tamu";let h=`<section clas
   h+=`${back}<div class="a-head" style="margin-top:14px"><div><span class="a-eye">${PAR?"Semua mata kuliah • semua kelas":esc(A.sel.mk)+" • "+esc(I.kode)}</span><h2>${PAR?"🏛️ ":""}${esc(I.nama)}</h2><p>${I.nPeserta} mahasiswa berkarakter${PAR?` dari ${I.nKelas} kelas${I.nMk>1?` di ${I.nMk} mata kuliah`:""}`:""}${I.semester?" • "+esc(I.semester):""}</p></div></div>
     <div class="a-panel"><h3 class="a-h3">🏆 10 besar poin keaktifan</h3>${top?`<ol class="a-rank">${top}</ol>`:`<p class="a-mut">Belum ada mahasiswa berkarakter.</p>`}<p class="a-mut" style="font-size:13px;margin:10px 0 0">${PAR?"Mahasiswa yang ikut lebih dari satu kelas (termasuk di mata kuliah lain): poin keaktifan, skor ujian, dan waktu pengumpulan dijumlahkan dari semua kelasnya. Bila poin sama: total skor ujian, lalu total waktu pengumpulan tercepat.":"Bila poin sama: total skor ujian, lalu waktu pengumpulan tercepat."}</p></div>
     <div class="a-panel"><h3 class="a-h3">⚔️ Pertandingan custom <button class="a-info" data-cinfo title="Apa itu pertandingan custom?" aria-label="Info pertandingan custom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.6" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.4" fill="currentColor"/></svg></button></h3><p class="a-mut" style="margin:0 0 12px">Pilih ${UN_MIN}–${arMaks()} karakter${PAR?" dari semua kelas":""} (atau acak sejumlah yang Anda tentukan), lalu tekan Mulai. Pemenang diundi: makin banyak poin keaktifan, makin besar peluangnya. Hanya hiburan — tidak menambah atau mengurangi poin.</p>
-      ${I.chars.length<UN_MIN?`<p class="a-mut">Kelas ini belum punya cukup karakter.</p>`:`<div class="ar-bar"><label class="a-cari" title="Cari nama atau jenis karakter">🔎<input type="search" id="ar-q" placeholder="Cari karakter…" value="${esc(A.q)}" autocomplete="off"></label><span class="ar-n" id="ar-n"></span><button class="a-btn sm" id="ar-clear">Kosongkan</button><button class="a-btn pri" id="ar-go">⚔️ Mulai</button></div><div class="ar-rand"><b>🎲 Pilih acak</b><input type="number" id="ar-nacak" min="${UN_MIN}" max="${arMaks()}" value="${Math.min(Math.max(UN_MIN,A.nA||2),arMaks())}" inputmode="numeric" title="Jumlah peserta yang dipilih acak"><span>orang dari <b>${I.chars.length}</b> karakter terdaftar${arMaks()<I.chars.length?` (maks. ${arMaks()} per pertandingan)`:""}</span><button type="button" class="a-btn sm" id="ar-acak">🎲 Acak peserta</button><span class="a-mut ar-rh">Hanya memilih peserta secara acak. Periksa pilihannya, lalu tekan ⚔️ Mulai.</span></div>
+      ${I.chars.length<UN_MIN?`<p class="a-mut">Kelas ini belum punya cukup karakter.</p>`:`<div class="ar-bar"><label class="a-cari" title="Cari nama atau jenis karakter">🔎<input type="search" id="ar-q" placeholder="Cari karakter…" value="${esc(A.q)}" autocomplete="off"></label><span class="ar-n" id="ar-n"></span><button class="a-btn sm" id="ar-clear">Kosongkan</button><button class="a-btn pri" id="ar-go">⚔️ Mulai</button></div><div class="ar-rand"><b>🎲 Pilih acak</b><input type="number" id="ar-nacak" min="${UN_MIN}" max="${arMaks()}" value="${Math.min(Math.max(UN_MIN,A.nA||2),arMaks())}" inputmode="numeric" title="Jumlah peserta yang dipilih acak"><span>orang dari <b>${I.chars.length}</b> karakter terdaftar${arMaks()<I.chars.length?` (maks. ${arMaks()} per pertandingan)`:""}</span><button type="button" class="a-btn sm" id="ar-acak">🎲 Acak peserta</button><span class="a-mut ar-rh">Hanya memilih peserta secara acak. Periksa pilihannya, lalu tekan ⚔️ Mulai.</span></div><div class="ar-map"><b>🗺️ Map</b><select id="ar-map" title="Pilih arena pertandingan">${arMapOpts()}</select></div>
       <div class="ar-ch" id="ar-ch">${arChHTML()}</div>`}</div>`;
   return h+`</section>`}
 function acWireAr(B){const A=AC.ar;
@@ -15259,12 +15263,13 @@ function acWireAr(B){const A=AC.ar;
     for(let k=0;k<10;k++){const cs=$$(".ar-c",B);cs.forEach(c=>c.classList.remove("flash"));for(let s=0;s<n;s++)cs[fairInt(cs.length)].classList.add("flash");sfx("click");await new Promise(r=>setTimeout(r,70+k*14))}
     $$(".ar-c",B).forEach(c=>c.classList.remove("flash"));A.acak=0;A.pick=all.slice(0,n);upd();sfx("quest");toast(`🎲 ${n} peserta terpilih secara acak`,"gold")};
   $("#ar-clear",B).onclick=()=>{sfx("click");A.pick=[];upd()};
+  const am=$("#ar-map",B);if(am)am.onchange=()=>{try{localStorage.setItem(AR_MAP_K,am.value)}catch(e){}sfx("click")};
   $("#ar-go",B).onclick=()=>acArenaMulai(B,upd);wire();upd()}
 async function acArenaMulai(B,upd){const A=AC.ar,I=A.info;if(!I||A.pick.length<UN_MIN||A.busy)return;sfx("click");A.busy=1;upd();
   const c=CLOUD_CONNS().find(x=>x.id===A.sel.cid),pick=A.pick.slice(),by=Object.fromEntries(I.chars.map(x=>[x.c,x]));
   try{const j=await pubPost(c,"pubUndi",{kelas:I.kode,c:pick.join(","),peserta:pick.join(",")});
     const studs=pick.map(k=>{const x=by[k];return{id:k,name:x.n,real:x.n,avatar:avFromReg(x.j,x.g)||`ksatria-${sexOf(x.g)}`}});
-    startBattle([],"Pertandingan custom • "+I.nama,()=>{},pickR(BT_BG).k,{studs,winId:j.menang,winHTML:w=>`<span>🏆 <b>${esc(w.s.name)}</b> memenangkan pertandingan custom ini. <small style="opacity:.8">Hanya hiburan — poin tidak berubah.</small></span><button class="btn big" id="bt-close">✔ Tutup</button>`})}
+    startBattle([],"Pertandingan custom • "+I.nama,()=>{},arMapGet()||pickR(BT_BG).k,{studs,winId:j.menang,winHTML:w=>`<span>🏆 <b>${esc(w.s.name)}</b> memenangkan pertandingan custom ini. <small style="opacity:.8">Hanya hiburan — poin tidak berubah.</small></span><button class="btn big" id="bt-close">✔ Tutup</button>`})}
   catch(e){toast("⚠️ "+e.message)}finally{A.busy=0;if($("#ar-go",B))upd()}}
 /* versi 7.1: menu beranda mengikuti peran — tamu: materi; mahasiswa: materi, ruang kelas, karakter; dosen & admin: materi, ruang kelas, daftar karakter (+ kelola dosen untuk admin) */
 function acRole(){const M=AC.me;if(!AUTH.tok||!M||M.loading||M.err||M.bukan)return"tamu";return M.staff?(M.admin?"admin":"dosen"):"mhs"}
@@ -15319,7 +15324,7 @@ function acHomeHTML(){const r=acRole(),M=AC.me,T=[["mat","📘","Materi","Materi
     :LOGIN_OK?"Mahasiswa, dosen, dan admin: tekan <b>Masuk</b> di kanan atas.":"Pilih menu untuk mulai belajar.";
   return `<section class="a-hero simple"><div class="a-art"><div class="ring"></div><svg viewBox="0 0 64 64"><use href="#a-apple"/></svg></div>
     <div><span class="a-eye">Platform belajar interaktif</span><h1>Red Apple <em>Classroom</em></h1><p class="a-lead">${lead}</p></div></section>
-  <div class="a-tiles">${T.map(([v,ic,t,d],i)=>`<button class="a-tile${i?"":" pri"}" data-go="${v}"><span class="ic">${ic}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>`}
+  ${AUTH.tok&&M&&M.loading?`<div style="margin-top:6px">${acLoading("Memuat akun Anda…")}</div>`:`<div class="a-tiles">${T.map(([v,ic,t,d],i)=>`<button class="a-tile${i?"":" pri"}" data-go="${v}"><span class="ic">${ic}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>`}`}
 /* pencarian materi (versi 7.2): judul, mata kuliah (tag), dan alamat link; tanpa beda huruf besar/kecil & tanda aksen */
 const cariNorm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const cariCocok=(q,...f)=>{const w=cariNorm(q).split(/\s+/).filter(Boolean),h=cariNorm(f.join(" "));return w.every(x=>h.includes(x))};
@@ -15602,7 +15607,10 @@ function acDeepLink(){const DL=ACDL||ujAktif();if(!DL||ACDL_DONE||!AC.me||!AC.me
 /* versi 7.9: login = SATU permintaan "masuk" per mata kuliah (peran + karakter + kelas + latihan & ujian kelas pertama).
    Script lama (belum punya "masuk") → otomatis cara lama: saya, lalu daftarAmbil/mhsSaya, lalu latSaya/ujianSaya. */
 var SAYA_MEMO=null;
-async function acLoadMe(){if(!AUTH.tok||!LOGIN_OK)return;AC.me={loading:1};acLoadPub();acDraw();const C=CLOUD_CONNS(),kk=String(AC.kls||"").split("|")[1]||"";
+/* versi 8.4: selama akun dimuat setelah login, halaman dikunci terus (tanpa celah di antara permintaan) dengan tanda "Memuat akun Anda…" */
+function muatTeks(t){const e=document.querySelector("#muat-kunci .mk-t");if(e)e.textContent=t||"Memuat…"}
+async function acLoadMe(){if(!AUTH.tok||!LOGIN_OK)return;muatSet(1);muatTeks("Memuat akun Anda…");try{return await acLoadMe0()}finally{muatSet(-1);muatTeks()}}
+async function acLoadMe0(){AC.me={loading:1};acLoadPub();acDraw();const C=CLOUD_CONNS(),kk=String(AC.kls||"").split("|")[1]||"";
   try{const M=await Promise.all(C.map((c,i)=>api("masuk",{daftar:i?0:1,lat:kk},c).then(j=>j&&j.saya?j:Promise.reject(new Error("lama")))
       .catch(()=>api("saya",{},c).then(j=>({saya:j,time:j.time}),e=>({err:e.message}))))),
       S=M.map(m=>m.err?m:m.saya),ok=S.filter(x=>!x.err);
