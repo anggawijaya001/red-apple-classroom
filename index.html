@@ -814,9 +814,9 @@ body.raa .a-cari input,body.raa .a-cari input:focus{border:0!important;backgroun
 .ar-rand{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;border:2px dashed #d4a017;border-radius:12px;background:rgba(242,193,78,.08);font-size:14px}.ar-rand>b{color:#b7791f}
 .ar-map{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-size:14px}.ar-map>b{white-space:nowrap}.ar-map select{font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--a-line);border-radius:10px;background:var(--a-sf);color:var(--a-ink);min-width:220px;max-width:100%}.ar-rand input{width:72px;text-align:center;font:inherit;font-size:17px;font-weight:700;padding:5px 6px;border:1px solid var(--a-line);border-radius:10px;background:var(--a-sf);color:var(--a-ink)}.ar-rh{flex-basis:100%;font-size:12.5px}
 .ar-c.flash{border-color:#f2c14e;background:rgba(242,193,78,.22);box-shadow:0 0 14px rgba(242,193,78,.75)}
-.a-info{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;background:transparent;color:#c8102e;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:0}
-.a-info svg{width:30px;height:30px;display:block;flex:0 0 auto}.a-info:hover{color:#fff;background:#c8102e}.a-info:hover svg circle:first-child{stroke:#c8102e}
-.a-h3 .a-info{width:24px;height:24px;flex-basis:24px;margin-left:6px;vertical-align:-3px}.a-h3 .a-info svg{width:24px;height:24px}
+button.a-info{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;background:transparent;color:#c8102e;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:0}
+button.a-info svg{width:30px;height:30px;display:block;flex:0 0 auto}button.a-info:hover{color:#fff;background:#c8102e}button.a-info:hover svg circle:first-child{stroke:#c8102e}   /* versi 8.3: hanya tombol ikon — .a-info juga dipakai blok data Profil */
+.a-h3 button.a-info{width:24px;height:24px;flex-basis:24px;margin-left:6px;vertical-align:-3px}.a-h3 button.a-info svg{width:24px;height:24px}
 .cinfo p{margin:0 0 10px;line-height:1.55;text-align:left}.cinfo-rumus{margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(200,16,46,.08);border:1px solid rgba(200,16,46,.3);font-weight:700;text-align:center}
 .cinfo-h{font-weight:700}.cinfo-tab{width:100%;margin:0 0 10px}.cinfo-ul{margin:0 0 6px;padding-left:20px;text-align:left;line-height:1.55}.cinfo-ul li{margin:3px 0}
 .a-kc.on{border-color:var(--a-red);box-shadow:inset 0 0 0 1px var(--a-red),var(--a-sh)}
@@ -15077,7 +15077,7 @@ async function goAward(){
   const slot=(r,p)=>r?`<div class="pod p${p}" data-i="${p-1}"><div class="q">?</div><div class="who">${avHTML(avOf(r.s.avatar))}<div class="nm">${esc(r.s.name)}</div><div class="pp">${esc(r.s.real)}<br>${r.pts} poin • skor ${r.sc}${r.tm?`<br>⏱️ ${fmtDur(r.tm)}`:""}</div></div><div class="blk">${medal({rank:p})}</div></div>`:"";
   const sc=$("#scr-award");
   sc.innerHTML=`<div class="loc-head mng-head"><h1>👑 Pengumuman Juara</h1><span class="sub">${esc(klass.title||klass.code)}</span>${dec?`<button class="btn alt sm mng-btn" id="tie-re" title="Pilih ulang urutan nilai seri">⚖️</button>`:""}</div>
-    <div class="box" style="text-align:center">Para pendekar telah aktif di kelas, menjawab soal, dan bertarung di arena. Saatnya mengumumkan juara dengan <b>total poin tertinggi</b>!<br><small style="color:var(--muted)">Bila poin sama: total skor ujian, lalu total waktu pengumpulan tercepat.</small></div>
+    <div class="box" style="text-align:center">Para mahasiswa telah aktif di kelas, menjawab soal, dan bertarung di arena. Saatnya mengumumkan juara dengan <b>total poin tertinggi</b>!<br><small style="color:var(--muted)">Bila poin sama: total skor ujian, lalu total waktu pengumpulan tercepat.</small></div>
     <div class="podium">${slot(top[1],2)}${slot(top[0],1)}${slot(top[2],3)}</div>
     <div style="text-align:center"><button class="btn big" id="rev"></button></div>
     <div id="prize"></div>
