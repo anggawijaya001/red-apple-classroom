@@ -745,7 +745,7 @@ body.raa #modal-list .rank th,body.raa #modal-log .rank th{background:var(--a-sf
 body.raa .a-pick{background:var(--a-sf2)}
 #scr-title{position:relative}.tt-theme{position:absolute;top:18px;right:16px}
 .tt-apple{font-size:60px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 14px 22px rgba(200,16,46,.28))}
-body.role-dosen #map-setbtn{display:none!important}
+/* versi 8.4: Pengaturan (durasi pertarungan, suara, layar penuh) boleh dibuka dosen */
 /* Ruang Kelas dosen/admin di dalam Classroom (versi 7.1) */
 .a-rk{display:flex;flex-direction:column;gap:12px;padding:18px 20px;border-radius:18px;border:1px solid var(--a-line);background:var(--a-sf);color:var(--a-ink);transition:transform .15s,box-shadow .15s}
 .a-cari{display:flex;align-items:center;gap:8px;flex:1 1 260px;max-width:420px;padding:8px 14px;border-radius:999px;border:1px solid var(--a-line);background:var(--a-sf);color:var(--a-ink)}
@@ -832,7 +832,7 @@ body.raa .a-cari input,body.raa .a-cari input:focus{border:0!important;backgroun
 .a-score.ok{background:color-mix(in srgb,var(--a-leaf) 16%,var(--a-sf))}
 .aca .so-img{max-width:min(100%,420px);max-height:260px}
 @media (max-width:900px){.a-dash{grid-template-columns:1fr;justify-items:start}.a-info{grid-template-columns:1fr 1fr}}
-body.cloud #btn-title-set,body.cloud #map-setbtn{display:none!important}
+body.cloud #btn-title-set{display:none!important}
 body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
 /* versi 7.0: dosen mengelola ujian, materi, & mahasiswa kelasnya */
 .cl-who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px;font-size:14px}.cl-who b{color:var(--gold)}
@@ -967,7 +967,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   <div class="box">
     <h2>⚙️ Pengaturan</h2>
     <div class="setrow"><span>⏳ Waktu mengerjakan soal</span><select id="set-quiz" style="font-size:15px;padding:6px 8px"></select></div>
-    <div class="setrow"><span title="Waktu paling singkat. Pertarungan bisa berjalan sedikit lebih lama sampai semua lawan tumbang">⏱️ Durasi pertarungan (estimasi)</span><select id="set-dur" style="font-size:15px;padding:6px 8px"><option value="30">30 detik</option><option value="60">60 detik</option><option value="90">90 detik</option><option value="120">120 detik</option><option value="300">300 detik</option></select></div>
+    <div class="setrow"><span title="Waktu paling singkat. Pertarungan bisa berjalan sedikit lebih lama sampai semua lawan tumbang">⏱️ Durasi pertarungan (estimasi)</span><select id="set-dur" style="font-size:15px;padding:6px 8px"><option value="90">90 detik</option><option value="120">120 detik</option><option value="300">300 detik</option></select></div>
     <div class="setrow" style="display:none"><span>🎵 Musik latar kelas</span><label class="sw"><input type="checkbox" id="set-music"><span></span></label></div>
     <div class="setrow" style="display:none"><span>🎼 Pilihan musik latar kelas</span><select id="set-bgm" style="font-size:15px;padding:6px 8px;max-width:330px"></select></div>
     <div class="setrow" style="display:none"><span>Volume musik kelas</span><input type="range" id="set-mv" min="0" max="1" step="0.05"></div>
@@ -980,7 +980,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
     <div class="setrow"><span>⌨️ Suara ketikan dialog</span><label class="sw"><input type="checkbox" id="set-typing"><span></span></label></div>
     <div class="setrow"><span>🖥️ Layar penuh sekarang</span><label class="sw"><input type="checkbox" id="set-fs"><span></span></label></div>
     <div class="setrow"><span>🖥️ Otomatis layar penuh saat masuk kelas</span><label class="sw"><input type="checkbox" id="set-fsauto"><span></span></label></div>
-    <p class="hint">URL Web App & kunci tersimpan hanya di browser laptop ini. Jangan dibagikan ke mahasiswa.</p>
+    <p class="hint">Pengaturan ini tersimpan di browser perangkat ini saja.</p>
     <div style="text-align:right;margin-top:14px"><button class="btn" id="set-close">✔ Tutup</button></div>
   </div>
 </div>
@@ -1047,7 +1047,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
     <div><b>🌐 Portal</b><button class="btn alt sm" id="mm-portal"></button><button class="btn alt sm" id="mm-portal-up">🔄 Perbarui portal</button></div>
     <div id="mm-tamuw"><b>🏫 Tamu</b><button class="btn alt sm" id="mm-tamu"></button></div></div>
   <div class="ttl" style="margin-top:16px">🔌 Koneksi Google</div><div id="map-conn"></div>
-  <div class="row-in" style="margin-top:10px"><button class="btn alt sm" id="map-sync">🔄 Sinkronkan data</button><button class="btn alt sm" id="map-setbtn">⚙️ Atur koneksi</button></div>
+  <div class="row-in" style="margin-top:10px"><button class="btn alt sm" id="map-sync">🔄 Sinkronkan data</button><button class="btn alt sm" id="map-setbtn">⚙️ Pengaturan</button></div>
   <div class="modal-foot"><button class="btn alt" id="mm-close">✔ Tutup</button></div></div></div>
 <div class="modal hidden" id="modal-mng"><div class="box wide"><h2>🗂️ Kelola ujian — <span id="mng-ttl"></span></h2><div id="mng-body"></div><div class="modal-foot"><button class="btn alt" id="mng-close">✔ Tutup</button></div></div></div>
 <div class="modal hidden" id="modal-pts"><div class="box"><h2>🏅 Poin <span id="pt-ttl"></span></h2>
@@ -1192,7 +1192,7 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.i
 try{Object.keys(localStorage).filter(k=>/^carena-/.test(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("carena-tok")}catch(e){}
 const SKEY="raa-settings";
 function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
-const settings=Object.assign({music:true,sfx:true,mv:0.45,sv:0.7,typing:true,fsAuto:false,amb:true,av:0.6,quizMin:5,dur:60,bgm:"map",conns:[]},load(SKEY));
+const settings=Object.assign({music:true,sfx:true,mv:0.45,sv:0.7,typing:true,fsAuto:false,amb:true,av:0.6,quizMin:5,dur:90,bgm:"map",conns:[]},load(SKEY));
 /* musik arena pertarungan punya setelan sendiri; setelan lama dipakai sebagai nilai awalnya */
 if(!("musicDuel" in settings))settings.musicDuel=settings.music;if(!("mvd" in settings))settings.mvd=settings.mv;
 const QUIZ_MINS=[1,2,3,4,5,6,7,8,10,12,15,30,60]; /* pilihan waktu mengerjakan soal (menit) */
@@ -4707,7 +4707,8 @@ const hpFloor=t=>t.hero?8:t.keep?Math.min(14,t.lo??14):t.cbKill?28:6;
 const hpLow=(t,now,slack)=>Math.max(hpFloor(t),planCurve(t,now)-slack);
 function planHP(f,t){return planCurve(f,t)*(f.keep||f.cbKill?1:rand(.93,1))}
 /* durasi MINIMAL pertarungan (detik) dari Pengaturan: 30 / 60 / 90 / 120 / 300. Boleh lebih sedikit bila K.O. tertunda, sesingkat mungkin */
-const BT_DURS=[30,60,90,120,300],battleDur=()=>BT_DURS.includes(+settings.dur)?+settings.dur:60;
+/* versi 8.4: durasi pertarungan minimal 90 detik di semua mode & peran (nilai lama 30/60 dibaca sebagai 90) */
+const BT_DURS=[90,120,300],battleDur=()=>BT_DURS.includes(+settings.dur)?+settings.dur:90;
 const CB_CHANCE=35; /* mode peringkat: peluang (%) comeback — pemenang ber-HP kritis menumbangkan lawan yang lebih sehat */
 /* SKENARIO ALUR PERTARUNGAN (pertarungan bebas & hasil ujian/peringkat; bukan tim/pratinjau). Pemenang tetap diundi adil lebih dulu; skenario hanya mengatur
    jalan ceritanya agar pemenang tidak mudah ditebak dari HP atau jumlah K.O.:
