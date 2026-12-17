@@ -872,6 +872,44 @@ button.a-info svg{width:30px;height:30px;display:block;flex:0 0 auto}button.a-in
 #mv #mv-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 16px system-ui,sans-serif;color:#555;background:#f4f4f4;pointer-events:none}
 @media (max-width:600px){#mv .mv-bar button,#mv .mv-bar a{padding:7px 9px;font-size:13px}#mv #mv-t{order:9;flex-basis:100%}}
 body.mv-on{overflow:hidden}
+/* 2026-12-17: pembaca PDF materi (pdf.js) — pas lebar/tinggi, gulir nyala/mati, navigasi & pointer presenter, cari teks, coretan */
+#mv .mv-tools{display:none;border-bottom:1px solid #3a3f4a;background:#262a33;gap:6px;padding:6px 10px}
+#mv.pdf .mv-tools{display:flex}
+#mv .mv-tools button{padding:6px 10px;font-size:13px}
+#mv .mv-tools button.on{background:#c62828;border-color:#c62828}
+#mv .mv-tools input{font:14px system-ui,sans-serif;color:#fff;background:#15171c;border:1px solid #444a55;border-radius:8px;padding:6px 8px}
+#mv #mv-pi{width:52px;text-align:center}#mv #mv-q{width:150px}
+#mv .mv-pn,#mv #mv-qn{color:#ddd;font:600 13px system-ui,sans-serif;white-space:nowrap}
+#mv .mv-sep{width:1px;align-self:stretch;background:#444a55;margin:0 2px}
+#mv .mv-grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#mv .mv-anot{display:none}#mv.draw .mv-anot{display:flex}
+#mv .mv-sw{width:24px;height:24px;border-radius:50%;padding:0!important;border:2px solid #666!important}
+#mv .mv-sw.on{border-color:#fff!important;box-shadow:0 0 0 2px #c62828}
+#mv .mv-wd{display:inline-flex;align-items:center;justify-content:center;width:34px}
+#mv .mv-wd i{display:block;background:#fff;border-radius:9px;width:18px}
+#mv-pdf{position:absolute;inset:0;overflow:auto;background:#3a3f4a;outline:none;overscroll-behavior:contain}
+#mv-pdf .mv-pgs{display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px;min-width:max-content}
+#mv-pdf.single .mv-pg:not(.cur){display:none}
+.mv-pg{position:relative;flex:none;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.45)}
+.mv-pg canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.mv-pg .an{pointer-events:none}
+#mv.draw .mv-pg .an{pointer-events:auto;touch-action:none;cursor:crosshair}
+#mv.draw.erase .mv-pg .an{cursor:cell}
+.mv-pg .hl{position:absolute;inset:0;pointer-events:none}
+.mv-pg .hl i{position:absolute;background:rgba(255,213,0,.4);border-radius:2px}
+.mv-pg .hl i.on{background:rgba(255,120,0,.55);outline:2px solid #ff6d00}
+#mv-black{position:absolute;inset:0;background:#000;display:none;z-index:5}#mv.black #mv-black{display:block}
+#mv-note{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;background:rgba(20,22,28,.92);color:#fff;font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:10px;max-width:90%;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+#mv-note.on{opacity:1}
+#mv-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f4f4f4;color:#333;font:600 15px system-ui,sans-serif;text-align:center;padding:20px}
+#mv-msg a{color:#fff;background:#c62828;padding:9px 14px;border-radius:8px;text-decoration:none}
+/* 2026-12-17: alat layar (tanpa Google API) — layar hitam, laser, coret layar di atas pratinjau/simulasi */
+#mv #mv-ft{display:none}#mv.frame #mv-ft{display:flex}#mv.pdf #mv-ft{display:none}
+#mv .mv-hint{color:#aab3c2;font:12px system-ui,sans-serif}
+#mv-ov{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none}
+#mv.ovon #mv-ov{pointer-events:auto;touch-action:none;cursor:crosshair}#mv.laser #mv-ov{cursor:none}#mv.erase #mv-ov{cursor:cell}
+#mv-black{cursor:pointer}
+@media (max-width:600px){#mv #mv-q{width:110px}#mv .mv-tools button{padding:6px 8px}#mv .mv-hint{display:none}}
 body.cloud #btn-title-set{display:none!important}
 body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
 /* versi 7.0: dosen mengelola ujian, materi, & mahasiswa kelasnya */
@@ -1017,6 +1055,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
     <div class="setrow"><span>🌿 Suara suasana arena</span><label class="sw"><input type="checkbox" id="set-amb"><span></span></label></div>
     <div class="setrow"><span>Volume suasana</span><input type="range" id="set-av" min="0" max="1" step="0.05"></div>
     <div class="setrow"><span>⌨️ Suara ketikan dialog</span><label class="sw"><input type="checkbox" id="set-typing"><span></span></label></div>
+    <div class="setrow" id="set-dkey-row"><span>🔑 API key Google Drive (hanya-baca, untuk pembaca PDF materi)</span><input type="text" id="set-dkey" placeholder="AIza…" autocomplete="off" spellcheck="false" style="font-size:14px;padding:6px 8px;width:220px"></div>
     <div class="setrow" id="set-persp-row"><span>🏟️ Arena berperspektif (jauh kecil, dekat besar)</span><label class="sw"><input type="checkbox" id="set-persp"><span></span></label></div>
     <div class="setrow"><span>🖥️ Layar penuh sekarang</span><label class="sw"><input type="checkbox" id="set-fs"><span></span></label></div>
     <div class="setrow"><span>🖥️ Otomatis layar penuh saat masuk kelas</span><label class="sw"><input type="checkbox" id="set-fsauto"><span></span></label></div>
@@ -1106,7 +1145,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   <div class="row-in"><input id="dsn-email" maxlength="120" placeholder="Email Google dosen" spellcheck="false" autocomplete="off"><input id="dsn-nama" maxlength="60" placeholder="Nama dosen" autocomplete="off"></div>
   <div class="modal-foot"><button class="btn alt" id="dsn-batal">Tutup</button><button class="btn" id="dsn-ok">➕ Tambah dosen</button></div></div></div>
 <div class="modal hidden" id="modal-cinfo"><div class="box wide cinfo"><h2>⚔️ Pertandingan custom</h2>
-  <p><b>Apa itu?</b> Pertarungan hiburan antar karakter di kelas. Pilih minimal 2 karakter, boleh sampai semua karakter di kelas (termasuk karakter Anda), lalu tekan <b>⚔️ Mulai</b> untuk menonton siapa yang menang.</p>
+  <p><b>Apa itu?</b> Pertarungan hiburan antar karakter di kelas. Pilih minimal 2 karakter, boleh sampai semua karakter di kelas (termasuk karakter Anda), lalu tekan <b>🗺️ Pilih arena</b>, pilih arenanya, kemudian tekan <b>⚔️ Mulai pertarungan</b> untuk menonton siapa yang menang.</p>
   <p><b>Bagaimana pemenangnya ditentukan?</b> Pemenang diundi oleh server. Setiap karakter mendapat peluang menurut <b>poin keaktifan + 1</b>:</p>
   <div class="cinfo-rumus">Peluang menang = (poin + 1) ÷ jumlah (poin + 1) semua peserta</div>
   <p class="cinfo-h">Contoh, 3 karakter bertanding:</p>
@@ -16412,7 +16451,7 @@ function perspStaff(){try{if(!CLOUD&&!IS_GUEST)return true;if(CLD.done||CLD.admi
 function openSet(){
   $("#set-fs").checked=isFS();$("#set-fsauto").checked=!!settings.fsAuto;
   $("#set-music").checked=settings.music;$("#set-musicd").checked=settings.musicDuel;$("#set-mvd").value=settings.mvd;$("#set-sfx").checked=settings.sfx;$("#set-typing").checked=settings.typing;$("#set-amb").checked=settings.amb;$("#set-av").value=settings.av;
-  $("#set-mv").value=settings.mv;$("#set-sv").value=settings.sv;$("#set-bgm").value=bgmOf("map");openSetExtra();$("#set-persp").checked=settings.persp===true;$("#set-persp-row").style.display=perspStaff()?"":"none";$("#modal-set").classList.remove("hidden");
+  $("#set-mv").value=settings.mv;$("#set-sv").value=settings.sv;$("#set-bgm").value=bgmOf("map");openSetExtra();$("#set-persp").checked=settings.persp===true;$("#set-persp-row").style.display=perspStaff()?"":"none";$("#set-dkey").value=settings.driveKey||"";$("#set-dkey-row").style.display=(!PORTAL_SITE&&perspStaff())?"":"none";$("#modal-set").classList.remove("hidden");
 }
 /* pilihan musik latar kelas: langsung diputar sebagai contoh; saat Pengaturan ditutup, musik layar semula kembali */
 $("#set-bgm").innerHTML=MUSIK.map(m=>`<option value="${m.k}">${m.n}</option>`).join("");
@@ -16426,6 +16465,7 @@ $("#set-musicd").onchange=e=>{settings.musicDuel=e.target.checked;save();auInit(
 $("#set-mvd").oninput=e=>{settings.mvd=+e.target.value;auVol();save()};
 $("#set-sfx").onchange=e=>{settings.sfx=e.target.checked;save();auInit();sfx("click");hud()};
 $("#set-typing").onchange=e=>{settings.typing=e.target.checked;save()};
+$("#set-dkey").onchange=e=>{const v=e.target.value.trim();if(v&&!/^AIza[0-9A-Za-z_\-]{35}$/.test(v)){toast("⚠️ API key Google diawali AIza… (39 karakter)");return}settings.driveKey=v;save();toast(v?"🔑 API key Drive disimpan":"🔑 API key Drive dihapus")};
 $("#set-persp").onchange=e=>{settings.persp=e.target.checked;save();sfx("click");if(BT)toast("🏟️ Berlaku mulai pertarungan berikutnya")}; /* 2026-12-17: pilihan perspektif arena */
 $("#set-mv").oninput=e=>{settings.mv=+e.target.value;auVol();save()};
 $("#set-sv").oninput=e=>{settings.sv=+e.target.value;auVol();save()};
@@ -16448,37 +16488,268 @@ $("#set-quiz").onchange=e=>{settings.quizMin=+e.target.value;save();sfx("click")
    Link materi bertanda data-mv dibuka di panel dalam aplikasi (tidak membuka tab baru).
    Bisa: simulasi HTML (GitHub Pages / situs sendiri), PDF & Docs/Slides/Sheets Google Drive (mode pratinjau), YouTube.
    Situs lain (sering menolak ditampilkan di dalam aplikasi lain), file lokal, dan PDF langsung di HP → tetap tab baru. */
-function mvSrc(u){let x;try{x=new URL(u,location.href)}catch(e){return null}if(!/^https?:$/.test(x.protocol))return null;
-  const h=x.hostname.replace(/^www\./,""),pth=x.pathname;let m;
-  if(h==="drive.google.com"){if((m=pth.match(/\/file\/d\/([\w-]+)/))||(/^\/(open|uc)$/.test(pth)&&(m=[0,x.searchParams.get("id")])&&m[1]))return`https://drive.google.com/file/d/${m[1]}/preview`;return null}
+function mvSrc(u){let x;try{x=new URL(u,location.href)}catch(e){return null}const pth=x.pathname,touch=matchMedia("(pointer:coarse)").matches;let m;
+  /* bahan ajar 💻 Lokal (file di laptop): hanya bila aplikasi juga dibuka dari file di laptop; jenis yang bisa tampil di browser saja */
+  if(x.protocol==="file:")return location.protocol==="file:"&&/\.(pdf|html?|png|jpe?g|gif|webp|svg|mp4|webm)$/i.test(pth)?x.href:null;
+  if(!/^https?:$/.test(x.protocol))return null;
+  const h=x.hostname.replace(/^www\./,"");
+  if(h==="docs.google.com"&&(m=pth.match(/^\/file\/(?:u\/\d+\/)?d\/([\w-]+)/)))return`https://drive.google.com/file/d/${m[1]}/preview`;
+  if(h==="drive.usercontent.google.com"){const id=x.searchParams.get("id");return id&&/^[\w-]+$/.test(id)?`https://drive.google.com/file/d/${id}/preview`:null}
+  if(h==="drive.google.com"){if((m=pth.match(/\/file\/(?:u\/\d+\/)?d\/([\w-]+)/))||(/^\/(open|uc)$/.test(pth)&&(m=[0,x.searchParams.get("id")])&&m[1]))return`https://drive.google.com/file/d/${m[1]}/preview`;return null}
   if(h==="docs.google.com"&&(m=pth.match(/^\/(document|presentation|spreadsheets)\/d\/([\w-]+)/)))return`https://docs.google.com/${m[1]}/d/${m[2]}/preview`;
   if(h==="youtube.com"||h==="m.youtube.com"){const v=x.searchParams.get("v");return v&&/^[\w-]+$/.test(v)?`https://www.youtube-nocookie.com/embed/${v}`:null}
   if(h==="youtu.be"){const v=pth.slice(1);return/^[\w-]+$/.test(v)?`https://www.youtube-nocookie.com/embed/${v}`:null}
   if(/\.github\.io$/.test(h)||x.origin===location.origin||/^(localhost|127\.0\.0\.1)$/.test(h)){
-    if(/\.pdf$/i.test(pth)&&matchMedia("(pointer:coarse)").matches)return null; /* PDF langsung tidak tampil di dalam halaman pada browser HP */
+    if(/\.pdf$/i.test(pth)&&touch)return null; /* PDF langsung tidak tampil di dalam halaman pada browser HP */
     return x.href}
+  if(/\.pdf$/i.test(pth)&&!touch)return x.href; /* PDF langsung dari situs lain: tampil di laptop/PC */
   return null}
 let MV=null;
 function mvOpen(href,src,title){
   let d=$("#mv");if(!d){d=document.createElement("div");d.id="mv";d.className="hidden";
-    d.innerHTML=`<div class="mv-bar"><button type="button" id="mv-back">← Kembali</button><b id="mv-t"></b><button type="button" id="mv-fs">⛶ Layar penuh</button><a id="mv-tab" target="_blank" rel="noopener noreferrer">↗ Tab baru</a></div><div class="mv-wrap"><div id="mv-load">⏳ Memuat materi…</div></div>`;
+    d.innerHTML=`<div class="mv-bar"><button type="button" id="mv-back">← Kembali</button><b id="mv-t"></b><button type="button" id="mv-fs">⛶ Layar penuh</button><a id="mv-tab" target="_blank" rel="noopener noreferrer">↗ Tab baru</a></div>`+PV_TOOLS+FT_TOOLS+`<div class="mv-wrap"><div id="mv-load">⏳ Memuat materi…</div><canvas id="mv-ov"></canvas><div id="mv-black" title="Klik untuk kembali"></div><div id="mv-note"></div></div>`;
     document.body.appendChild(d);
     $("#mv-back").onclick=()=>{sfx("click");mvBack()};
-    $("#mv-fs").onclick=()=>{sfx("click");const el=$("#mv");if(document.fullscreenElement===el)document.exitFullscreen().catch(()=>{});else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})};
-    $("#mv-tab").onclick=()=>{sfx("click");setTimeout(mvBack,50)};}
+    $("#mv-fs").onclick=()=>{sfx("click");mvFS()};
+    $("#mv-tab").onclick=()=>{sfx("click");setTimeout(mvBack,50)};pvBind();fsBind()}
   if(!d.requestFullscreen)$("#mv-fs").style.display="none";
-  $("#mv-t").textContent=title||"";$("#mv-tab").href=href;$("#mv-load").style.display="";const o=$("#mv-if");if(o)o.remove();
-  /* bingkai baru tiap kali dibuka (src diisi sebelum dipasang) agar tidak menambah riwayat browser → tombol kembali HP tetap menutup penampil */
-  const f=document.createElement("iframe");f.id="mv-if";f.title="Materi";f.allow="fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.src=src;f.onload=()=>{const l=$("#mv-load");if(l)l.style.display="none"};$("#mv .mv-wrap").prepend(f);
+  pvEnd();const o=$("#mv-if");if(o)o.remove();const g=$("#mv-msg");if(g)g.remove();d.classList.remove("frame","black");FS.st=[];fsMode("");
+  $("#mv-t").textContent=title||"";$("#mv-tab").href=href;$("#mv-load").textContent="⏳ Memuat materi…";$("#mv-load").style.display="";
   d.classList.remove("hidden");document.body.classList.add("mv-on");
-  if(!MV){try{history.pushState({mv:1},"")}catch(e){}}MV={href};sfx("open")}
+  if(!MV){try{history.pushState({mv:1},"")}catch(e){}}MV={href,tok:Math.random()};sfx("open");
+  const pc=pvCand(href);if(pvUsable(pc))pvOpen(href,pc,src,MV.tok);else mvFrame(src)}
+function mvFS(){const el=$("#mv");if(!el)return;if(document.fullscreenElement===el)document.exitFullscreen().catch(()=>{});else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}
+/* bingkai baru tiap kali dibuka (src diisi sebelum dipasang) agar tidak menambah riwayat browser → tombol kembali HP tetap menutup penampil */
+function mvFrame(src){const f=document.createElement("iframe");f.id="mv-if";f.title="Materi";f.allow="fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture";f.src=src;f.onload=()=>{const l=$("#mv-load");if(l)l.style.display="none"};$("#mv .mv-wrap").prepend(f);$("#mv").classList.add("frame");fsUI()}
 function mvClose(){const d=$("#mv");if(!d||!MV)return;MV=null;if(document.fullscreenElement===d)document.exitFullscreen().catch(()=>{});
-  d.classList.add("hidden");document.body.classList.remove("mv-on");const f=$("#mv-if");if(f)f.remove()}
+  pvEnd();FS.st=[];fsMode("");d.classList.remove("frame","black");d.classList.add("hidden");document.body.classList.remove("mv-on");const f=$("#mv-if");if(f)f.remove();const g=$("#mv-msg");if(g)g.remove()}
 function mvBack(){if(!MV)return;if(history.state&&history.state.mv)history.back();else mvClose()} /* tombol Kembali = tombol kembali browser/HP */
 addEventListener("popstate",()=>{if(MV)mvClose()});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&MV&&!document.fullscreenElement){e.stopImmediatePropagation();e.preventDefault();mvBack()}},true);
+addEventListener("keydown",e=>{if(e.key!=="Escape"||!MV||document.fullscreenElement)return;e.stopImmediatePropagation();e.preventDefault();
+  if(e.target&&e.target.id==="mv-q"){e.target.value="";pvFind("");e.target.blur();return}
+  if(PV&&PV.draw){PV.draw=0;pvUI();return}
+  if(FS.mode){fsMode("");return}
+  const d=$("#mv");if(d&&d.classList.contains("black")){d.classList.remove("black");fsUI();return}
+  mvBack()},true);
+
+/* ---------- PEMBACA PDF MATERI (2026-12-17) ----------
+   PDF dari GitHub Pages / situs yang mengizinkan (CORS) dan — bila ada API key Drive hanya-baca (DRIVE_KEY dari portal_mk.json,
+   atau ⚙️ Pengaturan di file lokal) — PDF Google Drive & Google Slides/Docs (diekspor ke PDF) digambar sendiri dengan pdf.js:
+   pas lebar / pas tinggi, gulir nyala/mati, ◀ ▶ + pointer presenter (PageUp/PageDown/panah/spasi, B atau . = layar hitam),
+   cari teks, coretan (warna, ketebalan, penghapus) yang disimpan di browser perangkat ini (localStorage raa-anot:<file>),
+   TIDAK mengubah file. Bila gagal (tanpa internet, file tertutup, bukan PDF) → pratinjau biasa seperti sebelumnya. */
+const DRIVE_KEY="";
+const pvKey=()=>DRIVE_KEY||(typeof settings!=="undefined"&&settings.driveKey)||"";
+const PV_COL=["#e53935","#fdd835","#43a047","#1e88e5","#111111","#ffffff"],PV_W=[2,4,8];
+const PV_TOOLS=`<div class="mv-bar mv-tools" id="mv-tools">
+  <div class="mv-grp"><button type="button" data-a="prev" title="Halaman sebelumnya (PageUp / ←)">◀</button><span class="mv-pn"><input id="mv-pi" inputmode="numeric" autocomplete="off" title="Ketik nomor halaman lalu Enter"> / <b id="mv-pt">0</b></span><button type="button" data-a="next" title="Halaman berikutnya (PageDown / → / spasi)">▶</button></div>
+  <span class="mv-sep"></span>
+  <div class="mv-grp"><button type="button" data-a="fitw" title="Pas lebar">↔ Pas lebar</button><button type="button" data-a="fith" title="Pas tinggi (satu halaman utuh)">↕ Pas tinggi</button><button type="button" data-a="scroll" title="Gulir nyala/mati (M). Mati = satu halaman per layar">📜 Gulir</button></div>
+  <span class="mv-sep"></span>
+  <div class="mv-grp"><input id="mv-q" type="search" placeholder="🔍 Cari teks…" autocomplete="off" title="Enter = berikutnya, Shift+Enter = sebelumnya"><span id="mv-qn"></span><button type="button" data-a="qprev" title="Hasil sebelumnya">˄</button><button type="button" data-a="qnext" title="Hasil berikutnya">˅</button></div>
+  <span class="mv-sep"></span>
+  <div class="mv-grp"><button type="button" data-a="laser" title="Laser pointer (Esc = selesai)">🔴 Laser</button><button type="button" data-a="pen" title="Coret di atas materi (Esc = selesai)">✏️ Coret</button>
+    <span class="mv-grp mv-anot">${PV_COL.map(c=>`<button type="button" class="mv-sw" data-c="${c}" style="background:${c}" title="Warna"></button>`).join("")}
+    ${PV_W.map(w=>`<button type="button" class="mv-wd" data-w="${w}" title="Ketebalan ${w}"><i style="height:${w+1}px"></i></button>`).join("")}
+    <button type="button" data-a="erase" title="Penghapus: sentuh/seret di atas coretan">🧽 Penghapus</button><button type="button" data-a="clear" title="Hapus semua coretan di halaman ini">🗑️ Halaman ini</button></span></div>
+</div>`;
+let PV=null,PV_LIB=null;
+function pvCand(u){let x;try{x=new URL(u,location.href)}catch(e){return null}if(!/^https?:$/.test(x.protocol))return null;
+  const h=x.hostname.replace(/^www\./,""),p=x.pathname;let m;
+  if((h==="drive.google.com"||h==="docs.google.com")&&(m=p.match(/\/file\/(?:u\/\d+\/)?d\/([\w-]+)/)))return{k:"drive",id:m[1]};
+  if((h==="drive.google.com"&&/^\/(open|uc)$/.test(p))||h==="drive.usercontent.google.com"){const id=x.searchParams.get("id");if(id&&/^[\w-]+$/.test(id))return{k:"drive",id}}
+  if(h==="docs.google.com"&&(m=p.match(/^\/(document|presentation)\/d\/([\w-]+)/)))return{k:"gdoc",id:m[2]};
+  if(/\.pdf$/i.test(p))return{k:"url",url:x.href.split("#")[0]};
+  return null}
+const pvUsable=pc=>!!pc&&(pc.k==="url"||!!pvKey());
+function pvLib(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  return PV_LIB||(PV_LIB=new Promise((ok,no)=>{const B="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/",s=document.createElement("script");s.src=B+"pdf.min.js";
+    s.onload=()=>{const L=window.pdfjsLib;if(!L){PV_LIB=null;return no(new Error("Pembaca PDF gagal dimuat"))}L.GlobalWorkerOptions.workerSrc=B+"pdf.worker.min.js";ok(L)};
+    s.onerror=()=>{PV_LIB=null;s.remove();no(new Error("Pembaca PDF gagal dimuat (perlu internet)"))};document.head.appendChild(s)}))}
+async function pvBytes(pc){const k=encodeURIComponent(pvKey()),u=pc.k==="drive"?`https://www.googleapis.com/drive/v3/files/${pc.id}?alt=media&key=${k}`
+    :pc.k==="gdoc"?`https://www.googleapis.com/drive/v3/files/${pc.id}/export?mimeType=application%2Fpdf&key=${k}`:pc.url;
+  let r;try{r=await fetch(u,{credentials:"omit"})}catch(e){throw new Error(pc.k==="url"?"Situs PDF ini tidak mengizinkan dibaca dari aplikasi lain":"Tidak bisa terhubung ke Google Drive")}
+  if(!r.ok)throw new Error(r.status===403||r.status===404?"File Drive tidak bisa dibaca — pastikan aksesnya \u201cSiapa saja yang memiliki link\u201d":`Gagal mengunduh PDF (${r.status})`);
+  const b=new Uint8Array(await r.arrayBuffer());let h="";for(let i=0;i<Math.min(1024,b.length);i++)h+=String.fromCharCode(b[i]);
+  if(!h.includes("%PDF"))throw new Error("File ini bukan PDF");return b}
+function pvNote(msg){const n=$("#mv-note");if(!n)return;n.textContent=msg;n.classList.add("on");clearTimeout(pvNote.t);pvNote.t=setTimeout(()=>n.classList.remove("on"),2600)}
+function pvMsg(msg,href){const w=$("#mv .mv-wrap"),m=document.createElement("div");m.id="mv-msg";m.innerHTML=`<div>⚠️ ${esc(msg)}</div><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">↗ Buka di tab baru</a>`;w.appendChild(m);$("#mv-load").style.display="none"}
+async function pvOpen(href,pc,src,tok){$("#mv-load").textContent="⏳ Memuat PDF…";
+  try{const[L,bytes]=await Promise.all([pvLib(),pvBytes(pc)]);if(!MV||MV.tok!==tok)return;
+    const doc=await L.getDocument({data:bytes}).promise;if(!MV||MV.tok!==tok){doc.destroy();return}
+    const pages=await Promise.all(Array.from({length:doc.numPages},(_,i)=>doc.getPage(i+1)));if(!MV||MV.tok!==tok){doc.destroy();return}
+    pvBuild(L,doc,pages,pc)}
+  catch(e){if(!MV||MV.tok!==tok)return;console.warn("PDF materi:",e);if(src){mvFrame(src);if(pc.k!=="url")pvNote("⚠️ "+e.message+" — memakai pratinjau Google")}else pvMsg(e.message||"PDF gagal dibuka",href)}}
+function pvBuild(L,doc,pages,pc){const d=$("#mv"),w=$("#mv .mv-wrap");let pref={};try{pref=JSON.parse(localStorage.getItem("raa-mvpdf")||"{}")||{}}catch(e){}
+  const key="raa-anot:"+(pc.id||pc.url.split("?")[0]);let ann={};try{ann=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){}
+  const cont=document.createElement("div");cont.id="mv-pdf";cont.tabIndex=-1;const col=document.createElement("div");col.className="mv-pgs";cont.appendChild(col);
+  w.append(cont);
+  PV={L,doc,n:pages.length,cur:1,fit:pref.fit==="h"?"h":"w",scroll:pref.scroll!==false,c:PV_COL.includes(pref.c)?pref.c:PV_COL[0],w:PV_W.includes(pref.w)?pref.w:4,draw:0,tool:"pen",
+    key,ann,cont,txt:[],hits:[],hi:-1,q:"",P:pages.map((page,i)=>{const vp=page.getViewport({scale:1}),el=document.createElement("div");el.className="mv-pg";el.dataset.i=i+1;
+      el.innerHTML=`<canvas class="pc"></canvas><div class="hl"></div><canvas class="an"></canvas>`;col.appendChild(el);
+      return{page,w:vp.width,h:vp.height,el,cv:el.querySelector(".pc"),an:el.querySelector(".an"),hl:el.querySelector(".hl"),s:0,done:0,task:null}})};
+  $("#mv-pt").textContent=PV.n;d.classList.add("pdf");$("#mv-load").style.display="none";
+  cont.addEventListener("scroll",()=>{if(!PV||!PV.scroll||pvScroll.r)return;pvScroll.r=requestAnimationFrame(pvScroll)},{passive:true});
+  cont.addEventListener("wheel",pvWheel,{passive:false});
+  col.addEventListener("pointerdown",pvDown);col.addEventListener("pointermove",pvMove);col.addEventListener("pointerup",pvUp);col.addEventListener("pointercancel",pvUp);
+  PV.ro=new ResizeObserver(()=>{clearTimeout(PV.rt);PV.rt=setTimeout(()=>{if(PV){const c=PV.cur;pvLayout();pvGo(c)}},120)});PV.ro.observe(cont);
+  pvLayout();pvGo(1);pvUI();cont.focus({preventScroll:true})}
+function pvEnd(){if(!PV)return;pvSaveNow();try{PV.ro.disconnect()}catch(e){}PV.P.forEach(P=>{try{P.task&&P.task.cancel()}catch(e){}});try{PV.doc.destroy()}catch(e){}
+  {const e=$("#mv-pdf");if(e)e.remove()}const d=$("#mv");if(d)d.classList.remove("pdf","draw","erase","black");const q=$("#mv-q");if(q)q.value="";const n=$("#mv-qn");if(n)n.textContent="";PV=null}
+/* ukuran halaman: pas lebar = selebar area; pas tinggi = satu halaman utuh setinggi area */
+function pvLayout(){const c=PV.cont,W=Math.max(80,c.clientWidth-24),H=Math.max(80,c.clientHeight-24);c.classList.toggle("single",!PV.scroll);
+  PV.P.forEach((P,i)=>{const s=PV.fit==="w"?W/P.w:H/P.h;if(Math.abs(s-P.s)>1e-3){P.s=s;P.done=0;try{P.task&&P.task.cancel()}catch(e){}}
+    P.cw=Math.floor(P.w*s);P.ch=Math.floor(P.h*s);P.el.style.width=P.cw+"px";P.el.style.height=P.ch+"px";pvAn(i+1);pvHl(i+1)})}
+function pvRender(i){const P=PV.P[i-1];if(!P||P.done===P.s||P.busy)return;P.busy=1;const s=P.s,dpr=Math.min(2,devicePixelRatio||1);let sc=s*dpr;
+  if(P.w*P.h*sc*sc>5e6)sc=Math.sqrt(5e6/(P.w*P.h)); /* batas piksel: ringan untuk PC lemah */
+  const vp=P.page.getViewport({scale:sc}),tmp=document.createElement("canvas");tmp.width=Math.ceil(vp.width);tmp.height=Math.ceil(vp.height);
+  P.task=P.page.render({canvasContext:tmp.getContext("2d"),viewport:vp});
+  P.task.promise.then(()=>{if(!PV||P.s!==s)return;P.cv.width=tmp.width;P.cv.height=tmp.height;P.cv.getContext("2d").drawImage(tmp,0,0);P.done=s}).catch(()=>{})
+    .finally(()=>{P.busy=0;P.task=null;if(PV&&P.done!==P.s&&Math.abs(i-PV.cur)<=2)pvRender(i)})}
+function pvFree(i){const P=PV.P[i-1];if(!P||!P.done)return;P.cv.width=1;P.cv.height=1;P.done=0}
+/* halaman yang terlihat digambar (+1 tetangga), yang jauh dilepas agar memori PC lemah tidak penuh */
+function pvVis(){const c=PV.cont,top=c.scrollTop,bot=top+c.clientHeight,keep=new Set();
+  if(!PV.scroll){keep.add(PV.cur);keep.add(PV.cur+1)}
+  else PV.P.forEach((P,j)=>{const y=P.el.offsetTop,h=P.el.offsetHeight;if(y+h>=top-c.clientHeight*.5&&y<=bot+c.clientHeight*.5)keep.add(j+1)});
+  keep.add(PV.cur);[...keep].filter(i=>i>=1&&i<=PV.n).sort((a,b)=>Math.abs(a-PV.cur)-Math.abs(b-PV.cur)).forEach(pvRender);
+  PV.P.forEach((P,j)=>{if(!keep.has(j+1)&&Math.abs(j+1-PV.cur)>3)pvFree(j+1)})}
+function pvScroll(){pvScroll.r=0;if(!PV||!PV.scroll)return;const c=PV.cont,mid=c.scrollTop+c.clientHeight*.4;let cur=1;
+  for(let j=0;j<PV.n;j++){if(PV.P[j].el.offsetTop<=mid)cur=j+1;else break}
+  if(cur!==PV.cur){PV.cur=cur;pvPgUI()}pvVis()}
+function pvPgUI(){const i=$("#mv-pi");if(i&&document.activeElement!==i)i.value=PV.cur;PV.P.forEach((P,j)=>P.el.classList.toggle("cur",j+1===PV.cur))}
+function pvGo(i,end){if(!PV)return;i=Math.max(1,Math.min(PV.n,i|0||1));PV.cur=i;pvPgUI();const c=PV.cont;
+  if(PV.scroll)c.scrollTop=PV.P[i-1].el.offsetTop-12;else c.scrollTop=end?c.scrollHeight:0;pvVis()}
+function pvStep(k){if(!PV)return;const i=PV.cur+k;if(i<1||i>PV.n){pvNote(i<1?"Halaman pertama":"Halaman terakhir");return}pvGo(i,k<0&&!PV.scroll&&pvStep.wheelUp)}
+/* gulir mati: roda mouse = 1 halaman per gerakan (halaman lebih tinggi dari layar digulir dulu sampai ujung) */
+function pvWheel(e){if(!PV||PV.scroll||e.ctrlKey)return;const c=PV.cont,dy=e.deltaY;if(!dy)return;
+  if(c.scrollHeight>c.clientHeight+2){if(dy>0&&c.scrollTop+c.clientHeight<c.scrollHeight-2)return;if(dy<0&&c.scrollTop>2)return}
+  e.preventDefault();const now=performance.now();if(now-(pvWheel.t||0)<320)return;pvWheel.t=now;pvStep.wheelUp=dy<0;pvStep(dy>0?1:-1);pvStep.wheelUp=0}
+/* ---------- cari teks ---------- */
+const pvText=i=>PV.txt[i]||(PV.txt[i]=PV.P[i-1].page.getTextContent().then(tc=>tc.items.filter(it=>it.str)).catch(()=>[]));
+async function pvFind(q){if(!PV)return;q=(q||"").trim().toLowerCase();const n=$("#mv-qn");if(q===PV.q&&PV.hits.length)return pvHit(1);
+  PV.q=q;PV.hits=[];PV.hi=-1;if(!q){n.textContent="";PV.P.forEach((_,j)=>pvHl(j+1));return}n.textContent="…";const my=PV;
+  for(let i=1;i<=PV.n;i++){const its=await pvText(i);if(PV!==my||PV.q!==q)return;its.forEach(it=>{const s=it.str.toLowerCase();let k=s.indexOf(q);while(k>=0){PV.hits.push({p:i,it,a:k,b:k+q.length});k=s.indexOf(q,k+1)}})}
+  if(!PV.hits.length){n.textContent="0";pvNote("Teks tidak ditemukan");PV.P.forEach((_,j)=>pvHl(j+1));return}
+  const st=PV.hits.findIndex(h=>h.p>=PV.cur);PV.hi=(st<0?0:st)-1;pvHit(1)}
+function pvHit(k){if(!PV||!PV.hits.length)return;PV.hi=(PV.hi+k+PV.hits.length)%PV.hits.length;const h=PV.hits[PV.hi];$("#mv-qn").textContent=`${PV.hi+1}/${PV.hits.length}`;
+  if(h.p!==PV.cur||!PV.scroll)pvGo(h.p);PV.P.forEach((_,j)=>pvHl(j+1));
+  const r=PV.P[h.p-1].hl.querySelector("i.on");if(r){const c=PV.cont,y=PV.P[h.p-1].el.offsetTop+r.offsetTop;if(y<c.scrollTop+20||y>c.scrollTop+c.clientHeight-40)c.scrollTop=y-c.clientHeight/3}}
+function pvHl(i){const P=PV.P[i-1];if(!P)return;let h="";if(PV.hits.length){const vp=P.page.getViewport({scale:P.s});
+  PV.hits.forEach((x,j)=>{if(x.p!==i)return;const t=PV.L.Util.transform(vp.transform,x.it.transform),fh=Math.hypot(t[2],t[3]),wd=x.it.width*P.s,len=x.it.str.length||1;
+    h+=`<i class="${j===PV.hi?"on":""}" style="left:${(t[4]+wd*x.a/len).toFixed(1)}px;top:${(t[5]-fh*.95).toFixed(1)}px;width:${Math.max(3,wd*(x.b-x.a)/len).toFixed(1)}px;height:${(fh*1.2).toFixed(1)}px"></i>`})}
+  P.hl.innerHTML=h}
+/* ---------- coretan (disimpan di browser perangkat ini, file tidak diubah) ---------- */
+function pvAn(i){const P=PV.P[i-1];if(!P)return;const dpr=Math.min(2,devicePixelRatio||1),a=P.an;a.width=Math.max(1,Math.round(P.cw*dpr));a.height=Math.max(1,Math.round(P.ch*dpr));
+  const g=a.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.lineCap="round";g.lineJoin="round";(PV.ann[i]||[]).forEach(s=>pvStroke(g,s,P.cw,P.ch))}
+function pvStroke(g,s,W,H){const p=s.pt;g.strokeStyle=s.c;g.lineWidth=Math.max(1,s.w*W);g.beginPath();g.moveTo(p[0]*W,p[1]*H);if(p.length<4)g.lineTo(p[0]*W+.1,p[1]*H);for(let k=2;k<p.length;k+=2)g.lineTo(p[k]*W,p[k+1]*H);g.stroke()}
+function pvPt(e){const el=e.target.closest(".mv-pg");if(!el)return null;const r=el.getBoundingClientRect();return{i:+el.dataset.i,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,r}}
+function pvDown(e){if(!PV||!PV.draw||!e.target.classList.contains("an"))return;const q=pvPt(e);if(!q)return;e.preventDefault();e.target.setPointerCapture(e.pointerId);
+  if(PV.tool==="erase"){PV.er=q.i;pvErase(q);return}const s={c:PV.c,w:PV.w/q.r.width,pt:[+q.x.toFixed(4),+q.y.toFixed(4)]};(PV.ann[q.i]=PV.ann[q.i]||[]).push(s);PV.st={i:q.i,s};pvAn(q.i)}
+function pvMove(e){if(!PV)return;if(PV.st){const q=pvPt(e);if(!q||q.i!==PV.st.i)return;const p=PV.st.s.pt;p.push(+q.x.toFixed(4),+q.y.toFixed(4));
+    const P=PV.P[q.i-1],g=P.an.getContext("2d"),n=p.length;g.strokeStyle=PV.st.s.c;g.lineWidth=Math.max(1,PV.st.s.w*P.cw);g.beginPath();g.moveTo(p[n-4]*P.cw,p[n-3]*P.ch);g.lineTo(p[n-2]*P.cw,p[n-1]*P.ch);g.stroke()}
+  else if(PV.er){const q=pvPt(e);if(q&&q.i===PV.er)pvErase(q)}}
+function pvUp(){if(!PV)return;if(PV.st||PV.er)pvSave();PV.st=null;PV.er=0}
+function pvErase(q){const L=PV.ann[q.i];if(!L||!L.length)return;const W=q.r.width,H=q.r.height,R=14;
+  const keep=L.filter(s=>!pvHitS(s,q.x,q.y,W,H,R));
+  if(keep.length!==L.length){if(keep.length)PV.ann[q.i]=keep;else delete PV.ann[q.i];pvAn(q.i)}}
+/* jarak ke RUAS garis (bukan hanya titik): coretan cepat titiknya berjauhan */
+function pvHitS(s,qx,qy,W,H,R){const X=qx*W,Y=qy*H,seg=(ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((X-ax)*dx+(Y-ay)*dy)/l)):0;return Math.hypot(ax+u*dx-X,ay+u*dy-Y)};
+  const p=s.pt,lim=R+s.w*W/2;if(p.length<4)return seg(p[0]*W,p[1]*H,p[0]*W,p[1]*H)<lim;
+  for(let k=0;k+3<p.length;k+=2)if(seg(p[k]*W,p[k+1]*H,p[k+2]*W,p[k+3]*H)<lim)return true;return false}
+function pvSave(){clearTimeout(pvSave.t);pvSave.t=setTimeout(pvSaveNow,400)}
+function pvSaveNow(){clearTimeout(pvSave.t);if(!PV)return;try{if(Object.keys(PV.ann).length)localStorage.setItem(PV.key,JSON.stringify(PV.ann));else localStorage.removeItem(PV.key)}catch(e){pvNote("⚠️ Penyimpanan browser penuh — coretan tidak tersimpan")}}
+/* ---------- tombol & keyboard ---------- */
+function pvUI(){if(!PV)return;if(PV.draw&&FS.mode)fsMode("");const T=$("#mv-tools"),on=(a,v)=>{const b=T.querySelector(`[data-a="${a}"]`);if(b)b.classList.toggle("on",!!v)};
+  on("fitw",PV.fit==="w");on("fith",PV.fit==="h");on("scroll",PV.scroll);on("pen",PV.draw&&PV.tool==="pen");on("erase",PV.draw&&PV.tool==="erase");
+  T.querySelectorAll(".mv-sw").forEach(b=>b.classList.toggle("on",b.dataset.c===PV.c));T.querySelectorAll(".mv-wd").forEach(b=>b.classList.toggle("on",+b.dataset.w===PV.w));
+  T.querySelectorAll(".mv-wd i").forEach(i=>i.style.background=PV.c==="#ffffff"?"#ddd":PV.c);
+  const d=$("#mv");d.classList.toggle("draw",!!PV.draw);d.classList.toggle("erase",!!PV.draw&&PV.tool==="erase");
+  try{localStorage.setItem("raa-mvpdf",JSON.stringify({fit:PV.fit,scroll:PV.scroll,c:PV.c,w:PV.w}))}catch(e){}}
+function pvBind(){const T=$("#mv-tools");
+  T.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!PV)return;sfx("click");
+    if(b.dataset.a==="laser"){PV.draw=0;pvUI();fsMode(FS.mode==="laser"?"":"laser");return}
+    if(b.dataset.c){PV.c=b.dataset.c;PV.draw=1;PV.tool="pen";return pvUI()}
+    if(b.dataset.w){PV.w=+b.dataset.w;PV.draw=1;PV.tool="pen";return pvUI()}
+    const a=b.dataset.a,c=PV.cur;
+    if(a==="prev")pvStep(-1);else if(a==="next")pvStep(1);
+    else if(a==="fitw"||a==="fith"){PV.fit=a==="fitw"?"w":"h";pvLayout();pvGo(c)}
+    else if(a==="scroll"){PV.scroll=!PV.scroll;pvLayout();pvGo(c);pvNote(PV.scroll?"📜 Gulir menyala":"📜 Gulir mati — satu halaman per layar")}
+    else if(a==="qnext"||a==="qprev"){if(PV.q!==($("#mv-q").value||"").trim().toLowerCase())await pvFind($("#mv-q").value);else pvHit(a==="qnext"?1:-1)}
+    else if(a==="pen"){PV.draw=PV.draw&&PV.tool==="pen"?0:1;PV.tool="pen"}
+    else if(a==="erase"){PV.draw=PV.draw&&PV.tool==="erase"?0:1;PV.tool="erase"}
+    else if(a==="clear"){if(!(PV.ann[c]||[]).length){pvNote("Belum ada coretan di halaman ini");return}
+      if(!b.dataset.sure){b.dataset.sure=1;b.textContent="❓ Yakin? klik lagi";setTimeout(()=>{delete b.dataset.sure;b.textContent="🗑️ Halaman ini"},2500);return}
+      delete b.dataset.sure;b.textContent="🗑️ Halaman ini";delete PV.ann[c];pvAn(c);pvSaveNow();pvNote("🗑️ Coretan halaman "+c+" dihapus")}
+    pvUI()});
+  $("#mv-pi").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();pvGo(+e.target.value);e.target.blur()}});
+  $("#mv-pi").addEventListener("blur",e=>{if(PV)e.target.value=PV.cur});
+  $("#mv-q").addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();const v=e.target.value;if(PV&&PV.q===v.trim().toLowerCase()&&PV.hits.length)pvHit(e.shiftKey?-1:1);else pvFind(v)});
+  /* pointer presenter & keyboard: PageDown/→/spasi = berikutnya, PageUp/← = sebelumnya, B atau . = layar hitam, M = gulir, F = layar penuh */
+  addEventListener("keydown",e=>{if(!MV||!PV||e.altKey||e.metaKey)return;const tg=e.target,ty=tg&&tg.tagName;
+    if(e.ctrlKey){if(e.key==="f"||e.key==="F"){e.preventDefault();e.stopImmediatePropagation();$("#mv-q").focus();$("#mv-q").select()}return}
+    if(/INPUT|TEXTAREA|SELECT/.test(ty||""))return;const k=e.key,d=$("#mv");let ok=1;
+    if(d.classList.contains("black")&&k!=="F"&&k!=="f"){d.classList.remove("black");if(/^(b|B|\.)$/.test(k)){e.preventDefault();e.stopImmediatePropagation();return}}
+    if(k==="PageDown"||k==="ArrowRight"||k===" "||(k==="ArrowDown"&&!PV.scroll))pvStep(1);
+    else if(k==="PageUp"||k==="ArrowLeft"||(k==="ArrowUp"&&!PV.scroll))pvStep(-1);
+    else if(k==="Home")pvGo(1);else if(k==="End")pvGo(PV.n);
+    else if(k==="b"||k==="B"||k===".")d.classList.add("black");
+    else if(k==="m"||k==="M"){PV.scroll=!PV.scroll;const c=PV.cur;pvLayout();pvGo(c);pvUI();pvNote(PV.scroll?"📜 Gulir menyala":"📜 Gulir mati — satu halaman per layar")}
+    else if(k==="f"||k==="F")mvFS();else ok=0;
+    if(ok){e.preventDefault();e.stopImmediatePropagation()}},true)}
+/* ---------- ALAT LAYAR tanpa Google API (2026-12-17) ----------
+   Untuk materi di bingkai (pratinjau Google Drive, simulasi HTML, video): ⬛ layar hitam, 🔴 laser, ✏️ coret layar.
+   Lapisan transparan di atas bingkai: coretan menempel di LAYAR (tidak ikut gulir) dan tidak disimpan.
+   Laser juga tersedia di pembaca PDF. */
+const FT_TOOLS=`<div class="mv-bar mv-tools" id="mv-ft"><div class="mv-grp"><button type="button" data-f="black" title="Layar hitam (B) — klik layar untuk kembali">⬛ Layar hitam</button><button type="button" data-f="laser" title="Laser pointer (Esc = selesai)">🔴 Laser</button><button type="button" data-f="pen" title="Coret di atas layar (Esc = selesai)">✏️ Coret layar</button>
+  <span class="mv-grp mv-anot">${PV_COL.map(c=>`<button type="button" class="mv-sw" data-fc="${c}" style="background:${c}" title="Warna"></button>`).join("")}${PV_W.map(w=>`<button type="button" class="mv-wd" data-fw="${w}" title="Ketebalan ${w}"><i style="height:${w+1}px"></i></button>`).join("")}
+  <button type="button" data-f="erase" title="Penghapus: sentuh/seret di atas coretan">🧽 Penghapus</button><button type="button" data-f="clear" title="Hapus semua coretan">🧹 Hapus semua</button><span class="mv-hint">Coretan menempel di layar, tidak ikut bergulir</span></span></div></div>`;
+const FS={mode:"",c:PV_COL[0],w:4,st:[],cur:null,er:0,lp:null,trail:[],raf:0,W:1,H:1};
+function fsMode(m){FS.mode=m;FS.cur=null;FS.er=0;if(m!=="laser"){FS.trail=[];FS.lp=null}fsUI();fsDraw()}
+function fsUI(){const d=$("#mv");if(!d)return;const m=FS.mode,on=(s,v)=>d.querySelectorAll(s).forEach(b=>b.classList.toggle("on",!!v));
+  d.classList.toggle("ovon",!!m);d.classList.toggle("laser",m==="laser");
+  if(!PV){d.classList.toggle("draw",m==="pen"||m==="erase");d.classList.toggle("erase",m==="erase")}
+  on('#mv-ft [data-f="laser"],#mv-tools [data-a="laser"]',m==="laser");on('#mv-ft [data-f="pen"]',m==="pen");on('#mv-ft [data-f="erase"]',m==="erase");on('#mv-ft [data-f="black"]',d.classList.contains("black"));
+  d.querySelectorAll("#mv-ft .mv-sw").forEach(b=>b.classList.toggle("on",b.dataset.fc===FS.c));d.querySelectorAll("#mv-ft .mv-wd").forEach(b=>b.classList.toggle("on",+b.dataset.fw===FS.w));
+  d.querySelectorAll("#mv-ft .mv-wd i").forEach(i=>i.style.background=FS.c==="#ffffff"?"#ddd":FS.c)}
+function fsDraw(){const c=$("#mv-ov");if(!c)return;const w=c.parentNode,dpr=Math.min(2,devicePixelRatio||1),W=w.clientWidth||1,H=w.clientHeight||1;
+  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}FS.W=W;FS.H=H;
+  const g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.lineCap="round";g.lineJoin="round";FS.st.forEach(s=>pvStroke(g,s,W,H));
+  cancelAnimationFrame(FS.raf);FS.raf=0;if(FS.mode!=="laser"||!FS.lp)return;
+  const now=performance.now();FS.trail=FS.trail.filter(p=>now-p.t<300);const n=FS.trail.length;
+  FS.trail.forEach((p,i)=>{const a=(i+1)/(n+1);g.fillStyle=`rgba(255,23,68,${(.4*a).toFixed(3)})`;g.beginPath();g.arc(p.x*W,p.y*H,2+5*a,0,7);g.fill()});
+  const x=FS.lp.x*W,y=FS.lp.y*H;g.shadowColor="#ff1744";g.shadowBlur=16;g.fillStyle="#ff1744";g.beginPath();g.arc(x,y,7,0,7);g.fill();g.shadowBlur=0;g.fillStyle="#fff";g.beginPath();g.arc(x,y,2.5,0,7);g.fill();
+  if(n)FS.raf=requestAnimationFrame(fsDraw)} /* jejak laser memudar; berhenti sendiri saat diam (hemat untuk PC lemah) */
+function fsErase(q){const n=FS.st.length;FS.st=FS.st.filter(s=>!pvHitS(s,q.x,q.y,FS.W,FS.H,14));if(FS.st.length!==n)fsDraw()}
+function fsBind(){const c=$("#mv-ov"),T=$("#mv-ft"),d=$("#mv"),pt=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}},
+    las=q=>{FS.lp=q;FS.trail.push({x:q.x,y:q.y,t:performance.now()});if(FS.trail.length>24)FS.trail.shift();if(!FS.raf)fsDraw()};
+  c.addEventListener("pointerdown",e=>{if(!FS.mode)return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}const q=pt(e);
+    if(FS.mode==="pen"){FS.cur={c:FS.c,w:FS.w/FS.W,pt:[+q.x.toFixed(4),+q.y.toFixed(4)]};FS.st.push(FS.cur);fsDraw()}
+    else if(FS.mode==="erase"){FS.er=1;fsErase(q)}else las(q)});
+  c.addEventListener("pointermove",e=>{if(!FS.mode)return;const q=pt(e);
+    if(FS.cur){const p=FS.cur.pt;p.push(+q.x.toFixed(4),+q.y.toFixed(4));const g=c.getContext("2d"),n=p.length;g.strokeStyle=FS.cur.c;g.lineWidth=Math.max(1,FS.cur.w*FS.W);g.beginPath();g.moveTo(p[n-4]*FS.W,p[n-3]*FS.H);g.lineTo(p[n-2]*FS.W,p[n-1]*FS.H);g.stroke()}
+    else if(FS.er)fsErase(q);else if(FS.mode==="laser")las(q)});
+  const up=()=>{FS.cur=null;FS.er=0};c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+  c.addEventListener("pointerleave",()=>{if(FS.mode==="laser"){FS.lp=null;FS.trail=[];fsDraw()}});
+  /* laser di atas PDF: roda mouse tetap menggulir / pindah halaman */
+  c.addEventListener("wheel",e=>{if(!PV)return;const C=PV.cont,t0=C.scrollTop;C.scrollTop+=e.deltaY;if(!PV.scroll&&C.scrollTop===t0)pvWheel(e);else e.preventDefault()},{passive:false});
+  new ResizeObserver(()=>fsDraw()).observe($("#mv .mv-wrap"));
+  $("#mv-black").addEventListener("click",()=>{d.classList.remove("black");fsUI()});
+  T.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sfx("click");
+    if(b.dataset.fc){FS.c=b.dataset.fc;return fsMode("pen")}
+    if(b.dataset.fw){FS.w=+b.dataset.fw;return fsMode("pen")}
+    const f=b.dataset.f;
+    if(f==="black"){d.classList.add("black");fsUI()}
+    else if(f==="laser"||f==="pen"||f==="erase")fsMode(FS.mode===f?"":f);
+    else if(f==="clear"){if(!FS.st.length){pvNote("Belum ada coretan");return}
+      if(!b.dataset.sure){b.dataset.sure=1;b.textContent="❓ Yakin? klik lagi";setTimeout(()=>{delete b.dataset.sure;b.textContent="🧹 Hapus semua"},2500);return}
+      delete b.dataset.sure;b.textContent="🧹 Hapus semua";FS.st=[];fsDraw();pvNote("🧹 Coretan dihapus")}});
+  /* keyboard/pointer presenter saat materi di bingkai (fokus di luar bingkai): B atau . = layar hitam, F = layar penuh */
+  addEventListener("keydown",e=>{if(!MV||PV||e.ctrlKey||e.altKey||e.metaKey||!d.classList.contains("frame"))return;if(/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||""))return;const k=e.key;
+    if(d.classList.contains("black")){d.classList.remove("black");fsUI()}
+    else if(k==="b"||k==="B"||k==="."){d.classList.add("black");fsUI()}else if(k==="f"||k==="F")mvFS();else return;
+    e.preventDefault();e.stopImmediatePropagation()},true)}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-mv]");if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  const src=mvSrc(a.getAttribute("href"));if(!src)return; /* tidak bisa ditampilkan di dalam aplikasi → biarkan terbuka di tab baru */
+  const h=a.getAttribute("href"),src=mvSrc(h);if(!src&&!pvUsable(pvCand(h)))return; /* tidak bisa ditampilkan di dalam aplikasi → biarkan terbuka di tab baru */
   e.preventDefault();mvOpen(a.href,src,a.dataset.mv||a.textContent.trim())});
 
 /* ================= PORTAL PUBLIK =================
@@ -16569,8 +16840,8 @@ function acArenaHTML(){const A=AC.ar,tamu=acRole()==="tamu";let h=`<section clas
   const top=I.top.map(r=>{const a=arAv(r);return `<li><span class="no">${r.r<=3?["🥇","🥈","🥉"][r.r-1]:r.r}</span>${avHTML(a)}<span><b>${esc(r.n)}</b><br><small class="a-mut">${esc(a.name)}${r.k?` • ${esc(r.k)}`:""}</small></span><b>${r.p} <small class="a-mut">poin</small></b></li>`}).join(""),PAR=!!I.paralel;
   h+=`${back}<div class="a-head" style="margin-top:14px"><div><span class="a-eye">${PAR?"Semua mata kuliah • semua kelas":esc(A.sel.mk)+" • "+esc(I.kode)}</span><h2>${PAR?"🏛️ ":""}${esc(I.nama)}</h2><p>${I.nPeserta} mahasiswa berkarakter${PAR?` dari ${I.nKelas} kelas${I.nMk>1?` di ${I.nMk} mata kuliah`:""}`:""}${I.semester?" • "+esc(I.semester):""}</p></div></div>
     <div class="a-panel"><h3 class="a-h3">🏆 10 besar poin keaktifan</h3>${top?`<ol class="a-rank">${top}</ol>`:`<p class="a-mut">Belum ada mahasiswa berkarakter.</p>`}<p class="a-mut" style="font-size:13px;margin:10px 0 0">${PAR?"Mahasiswa yang ikut lebih dari satu kelas (termasuk di mata kuliah lain): poin keaktifan, skor ujian, dan waktu pengumpulan dijumlahkan dari semua kelasnya. Bila poin sama: total skor ujian, lalu total waktu pengumpulan tercepat.":"Bila poin sama: total skor ujian, lalu waktu pengumpulan tercepat."}</p></div>
-    <div class="a-panel"><h3 class="a-h3">⚔️ Pertandingan custom <button class="a-info" data-cinfo title="Apa itu pertandingan custom?" aria-label="Info pertandingan custom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.6" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.4" fill="currentColor"/></svg></button></h3><p class="a-mut" style="margin:0 0 12px">Pilih ${UN_MIN}–${arMaks()} karakter${PAR?" dari semua kelas":""} (atau acak sejumlah yang Anda tentukan), lalu tekan Mulai. Pemenang diundi: makin banyak poin keaktifan, makin besar peluangnya. Hanya hiburan — tidak menambah atau mengurangi poin.</p>
-      ${I.chars.length<UN_MIN?`<p class="a-mut">Kelas ini belum punya cukup karakter.</p>`:`<div class="ar-bar"><label class="a-cari" title="Cari nama atau jenis karakter">🔎<input type="search" id="ar-q" placeholder="Cari karakter…" value="${esc(A.q)}" autocomplete="off"></label><span class="ar-n" id="ar-n"></span><button class="a-btn sm" id="ar-clear">Kosongkan</button><button class="a-btn pri" id="ar-go">🗺️ Pilih arena</button></div><div class="ar-rand"><b>🎲 Pilih acak</b><input type="number" id="ar-nacak" min="${UN_MIN}" max="${arMaks()}" value="${Math.min(Math.max(UN_MIN,A.nA||2),arMaks())}" inputmode="numeric" title="Jumlah peserta yang dipilih acak"><span>orang dari <b>${I.chars.length}</b> karakter terdaftar${arMaks()<I.chars.length?` (maks. ${arMaks()} per pertandingan)`:""}</span><button type="button" class="a-btn sm" id="ar-acak">🎲 Acak peserta</button><span class="a-mut ar-rh">Hanya memilih peserta secara acak. Periksa pilihannya, lalu tekan ⚔️ Mulai.</span></div>
+    <div class="a-panel"><h3 class="a-h3">⚔️ Pertandingan custom <button class="a-info" data-cinfo title="Apa itu pertandingan custom?" aria-label="Info pertandingan custom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.6" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.4" fill="currentColor"/></svg></button></h3><p class="a-mut" style="margin:0 0 12px">Pilih ${UN_MIN}–${arMaks()} karakter${PAR?" dari semua kelas":""} (atau acak sejumlah yang Anda tentukan), lalu tekan 🗺️ Pilih arena, pilih arenanya, kemudian tekan ⚔️ Mulai pertarungan. Pemenang diundi: makin banyak poin keaktifan, makin besar peluangnya. Hanya hiburan — tidak menambah atau mengurangi poin.</p>
+      ${I.chars.length<UN_MIN?`<p class="a-mut">Kelas ini belum punya cukup karakter.</p>`:`<div class="ar-bar"><label class="a-cari" title="Cari nama atau jenis karakter">🔎<input type="search" id="ar-q" placeholder="Cari karakter…" value="${esc(A.q)}" autocomplete="off"></label><span class="ar-n" id="ar-n"></span><button class="a-btn sm" id="ar-clear">Kosongkan</button><button class="a-btn pri" id="ar-go">🗺️ Pilih arena</button></div><div class="ar-rand"><b>🎲 Pilih acak</b><input type="number" id="ar-nacak" min="${UN_MIN}" max="${arMaks()}" value="${Math.min(Math.max(UN_MIN,A.nA||2),arMaks())}" inputmode="numeric" title="Jumlah peserta yang dipilih acak"><span>orang dari <b>${I.chars.length}</b> karakter terdaftar${arMaks()<I.chars.length?` (maks. ${arMaks()} per pertandingan)`:""}</span><button type="button" class="a-btn sm" id="ar-acak">🎲 Acak peserta</button><span class="a-mut ar-rh">Hanya memilih peserta secara acak. Periksa pilihannya, lalu tekan 🗺️ Pilih arena, pilih arenanya, kemudian tekan ⚔️ Mulai pertarungan.</span></div>
       <div class="ar-ch" id="ar-ch">${arChHTML()}</div>`}</div>`;
   return h+`</section>`}
 function acWireAr(B){const A=AC.ar;
