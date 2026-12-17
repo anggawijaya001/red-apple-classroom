@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fungsi Hash — Pembelajaran SCOPE</title>
+<!-- Aplikasi pembelajaran interaktif "Fungsi Hash" (format S-C-O-E).
+     Satu file mandiri, berjalan offline tanpa library/CDN/gambar eksternal.
+     Struktur file: (1) objek DATA materi, (2) CSS, (3) markup kerangka,
+     (4) inti kriptografi, (5) mesin aplikasi, (6) halaman S-C-O-E, (7) init. -->
+<script>
+/* =====================================================================
+   BAGIAN 1 — DATA MATERI
+   Semua isi (teks, soal, data contoh) ada di objek DATA
+   ini. Untuk topik lain, cukup ganti isi DATA; logika aplikasi di bawah
+   tidak perlu diubah (kecuali simulasi yang spesifik algoritma).
+   Sumber utama: Rinaldi Munir, "Fungsi Hash" & "Beberapa Fungsi Hash"
+   (Bahan kuliah IF4020 Kriptografi, STEI-ITB, 2025).
+   ===================================================================== */
+const DATA = {
+  meta: {
+    judul: 'Fungsi Hash',
+    subjudul: 'MD5 · SHA-1 · SHA-256 · SHA-3 (Keccak)',
+    matkul: 'Kriptografi — S1 Teknik Informatika',
+    sumber: 'Materi: Rinaldi Munir, "Fungsi Hash" & "Beberapa Fungsi Hash" (IF4020, STEI-ITB, 2025). Tambahan dari RFC 1321, FIPS 180-4, FIPS 202, OWASP, NIST SP 800-63B.',
+    storageKey: 'scope-fungsi-hash-v1'
+  },
+
+  /* Struktur S-C-O-E: setiap bagian punya halaman */
+  sections: [
+    { id: 'S', nama: 'Storytelling', pages: [
+      { id: 'cerita', judul: 'Cerita: Lupa Password SSO' },
+      { id: 'pemantik', judul: 'Pertanyaan Pemantik' } ] },
+    { id: 'C', nama: 'Concept Exploration', pages: [
+      { id: 'definisi', judul: 'Definisi & Istilah' },
+      { id: 'sifat', judul: 'Sifat Fungsi Hash' },
+      { id: 'aplikasi', judul: 'Aplikasi: Integritas' },
+      { id: 'playground', judul: 'Simulasi 1 — Playground & Avalanche' },
+      { id: 'padding', judul: 'Simulasi 2 — Padding & Merkle–Damgård' },
+      { id: 'md5', judul: 'Simulasi 3 — MD5 Langkah demi Langkah' },
+      { id: 'sha1', judul: 'Simulasi 4 — SHA-1' },
+      { id: 'sha256', judul: 'Simulasi 5 — SHA-256' },
+      { id: 'spons', judul: 'Simulasi 6 — SHA-3 / Keccak (Spons)' },
+      { id: 'kolisi', judul: 'Simulasi 7 — Lab Kolisi & Kriptanalisis' } ] },
+    { id: 'O', nama: 'Ordinary → Theoretical → Practical', pages: [
+      { id: 'ordinary', judul: 'Ordinary: Sidik Jari' },
+      { id: 'teori', judul: 'Theoretical: Latihan Soal' },
+      { id: 'praktik', judul: 'Practical: Magang di Tim Keamanan' } ] },
+    { id: 'E', nama: 'Evaluation', pages: [
+      { id: 'kuis', judul: 'Kuis Evaluasi' },
+      { id: 'kesimpulan', judul: 'Jawaban Pemantik & Kesimpulan' },
+      { id: 'refleksi', judul: 'Etika, Refleksi & Pertemuan Berikutnya' } ] }
+  ],
+
+  /* ------------------------------ S ------------------------------ */
+  cerita: {
+    catatan: 'Tokoh dan situs dalam cerita ini fiktif.',
+    scenes: [
+      { ilustrasi: 'login', judul: 'Senin, 23.47 WIB',
+        teks: 'Dina, mahasiswa semester 5, baru ingat: pengisian KRS ditutup <b>tengah malam ini</b>. Ia membuka portal SSO kampus… dan <b>lupa password</b>. Tiga kali salah, akun terkunci 15 menit.' },
+      { ilustrasi: 'chat', judul: 'Chat ke Admin TIK',
+        teks: '"Kak, tolong kasih tahu password lama saya dong, darurat!" Balasan admin: <i>"Maaf, kami <b>tidak tahu</b> password kamu. Di server, yang tersimpan hanya deretan karakter seperti ini:"</i>' ,
+        tampilHash: true },
+      { ilustrasi: 'server', judul: 'Lho, kok bisa?',
+        teks: 'Dina bingung. "Kalau server tidak tahu password saya, bagaimana ia bisa memastikan password yang saya ketik saat login itu <b>benar</b>?" Admin hanya bisa menawarkan <b>reset</b> password.' },
+      { ilustrasi: 'berita', judul: 'Sementara itu, di berita…',
+        teks: '<b>"Situs belanja TokoKita bocor: 2 juta data akun tersebar."</b> Pengelola berkilah: "Tenang, password disimpan dalam bentuk hash <b>MD5</b>, tidak bisa dibalik." Namun dalam beberapa jam, ribuan password sudah "ketahuan" di forum peretas.' },
+      { ilustrasi: 'tanya', judul: 'Dina merenung…',
+        teks: 'Setelah reset dan KRS beres pukul 23.58, Dina bertanya-tanya: apa sebenarnya "deretan karakter" itu? Kalau tidak bisa dibalik, kenapa password di TokoKita tetap bisa ketahuan? Apakah data SSO kampusnya aman?' }
+    ],
+    passwordContoh: 'Dina#KRS2024',
+    pemantik: [
+      { q: 'Kalau server hanya menyimpan "sidik jari" password, bagaimana server tahu password yang kita ketik saat login itu benar?',
+        jawab: 'Server menghitung <b>H(password yang diketik)</b> lalu membandingkannya dengan nilai hash yang tersimpan. Karena fungsi hash deterministik, password yang sama selalu menghasilkan hash yang sama. Server tidak perlu (dan tidak bisa) mengembalikan hash menjadi password.' },
+      { q: 'Kenapa admin hanya bisa me-reset, bukan memberi tahu password lama?',
+        jawab: 'Karena fungsi hash bersifat <b>satu arah (one-way)</b> dan <b>tidak memakai kunci</b>, nilai hash tidak bisa ditransformasi balik menjadi pesan semula (<i>preimage resistance</i>). Admin benar-benar tidak tahu password lama — itulah desain yang benar.' },
+      { q: 'Kalau MD5 tidak bisa dibalik, kenapa hash MD5 yang bocor tetap berbahaya?',
+        jawab: 'Penyerang tidak "membalik" hash, melainkan <b>menebak</b>: menghitung MD5 dari jutaan password umum (serangan kamus) lalu mencocokkan. MD5 sangat cepat dan tanpa <i>salt</i>, password yang sama punya hash sama. Selain itu MD5 sudah terbukti tidak <i>collision resistant</i>. Untuk password, gunakan fungsi khusus yang lambat dan ber-salt (Argon2id, bcrypt) — <i>tambahan di luar materi, sumber: OWASP</i>.' }
+    ]
+  },
+
+  /* ------------------------------ C ------------------------------ */
+  glosarium: [
+    { istilah: 'Hash function', padanan: 'fungsi hash', def: 'Fungsi yang mengkompresi pesan <i>M</i> berukuran sembarang menjadi string <i>h</i> berukuran tetap (<i>fixed</i>): <b>h = H(M)</b>.' },
+    { istilah: 'Message digest', padanan: 'pesan ringkas / nilai hash', def: 'Luaran fungsi hash. Disebut juga <i>hash value</i> atau <i>digest</i>. Contoh: size(M) = 1 MB → size(h) = 256 bit.' },
+    { istilah: 'One-way function', padanan: 'fungsi satu arah', def: 'Pesan yang sudah diubah menjadi <i>message digest</i> tidak dapat dikembalikan lagi menjadi pesan semula (<i>irreversible</i>).' },
+    { istilah: 'Collision', padanan: 'kolisi', def: 'Kondisi dua string berbeda memiliki nilai hash yang sama. Adanya kolisi (yang bisa ditemukan) menunjukkan fungsi hash tidak aman secara kriptografis.' },
+    { istilah: 'Padding bits', padanan: 'bit-bit pengganjal', def: 'Satu bit 1 diikuti bit 0 (1–512 bit) agar panjang pesan ≡ 448 (mod 512), lalu ditambah 64 bit panjang pesan.' },
+    { istilah: 'Buffer (MD)', padanan: 'penyangga', def: 'Register 32-bit yang menampung hasil antara dan hasil akhir: MD5 memakai 4 (A, B, C, D), SHA-1 memakai 5 (A–E), SHA-256 memakai 8 (A–H).' },
+    { istilah: 'Merkle–Damgård construction', padanan: 'konstruksi Merkle–Damgård', def: 'Kerangka umum: pesan dibagi blok, tiap blok diproses bersama hasil blok sebelumnya: <b>hᵢ = H(Mᵢ, hᵢ₋₁)</b>. Dipakai MD5, SHA-1, SHA-2.' },
+    { istilah: 'Sponge construction', padanan: 'konstruksi spons', def: 'Kerangka Keccak/SHA-3: state b = r + c bit; fase penyerapan (<i>absorbing</i>) lalu pemerasan (<i>squeezing</i>).' },
+    { istilah: 'CLSₛ (circular left shift)', padanan: 'geser kiri sirkuler', def: 'Rotasi bit ke kiri sebanyak s posisi; bit yang keluar di kiri masuk lagi di kanan.' },
+    { istilah: 'Cryptographic checksum / MIC / MDC', padanan: 'nama lain fungsi hash', def: 'Karena dipakai mendeteksi perubahan pesan: <i>message integrity check</i> (MIC), <i>manipulation detection code</i> (MDC).' }
+  ],
+  sifat: [
+    { nama: 'Preimage resistance', padanan: 'tahan pencarian praimage', def: 'Untuk sembarang output <i>y</i>, sukar menemukan input <i>a</i> sehingga <b>H(a) = y</b>.', ikon: 'pre', biaya: '≈ 2ⁿ percobaan' },
+    { nama: 'Second preimage resistance', padanan: 'tahan praimage kedua', def: 'Untuk input <i>a</i> dan output y = H(a), sukar menemukan input kedua <i>b ≠ a</i> sehingga <b>H(b) = y</b>.', ikon: 'sec', biaya: '≈ 2ⁿ percobaan' },
+    { nama: 'Collision resistance', padanan: 'tahan kolisi', def: 'Sangat sukar menemukan dua input <i>a ≠ b</i> sembarang sehingga <b>H(a) = H(b)</b>.', ikon: 'col', biaya: '≈ 2ⁿᐟ² percobaan (birthday)' }
+  ],
+  aplikasi: [
+    { judul: '1. Menjaga integritas pesan', isi: 'Fungsi hash sangat peka terhadap perubahan 1 bit. Bandingkan nilai hash baru dengan nilai hash lama: jika sama, pesan masih asli; jika tidak, pesan sudah dimodifikasi. Contoh: file unduhan disertai checksum.' },
+    { judul: '2. Menghemat waktu pengiriman', isi: 'Untuk memverifikasi salinan arsip yang jauh dari arsip asli, cukup kirim <i>message digest</i>-nya, bukan seluruh arsip.' },
+    { judul: '3. Menormalkan panjang data', isi: 'Password yang panjangnya bebas disimpan sebagai nilai hash berpanjang tetap, sehingga field password di basis data seragam.' }
+  ],
+  bandung: 'Pada bulan Oktober 2004 ini, suhu udara kota Bandung terasa lebih panas dari hari-hari biasanya. Menurut laporan Dinas Meteorologi Kota Bandung, suhu tertinggi kota Bandung adalah 33 derajat Celcius pada Hari Rabu, 17 Oktober yang lalu.',
+  koreksi: [
+    { slide: 'Beberapa Fungsi Hash, slide 8', isi: 'Nilai awal MD5 "A = 01234567, B = 89ABCDEF, …" adalah urutan <b>byte di memori</b>. Sebagai word 32-bit (MD5 memakai little-endian), nilainya A = 67452301, B = EFCDAB89, C = 98BADCFE, D = 10325476 (RFC 1321). Simulasi memakai nilai word.' },
+    { slide: 'Beberapa Fungsi Hash, slide 12', isi: 'Fungsi I pada MD5 yang benar: <b>I(b,c,d) = c ⊕ (b ∨ ~d)</b> (OR), bukan c ⊕ (b ∧ ~d). Dengan AND, hasil tidak cocok dengan test vector RFC 1321.' },
+    { slide: 'Beberapa Fungsi Hash, slide 38', isi: 'Ekspansi SHA-1 yang benar: <b>W<sub>t</sub> = CLS₁(W<sub>t−3</sub> ⊕ W<sub>t−8</sub> ⊕ W<sub>t−14</sub> ⊕ W<sub>t−16</sub>)</b>. Tanpa CLS₁, rumus itu adalah SHA-0 (yang sudah ditarik NSA). Indeks W mulai dari 0 (W₀…W₁₅ dari blok).' },
+    { slide: 'Beberapa Fungsi Hash, slide 72–73', isi: 'Nilai "keccak256" di slide adalah <b>Keccak-256 asli</b> (padding 0x01, dipakai Ethereum), bukan SHA3-256 standar FIPS 202 (padding 0x06). Keduanya berbeda hasil.' },
+    { slide: 'Beberapa Fungsi Hash, slide 24', isi: 'Dobbertin (1996) menemukan kolisi pada <b>fungsi kompresi</b> MD5 (pseudo-collision), belum kolisi MD5 penuh. Kolisi MD5 penuh pertama: Wang dkk., 2004.' },
+    { slide: 'Salah ketik', isi: 'BLAKE "156/512" → 256/512 (Fungsi Hash slide 11); "Xiayoun Wang … Hongbo Yo" → Xiaoyun Wang … Hongbo Yu (slide 42); "Guido Breton" → Guido Bertoni (slide 62, 64); komentar "SHA1" pada kode slide 52 padahal memanggil sha256().' }
+  ],
+  sejarah: [
+    { th: '1992', isi: 'MD5 (Ron Rivest) dipublikasikan sebagai RFC 1321, perbaikan MD4.' },
+    { th: '1995', isi: 'SHA-1 distandarkan NIST (FIPS 180-1), menggantikan SHA-0.' },
+    { th: '1996', isi: 'Dobbertin: kolisi pada fungsi kompresi MD5.' },
+    { th: '2004', isi: 'Wang dkk.: kolisi MD5 penuh. Contoh dua pesan berbeda 6 bit dengan hash sama (dipublikasikan ulang oleh E. Rescorla, 17-08-2004).' },
+    { th: '2005', isi: 'Lenstra, Wang, de Weger: dua sertifikat X.509 berbeda dengan MD5 sama. Klima: kolisi MD5 dalam hitungan jam di PC. Wang, Yin, Yu: serangan kolisi SHA-1 ≈ 2⁶⁹ operasi.' },
+    { th: '2012', isi: 'Keccak memenangkan kompetisi SHA-3 NIST (64 submisi → 51 → 14 → 5 finalis).' },
+    { th: '2015', isi: 'SHA-3 distandarkan sebagai FIPS 202 <span class="tag">tambahan</span>.' },
+    { th: '2017', isi: 'SHAttered (Google & CWI Amsterdam): dua file PDF berbeda dengan SHA-1 sama.' },
+    { th: '2022', isi: 'NIST mengumumkan SHA-1 dihentikan penggunaannya paling lambat 31 Des 2030 <span class="tag">tambahan — verifikasi sebelum mengajar</span>.' }
+  ],
+  kolisiMD5: {
+    sumber: 'Eric Rescorla (2004-08-17), "A real MD5 collision" — dikutip di slide 26.',
+    m1: 'd131dd02c5e6eec4693d9a0698aff95c2fcab58712467eab4004583eb8fb7f8955ad340609f4b30283e488832571415a085125e8f7cdc99fd91dbdf280373c5bd8823e3156348f5bae6dacd436c919c6dd53e2b487da03fd02396306d248cda0e99f33420f577ee8ce54b67080a80d1ec69821bcb6a8839396f9652b6ff72a70',
+    m2: 'd131dd02c5e6eec4693d9a0698aff95c2fcab50712467eab4004583eb8fb7f8955ad340609f4b30283e4888325f1415a085125e8f7cdc99fd91dbd7280373c5bd8823e3156348f5bae6dacd436c919c6dd53e23487da03fd02396306d248cda0e99f33420f577ee8ce54b67080280d1ec69821bcb6a8839396f965ab6ff72a70',
+    hash: '79054025255fb1a26e4bc422aef54eb4'
+  },
+
+  /* Cek Pemahaman (disisipkan di halaman C) */
+  cek: {
+    sifat: [
+      { q: 'Penyerang punya hash password <code>y</code> dari database yang bocor dan ingin mencari password apa pun yang hash-nya <code>y</code>. Sifat mana yang ia coba patahkan?',
+        opsi: ['Collision resistance', 'Preimage resistance', 'Second preimage resistance'], benar: 1,
+        why: 'Diberikan output y, cari input a dengan H(a) = y → <b>preimage</b>.' },
+      { q: 'Mengapa fungsi hash satu arah tidak tepat disebut fungsi enkripsi?',
+        opsi: ['Karena hasilnya terlalu pendek', 'Karena nilai hash tidak bisa dibalik dan proses hashing tidak memakai kunci', 'Karena hash hanya untuk teks'], benar: 1,
+        why: 'Sesuai materi: nilai hash tidak dapat ditransformasi balik, dan hashing tidak menggunakan kunci.' } ],
+    padding: [
+      { q: 'Pesan berukuran K = 200 bit. Berapa banyak bit pengganjal (padding bits) yang ditambahkan pada MD5/SHA-1?',
+        tipe: 'angka', benar: 248, why: '200 + p ≡ 448 (mod 512) → p = 248. Total 200 + 248 + 64 = 512 bit = 1 blok.' },
+      { q: 'Jika K mod 512 = 448 tepat (misal K = 448), berapa bit pengganjalnya?',
+        opsi: ['0 bit', '1 bit', '512 bit'], benar: 2, why: 'Padding minimal 1 bit dan selalu ditambahkan. Karena 448 sudah ≡ 448, harus ditambah satu putaran penuh: <b>512 bit</b>.' } ],
+    sha: [
+      { q: 'Berapa jumlah penyangga (buffer) dan putaran pada SHA-1?',
+        opsi: ['4 buffer, 64 operasi', '5 buffer, 80 putaran', '8 buffer, 64 putaran'], benar: 1, why: 'SHA-1: A–E (5 × 32 = 160 bit), 80 putaran. MD5: 4 buffer & 4×16 operasi; SHA-256: 8 buffer & 64 putaran.' },
+      { q: 'Ch(E,F,G) = (E ∧ F) ⊕ (~E ∧ G). Jika bit E = 1, F = 0, G = 1, berapa hasil Ch?',
+        opsi: ['0', '1'], benar: 0, why: 'E = 1 → "pilih" F → hasil = F = 0. Ch artinya <i>choose</i>.' } ],
+    kolisi: [
+      { q: 'Digest dipotong menjadi 20 bit. Kira-kira berapa percobaan yang dibutuhkan untuk menemukan sebuah KOLISI (pasangan apa saja)?',
+        opsi: ['≈ 2¹⁰ ≈ 1.000', '≈ 2²⁰ ≈ 1.000.000', '≈ 2⁴⁰'], benar: 0, why: 'Birthday paradox: ≈ √(2ⁿ) = 2ⁿᐟ² → 2¹⁰. Preimage butuh ≈ 2²⁰.' },
+      { q: 'Tahun 2017, tim Google & CWI (SHAttered) membuat dua PDF berbeda dengan hash sama. Fungsi hash apa yang dipatahkan?',
+        opsi: ['MD5', 'SHA-1', 'SHA-256'], benar: 1, why: 'SHAttered adalah kolisi praktis pertama untuk SHA-1 penuh.' } ]
+  },
+
+  /* ------------------------------ O ------------------------------ */
+  ordinary: {
+    judul: 'Sidik Jari',
+    narasi: 'Setiap orang punya sidik jari berukuran kecil dan tetap, tidak peduli tinggi atau berat badannya. Polisi bisa mencocokkan sidik jari di TKP dengan database, tetapi <b>tidak bisa "membangun" wajah atau tubuh seseorang</b> hanya dari sidik jarinya.',
+    pemetaan: [
+      ['Orangnya (tinggi, berat, wajah…)', 'Pesan M berukuran sembarang'],
+      ['Sidik jari (ukuran kartu tetap)', 'Message digest h berukuran tetap'],
+      ['Proses mengambil sidik jari', 'Fungsi hash H, h = H(M)'],
+      ['Tidak bisa membuat orang dari sidik jari', 'Satu arah (one-way / preimage resistance)'],
+      ['Mencocokkan sidik jari TKP dengan database', 'Verifikasi integritas / login: bandingkan H(M′) dengan h'],
+      ['Dua orang berbeda dengan sidik jari sama', 'Kolisi (collision)'],
+      ['Sidik jari berubah drastis jika jarinya berbeda sedikit', 'Efek longsoran (avalanche)']
+    ],
+    batas: 'Batas analogi: sidik jari diambil tanpa "rumus" yang diketahui umum, sedangkan algoritma hash bersifat publik (siapa pun bisa menghitung H(M)). Keamanannya bukan dari rahasia algoritma, tetapi dari sulitnya membalik dan mencari kolisi.'
+  },
+  teori: [
+    { level: 'Mudah', judul: 'Padding pesan', tipe: 'padding', param: { K: 1000 },
+      soal: 'Sebuah pesan berukuran <b>K = 1000 bit</b> akan di-hash dengan MD5. (a) Berapa bit pengganjal yang ditambahkan? (b) Berapa panjang total setelah ditambah 64 bit panjang pesan? (c) Ada berapa blok 512-bit?',
+      petunjuk: 'Cari p (1 ≤ p ≤ 512) sehingga (1000 + p) mod 512 = 448. Perhatikan 1000 mod 512 sudah lebih dari 448.' },
+    { level: 'Sedang', judul: 'Fungsi dasar & CLS', tipe: 'boolean', param: { b: 0xEFCDAB89, c: 0x98BADCFE, d: 0x10325476, s: 4, x: 0x12345678 },
+      soal: 'Diketahui b = EFCDAB89, c = 98BADCFE, d = 10325476 (hex). Hitung (a) F(b,c,d) = (b ∧ c) ∨ (~b ∧ d), (b) H(b,c,d) = b ⊕ c ⊕ d, dan (c) CLS₄(12345678).',
+      petunjuk: 'Kerjakan per digit hex (4 bit). ~b = komplemen setiap bit. CLS₄ pada hex = geser satu digit hex ke kiri secara sirkuler.' },
+    { level: 'Sulit', judul: 'Satu operasi dasar MD5', tipe: 'md5step', param: { pesan: 'abc' },
+      soal: 'Pesan "abc" (ASCII 61 62 63) di-hash dengan MD5. Hitung hasil <b>operasi dasar pertama</b> putaran 1: a ← b + CLS₇(a + F(b,c,d) + X[0] + T[1]), dengan nilai awal a = 67452301, b = EFCDAB89, c = 98BADCFE, d = 10325476.',
+      petunjuk: 'Setelah padding, 4 byte pertama blok adalah 61 62 63 80. MD5 membaca word secara little-endian → X[0] = 80636261. T[1] = D76AA478. Semua penjumlahan modulo 2³².' }
+  ],
+  praktik: {
+    peran: 'Kamu baru magang di tim keamanan "DompetKu" (startup fintech fiktif). Mentor memberi tiga tugas di hari pertama.',
+    tugas1: {
+      judul: 'Tugas 1 — Verifikasi installer (peran: DevOps / Security Engineer)',
+      konteks: 'Tim mengunduh berkas konfigurasi rilis dari dua mirror. Situs resmi mencantumkan checksum SHA-256. Tentukan mirror mana yang aman dipakai.',
+      isiAsli: 'dompetku-agent v2.4.1\nendpoint=https://api.dompetku.example\nupdate_check=true\nlog_level=warn\n',
+      isiPalsu: 'dompetku-agent v2.4.1\nendpoint=https://api.dompetku-update.example\nupdate_check=true\nlog_level=warn\n',
+      standar: 'Praktik industri: unduhan perangkat lunak disertai checksum SHA-256 (mis. distro Linux, Python, Node.js) yang dipublikasikan lewat kanal terpisah atau ditandatangani digital.'
+    },
+    tugas2: {
+      judul: 'Tugas 2 — Audit penyimpanan password (peran: Auditor TI / Backend Developer)',
+      konteks: 'Sistem lama menyimpan password sebagai MD5 tanpa salt. Lakukan audit: temukan masalahnya dan coba "serangan kamus" kecil.',
+      users: [
+        { u: 'andi', p: '123456' }, { u: 'budi', p: 'password' }, { u: 'citra', p: 'Dompetku!2024' },
+        { u: 'dewi', p: '123456' }, { u: 'eko', p: 'qwerty' }, { u: 'fajar', p: 'Kr1pt0-ITERA' } ],
+      kamus: ['123456', 'password', 'qwerty', '12345678', 'admin', 'iloveyou', 'bismillah', 'indonesia'],
+      standar: '<b>Tambahan di luar materi</b> (OWASP Password Storage Cheat Sheet; NIST SP 800-63B): simpan password dengan fungsi khusus yang <i>lambat</i> dan memakai <i>salt</i> unik per pengguna — Argon2id (utama), scrypt, bcrypt, atau PBKDF2. Hash cepat seperti MD5/SHA-1/SHA-256 polos tidak cocok untuk password.'
+    },
+    tugas3: [
+      { kasus: 'Checksum file ISO yang dipublikasikan di situs unduhan', opsi: ['MD5', 'SHA-1', 'SHA-256'], benar: 2, why: 'Butuh collision & second-preimage resistance yang masih kuat → SHA-256 (atau SHA-3).' },
+      { kasus: 'Menyimpan password pengguna aplikasi', opsi: ['SHA-256 tanpa salt', 'MD5 dengan salt', 'Argon2id / bcrypt (ber-salt, lambat)'], benar: 2, why: 'Hash cepat memudahkan tebakan massal. Gunakan KDF password khusus (OWASP).' },
+      { kasus: 'Sertifikat digital / tanda tangan dokumen baru', opsi: ['SHA-1', 'SHA-256 atau SHA-3', 'MD5'], benar: 1, why: 'MD5 (2005) dan SHA-1 (2017) sudah terbukti punya kolisi praktis; sertifikat palsu dengan kolisi MD5 sudah pernah didemonstrasikan.' },
+      { kasus: 'Membuat ID cache untuk mendeteksi gambar duplikat di server internal (bukan keamanan)', opsi: ['Wajib SHA3-512', 'MD5 masih boleh, asal tidak untuk keamanan', 'Tidak boleh pakai hash'], benar: 1, why: 'Untuk keperluan non-keamanan, kolisi yang disengaja tidak relevan; MD5 cepat dan cukup. Namun jangan dipakai bila ada penyerang.' } ]
+  },
+
+  /* ------------------------------ E ------------------------------ */
+  kuis: [
+    { tipe: 'pg', q: 'Panjang message digest MD5 adalah …', opsi: ['64 bit', '128 bit', '160 bit', '256 bit'], benar: 1, why: 'MD5 menghasilkan 128 bit (4 buffer × 32 bit).' },
+    { tipe: 'pg', q: '"Untuk sembarang output y, sukar menemukan input a sehingga H(a) = y" adalah definisi …', opsi: ['Collision resistance', 'Preimage resistance', 'Second preimage resistance', 'Avalanche effect'], benar: 1, why: 'Definisi preimage resistance (materi slide 8).' },
+    { tipe: 'pg', q: 'Alasan fungsi hash satu arah tidak tepat disebut enkripsi adalah …', opsi: ['Digest terlalu panjang', 'Tidak bisa dibalik dan tidak memakai kunci', 'Hanya bisa untuk file', 'Hasilnya selalu sama untuk semua pesan'], benar: 1, why: 'Materi slide 10: tidak dapat ditransformasi balik, dan proses hashing tidak menggunakan kunci.' },
+    { tipe: 'pg', q: 'Berapa jumlah putaran (round) pemrosesan satu blok pada SHA-1?', opsi: ['4', '16', '64', '80'], benar: 3, why: 'SHA-1: 80 putaran dengan 4 nilai Kₜ.' },
+    { tipe: 'pg', q: 'Pada konstruksi spons Keccak, bagian state yang TIDAK pernah langsung di-XOR dengan blok masukan adalah …', opsi: ['r bit pertama (rate)', 'c bit terakhir (capacity)', 'Seluruh b bit', 'Tidak ada'], benar: 1, why: 'c bit terakhir tidak terpengaruh langsung oleh input dan tidak dikeluarkan saat pemerasan — untuk mencegah kolisi.' },
+    { tipe: 'isian', q: 'Kerangka umum MD5 dan SHA-1 (pesan dibagi blok, hᵢ = H(Mᵢ, hᵢ₋₁)) dinamakan konstruksi …', kunci: ['merkle damgard', 'merkle-damgard', 'merkle–damgård', 'merkle damgård', 'merkle-damgård', 'merkledamgard'], tampil: 'Merkle–Damgård', why: 'Disebut Merkle–Damgård construction (slide 4).' },
+    { tipe: 'hitung', q: 'Pesan berukuran 800 bit di-hash dengan SHA-1. Berapa bit pengganjal (padding bits) yang ditambahkan?', benar: 160, why: '800 mod 512 = 288. 288 + p = 448 → p = 160.' },
+    { tipe: 'hitung', q: 'Masih dari soal sebelumnya (pesan 800 bit), berapa banyak blok 512-bit yang diproses?', benar: 2, why: '800 + 160 + 64 = 1024 bit = 2 blok.' },
+    { tipe: 'isian', q: 'Hitung CLS₈(12345678) dalam hex (8 digit).', kunci: ['34567812', '0x34567812'], tampil: '34567812', why: 'Geser 8 bit = 2 digit hex ke kiri sirkuler: 12|345678 → 345678|12.' },
+    { tipe: 'pg', q: 'Untuk menyimpan password pengguna di aplikasi baru, pilihan paling tepat adalah …', opsi: ['MD5', 'SHA-1', 'SHA-256 tanpa salt', 'Argon2id/bcrypt dengan salt'], benar: 3, why: 'Password butuh fungsi lambat & ber-salt (OWASP). MD5/SHA-1 rusak; SHA-256 polos terlalu cepat.' }
+  ],
+  kesimpulan: [
+    'Fungsi hash mengkompresi pesan berukuran sembarang menjadi digest berukuran tetap: h = H(M). Bersifat satu arah dan tidak memakai kunci — bukan enkripsi.',
+    'Tiga sifat keamanan: preimage, second preimage, dan collision resistance. Kolisi selalu ada secara matematis, tetapi harus sangat sukar ditemukan.',
+    'Aplikasi utama: menjaga integritas pesan, menghemat pengiriman (cukup kirim digest), dan menormalkan panjang data (mis. password).',
+    'MD5, SHA-1, SHA-2 memakai konstruksi Merkle–Damgård: padding ≡ 448 (mod 512) + 64 bit panjang, lalu blok 512-bit diproses berantai dengan buffer.',
+    'SHA-3 (Keccak) memakai konstruksi spons: absorbing lalu squeezing; bagian c melindungi dari kolisi.',
+    'MD5 (kolisi 2004) dan SHA-1 (SHAttered 2017) sudah tidak aman; gunakan SHA-256/SHA-3, dan untuk password gunakan Argon2id/bcrypt ber-salt.'
+  ],
+  etika: [
+    { judul: 'Lindungi data pribadi', isi: 'UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) mewajibkan pengendali data menjaga keamanan data pribadi. Menyimpan password dengan MD5 tanpa salt bisa dianggap lalai.' },
+    { judul: 'Meng-crack hash milik orang lain itu bukan "latihan"', isi: 'Mencoba membobol hash password dari kebocoran data tanpa izin pemiliknya melanggar hukum (UU ITE) dan etika profesi. Berlatihlah di lingkungan sendiri atau platform CTF resmi.' },
+    { judul: 'Jangan membuat fungsi hash sendiri untuk produksi', isi: 'Hash buatan sendiri yang tampak rumit belum tentu kuat — MD5 dan SHA-1 pun, yang dirancang para ahli, akhirnya ditemukan kolisinya. Gunakan algoritma standar yang sudah diuji publik (SHA-256, SHA-3, Argon2).' }
+  ],
+  pratinjau: { judul: 'Pertemuan berikutnya: Tanda Tangan Digital', isi: 'Fungsi hash adalah bahan utama tanda tangan digital: dokumen di-hash dulu, lalu digest-nya ditandatangani dengan kunci privat. Siapkan pertanyaan: kenapa yang ditandatangani digest, bukan dokumennya langsung?', opsional: true },
+
+  /* Test vector untuk uji mandiri (Menu → Uji mandiri) */
+  testVectors: [
+    { algo: 'md5', msg: '', exp: 'd41d8cd98f00b204e9800998ecf8427e', src: 'RFC 1321' },
+    { algo: 'md5', msg: 'abc', exp: '900150983cd24fb0d6963f7d28e17f72', src: 'RFC 1321' },
+    { algo: 'md5', msg: 'message digest', exp: 'f96b697d7cb7938d525a2f31aaf161d0', src: 'RFC 1321' },
+    { algo: 'md5', msg: '12345678901234567890123456789012345678901234567890123456789012345678901234567890', exp: '57edf4a22be3c955ac49da2e2107b67a', src: 'RFC 1321 (2 blok)' },
+    { algo: 'md5', msg: 'halo', exp: '57f842286171094855e51fc3a541c1e2', src: 'Slide 21' },
+    { algo: 'md5', msg: 'The quick brown fox jumps over the lazy dog', exp: '9e107d9d372bb6826bd81d3542a419d6', src: 'Slide 21' },
+    { algo: 'sha1', msg: '', exp: 'da39a3ee5e6b4b0d3255bfef95601890afd80709', src: 'FIPS 180' },
+    { algo: 'sha1', msg: 'abc', exp: 'a9993e364706816aba3e25717850c26c9cd0d89d', src: 'FIPS 180' },
+    { algo: 'sha1', msg: 'abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq', exp: '84983e441c3bd26ebaae4aa1f95129e5e54670f1', src: 'FIPS 180 (2 blok)' },
+    { algo: 'sha1', msg: 'halo', exp: '33b1eac210971fb02a3b90afce9dbff758be794d', src: 'Slide 41' },
+    { algo: 'sha256', msg: '', exp: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', src: 'FIPS 180' },
+    { algo: 'sha256', msg: 'abc', exp: 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', src: 'FIPS 180' },
+    { algo: 'sha256', msg: 'abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq', exp: '248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1', src: 'FIPS 180 (2 blok)' },
+    { algo: 'sha256', msg: 'Yogyakarta kota kenangan', exp: 'c2494851d6345fac381077cc6ae6a283ad8c02ac7a4bbd8a9f57d5fb2145707f', src: 'Slide 49' },
+    { algo: 'sha3_256', msg: '', exp: 'a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a', src: 'FIPS 202' },
+    { algo: 'sha3_256', msg: 'abc', exp: '3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532', src: 'FIPS 202' },
+    { algo: 'keccak256', msg: '', exp: 'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470', src: 'Keccak (Ethereum)' },
+    { algo: 'keccak256', msg: 'halo', exp: '51e5ddea5dcdaa85bc8623b8ac163bed5c3b00e9e2ceaeca78f7f3cd8016d836', src: 'Slide 73' },
+    { algo: 'keccak256', msg: 'The quick brown fox jumps over the lazy dog', exp: '4d741b6f1eb29cb2a9b9911c82f56fa8d73b04959d3d9d222895df6c0b28aa15', src: 'Slide 73' },
+  ]
+};
+
+</script>
+<style>
+/* =====================================================================
+   GAYA TAMPILAN — tema terang/gelap, Mode Presentasi, responsif
+   ===================================================================== */
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --line: #d5dbe7;
+  --ink: #17202f; --ink-2: #4a5568; --ink-3: #6b7486;
+  --accent: #2357d9; --accent-ink: #ffffff; --accent-soft: #e2eaff;
+  --ok: #157f3b; --ok-soft: #dcf5e4; --bad: #b42318; --bad-soft: #fde4e1; --warn: #9a5b00; --warn-soft: #fff1d6;
+  --hl: #ffe27a; --hl-ink: #1b1400;
+  --cS: #c2410c; --cC: #2357d9; --cO: #0f766e; --cP: #7c3aed; --cE: #be185d;
+  --radius: 12px; --shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.06);
+  --mono: ui-monospace, "Cascadia Mono", "Consolas", "SF Mono", Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fs: 16px;
+}
+[data-theme="dark"] {
+  --bg: #0f141c; --surface: #171e29; --surface-2: #1f2835; --line: #2e3a4b;
+  --ink: #e8edf5; --ink-2: #b4bfcf; --ink-3: #8c98aa;
+  --accent: #7aa2ff; --accent-ink: #0b1220; --accent-soft: #1d2b4d;
+  --ok: #4ade80; --ok-soft: #13301f; --bad: #ff8a80; --bad-soft: #3b1715; --warn: #fbbf24; --warn-soft: #3a2a08;
+  --hl: #ffd84d; --hl-ink: #1b1400;
+  --cS: #fb923c; --cC: #7aa2ff; --cO: #2dd4bf; --cP: #a78bfa; --cE: #f472b6;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: var(--fs); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+html.present { --fs: 21px; }
+body.present[data-theme="light"], body.present:not([data-theme]) { --ink-2: #273142; --ink-3: #3d4757; --line: #aab4c5; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+h1, h2, h3, h4 { line-height: 1.25; margin: .2em 0 .5em; }
+h2 { font-size: 1.55rem; } h3 { font-size: 1.2rem; } h4 { font-size: 1.02rem; }
+p { margin: .4em 0 .8em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Bilah atas ---------- */
+.topbar { position: sticky; top: 0; z-index: 30; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap;
+  padding: .55rem 1rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: .6rem; cursor: default; user-select: none; min-width: 0; }
+.brand svg { flex: none; }
+.brand b { display: block; font-size: 1.05rem; }
+.brand small { color: var(--ink-3); display: block; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stepper { display: flex; gap: .35rem; margin: 0 auto; flex-wrap: wrap; }
+.step-btn { display: flex; align-items: center; gap: .45rem; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 999px; padding: .28rem .8rem .28rem .3rem; cursor: pointer; }
+.step-btn .lt { width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+  color: #fff; background: var(--sec, var(--accent)); }
+.step-btn .nm { font-size: .85rem; font-weight: 600; }
+.step-btn .tm { font-size: .72rem; color: var(--ink-3); display: block; line-height: 1.1; }
+.step-btn[aria-selected="true"] { border-color: var(--sec); box-shadow: inset 0 0 0 2px var(--sec); }
+.step-btn.done .lt::after { content: "✓"; font-size: .7rem; position: absolute; transform: translate(.8rem,-.8rem);
+  background: var(--ok); color: #fff; border-radius: 50%; width: 1rem; height: 1rem; display: grid; place-items: center; }
+.tools { display: flex; gap: .35rem; align-items: center; }
+.icon-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: .38rem .6rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; }
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.progress { height: 6px; background: var(--surface-2); position: sticky; top: var(--topH, 58px); z-index: 29; }
+.progress .bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--cS), var(--cC), var(--cO), var(--cP), var(--cE)); transition: width .4s; }
+.progress-lbl { font-size: .75rem; color: var(--ink-3); }
+
+/* ---------- Sub-navigasi halaman ---------- */
+.subnav { display: flex; gap: .3rem; overflow-x: auto; padding: .6rem 1rem 0; scrollbar-width: thin; }
+.subnav button { white-space: nowrap; border: none; background: transparent; padding: .45rem .8rem; border-radius: 8px 8px 0 0;
+  cursor: pointer; color: var(--ink-2); border-bottom: 3px solid transparent; font-size: .9rem; }
+.subnav button[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--sec); background: var(--surface); }
+.subnav button .chk { color: var(--ok); margin-left: .25rem; }
+
+/* ---------- Area utama ---------- */
+.layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; padding: 0 1rem 6rem; max-width: 1400px; margin: 0 auto; }
+main { min-width: 0; }
+.page-head { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; margin: 1rem 0 .4rem; }
+.page-head h2 { margin: 0; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; padding: .15rem .55rem; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
+.chip.sec { background: var(--sec); color: #fff; border-color: transparent; font-weight: 700; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; box-shadow: var(--shadow); margin: .9rem 0; }
+.card.soft { background: var(--surface-2); box-shadow: none; }
+.card > h3:first-child, .card > h4:first-child { margin-top: 0; }
+.grid { display: grid; gap: .9rem; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.muted { color: var(--ink-3); }
+.small { font-size: .85rem; }
+.tag { font-size: .72rem; background: var(--warn-soft); color: var(--warn); padding: .05rem .4rem; border-radius: 6px; white-space: nowrap; }
+.note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: .6rem .85rem; border-radius: 0 8px 8px 0; margin: .7rem 0; }
+.note.warn { border-color: var(--warn); background: var(--warn-soft); }
+.note.ok { border-color: var(--ok); background: var(--ok-soft); }
+.note.bad { border-color: var(--bad); background: var(--bad-soft); }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: .45rem .9rem; border-radius: 10px; cursor: pointer; font-weight: 600; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+.btn.sm { padding: .25rem .6rem; font-size: .85rem; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+input[type=text], input[type=number], textarea, select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .6rem; max-width: 100%; }
+textarea { width: 100%; resize: vertical; }
+input.wide { width: min(100%, 520px); }
+label.fld { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; color: var(--ink-2); }
+.err { color: var(--bad); font-weight: 600; font-size: .9rem; }
+.err::before { content: "⚠ "; }
+.okmsg { color: var(--ok); font-weight: 600; }
+.okmsg::before { content: "✔ "; }
+.badmsg { color: var(--bad); font-weight: 600; }
+.badmsg::before { content: "✘ "; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { border: 1px solid var(--line); padding: .35rem .5rem; text-align: left; vertical-align: top; }
+th { background: var(--surface-2); }
+.tbl-wrap { overflow-x: auto; }
+.hex { font-family: var(--mono); word-break: break-all; letter-spacing: .02em; }
+.math { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.15em; }
+.formula { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.25rem; text-align: center;
+  padding: .6rem; background: var(--surface-2); border-radius: 10px; margin: .6rem 0; }
+.hl { background: var(--hl); color: var(--hl-ink); border-radius: 4px; padding: 0 .15rem; outline: 2px solid var(--hl); }
+.hl-cell { background: var(--hl) !important; color: var(--hl-ink) !important; font-weight: 700; }
+.reg { display: inline-flex; flex-direction: column; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: .25rem .5rem; min-width: 6.4rem; background: var(--surface); }
+.reg b { font-size: .75rem; color: var(--ink-3); }
+.reg span { font-family: var(--mono); font-size: 1rem; }
+.reg.target { border: 2px solid var(--bad); }
+.reg.target b::after { content: " ← baru"; color: var(--bad); }
+.regs { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* ---------- Stepper simulasi ---------- */
+.sim-ctrl { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; padding: .5rem; background: var(--surface-2); border-radius: 10px; margin: .6rem 0; }
+.sim-ctrl input[type=range] { flex: 1 1 160px; }
+.sim-ctrl .pos { font-family: var(--mono); font-size: .85rem; min-width: 7rem; text-align: center; }
+.explain { background: var(--surface-2); border-radius: 10px; padding: .7rem .9rem; margin: .5rem 0; min-height: 3rem; }
+.calc { font-family: var(--mono); font-size: .92rem; white-space: pre-wrap; background: var(--surface-2); padding: .6rem .8rem; border-radius: 8px; overflow-x: auto; }
+.bits { display: flex; flex-wrap: wrap; gap: 2px; font-family: var(--mono); font-size: .72rem; }
+.bits span { width: 1.05em; text-align: center; border-radius: 2px; }
+.bits .m { background: var(--accent-soft); }
+.bits .p1 { background: var(--ok); color: #fff; font-weight: 700; }
+.bits .p0 { background: var(--ok-soft); }
+.bits .ln { background: var(--warn-soft); }
+.bitmap { display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; max-width: 520px; }
+.bitmap i { aspect-ratio: 1; border-radius: 2px; background: var(--surface-2); border: 1px solid var(--line); }
+.bitmap i.on { background: var(--bad); border-color: var(--bad); }
+.legend { display: flex; gap: .8rem; flex-wrap: wrap; font-size: .8rem; color: var(--ink-2); }
+.legend span::before { content: ""; display: inline-block; width: .9em; height: .9em; border-radius: 3px; margin-right: .3em; vertical-align: -.1em; background: var(--c); }
+.meter { height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+svg text { fill: var(--ink); font-family: var(--sans); }
+svg .stroke { stroke: var(--ink-2); }
+svg .box { fill: var(--surface); stroke: var(--ink-2); }
+svg .box-hl { fill: var(--hl); stroke: var(--bad); stroke-width: 2.5; }
+svg .box-soft { fill: var(--surface-2); stroke: var(--line); }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); }
+
+/* ---------- Kartu glosarium (flip) ---------- */
+.flip { perspective: 900px; min-height: 150px; cursor: pointer; border: none; background: none; padding: 0; text-align: left; }
+.flip-in { position: relative; width: 100%; min-height: 150px; transition: transform .5s; transform-style: preserve-3d; }
+.flip.on .flip-in { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius); border: 1px solid var(--line);
+  padding: .9rem; background: var(--surface); box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; }
+.flip-face.back { transform: rotateY(180deg); background: var(--accent-soft); font-size: .92rem; justify-content: flex-start; overflow: auto; }
+.flip-face b { font-size: 1.1rem; }
+@media (prefers-reduced-motion: reduce) { .flip-in, .progress .bar { transition: none; } }
+
+/* ---------- Kuis / cek pemahaman ---------- */
+.quiz-q { margin: .8rem 0; padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.quiz-q .opts { display: grid; gap: .35rem; margin: .5rem 0; }
+.opt { display: flex; gap: .5rem; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .6rem; cursor: pointer; background: var(--surface); text-align: left; }
+.opt:hover { background: var(--surface-2); }
+.opt.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right::after { content: "✔ benar"; margin-left: auto; color: var(--ok); font-weight: 700; font-size: .8rem; }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong::after { content: "✘ pilihanmu"; margin-left: auto; color: var(--bad); font-weight: 700; font-size: .8rem; }
+.opt .k { font-weight: 800; min-width: 1.4em; }
+.feedback { margin-top: .4rem; }
+.cekbox { border: 2px dashed var(--sec, var(--accent)); border-radius: var(--radius); padding: .8rem 1rem; margin: 1.2rem 0; background: var(--surface); }
+.cekbox > h4 { margin-top: 0; color: var(--sec, var(--accent)); }
+
+/* ---------- Cerita ---------- */
+.story { display: grid; grid-template-columns: minmax(240px, 420px) 1fr; gap: 1.2rem; align-items: center; }
+.story .scene-art { background: var(--surface-2); border-radius: var(--radius); padding: .5rem; }
+.story .scene-txt { font-size: 1.12rem; }
+.scene-dots { display: flex; gap: .4rem; justify-content: center; margin: .6rem 0; }
+.scene-dots button { width: .8rem; height: .8rem; border-radius: 50%; border: 1px solid var(--ink-3); background: transparent; padding: 0; cursor: pointer; }
+.scene-dots button.on { background: var(--sec); border-color: var(--sec); }
+.fade-in { animation: fadein .45s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pemantik li { margin: .6rem 0; font-size: 1.1rem; }
+
+/* ---------- Pager bawah ---------- */
+.pager { position: fixed; bottom: 0; left: 0; right: 0; z-index: 25; display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+  padding: .5rem 1rem; background: var(--surface); border-top: 1px solid var(--line); }
+.pager .where { font-size: .85rem; color: var(--ink-2); text-align: center; flex: 1; }
+.kbd { font-family: var(--mono); font-size: .75rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3rem; }
+
+/* ---------- Modal & toast ---------- */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: none; align-items: center; justify-content: center; padding: 1rem; }
+.modal-bg.on { display: flex; }
+.modal { background: var(--surface); border-radius: var(--radius); max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; padding: 1.1rem 1.3rem; box-shadow: var(--shadow); }
+.toast { position: fixed; bottom: 4.5rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .5rem 1rem; border-radius: 10px; z-index: 60; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.toast.on { opacity: 1; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 900px) {
+  .story { grid-template-columns: 1fr; }
+  .step-btn .nm, .step-btn .tm { display: none; }
+  .step-btn { padding: .2rem; }
+  .brand small { display: none; }
+}
+@media (max-width: 560px) {
+  h2 { font-size: 1.3rem; }
+  .tools .lbl, .pager .where .x { display: none; }
+  .pager .btn { padding: .4rem .6rem; font-size: .9rem; }
+}
+@media print {
+  .topbar, .progress, .subnav, .pager, .no-print, .sim-ctrl { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout { display: block; padding: 0; }
+  .card { box-shadow: none; break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Lewati ke konten</a>
+<header class="topbar" id="topbar">
+  <div class="brand" id="brand">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="2" y="2" width="36" height="36" rx="9" fill="var(--accent)"/>
+      <text x="20" y="27" text-anchor="middle" font-size="19" font-weight="800" style="fill:var(--accent-ink)">#</text>
+    </svg>
+    <div><b id="appTitle">Fungsi Hash</b><small id="appSub"></small></div>
+  </div>
+  <nav class="stepper" id="stepper" role="tablist" aria-label="Bagian SCOPE"></nav>
+  <div class="tools">
+    <button class="icon-btn" id="btnMode" aria-pressed="false" title="Mode Presentasi (huruf besar, kontras tinggi, layar penuh)">🖥 <span class="lbl">Presentasi</span></button>
+    <button class="icon-btn" id="btnTheme" title="Ganti tema terang/gelap">◐ <span class="lbl">Tema</span></button>
+    <button class="icon-btn" id="btnMenu" title="Uji mandiri, reset, bantuan">☰ <span class="lbl">Menu</span></button>
+  </div>
+</header>
+<div class="progress" id="progress" aria-hidden="true"><div class="bar" id="progBar"></div></div>
+<div class="subnav" id="subnav" aria-label="Halaman dalam bagian"></div>
+<div class="layout">
+  <main id="main" tabindex="-1"></main>
+</div>
+<footer class="pager">
+  <button class="btn" id="btnPrev">← Sebelumnya</button>
+  <div class="where" id="where"></div>
+  <button class="btn primary" id="btnNext">Berikutnya →</button>
+</footer>
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   BAGIAN 2 — INTI KRIPTOGRAFI (tanpa library)
+   Implementasi MD5 (RFC 1321), SHA-1 & SHA-256 (FIPS 180-4),
+   SHA3-256 & Keccak-256 (FIPS 202 / Keccak asli), dan HASH-MINI
+   (hash mainan untuk permainan fisik). Setiap fungsi bisa mengembalikan
+   "jejak" (trace) keadaan antara untuk simulasi langkah demi langkah.
+   ===================================================================== */
+const Hash = (() => {
+  'use strict';
+  const enc = new TextEncoder();
+  const toBytes = (s) => (typeof s === 'string' ? enc.encode(s) : s);
+  /** rotasi kiri sirkuler 32-bit (CLS_n) */
+  const rotl = (x, n) => (n % 32 === 0 ? x >>> 0 : ((x << n) | (x >>> (32 - n))) >>> 0);
+  /** rotasi kanan 32-bit (dipakai SHA-256, notasi >>>) */
+  const rotr = (x, n) => (n % 32 === 0 ? x >>> 0 : ((x >>> n) | (x << (32 - n))) >>> 0);
+  const add = (...xs) => xs.reduce((s, v) => (s + v) >>> 0, 0);
+  const hex8 = (x) => (x >>> 0).toString(16).padStart(8, '0').toUpperCase();
+  const bytesToHex = (b) => Array.from(b, (v) => v.toString(16).padStart(2, '0')).join('');
+  const hexToBytes = (h) => {
+    h = h.replace(/[^0-9a-fA-F]/g, '');
+    if (h.length % 2) h = '0' + h;
+    const out = new Uint8Array(h.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+    return out;
+  };
+  const bin32 = (x) => (x >>> 0).toString(2).padStart(32, '0');
+
+  /* ---------- Padding gaya Merkle–Damgård (MD5, SHA-1, SHA-256) ----------
+     pesan || 1 || 0...0 || panjang(64 bit)  sehingga total kelipatan 512 bit.
+     littleEndian = true untuk MD5 (panjang ditulis little-endian). */
+  function mdPad(bytes, littleEndian) {
+    const K = bytes.length * 8;                       // panjang pesan (bit)
+    const padBits = ((448 - ((K + 1) % 512) + 512) % 512) + 1; // 1..512
+    const total = (K + padBits + 64) / 8;
+    const out = new Uint8Array(total);
+    out.set(bytes);
+    out[bytes.length] = 0x80;                          // bit '1' lalu nol
+    const lo = K >>> 0, hi = Math.floor(K / 4294967296) >>> 0;
+    for (let i = 0; i < 4; i++) {
+      if (littleEndian) {
+        out[total - 8 + i] = (lo >>> (8 * i)) & 0xff;
+        out[total - 4 + i] = (hi >>> (8 * i)) & 0xff;
+      } else {
+        out[total - 1 - i] = (lo >>> (8 * i)) & 0xff;
+        out[total - 5 - i] = (hi >>> (8 * i)) & 0xff;
+      }
+    }
+    return { padded: out, K, padBits, totalBits: total * 8, blocks: total / 64 };
+  }
+  /** info padding untuk K bit sembarang (dipakai soal & simulasi) */
+  function padInfo(K) {
+    const padBits = ((448 - ((K + 1) % 512) + 512) % 512) + 1;
+    const total = K + padBits + 64;
+    return { K, padBits, total, blocks: total / 512, mod: (K + padBits) % 512 };
+  }
+
+  /* ============================ MD5 ============================ */
+  // Tabel T[1..64] persis seperti Tabel 2 pada materi (indeks 0 = T[1])
+  const MD5_T = [
+    0xD76AA478, 0xE8C7B756, 0x242070DB, 0xC1BDCEEE, 0xF57C0FAF, 0x4787C62A, 0xA8304613, 0xFD469501,
+    0x698098D8, 0x8B44F7AF, 0xFFFF5BB1, 0x895CD7BE, 0x6B901122, 0xFD987193, 0xA679438E, 0x49B40821,
+    0xF61E2562, 0xC040B340, 0x265E5A51, 0xE9B6C7AA, 0xD62F105D, 0x02441453, 0xD8A1E681, 0xE7D3FBC8,
+    0x21E1CDE6, 0xC33707D6, 0xF4D50D87, 0x455A14ED, 0xA9E3E905, 0xFCEFA3F8, 0x676F02D9, 0x8D2A4C8A,
+    0xFFFA3942, 0x8771F681, 0x6D9D6122, 0xFDE5380C, 0xA4BEEA44, 0x4BDECFA9, 0xF6BB4B60, 0xBEBFBC70,
+    0x289B7EC6, 0xEAA127FA, 0xD4EF3085, 0x04881D05, 0xD9D4D039, 0xE6DB99E5, 0x1FA27CF8, 0xC4AC5665,
+    0xF4292244, 0x432AFF97, 0xAB9423A7, 0xFC93A039, 0x655B59C3, 0x8F0CCC92, 0xFFEFF47D, 0x85845DD1,
+    0x6FA87E4F, 0xFE2CE6E0, 0xA3014314, 0x4E0811A1, 0xF7537E82, 0xBD3AF235, 0x2AD7D2BB, 0xEB86D391];
+  const MD5_S = [[7, 12, 17, 22], [5, 9, 14, 20], [4, 11, 16, 23], [6, 10, 15, 21]];
+  const MD5_INIT = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476];
+  const MD5_FN = [
+    { name: 'F', expr: '(b ∧ c) ∨ (~b ∧ d)', f: (b, c, d) => ((b & c) | (~b & d)) >>> 0 },
+    { name: 'G', expr: '(b ∧ d) ∨ (c ∧ ~d)', f: (b, c, d) => ((b & d) | (c & ~d)) >>> 0 },
+    { name: 'H', expr: 'b ⊕ c ⊕ d', f: (b, c, d) => (b ^ c ^ d) >>> 0 },
+    // RFC 1321: I = c ⊕ (b ∨ ~d). (Slide materi menulis ∧ — lihat catatan koreksi.)
+    { name: 'I', expr: 'c ⊕ (b ∨ ~d)', f: (b, c, d) => (c ^ (b | ~d)) >>> 0 }];
+  const md5K = (r, j) => [j, (1 + 5 * j) % 16, (5 + 3 * j) % 16, (7 * j) % 16][r];
+  // Urutan peran [abcd] per operasi: ABCD, DABC, CDAB, BCDA (indeks register fisik)
+  const MD5_ROLE = [[0, 1, 2, 3], [3, 0, 1, 2], [2, 3, 0, 1], [1, 2, 3, 0]];
+  const MD5_ROLE_LBL = ['ABCD', 'DABC', 'CDAB', 'BCDA'];
+
+  function md5(input, opt = {}) {
+    const bytes = toBytes(input);
+    const P = mdPad(bytes, true);
+    const H = MD5_INIT.slice();
+    const trace = opt.trace ? { pad: P, blocks: [] } : null;
+    const maxTraceBlocks = opt.maxTraceBlocks || 4;
+    for (let q = 0; q < P.blocks; q++) {
+      const X = new Array(16);
+      for (let k = 0; k < 16; k++) {
+        const o = q * 64 + k * 4;
+        X[k] = (P.padded[o] | (P.padded[o + 1] << 8) | (P.padded[o + 2] << 16) | (P.padded[o + 3] << 24)) >>> 0;
+      }
+      const R = H.slice();                         // register fisik A,B,C,D
+      const tb = trace && q < maxTraceBlocks ? { X, before: H.slice(), steps: [] } : null;
+      for (let i = 0; i < 64; i++) {
+        const r = i >> 4, j = i & 15;
+        const role = MD5_ROLE[j % 4];
+        const a = R[role[0]], b = R[role[1]], c = R[role[2]], d = R[role[3]];
+        const g = MD5_FN[r].f(b, c, d);
+        const k = md5K(r, j), s = MD5_S[r][j % 4], T = MD5_T[i];
+        const sum = add(a, g, X[k], T);
+        const rot = rotl(sum, s);
+        const nv = add(b, rot);
+        const regsBefore = R.slice();
+        R[role[0]] = nv;
+        if (tb) tb.steps.push({ i, r, j, role: MD5_ROLE_LBL[j % 4], target: role[0], a, b, c, d, g, k, Xk: X[k], s, T, sum, rot, nv, regsBefore, regsAfter: R.slice(), fn: MD5_FN[r] });
+      }
+      for (let t = 0; t < 4; t++) H[t] = add(H[t], R[t]);
+      if (tb) { tb.end = R.slice(); tb.after = H.slice(); trace.blocks.push(tb); }
+    }
+    const out = new Uint8Array(16);
+    H.forEach((w, t) => { for (let i = 0; i < 4; i++) out[t * 4 + i] = (w >>> (8 * i)) & 0xff; });
+    const hex = bytesToHex(out);
+    if (trace) { trace.final = H.slice(); trace.hex = hex; trace.totalBlocks = P.blocks; return trace; }
+    return hex;
+  }
+
+  /* ============================ SHA-1 ============================ */
+  const SHA1_INIT = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+  const SHA1_K = [0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xCA62C1D6];
+  const SHA1_F = [
+    { expr: '(b ∧ c) ∨ (~b ∧ d)', f: (b, c, d) => ((b & c) | (~b & d)) >>> 0 },
+    { expr: 'b ⊕ c ⊕ d', f: (b, c, d) => (b ^ c ^ d) >>> 0 },
+    { expr: '(b ∧ c) ∨ (b ∧ d) ∨ (c ∧ d)', f: (b, c, d) => ((b & c) | (b & d) | (c & d)) >>> 0 },
+    { expr: 'b ⊕ c ⊕ d', f: (b, c, d) => (b ^ c ^ d) >>> 0 }];
+  const beWords = (buf, off, n) => {
+    const W = new Array(n);
+    for (let t = 0; t < n; t++) {
+      const o = off + t * 4;
+      W[t] = ((buf[o] << 24) | (buf[o + 1] << 16) | (buf[o + 2] << 8) | buf[o + 3]) >>> 0;
+    }
+    return W;
+  };
+  const beOut = (H, nWords) => {
+    const out = new Uint8Array(nWords * 4);
+    for (let t = 0; t < nWords; t++) for (let i = 0; i < 4; i++) out[t * 4 + i] = (H[t] >>> (24 - 8 * i)) & 0xff;
+    return bytesToHex(out);
+  };
+
+  function sha1(input, opt = {}) {
+    const P = mdPad(toBytes(input), false);
+    const H = SHA1_INIT.slice();
+    const trace = opt.trace ? { pad: P, blocks: [] } : null;
+    const maxTraceBlocks = opt.maxTraceBlocks || 4;
+    for (let q = 0; q < P.blocks; q++) {
+      const W = beWords(P.padded, q * 64, 16);
+      for (let t = 16; t < 80; t++) W[t] = rotl(W[t - 3] ^ W[t - 8] ^ W[t - 14] ^ W[t - 16], 1); // CLS_1 (SHA-1)
+      let [a, b, c, d, e] = H;
+      const tb = trace && q < maxTraceBlocks ? { W, before: H.slice(), steps: [] } : null;
+      for (let t = 0; t < 80; t++) {
+        const r = Math.floor(t / 20);
+        const f = SHA1_F[r].f(b, c, d);
+        const ra = rotl(a, 5);
+        const temp = add(ra, f, e, W[t], SHA1_K[r]);
+        const prev = [a, b, c, d, e];
+        e = d; d = c; c = rotl(b, 30); b = a; a = temp;
+        if (tb) tb.steps.push({ t, r, f, ra, W: W[t], K: SHA1_K[r], temp, prev, next: [a, b, c, d, e], fexpr: SHA1_F[r].expr });
+      }
+      H[0] = add(H[0], a); H[1] = add(H[1], b); H[2] = add(H[2], c); H[3] = add(H[3], d); H[4] = add(H[4], e);
+      if (tb) { tb.after = H.slice(); trace.blocks.push(tb); }
+    }
+    const hex = beOut(H, 5);
+    if (trace) { trace.hex = hex; trace.totalBlocks = P.blocks; return trace; }
+    return hex;
+  }
+
+  /* ============================ SHA-256 ============================ */
+  const SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  const SHA256_INIT = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+
+  function sha256(input, opt = {}) {
+    const P = mdPad(toBytes(input), false);
+    const H = SHA256_INIT.slice();
+    const trace = opt.trace ? { pad: P, blocks: [] } : null;
+    const maxTraceBlocks = opt.maxTraceBlocks || 4;
+    for (let q = 0; q < P.blocks; q++) {
+      const W = beWords(P.padded, q * 64, 16);
+      for (let t = 16; t < 64; t++) {
+        const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+        const s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+        W[t] = add(W[t - 16], s0 >>> 0, W[t - 7], s1 >>> 0);
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      const tb = trace && q < maxTraceBlocks ? { W, before: H.slice(), steps: [] } : null;
+      for (let t = 0; t < 64; t++) {
+        const S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+        const ch = ((e & f) ^ (~e & g)) >>> 0;
+        const T1 = add(h, S1, ch, SHA256_K[t], W[t]);
+        const S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+        const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        const T2 = add(S0, maj);
+        const prev = [a, b, c, d, e, f, g, h];
+        h = g; g = f; f = e; e = add(d, T1); d = c; c = b; b = a; a = add(T1, T2);
+        if (tb) tb.steps.push({ t, S1, ch, T1, S0, maj, T2, K: SHA256_K[t], W: W[t], prev, next: [a, b, c, d, e, f, g, h] });
+      }
+      [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = add(H[i], v); });
+      if (tb) { tb.after = H.slice(); trace.blocks.push(tb); }
+    }
+    const hex = beOut(H, 8);
+    if (trace) { trace.hex = hex; trace.totalBlocks = P.blocks; return trace; }
+    return hex;
+  }
+
+  /* ===================== Keccak-f[1600], SHA3-256, Keccak-256 =====================
+     Lane 64-bit disimpan sebagai pasangan 32-bit (lo, hi) di Uint32Array(50). */
+  const RC = [ // [hi, lo]
+    [0x00000000, 0x00000001], [0x00000000, 0x00008082], [0x80000000, 0x0000808A], [0x80000000, 0x80008000],
+    [0x00000000, 0x0000808B], [0x00000000, 0x80000001], [0x80000000, 0x80008081], [0x80000000, 0x00008009],
+    [0x00000000, 0x0000008A], [0x00000000, 0x00000088], [0x00000000, 0x80008009], [0x00000000, 0x8000000A],
+    [0x00000000, 0x8000808B], [0x80000000, 0x0000008B], [0x80000000, 0x00008089], [0x80000000, 0x00008003],
+    [0x80000000, 0x00008002], [0x80000000, 0x00000080], [0x00000000, 0x0000800A], [0x80000000, 0x8000000A],
+    [0x80000000, 0x80008081], [0x80000000, 0x00008080], [0x00000000, 0x80000001], [0x80000000, 0x80008008]];
+  // offset rotasi r[x][y]
+  const ROT = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61], [28, 55, 25, 21, 56], [27, 20, 39, 8, 14]];
+  function rot64(lo, hi, n) {
+    n %= 64;
+    if (n >= 32) { const t = lo; lo = hi; hi = t; n -= 32; }
+    if (n === 0) return [lo >>> 0, hi >>> 0];
+    return [((lo << n) | (hi >>> (32 - n))) >>> 0, ((hi << n) | (lo >>> (32 - n))) >>> 0];
+  }
+  function keccakF(S) {
+    const C = new Uint32Array(10), B = new Uint32Array(50);
+    for (let round = 0; round < 24; round++) {
+      // θ (theta)
+      for (let x = 0; x < 5; x++) {
+        let lo = 0, hi = 0;
+        for (let y = 0; y < 5; y++) { lo ^= S[2 * (x + 5 * y)]; hi ^= S[2 * (x + 5 * y) + 1]; }
+        C[2 * x] = lo; C[2 * x + 1] = hi;
+      }
+      for (let x = 0; x < 5; x++) {
+        const x1 = (x + 1) % 5, x4 = (x + 4) % 5;
+        const [rl, rh] = rot64(C[2 * x1], C[2 * x1 + 1], 1);
+        const dl = C[2 * x4] ^ rl, dh = C[2 * x4 + 1] ^ rh;
+        for (let y = 0; y < 5; y++) { S[2 * (x + 5 * y)] ^= dl; S[2 * (x + 5 * y) + 1] ^= dh; }
+      }
+      // ρ (rho) + π (pi)
+      for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) {
+        const [l, h] = rot64(S[2 * (x + 5 * y)], S[2 * (x + 5 * y) + 1], ROT[x][y]);
+        const X = y, Y = (2 * x + 3 * y) % 5;
+        B[2 * (X + 5 * Y)] = l; B[2 * (X + 5 * Y) + 1] = h;
+      }
+      // χ (chi)
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+        const i = 2 * (x + 5 * y), i1 = 2 * ((x + 1) % 5 + 5 * y), i2 = 2 * ((x + 2) % 5 + 5 * y);
+        S[i] = B[i] ^ (~B[i1] & B[i2]);
+        S[i + 1] = B[i + 1] ^ (~B[i1 + 1] & B[i2 + 1]);
+      }
+      // ι (iota)
+      S[0] ^= RC[round][1]; S[1] ^= RC[round][0];
+    }
+  }
+  const stateHex = (S) => { // 25 lane hex (big-endian lane value)
+    const out = [];
+    for (let i = 0; i < 25; i++) out.push(hex8(S[2 * i + 1]) + hex8(S[2 * i]));
+    return out;
+  };
+  /** spons generik. dsByte: 0x06 (SHA-3) atau 0x01 (Keccak asli). rate dalam byte. */
+  function sponge(input, { rate = 136, outLen = 32, dsByte = 0x06, trace = false } = {}) {
+    const msg = toBytes(input);
+    const nBlocks = Math.floor(msg.length / rate) + 1;
+    const P = new Uint8Array(nBlocks * rate);
+    P.set(msg);
+    P[msg.length] ^= dsByte;
+    P[P.length - 1] ^= 0x80;
+    const S = new Uint32Array(50);
+    const tr = trace ? { P, rate, cap: 200 - rate, nBlocks, msgLen: msg.length, absorb: [], squeeze: [] } : null;
+    for (let b = 0; b < nBlocks; b++) {
+      for (let i = 0; i < rate; i += 4) {
+        const o = b * rate + i;
+        const w = (P[o] | (P[o + 1] << 8) | (P[o + 2] << 16) | (P[o + 3] << 24)) >>> 0;
+        S[i >> 2] ^= w;
+      }
+      const afterXor = tr ? stateHex(S) : null;
+      keccakF(S);
+      if (tr) tr.absorb.push({ block: bytesToHex(P.subarray(b * rate, (b + 1) * rate)), afterXor, afterF: stateHex(S) });
+    }
+    // fase squeezing
+    const out = new Uint8Array(outLen);
+    let produced = 0;
+    while (true) {
+      for (let i = 0; i < rate && produced < outLen; i++, produced++) out[produced] = (S[i >> 2] >>> (8 * (i & 3))) & 0xff;
+      if (tr) tr.squeeze.push({ state: stateHex(S), taken: bytesToHex(out.subarray(0, produced)) });
+      if (produced >= outLen) break;
+      keccakF(S);
+    }
+    const hex = bytesToHex(out);
+    if (tr) { tr.hex = hex; return tr; }
+    return hex;
+  }
+  const sha3_256 = (m, o = {}) => sponge(m, { ...o, rate: 136, outLen: 32, dsByte: 0x06 });
+  const keccak256 = (m, o = {}) => sponge(m, { ...o, rate: 136, outLen: 32, dsByte: 0x01 });
+
+  /* ============================ HASH-MINI ============================
+     Hash mainan untuk permainan fisik (BUKAN untuk keamanan!).
+     Huruf A..Z = 0..25. State 4 huruf (a,b,c,d), awal "KRIP" = (10,17,8,15).
+     Pesan diakhiri satu "huruf panjang" = (jumlah huruf mod 26)  [mirip padding panjang].
+     Operasi dasar untuk tiap huruf m_i (konstanta T = 3, 7, 11, 19 bergiliran):
+        t    = (a + b + 2c + d + m_i + T) mod 26        ← g(b,c,d) = b + 2c + d
+        baru = (b + 3·t) mod 26                          ← "putar" = kali 3
+        geser: (a, b, c, d) ← (d, baru, b, c)             ← sama seperti MD5
+     Akhir: digest = (a+10, b+17, c+8, d+15) mod 26 → 4 huruf.             */
+  const MINI_INIT = [10, 17, 8, 15];
+  const MINI_T = [3, 7, 11, 19];
+  const L2N = (ch) => ch.charCodeAt(0) - 65;
+  const N2L = (n) => String.fromCharCode(65 + (((n % 26) + 26) % 26));
+  function hashMini(text, opt = {}) {
+    const clean = String(text).toUpperCase().replace(/[^A-Z]/g, '');
+    const m = [...clean].map(L2N);
+    m.push(clean.length % 26);
+    let [a, b, c, d] = MINI_INIT;
+    const steps = [];
+    m.forEach((mi, i) => {
+      const T = MINI_T[i % 4];
+      const t = (a + b + 2 * c + d + mi + T) % 26;
+      const nv = (b + 3 * t) % 26;
+      steps.push({ i, mi, isLen: i === m.length - 1, T, before: [a, b, c, d], t, nv, after: [d, nv, b, c] });
+      [a, b, c, d] = [d, nv, b, c];
+    });
+    const fin = [(a + 10) % 26, (b + 17) % 26, (c + 8) % 26, (d + 15) % 26];
+    const digest = fin.map(N2L).join('');
+    if (opt.trace) return { clean, m, steps, end: [a, b, c, d], fin, digest };
+    return digest;
+  }
+
+  /** Jumlah bit berbeda antara dua hex string sama panjang */
+  function bitDiff(h1, h2) {
+    let n = 0;
+    for (let i = 0; i < Math.min(h1.length, h2.length); i++) {
+      let x = parseInt(h1[i], 16) ^ parseInt(h2[i], 16);
+      while (x) { n += x & 1; x >>= 1; }
+    }
+    return n;
+  }
+
+  /** Daftar algoritma untuk playground */
+  const ALGOS = {
+    md5: { name: 'MD5', bits: 128, fn: md5, status: 'Rusak (kolisi praktis sejak 2004–2005)' },
+    sha1: { name: 'SHA-1', bits: 160, fn: sha1, status: 'Rusak (SHAttered, 2017)' },
+    sha256: { name: 'SHA-256', bits: 256, fn: sha256, status: 'Aman (direkomendasikan NIST)' },
+    sha3_256: { name: 'SHA3-256', bits: 256, fn: sha3_256, status: 'Aman (standar FIPS 202)' },
+    keccak256: { name: 'Keccak-256', bits: 256, fn: keccak256, status: 'Aman (versi Keccak asli, dipakai Ethereum)' }
+  };
+
+  return {
+    md5, sha1, sha256, sha3_256, keccak256, sponge, hashMini, mdPad, padInfo, bitDiff,
+    rotl, rotr, add, hex8, bin32, bytesToHex, hexToBytes, toBytes, N2L, L2N,
+    MD5_T, MD5_S, MD5_INIT, MD5_FN, MD5_ROLE_LBL, md5K, SHA1_K, SHA1_F, SHA1_INIT, SHA256_K, SHA256_INIT,
+    MINI_INIT, MINI_T, ALGOS
+  };
+})();
+
+/* =====================================================================
+   BAGIAN 3 — MESIN APLIKASI
+   Navigasi S-C-O-E, penyimpanan localStorage, mode (presentasi, tema),
+   komponen umum (stepper simulasi, kuis, modal).
+   ===================================================================== */
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+/** escape teks masukan pengguna sebelum disisipkan sebagai HTML */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 0) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: d, minimumFractionDigits: d });
+const rnd = (n) => Math.floor(Math.random() * n);
+const pick = (a) => a[rnd(a.length)];
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd32 = () => ((rnd(65536) << 16) | rnd(65536)) >>> 0;
+const H8 = (x) => Hash.hex8(x);
+/** sisipkan HTML lalu kembalikan elemen akar */
+function html(root, str) { root.innerHTML = str; return root; }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200); }
+
+/* ---------------------------- Penyimpanan ---------------------------- */
+const Store = {
+  key: DATA.meta.storageKey,
+  d: null,
+  defaults() {
+    return { theme: null, present: false, pos: 0, visited: {},
+      cek: {}, kuis: { ans: {}, submitted: false, skor: null }, tebakan: ['', '', ''],
+      refleksi: { nilai: 3, teks: '', waktu: null }, teori: {}, praktik: {} };
+  },
+  load() {
+    try { this.d = Object.assign(this.defaults(), JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) { this.d = this.defaults(); }
+    // buang data lama dari versi sebelumnya (pengaturan kelas & permainan)
+    ['durasi', 'mahasiswa', 'groups', 'scores', 'cards'].forEach((k) => delete this.d[k]);
+  },
+  save() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) { /* mode privat: abaikan */ } },
+  reset() { try { localStorage.removeItem(this.key); } catch (e) {} this.d = this.defaults(); }
+};
+
+/* ---------------------------- Struktur halaman ---------------------------- */
+const SEC_COLOR = { S: 'var(--cS)', C: 'var(--cC)', O: 'var(--cO)', P: 'var(--cP)', E: 'var(--cE)' };
+const FLAT = [];
+DATA.sections.forEach((s, si) => s.pages.forEach((p, pi) => FLAT.push({ si, pi, sec: s, page: p })));
+const Pages = {};           // registry: Pages[id] = (root, ctx) => instance {onNext,onPrev,destroy}
+let current = null;         // instance halaman aktif
+
+function go(pos, opts = {}) {
+  pos = Math.max(0, Math.min(FLAT.length - 1, pos));
+  if (current && current.destroy) { try { current.destroy(); } catch (e) { console.error(e); } }
+  Store.d.pos = pos; Store.d.visited[FLAT[pos].page.id] = true; Store.save();
+  const { sec, page } = FLAT[pos];
+  document.body.style.setProperty('--sec', SEC_COLOR[sec.id]);
+  renderChrome();
+  const main = $('#main');
+  main.innerHTML = `<div class="page-head"><span class="chip sec">${sec.id} — ${esc(sec.nama)}</span><h2>${esc(page.judul)}</h2></div><div id="pageRoot"></div>`;
+  current = null;
+  try { current = (Pages[page.id] || ((r) => { r.textContent = 'Halaman belum tersedia.'; }))($('#pageRoot'), { sec, page }) || {}; }
+  catch (e) { console.error(e); $('#pageRoot').innerHTML = `<p class="err">Terjadi kesalahan saat memuat halaman: ${esc(e.message)}</p>`; current = {}; }
+  if (opts.back && current.toEnd) current.toEnd();
+  if (!opts.keepScroll) window.scrollTo({ top: 0 });
+  if (opts.focus) main.focus({ preventScroll: true });
+}
+function next() { if (current && current.onNext && current.onNext()) return; if (Store.d.pos < FLAT.length - 1) go(Store.d.pos + 1); }
+function prev() { if (current && current.onPrev && current.onPrev()) return; if (Store.d.pos > 0) go(Store.d.pos - 1, { back: true }); }
+
+function renderChrome() {
+  const pos = Store.d.pos, cur = FLAT[pos];
+  $('#appTitle').textContent = DATA.meta.judul;
+  $('#appSub').textContent = DATA.meta.subjudul;
+  // stepper S-C-O-E
+  $('#stepper').innerHTML = DATA.sections.map((s, si) => {
+    const done = s.pages.every((p) => Store.d.visited[p.id]);
+    return `<button class="step-btn ${done ? 'done' : ''}" role="tab" aria-selected="${si === cur.si}" data-si="${si}" style="--sec:${SEC_COLOR[s.id]}" title="${esc(s.nama)}">
+      <span class="lt">${s.id}</span><span><span class="nm">${esc(s.nama.split(' ')[0])}</span></span></button>`;
+  }).join('');
+  $$('#stepper .step-btn').forEach((b) => b.onclick = () => go(FLAT.findIndex((f) => f.si === +b.dataset.si)));
+  // sub-navigasi
+  $('#subnav').innerHTML = cur.sec.pages.map((p, pi) => `<button data-pi="${pi}" ${pi === cur.pi ? 'aria-current="page"' : ''}>${pi + 1}. ${esc(p.judul)}${Store.d.visited[p.id] ? '<span class="chk" aria-label="sudah dibuka">✓</span>' : ''}</button>`).join('');
+  $$('#subnav button').forEach((b) => b.onclick = () => go(FLAT.findIndex((f) => f.si === cur.si && f.pi === +b.dataset.pi)));
+  // progres
+  const visited = FLAT.filter((f) => Store.d.visited[f.page.id]).length;
+  $('#progBar').style.width = (100 * visited / FLAT.length) + '%';
+  $('#where').innerHTML = `<span class="x">Halaman </span>${pos + 1}/${FLAT.length}<span class="x"> · Progres ${Math.round(100 * visited / FLAT.length)}% · <span class="kbd">←</span> <span class="kbd">→</span> untuk navigasi</span>`;
+  $('#btnPrev').disabled = pos === 0;
+  $('#btnNext').textContent = pos === FLAT.length - 1 ? 'Selesai ✓' : 'Berikutnya →';
+  document.documentElement.style.setProperty('--topH', $('#topbar').offsetHeight + 'px');
+}
+
+/* ---------------------------- Tema & Presentasi ---------------------------- */
+function applyTheme() {
+  const t = Store.d.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.body.setAttribute('data-theme', t);
+}
+function setPresent(on, fullscreen = true) {
+  Store.d.present = on; Store.save();
+  document.body.classList.toggle('present', on);
+  document.documentElement.classList.toggle('present', on);   // ukuran huruf dasar (rem) ikut membesar
+  $('#btnMode').setAttribute('aria-pressed', on);
+  $('#btnMode').innerHTML = on ? '🖥 <span class="lbl">Presentasi</span>' : '📖 <span class="lbl">Belajar Mandiri</span>';
+  $('#btnMode').title = on ? 'Sedang Mode Presentasi — klik untuk Mode Belajar Mandiri' : 'Sedang Mode Belajar Mandiri — klik untuk Mode Presentasi (layar penuh)';
+  if (fullscreen) try {
+    if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+  setTimeout(() => document.documentElement.style.setProperty('--topH', $('#topbar').offsetHeight + 'px'), 50);
+}
+
+/* ---------------------------- Modal ---------------------------- */
+function openModal(inner) { html($('#modal'), inner + '<div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn" data-close>Tutup</button></div>'); $('#modalBg').classList.add('on'); $('#modal [data-close]').onclick = closeModal; $('#modal [data-close]').focus(); }
+function closeModal() { $('#modalBg').classList.remove('on'); }
+
+function openMenu() {
+  openModal(`<h3>Menu</h3>
+    <div class="row" style="margin:.6rem 0">
+      <button class="btn" id="mTest">Uji mandiri (test vector)</button>
+      <button class="btn" id="mKoreksi">Catatan koreksi materi</button>
+      <button class="btn bad" id="mReset">Reset progres</button></div>
+    <h4>Pintasan keyboard</h4>
+    <table class="small"><tr><td><span class="kbd">→</span> / <span class="kbd">PageDown</span></td><td>Berikutnya (adegan/langkah/halaman)</td></tr>
+    <tr><td><span class="kbd">←</span> / <span class="kbd">PageUp</span></td><td>Sebelumnya</td></tr>
+    <tr><td><span class="kbd">1</span>–<span class="kbd">${DATA.sections.length}</span></td><td>Lompat ke bagian ${DATA.sections.map((s) => s.id).join(', ')}</td></tr>
+    <tr><td><span class="kbd">F</span></td><td>Mode Presentasi (layar penuh) aktif/nonaktif</td></tr>
+    <tr><td><span class="kbd">T</span></td><td>Ganti tema terang/gelap</td></tr></table>
+    <p class="small muted">${esc(DATA.meta.sumber)}</p>`);
+  $('#mTest').onclick = () => selfTest();
+  $('#mKoreksi').onclick = () => openModal(`<h3>Catatan koreksi terhadap slide materi</h3><p class="small">Isi aplikasi mengikuti materi, kecuali hal berikut yang diluruskan berdasarkan standar (RFC 1321, FIPS 180-4, FIPS 202):</p><ol>${DATA.koreksi.map((k) => `<li><b>${esc(k.slide)}</b>: ${k.isi}</li>`).join('')}</ol>`);
+  $('#mReset').onclick = () => { if (confirm('Hapus semua progres, jawaban kuis, dan refleksi yang tersimpan di browser ini?')) { const th = Store.d.theme; Store.reset(); Store.d.theme = th; Store.save(); closeModal(); go(0); toast('Progres direset'); } };
+}
+
+/** Uji mandiri: semua test vector + cek silang dengan Web Crypto (jika tersedia) */
+async function selfTest() {
+  const rows = DATA.testVectors.map((v) => {
+    const got = v.algo === 'mini' ? Hash.hashMini(v.msg) : Hash[v.algo](v.msg);
+    return { ...v, got, ok: got === v.exp };
+  });
+  let cross = '<p class="small muted">Web Crypto tidak tersedia di konteks ini (normal untuk sebagian browser saat membuka file lokal).</p>';
+  if (window.crypto && crypto.subtle && window.isSecureContext) {
+    let ok = 0, n = 0;
+    for (let i = 0; i < 50; i++) {
+      const s = Array.from({ length: rnd(200) }, () => String.fromCharCode(32 + rnd(95))).join('');
+      for (const [alg, fn] of [['SHA-1', Hash.sha1], ['SHA-256', Hash.sha256]]) {
+        const buf = await crypto.subtle.digest(alg, new TextEncoder().encode(s));
+        n++; if (Hash.bytesToHex(new Uint8Array(buf)) === fn(s)) ok++;
+      }
+    }
+    cross = `<p class="${ok === n ? 'okmsg' : 'badmsg'}">Cek silang dengan Web Crypto bawaan browser: ${ok}/${n} pesan acak cocok (SHA-1 & SHA-256).</p>`;
+  }
+  const pass = rows.filter((r) => r.ok).length;
+  openModal(`<h3>Uji mandiri implementasi</h3><p class="${pass === rows.length ? 'okmsg' : 'badmsg'}">${pass}/${rows.length} test vector LULUS</p>${cross}
+    <div class="tbl-wrap"><table class="small"><tr><th>Algoritma</th><th>Pesan</th><th>Hasil</th><th>Sumber</th><th></th></tr>
+    ${rows.map((r) => `<tr><td>${r.algo}</td><td class="mono">"${esc(r.msg.length > 24 ? r.msg.slice(0, 24) + '…' : r.msg)}"</td><td class="hex small">${r.got}</td><td>${esc(r.src)}</td><td>${r.ok ? '<span class="okmsg">lulus</span>' : '<span class="badmsg">gagal</span>'}</td></tr>`).join('')}</table></div>`);
+}
+
+/* ---------------------------- Komponen: Stepper simulasi ----------------------------
+   SimStepper(el, { count, render(i), label(i) }) → tombol ⏮ ◀ ▶/⏸ ▶ ⏭, slider, kecepatan. */
+function SimStepper(el, cfg) {
+  const speeds = [['0,5×', 2000], ['1×', 1000], ['2×', 500], ['4×', 220], ['10×', 70]];
+  let i = 0, timer = null;
+  el.innerHTML = `<div class="sim-ctrl" role="group" aria-label="Kontrol simulasi">
+    <button class="btn sm" data-a="first" title="Ke awal">⏮</button><button class="btn sm" data-a="prev" title="Sebelumnya">◀ Sebelumnya</button>
+    <button class="btn sm primary" data-a="play" title="Putar otomatis">▶ Putar</button><button class="btn sm" data-a="next" title="Berikutnya">Berikutnya ▶</button>
+    <button class="btn sm" data-a="last" title="Ke akhir">⏭</button>
+    <input type="range" min="0" max="${cfg.count - 1}" value="0" aria-label="Posisi langkah">
+    <span class="pos"></span>
+    <label class="small">Kecepatan <select>${speeds.map((s, k) => `<option value="${k}" ${k === 1 ? 'selected' : ''}>${s[0]}</option>`).join('')}</select></label></div>`;
+  const range = $('input[type=range]', el), pos = $('.pos', el), playBtn = $('[data-a=play]', el), sel = $('select', el);
+  function show(k) {
+    i = Math.max(0, Math.min(cfg.count - 1, k)); range.value = i;
+    pos.textContent = cfg.label ? cfg.label(i) : `Langkah ${i + 1}/${cfg.count}`;
+    cfg.render(i);
+  }
+  function stop() { clearInterval(timer); timer = null; playBtn.textContent = '▶ Putar'; }
+  function play() {
+    if (timer) return stop();
+    if (i >= cfg.count - 1) show(0);
+    playBtn.textContent = '⏸ Jeda';
+    timer = setInterval(() => { if (i >= cfg.count - 1) return stop(); show(i + 1); }, speeds[+sel.value][1]);
+  }
+  el.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    const act = a.dataset.a;
+    if (act === 'play') return play();
+    stop();
+    if (act === 'first') show(0); if (act === 'last') show(cfg.count - 1);
+    if (act === 'prev') show(i - 1); if (act === 'next') show(i + 1);
+  });
+  range.addEventListener('input', () => { stop(); show(+range.value); });
+  sel.addEventListener('change', () => { if (timer) { stop(); play(); } });
+  show(cfg.start || 0);
+  return { show, stop, get i() { return i; }, destroy: stop };
+}
+
+/* ---------------------------- Komponen: Kuis singkat ----------------------------
+   Umpan balik langsung. Soal: {q, opsi[], benar} atau {q, tipe:'angka', benar}. */
+function MiniQuiz(el, qs, key) {
+  const saved = Store.d.cek[key] || {};
+  el.innerHTML = qs.map((q, qi) => `<div class="quiz-q" data-qi="${qi}"><div><b>${qi + 1}.</b> ${q.q}</div>
+    ${q.tipe === 'angka' ? `<div class="row" style="margin:.5rem 0"><input type="number" aria-label="Jawaban" style="width:9rem"><button class="btn sm primary" data-cek>Periksa</button></div>`
+      : `<div class="opts">${q.opsi.map((o, oi) => `<button class="opt" data-oi="${oi}"><span class="k">${'ABCD'[oi]}.</span><span>${o}</span></button>`).join('')}</div>`}
+    <div class="feedback" aria-live="polite"></div></div>`).join('');
+  function mark(qi, val) {
+    const q = qs[qi], box = $(`[data-qi="${qi}"]`, el), fb = $('.feedback', box);
+    const right = q.tipe === 'angka' ? Number(val) === q.benar : +val === q.benar;
+    if (q.tipe !== 'angka') $$('.opt', box).forEach((b) => { b.classList.remove('right', 'wrong'); if (+b.dataset.oi === q.benar && right) b.classList.add('right'); if (+b.dataset.oi === +val && !right) b.classList.add('wrong'); });
+    fb.innerHTML = right ? `<span class="okmsg">Tepat!</span> ${q.why}` : '<span class="badmsg">Belum tepat.</span> Coba lagi — baca ulang definisinya di atas.';
+    saved[qi] = { val, right }; Store.d.cek[key] = saved; Store.save();
+  }
+  el.addEventListener('click', (e) => {
+    const o = e.target.closest('.opt'); if (o) return mark(+o.closest('.quiz-q').dataset.qi, o.dataset.oi);
+    const c = e.target.closest('[data-cek]'); if (c) {
+      const box = c.closest('.quiz-q'), v = $('input', box).value.trim();
+      if (v === '' || isNaN(+v)) { $('.feedback', box).innerHTML = '<span class="err">Masukkan sebuah angka.</span>'; return; }
+      mark(+box.dataset.qi, v);
+    }
+  });
+  Object.entries(saved).forEach(([qi, s]) => { if (qs[qi]) { if (qs[qi].tipe === 'angka') $(`[data-qi="${qi}"] input`, el).value = s.val; mark(+qi, s.val); } });
+}
+/** kotak "Cek Pemahaman" */
+function cekBox(root, judul, key) {
+  const d = document.createElement('section'); d.className = 'cekbox';
+  d.innerHTML = `<h4>✅ Cek Pemahaman — ${esc(judul)}</h4><div></div>`;
+  root.appendChild(d); MiniQuiz(d.lastElementChild, DATA.cek[key], key);
+}
+
+/* ---------------------------- Utilitas tampilan ---------------------------- */
+/** pewarnaan hex: tandai karakter yang berbeda dibanding pembanding */
+function hexDiffHTML(a, b) { return Array.from(a).map((c, i) => (b && c !== b[i]) ? `<span class="hl">${c}</span>` : c).join(''); }
+function wordsTable(words, hlIdx, label = 'X', cols = 8) {
+  let s = '<div class="tbl-wrap"><table class="small mono"><tr>';
+  words.forEach((w, k) => { if (k && k % cols === 0) s += '</tr><tr>'; s += `<td class="${k === hlIdx ? 'hl-cell' : ''}"><span class="muted">${label}[${k}]</span><br>${H8(w)}</td>`; });
+  return s + '</tr></table></div>';
+}
+function regsHTML(names, vals, target, prevVals) {
+  return `<div class="regs">${names.map((n, k) => `<div class="reg ${k === target ? 'target' : ''}"><b>${n}</b><span>${prevVals && prevVals[k] !== vals[k] ? `<span class="hl">${H8(vals[k])}</span>` : H8(vals[k])}</span></div>`).join('')}</div>`;
+}
+/** bit-bit dari word 32-bit, dengan pemisah per 4 bit */
+const bin4 = (x) => Hash.bin32(x).replace(/(.{4})/g, '$1 ').trim();
+
+/* =====================================================================
+   BAGIAN 4 — HALAMAN S (Storytelling) & C (Concept Exploration)
+   ===================================================================== */
+
+/* ---------- Ilustrasi SVG untuk cerita (tanpa gambar eksternal) ---------- */
+function storyArt(kind) {
+  const hashShort = Hash.sha256(DATA.cerita.passwordContoh).slice(0, 10) + '…';
+  const A = {
+    login: `<rect x="140" y="18" width="120" height="224" rx="16" class="box"/><rect x="150" y="42" width="100" height="176" rx="6" class="box-soft"/>
+      <text x="200" y="66" text-anchor="middle" font-size="13" font-weight="700">SSO Kampus</text>
+      <rect x="160" y="80" width="80" height="20" rx="4" class="box"/><text x="166" y="94" font-size="10">dina.2023</text>
+      <rect x="160" y="108" width="80" height="20" rx="4" class="box"/><text x="166" y="122" font-size="11">••••••••</text>
+      <rect x="160" y="138" width="80" height="22" rx="5" fill="var(--accent)"/><text x="200" y="153" text-anchor="middle" font-size="11" style="fill:var(--accent-ink)">Masuk</text>
+      <text x="200" y="182" text-anchor="middle" font-size="10" style="fill:var(--bad)">✘ Password salah (3×)</text>
+      <circle cx="330" cy="70" r="40" class="box"/><line x1="330" y1="70" x2="330" y2="40" class="stroke" stroke-width="4"/><line x1="330" y1="70" x2="352" y2="62" class="stroke" stroke-width="3"/>
+      <text x="330" y="132" text-anchor="middle" font-size="16" font-weight="800" style="fill:var(--bad)">23.47</text>
+      <rect x="45" y="120" width="56" height="44" rx="6" fill="var(--warn)"/><path d="M55 120 v-14 a18 18 0 0 1 36 0 v14" fill="none" stroke="var(--warn)" stroke-width="7"/>
+      <text x="73" y="148" text-anchor="middle" font-size="16" fill="#fff">?</text>`,
+    chat: `<rect x="20" y="30" width="230" height="54" rx="14" class="acc"/><text x="34" y="54" font-size="12">Kak, tolong kasih tahu</text><text x="34" y="72" font-size="12">password lama saya 🙏</text>
+      <rect x="150" y="104" width="230" height="110" rx="14" class="box"/><text x="164" y="126" font-size="12" font-weight="700">Admin TIK</text>
+      <text x="164" y="146" font-size="11">Kami tidak tahu password</text><text x="164" y="162" font-size="11">kamu. Yang tersimpan cuma:</text>
+      <text x="164" y="190" font-size="12" class="mono" style="fill:var(--accent)">${hashShort}</text>`,
+    server: `<rect x="30" y="40" width="110" height="180" rx="8" class="box"/>${[0, 1, 2, 3, 4].map((i) => `<rect x="42" y="${55 + i * 32}" width="86" height="22" rx="3" class="box-soft"/><circle cx="118" cy="${66 + i * 32}" r="4" fill="var(--ok)"/>`).join('')}
+      <rect x="165" y="50" width="215" height="150" rx="8" class="box"/><text x="175" y="72" font-size="12" font-weight="700">username</text><text x="268" y="72" font-size="12" font-weight="700">password_hash</text>
+      <line x1="165" y1="80" x2="380" y2="80" class="stroke"/>
+      <text x="175" y="102" font-size="11">dina.2023</text><text x="268" y="102" font-size="11" class="mono" style="fill:var(--accent)">${hashShort}</text>
+      <text x="175" y="126" font-size="11">budi.2022</text><text x="268" y="126" font-size="11" class="mono">9b1f04c2e1…</text>
+      <text x="175" y="150" font-size="11">sari.2024</text><text x="268" y="150" font-size="11" class="mono">e07a33d9b8…</text>
+      <text x="272" y="232" text-anchor="middle" font-size="40" font-weight="800" style="fill:var(--warn)">?</text>`,
+    berita: `<rect x="40" y="20" width="320" height="220" rx="6" class="box"/><rect x="40" y="20" width="320" height="34" rx="6" fill="var(--bad)"/>
+      <text x="200" y="43" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">BERITA TEKNO · FIKTIF</text>
+      <text x="60" y="82" font-size="18" font-weight="800">TokoKita BOCOR!</text><text x="60" y="104" font-size="12">2 juta akun · hash MD5 tersebar</text>
+      ${[0, 1, 2, 3, 4].map((i) => `<rect x="60" y="${122 + i * 20}" width="${i === 4 ? 150 : 280}" height="8" rx="4" class="box-soft"/>`).join('')}`,
+    tanya: `<circle cx="140" cy="90" r="38" class="box"/><rect x="95" y="135" width="90" height="100" rx="40" class="box"/>
+      <circle cx="128" cy="86" r="4" class="stroke" fill="var(--ink)"/><circle cx="152" cy="86" r="4" fill="var(--ink)"/><path d="M128 108 q12 -8 24 0" fill="none" class="stroke" stroke-width="3"/>
+      <circle cx="260" cy="60" r="30" class="acc"/><text x="260" y="72" text-anchor="middle" font-size="34" font-weight="800" style="fill:var(--accent)">?</text>
+      <circle cx="320" cy="130" r="22" class="acc"/><text x="320" y="140" text-anchor="middle" font-size="26" font-weight="800" style="fill:var(--accent)">?</text>
+      <circle cx="250" cy="180" r="16" class="acc"/><text x="250" y="188" text-anchor="middle" font-size="20" font-weight="800" style="fill:var(--accent)">#</text>`
+  };
+  return `<svg viewBox="0 0 400 260" width="100%" role="img" aria-label="Ilustrasi adegan">${A[kind] || ''}</svg>`;
+}
+
+/* ============================== S: Cerita ============================== */
+Pages.cerita = (root) => {
+  const sc = DATA.cerita.scenes; let i = 0;
+  root.innerHTML = `<div class="card"><div id="scene"></div><div class="scene-dots" id="dots"></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="sPrev">← Kembali</button><button class="btn primary" id="sNext">Lanjut →</button></div>
+    <p class="small muted" style="text-align:center">${esc(DATA.cerita.catatan)} Tekan <span class="kbd">→</span> untuk adegan berikutnya.</p></div>`;
+  function show(k) {
+    i = k; const s = sc[i];
+    $('#scene', root).innerHTML = `<div class="story fade-in"><div class="scene-art">${storyArt(s.ilustrasi)}</div>
+      <div class="scene-txt"><span class="chip">Adegan ${i + 1}/${sc.length}</span><h3>${esc(s.judul)}</h3><p>${s.teks}</p>
+      ${s.tampilHash ? `<p class="hex card soft" style="font-size:.9rem">${Hash.sha256(DATA.cerita.passwordContoh)}</p><p class="small muted">(Ini nilai SHA-256 dari sebuah password contoh — 64 karakter hex = 256 bit, berapa pun panjang password-nya.)</p>` : ''}</div></div>`;
+    $('#dots', root).innerHTML = sc.map((_, k) => `<button class="${k === i ? 'on' : ''}" data-k="${k}" aria-label="Adegan ${k + 1}"></button>`).join('');
+    $('#sPrev', root).disabled = i === 0;
+    $('#sNext', root).textContent = i === sc.length - 1 ? 'Ke pertanyaan pemantik →' : 'Lanjut →';
+  }
+  root.addEventListener('click', (e) => {
+    if (e.target.id === 'sPrev' && i > 0) show(i - 1);
+    if (e.target.id === 'sNext') { if (i < sc.length - 1) show(i + 1); else next(); }
+    if (e.target.dataset.k) show(+e.target.dataset.k);
+  });
+  show(0);
+  return { onNext: () => (i < sc.length - 1 ? (show(i + 1), true) : false), onPrev: () => (i > 0 ? (show(i - 1), true) : false), toEnd: () => show(sc.length - 1) };
+};
+
+Pages.pemantik = (root) => {
+  root.innerHTML = `<div class="card"><p>Simpan pertanyaan ini baik-baik. Semuanya akan terjawab di akhir pertemuan (bagian <b>E — Evaluation</b>).</p>
+    <ol class="pemantik">${DATA.cerita.pemantik.map((p, k) => `<li><b>${esc(p.q)}</b>
+    <label class="fld" style="margin-top:.3rem">Tebakanmu:<input type="text" class="wide" data-k="${k}" value="${esc(Store.d.tebakan[k] || '')}" placeholder="Tulis tebakan singkat…"></label></li>`).join('')}</ol>
+    <p class="small muted">Tebakan tersimpan otomatis dan akan ditampilkan lagi di bagian Evaluation.</p></div>`;
+  $$('input[data-k]', root).forEach((inp) => inp.addEventListener('input', () => { Store.d.tebakan[+inp.dataset.k] = inp.value; Store.save(); }));
+};
+
+/* ============================== C1: Definisi ============================== */
+Pages.definisi = (root) => {
+  root.innerHTML = `<div class="grid g2"><div class="card"><h3>Apa itu fungsi hash?</h3>
+      <p>Fungsi yang mengkompresi pesan (<i>M</i>) berukuran <b>sembarang</b> menjadi <i>string</i> (<i>h</i>) berukuran <b>tetap</b> (<i>fixed</i>).</p>
+      <div class="formula">h = H(M) &nbsp;&nbsp; dengan &nbsp; |h| ≪ |M|</div>
+      <p>Luaran disebut <b>message digest</b> (pesan ringkas) atau <b>hash value</b> (nilai hash). Contoh: size(M) = 1 MB → size(h) = 256 bit.</p>
+      <div class="note warn"><b>Hash ≠ enkripsi.</b> Nilai hash tidak bisa ditransformasi balik menjadi pesan semula (<i>irreversible</i>), dan proses <i>hashing</i> tidak memakai kunci.</div></div>
+    <div class="card"><svg viewBox="0 0 360 250" width="100%" role="img" aria-label="Diagram pesan sembarang panjang masuk ke fungsi H menghasilkan nilai hash panjang tetap">
+      <rect x="20" y="10" width="320" height="34" rx="6" class="box"/><text x="180" y="32" text-anchor="middle" font-size="13">Pesan M (panjang sembarang)</text>
+      <line x1="180" y1="44" x2="180" y2="70" class="stroke" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M90 72 L270 72 L230 150 L130 150 Z" class="acc" stroke-width="2"/><text x="180" y="118" text-anchor="middle" font-size="22" font-weight="800">H</text>
+      <line x1="180" y1="150" x2="180" y2="182" class="stroke" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="140" y="184" width="80" height="30" rx="4" class="box-soft"/><text x="180" y="204" text-anchor="middle" font-size="12" class="mono">h</text>
+      <text x="180" y="236" text-anchor="middle" font-size="12">Nilai hash h (panjang tetap)</text>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-2)"/></marker></defs></svg>
+      <p class="small muted" style="text-align:center">Corong: masukan lebar, keluaran sempit — dan tidak bisa dibalik.</p></div></div>
+    <div class="card"><h3>Glosarium — klik kartu untuk membalik</h3><div class="grid g3" id="gl"></div></div>
+    <div class="card"><h3>Beberapa fungsi hash satu-arah</h3><div class="tbl-wrap"><table>
+      <tr><th>Algoritma</th><th>Ukuran digest (bit)</th><th>Ukuran blok (bit)</th><th>Kolisi ditemukan?</th></tr>
+      <tr><td>MD2</td><td>128</td><td>128</td><td>Ya</td></tr><tr><td>MD4</td><td>128</td><td>512</td><td>Ya</td></tr>
+      <tr><td>MD5</td><td>128</td><td>512</td><td>Ya</td></tr><tr><td>RIPEMD-160/320</td><td>160/320</td><td>512</td><td>Tidak</td></tr>
+      <tr><td>SHA-0</td><td>160</td><td>512</td><td>Ya</td></tr><tr><td>SHA-1</td><td>160</td><td>512</td><td>Ya (2017)</td></tr>
+      <tr><td>SHA-256/224 (SHA-2)</td><td>256/224</td><td>512</td><td>Tidak</td></tr><tr><td>SHA-512/384 (SHA-2)</td><td>512/384</td><td>1024</td><td>Tidak</td></tr>
+      <tr><td>SHA-3 (Keccak)</td><td>sembarang (224–512)</td><td>rate r (mis. 1088)</td><td>Tidak</td></tr>
+      <tr><td>BLAKE-256/512</td><td>256/512</td><td>512/1024</td><td>Tidak</td></tr><tr><td>WHIRLPOOL</td><td>512</td><td>512</td><td>Tidak</td></tr></table></div>
+      <p class="small muted">Sumber: tabel materi (Fungsi Hash, slide 11 & 21), dengan status SHA-1 diperbarui (SHAttered 2017) dan salah ketik BLAKE diperbaiki.</p></div>`;
+  $('#gl', root).innerHTML = DATA.glosarium.map((g) => `<button class="flip" aria-label="${esc(g.istilah)}: klik untuk definisi"><div class="flip-in">
+    <div class="flip-face"><b>${esc(g.istilah)}</b><span class="muted">${esc(g.padanan)}</span><span class="small muted" style="margin-top:.5rem">↻ klik untuk definisi</span></div>
+    <div class="flip-face back">${g.def}</div></div></button>`).join('');
+  $$('.flip', root).forEach((f) => f.onclick = () => f.classList.toggle('on'));
+};
+
+/* ============================== C2: Sifat ============================== */
+Pages.sifat = (root) => {
+  const icon = {
+    pre: `<text x="20" y="40" font-size="14" class="mono">?</text><line x1="40" y1="35" x2="110" y2="35" class="stroke" stroke-width="2" marker-end="url(#a2)"/><text x="75" y="26" text-anchor="middle" font-size="12">H</text><rect x="115" y="20" width="50" height="28" rx="4" class="box-soft"/><text x="140" y="39" text-anchor="middle" font-size="13">y</text>`,
+    sec: `<text x="6" y="26" font-size="13">a</text><text x="6" y="56" font-size="13">?</text><line x1="22" y1="22" x2="110" y2="34" class="stroke" stroke-width="2" marker-end="url(#a2)"/><line x1="22" y1="52" x2="110" y2="38" class="stroke" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#a2)"/><rect x="115" y="20" width="50" height="28" rx="4" class="box-soft"/><text x="140" y="39" text-anchor="middle" font-size="12">H(a)</text>`,
+    col: `<text x="6" y="26" font-size="13">?</text><text x="6" y="56" font-size="13">?</text><line x1="22" y1="22" x2="110" y2="34" class="stroke" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#a2)"/><line x1="22" y1="52" x2="110" y2="38" class="stroke" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#a2)"/><rect x="115" y="20" width="50" height="28" rx="4" class="box-soft"/><text x="140" y="39" text-anchor="middle" font-size="13">sama</text>`
+  };
+  root.innerHTML = `<p>Fungsi hash <i>H</i> yang aman secara kriptografis harus memenuhi tiga sifat berikut (materi slide 8). Garis putus-putus = yang harus <b>dicari</b> penyerang.</p>
+    <div class="grid g3">${DATA.sifat.map((s) => `<div class="card"><svg viewBox="0 0 170 66" width="100%" aria-hidden="true"><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-2)"/></marker></defs>${icon[s.ikon]}</svg>
+      <h3>${esc(s.nama)}</h3><p class="muted small">${esc(s.padanan)}</p><p>${s.def}</p><p class="small"><b>Biaya serangan brute force</b> (digest n bit): <span class="chip">${s.biaya}</span> <span class="tag">tambahan</span></p></div>`).join('')}</div>
+    <div class="note"><b>Kolisi pasti ada.</b> Pesan yang mungkin tak terhingga, sedangkan digest hanya 2ⁿ kemungkinan (prinsip sarang merpati). Yang dituntut bukan "tidak ada kolisi", tetapi kolisi <b>sangat sukar ditemukan</b>. Adanya kolisi yang bisa ditemukan menunjukkan fungsi hash tidak aman secara kriptografis.</div>
+    <div class="card"><h3>Mengapa hash bisa menyimpan password? (kaitan dengan cerita)</h3>
+      <ol><li>Saat mendaftar: server menyimpan <span class="math">h = H(password)</span>.</li><li>Saat login: server menghitung <span class="math">h′ = H(password yang diketik)</span>.</li><li>Jika <span class="math">h′ = h</span> → login diterima. Server tidak perlu tahu password aslinya.</li></ol></div>
+    <div id="cek"></div>`;
+  cekBox($('#cek', root), 'Sifat fungsi hash', 'sifat');
+};
+
+/* ============================== C3: Aplikasi ============================== */
+Pages.aplikasi = (root) => {
+  const asli = DATA.bandung, h0 = Hash.md5(asli);
+  root.innerHTML = `<div class="grid g3">${DATA.aplikasi.map((a) => `<div class="card"><h3>${esc(a.judul)}</h3><p>${a.isi}</p></div>`).join('')}</div>
+    <div class="card"><h3>Demo integritas: arsip <code>bandung.txt</code></h3>
+      <p class="small muted">Potongan teks dari contoh materi (slide 13–14). Karena hanya potongan, nilai MD5-nya berbeda dari nilai di slide (2F82D0C8…); idenya sama.</p>
+      <textarea id="txt" rows="4" aria-label="Isi arsip">${esc(asli)}</textarea>
+      <div class="row" style="margin:.5rem 0"><button class="btn" id="b32">Ubah "33" → "32"</button><button class="btn" id="bSp">Tambah satu spasi di akhir</button><button class="btn" id="bRs">Kembalikan asli</button></div>
+      <div class="tbl-wrap"><table><tr><th>Sebelum diubah (MD5₁, disimpan)</th><td class="hex">${h0.toUpperCase()}</td></tr>
+      <tr><th>Sekarang (MD5₂)</th><td class="hex" id="hNow"></td></tr><tr><th>Verifikasi</th><td id="verd"></td></tr></table></div></div>
+    <div class="card soft"><p>Karena kegunaannya mendeteksi perubahan pesan, fungsi hash disebut juga <b>cryptographic checksum</b>, <b>message integrity check (MIC)</b>, atau <b>manipulation detection code (MDC)</b>. Program yang diunduh dari internet sering dilengkapi nilai hash untuk menjamin integritas file.</p></div>`;
+  const ta = $('#txt', root);
+  function upd() {
+    const h = Hash.md5(ta.value);
+    $('#hNow', root).innerHTML = hexDiffHTML(h.toUpperCase(), h0.toUpperCase());
+    const d = Hash.bitDiff(h, h0);
+    $('#verd', root).innerHTML = h === h0 ? '<span class="okmsg">MD5₁ = MD5₂ → arsip masih asli</span>' : `<span class="badmsg">MD5₁ ≠ MD5₂ → arsip sudah diubah</span> <span class="small muted">(${d} dari 128 bit berbeda, ${Math.round(100 * d / 128)}%)</span>`;
+  }
+  ta.addEventListener('input', upd);
+  $('#b32', root).onclick = () => { ta.value = ta.value.replace('33 derajat', '32 derajat'); upd(); };
+  $('#bSp', root).onclick = () => { ta.value += ' '; upd(); };
+  $('#bRs', root).onclick = () => { ta.value = asli; upd(); };
+  upd();
+};
+
+/* ============================== C4: Playground & Avalanche ============================== */
+Pages.playground = (root) => {
+  root.innerHTML = `<div class="card"><h3>Hash Playground</h3>
+    <label class="fld">Pesan (teks UTF-8)<textarea id="pIn" rows="2">halo</textarea></label>
+    <p class="small muted" id="pInfo"></p><div class="tbl-wrap"><table id="pTbl"></table></div>
+    <p class="small muted">Semua dihitung di browser dengan implementasi sendiri (tanpa internet). Cocokkan dengan slide: md5("halo") = 57f84228…, sha1("halo") = 33b1eac2…, keccak256("halo") = 51e5ddea…</p></div>
+    <div class="card"><h3>Efek longsoran (<i>avalanche effect</i>)</h3>
+    <p>Pesan sangat mirip → digest berbeda total. Rata-rata sekitar <b>50%</b> bit berubah.</p>
+    <div class="grid g2"><label class="fld">Pesan A<input type="text" id="aA" value="halo"></label><label class="fld">Pesan B<input type="text" id="aB" value="halu"></label></div>
+    <div class="row" style="margin:.5rem 0"><label class="small">Algoritma <select id="aAlg">${Object.entries(Hash.ALGOS).map(([k, a]) => `<option value="${k}" ${k === 'sha256' ? 'selected' : ''}>${a.name}</option>`).join('')}</select></label>
+      <button class="btn sm" id="aFlip">Ubah 1 karakter acak di B</button><button class="btn sm" id="aCopy">B = A</button></div>
+    <div id="aOut"></div></div>`;
+  const inp = $('#pIn', root);
+  function upd() {
+    const v = inp.value, bytes = Hash.toBytes(v);
+    if (v.length > 200000) { $('#pInfo', root).innerHTML = '<span class="err">Pesan terlalu panjang untuk demo langsung (maks. 200.000 karakter).</span>'; return; }
+    $('#pInfo', root).innerHTML = `Panjang: ${fmt(v.length)} karakter = ${fmt(bytes.length)} byte = <b>${fmt(bytes.length * 8)} bit</b>. Byte awal (hex): <span class="mono">${Hash.bytesToHex(bytes.slice(0, 24))}${bytes.length > 24 ? '…' : ''}</span>${v === '' ? ' — pesan kosong pun punya nilai hash!' : ''}`;
+    $('#pTbl', root).innerHTML = `<tr><th>Algoritma</th><th>Digest (hex)</th><th>Bit</th><th>Status</th></tr>` + Object.values(Hash.ALGOS).map((a) => `<tr><td><b>${a.name}</b></td><td class="hex">${a.fn(v)}</td><td>${a.bits}</td><td class="small">${a.status}</td></tr>`).join('');
+  }
+  function aval() {
+    const alg = Hash.ALGOS[$('#aAlg', root).value], A = $('#aA', root).value, B = $('#aB', root).value;
+    const hA = alg.fn(A), hB = alg.fn(B), d = Hash.bitDiff(hA, hB), N = alg.bits;
+    let bits = '';
+    for (let i = 0; i < hA.length; i++) { const x = parseInt(hA[i], 16) ^ parseInt(hB[i], 16); for (let b = 3; b >= 0; b--) bits += `<i class="${(x >> b) & 1 ? 'on' : ''}"></i>`; }
+    $('#aOut', root).innerHTML = `<div class="tbl-wrap"><table><tr><th>H(A)</th><td class="hex">${hA}</td></tr><tr><th>H(B)</th><td class="hex">${hexDiffHTML(hB, hA)}</td></tr></table></div>
+      <p style="margin-top:.6rem">Bit berubah: <b>${d} dari ${N}</b> (${(100 * d / N).toFixed(1)}%) ${A === B ? '— pesan identik, digest identik (deterministik).' : ''}</p>
+      <div class="meter" aria-hidden="true"><i style="width:${100 * d / N}%"></i></div>
+      <p class="small">Peta bit (merah = bit yang berbeda):</p><div class="bitmap" role="img" aria-label="${d} bit berbeda dari ${N}">${bits}</div>
+      <div class="legend" style="margin-top:.4rem"><span style="--c:var(--bad)">bit berubah</span><span style="--c:var(--surface-2)">bit sama</span></div>`;
+  }
+  inp.addEventListener('input', upd);
+  ['aA', 'aB'].forEach((id) => $('#' + id, root).addEventListener('input', aval));
+  $('#aAlg', root).onchange = aval;
+  $('#aFlip', root).onclick = () => {
+    const B = $('#aB', root); let s = [...(B.value || 'a')]; const k = rnd(s.length);
+    let c; do { c = String.fromCharCode(97 + rnd(26)); } while (c === s[k]); s[k] = c; B.value = s.join(''); aval();
+  };
+  $('#aCopy', root).onclick = () => { $('#aB', root).value = $('#aA', root).value; aval(); };
+  upd(); aval();
+};
+
+/* ============================== C5: Padding & Merkle–Damgård ============================== */
+function mdChainSVG(L, hl, init = 'ABCD', fname = 'H_MD5', w = 128) {
+  const n = Math.min(L, 5), bw = 64, gap = 22, x0 = 70;
+  const vbw = x0 + n * (bw + gap) + 110;
+  let s = `<svg viewBox="0 0 ${vbw} 150" width="${Math.round(vbw * 1.4)}" style="max-width:100%;height:auto" role="img" aria-label="Rantai Merkle–Damgård dengan ${L} blok">`;
+  s += `<text x="8" y="112" font-size="12" font-weight="700">${init}</text>`;
+  for (let k = 0; k < n; k++) {
+    const idx = (L > 5 && k === 4) ? L - 1 : k, x = x0 + k * (bw + gap);
+    const on = idx === hl;
+    if (L > 5 && k === 4) s += `<text x="${x - 14}" y="40" font-size="16">…</text>`;
+    s += `<rect x="${x}" y="18" width="${bw}" height="30" rx="3" class="${on ? 'box-hl' : 'box'}"/><text x="${x + bw / 2}" y="38" text-anchor="middle" font-size="12">Y${sub(idx)}</text>`;
+    s += `<line x1="${x + bw / 2}" y1="48" x2="${x + bw / 2}" y2="88" class="stroke" marker-end="url(#a3)"/><text x="${x + bw / 2 + 4}" y="72" font-size="9">512</text>`;
+    s += `<ellipse cx="${x + bw / 2}" cy="106" rx="${bw / 2}" ry="16" class="${on ? 'box-hl' : 'acc'}"/><text x="${x + bw / 2}" y="110" text-anchor="middle" font-size="10">${fname}</text>`;
+    s += `<line x1="${x - gap + 2}" y1="106" x2="${x - 2}" y2="106" class="stroke" marker-end="url(#a3)"/><text x="${x - gap / 2}" y="130" text-anchor="middle" font-size="9">${w}</text>`;
+  }
+  const xe = x0 + n * (bw + gap) - gap;
+  s += `<line x1="${xe + 2}" y1="106" x2="${xe + 28}" y2="106" class="stroke" marker-end="url(#a3)"/><rect x="${xe + 30}" y="94" width="72" height="24" rx="3" class="box-soft"/><text x="${xe + 66}" y="110" text-anchor="middle" font-size="10">digest</text>`;
+  return s + `<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-2)"/></marker></defs></svg>`;
+}
+const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+
+Pages.padding = (root) => {
+  root.innerHTML = `<div class="grid g2"><div class="card"><h3>Aturan padding (MD5 & SHA-1/SHA-2)</h3>
+      <ol><li>Tambahkan <b>bit pengganjal</b>: satu bit <b>1</b> lalu bit <b>0</b> sehingga panjang ≡ <b>448 (mod 512)</b>. Panjang pengganjal 1–512 bit.</li>
+      <li>Tambahkan <b>64 bit</b> berisi panjang pesan semula K (jika K ≥ 2⁶⁴, ambil K mod 2⁶⁴).</li>
+      <li>Panjang kini kelipatan 512 → potong menjadi blok Y₀ … Y<sub>L−1</sub>.</li></ol>
+      <div class="formula">K + p ≡ 448 (mod 512), &nbsp; 1 ≤ p ≤ 512</div>
+      <pre class="calc">p ← (448 − (K + 1) mod 512) mod 512 + 1
+L ← (K + p + 64) / 512</pre></div>
+    <div class="card"><h3>Masukan</h3>
+      <div class="row"><label><input type="radio" name="pm" value="t" checked> Teks</label><label><input type="radio" name="pm" value="k"> Panjang K (bit)</label></div>
+      <label class="fld" id="fT">Pesan<input type="text" id="pT" value="abc" class="wide"></label>
+      <label class="fld" id="fK" hidden>K (bit)<input type="number" id="pK" value="32000" min="0"></label>
+      <label class="fld">Panjang pesan ditulis sebagai<select id="pE"><option value="le">MD5 (little-endian)</option><option value="be">SHA-1 / SHA-256 (big-endian)</option></select></label>
+      <p id="pErr" class="err" hidden></p><button class="btn primary" id="pGo">Proses langkah demi langkah</button></div></div>
+    <div class="card"><div id="pSt"></div><div class="explain" id="pEx" aria-live="polite"></div><div id="pVis"></div></div><div id="cek"></div>`;
+  let st = null;
+  $$('input[name=pm]', root).forEach((r) => r.onchange = () => { const t = $('input[name=pm]:checked', root).value === 't'; $('#fT', root).hidden = !t; $('#fK', root).hidden = t; });
+  function run() {
+    const err = $('#pErr', root); err.hidden = true;
+    const mode = $('input[name=pm]:checked', root).value, le = $('#pE', root).value === 'le';
+    let bytes = null, K;
+    if (mode === 't') { bytes = Hash.toBytes($('#pT', root).value); K = bytes.length * 8; if (bytes.length > 2000) { err.hidden = false; err.textContent = 'Teks terlalu panjang untuk visualisasi (maks. 2000 byte). Gunakan mode "Panjang K".'; return; } }
+    else { K = Number($('#pK', root).value); if (!Number.isInteger(K) || K < 0 || K > 1e12) { err.hidden = false; err.textContent = 'K harus bilangan bulat 0 sampai 10¹² bit.'; return; } }
+    const P = Hash.padInfo(K);
+    const pad = bytes ? Hash.mdPad(bytes, le) : null;
+    const showBits = bytes && P.total <= 1024;
+    const bitsHTML = (stage) => {
+      if (!showBits) return '';
+      let s = '<div class="bits" aria-label="Bit pesan">';
+      const all = Array.from(pad.padded, (b) => b.toString(2).padStart(8, '0')).join('');
+      for (let i = 0; i < P.total; i++) {
+        let cls, ch = all[i];
+        if (i < K) cls = 'm'; else if (i === K) cls = stage >= 1 ? 'p1' : null; else if (i < K + P.padBits) cls = stage >= 2 ? 'p0' : null; else cls = stage >= 3 ? 'ln' : null;
+        if (!cls) continue;
+        s += `<span class="${cls}" title="bit ke-${i}">${ch}</span>`;
+        if ((i + 1) % 512 === 0 && stage >= 4) s += '<span style="width:100%;height:4px"></span>';
+      }
+      return s + '</div><div class="legend" style="margin-top:.3rem"><span style="--c:var(--accent-soft)">pesan</span><span style="--c:var(--ok)">bit 1 pengganjal</span><span style="--c:var(--ok-soft)">bit 0 pengganjal</span><span style="--c:var(--warn-soft)">64 bit panjang</span></div>';
+    };
+    const lenBytes = pad ? Hash.bytesToHex(pad.padded.slice(-8)).replace(/(..)/g, '$1 ') : '';
+    const Kbin = K.toString(2);
+    const steps = [
+      { t: `<b>Langkah 1 — Pesan semula.</b> K = <b>${fmt(K)}</b> bit${bytes ? ` (${bytes.length} byte; teks diubah ke byte UTF-8: <span class="mono">${Hash.bytesToHex(bytes.slice(0, 16))}${bytes.length > 16 ? '…' : ''}</span>)` : ''}.`, s: 0 },
+      { t: `<b>Langkah 2 — Tambahkan satu bit 1.</b> Panjang menjadi K + 1 = ${fmt(K + 1)}.`, s: 1 },
+      { t: `<b>Langkah 3 — Tambahkan bit 0.</b> K mod 512 = ${K % 512}. ${K % 512 < 448 ? `Karena ${K % 512} < 448, p = 448 − ${K % 512} = <b>${P.padBits}</b>.` : `Karena ${K % 512} ≥ 448, harus melewati satu blok: p = 448 + 512 − ${K % 512} = <b>${P.padBits}</b>.`} Jadi 1 bit "1" + ${P.padBits - 1} bit "0". Cek: (${fmt(K)} + ${P.padBits}) mod 512 = ${(K + P.padBits) % 512} ✔`, s: 2 },
+      { t: `<b>Langkah 4 — Tambahkan 64 bit panjang pesan.</b> K = ${fmt(K)} = ${Kbin.length > 40 ? Kbin.slice(0, 40) + '…' : Kbin}₂ → ditulis 64 bit (000…${Kbin}). ${pad ? `Byte panjang (${le ? 'little-endian, MD5' : 'big-endian, SHA'}): <span class="mono">${lenBytes}</span>` : ''}<br>Total = ${fmt(K)} + ${P.padBits} + 64 = <b>${fmt(P.total)}</b> bit.`, s: 3 },
+      { t: `<b>Langkah 5 — Bagi menjadi blok 512 bit.</b> L = ${fmt(P.total)} / 512 = <b>${fmt(P.blocks)} blok</b>. Setiap blok diproses berantai bersama buffer (konstruksi Merkle–Damgård): h<sub>i</sub> = H(M<sub>i</sub>, h<sub>i−1</sub>).`, s: 4 }
+    ];
+    if (st) st.destroy();
+    st = SimStepper($('#pSt', root), { count: steps.length, label: (i) => `Langkah ${i + 1}/5`, render: (i) => {
+      $('#pEx', root).innerHTML = steps[i].t;
+      $('#pVis', root).innerHTML = (showBits ? bitsHTML(steps[i].s) : (bytes ? '<p class="small muted">(Bit tidak ditampilkan karena lebih dari 2 blok.)</p>' : '<p class="small muted">(Mode panjang K: bit tidak ditampilkan.)</p>')) + (i === 4 ? mdChainSVG(P.blocks, 0, le ? 'ABCD' : 'ABCDE', le ? 'H_MD5' : 'H_SHA', le ? 128 : 160) : '');
+    } });
+  }
+  $('#pGo', root).onclick = run;
+  run();
+  cekBox($('#cek', root), 'Padding', 'padding');
+  return { destroy: () => st && st.destroy() };
+};
+
+/* ============================== C6: MD5 langkah demi langkah ============================== */
+function md5OpSVG(o) {
+  const s1 = Hash.add(o.a, o.g), s2 = Hash.add(s1, o.Xk);
+  const rows = [
+    ['a', H8(o.a), 'register ' + 'ABCD'[o.target]],
+    [`+ g = ${o.fn.name}(b,c,d)`, H8(o.g), H8(s1)],
+    [`+ X[${o.k}]`, H8(o.Xk), H8(s2)],
+    [`+ T[${o.i + 1}]`, H8(o.T), H8(o.sum)],
+    [`CLS${sub(o.s)}`, `geser ${o.s} bit`, H8(o.rot)],
+    ['+ b', H8(o.b), H8(o.nv)]];
+  let s = `<svg viewBox="0 0 380 ${rows.length * 44 + 20}" width="100%" style="max-width:400px" role="img" aria-label="Diagram alir operasi dasar MD5">`;
+  rows.forEach((r, k) => {
+    const y = 8 + k * 44;
+    s += `<rect x="4" y="${y}" width="150" height="32" rx="16" class="${k === 4 ? 'box-hl' : 'acc'}"/><text x="79" y="${y + 21}" text-anchor="middle" font-size="12">${r[0]}</text>`;
+    s += `<text x="164" y="${y + 21}" font-size="12" class="mono">${r[1]}</text>`;
+    if (k) s += `<text x="268" y="${y + 21}" font-size="12" class="mono" font-weight="700">= ${r[2]}</text>`;
+    if (k < rows.length - 1) s += `<line x1="79" y1="${y + 32}" x2="79" y2="${y + 44}" class="stroke" stroke-width="2"/>`;
+  });
+  return s + `<text x="268" y="${rows.length * 44 + 14}" font-size="11" style="fill:var(--bad)">→ a baru</text></svg>`;
+}
+function md5RoundTable(r, j) {
+  let s = `<table class="small mono"><tr><th>No.</th><th>[abcd</th><th>k</th><th>s</th><th>i]</th></tr>`;
+  for (let q = 0; q < 16; q++) s += `<tr class="${q === j ? 'hl-cell' : ''}"><td>${q + 1}</td><td>${Hash.MD5_ROLE_LBL[q % 4]}</td><td>${Hash.md5K(r, q)}</td><td>${Hash.MD5_S[r][q % 4]}</td><td>${r * 16 + q + 1}</td></tr>`;
+  return s + '</table>';
+}
+/** halaman simulasi generik untuk fungsi hash berbasis blok */
+function hashSimPage(root, cfg) {
+  root.innerHTML = `<div class="card"><div class="row"><label class="fld" style="flex:1">Pesan<input type="text" id="hIn" class="wide" value="${esc(cfg.def)}"></label>
+    <button class="btn primary" id="hGo">Hitung & simulasikan</button></div><p id="hErr" class="err" hidden></p><p class="small muted" id="hInfo"></p></div>
+    <div class="card"><div id="hSt"></div><div class="explain" id="hEx" aria-live="polite"></div><div id="hVis"></div></div>
+    <div id="hExtra"></div>`;
+  let st = null;
+  function run() {
+    const v = $('#hIn', root).value, err = $('#hErr', root);
+    err.hidden = true;
+    if (Hash.toBytes(v).length > 1000) { err.hidden = false; err.textContent = 'Untuk simulasi, pesan maksimal 1000 byte (≈ 16 blok). Gunakan Playground untuk pesan panjang.'; return; }
+    const tr = cfg.fn(v, { trace: true, maxTraceBlocks: 4 });
+    const flat = [];
+    tr.blocks.forEach((b, q) => { flat.push({ ty: 'init', q }); b.steps.forEach((_, i) => flat.push({ ty: 'op', q, i })); flat.push({ ty: 'add', q }); });
+    flat.push({ ty: 'fin' });
+    $('#hInfo', root).innerHTML = `Pesan ${Hash.toBytes(v).length} byte → ${tr.totalBlocks} blok 512-bit.${tr.totalBlocks > 4 ? ' Simulasi menampilkan 4 blok pertama; digest tetap dihitung dari semua blok.' : ''}`;
+    if (st) st.destroy();
+    st = SimStepper($('#hSt', root), { count: flat.length, label: (i) => { const f = flat[i]; return f.ty === 'op' ? `Blok ${f.q} · ${cfg.opLabel(f.i)}` : f.ty === 'init' ? `Blok ${f.q} · awal` : f.ty === 'add' ? `Blok ${f.q} · tambah` : 'Digest akhir'; },
+      render: (i) => { const f = flat[i]; const out = cfg.render(f, tr, v); $('#hEx', root).innerHTML = out.ex; $('#hVis', root).innerHTML = out.vis; } });
+  }
+  $('#hGo', root).onclick = run;
+  $('#hIn', root).addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+  run();
+  if (cfg.extra) cfg.extra($('#hExtra', root));
+  return { destroy: () => st && st.destroy() };
+}
+function verifyHTML(algo, v, hex) {
+  const ref = Hash[algo](v), tv = DATA.testVectors.find((t) => t.algo === algo && t.msg === v);
+  return `<p>${ref === hex ? '<span class="okmsg">Verifikasi: hasil simulasi = hasil perhitungan langsung.</span>' : '<span class="badmsg">Tidak cocok!</span>'}
+    ${tv ? (tv.exp === hex ? ` <span class="okmsg">Cocok dengan test vector ${esc(tv.src)}.</span>` : ` <span class="badmsg">Berbeda dari test vector ${esc(tv.src)}.</span>`) : ''}</p>
+    <p class="small muted">Ingat: hash tidak punya "dekripsi". Verifikasi dilakukan dengan menghitung ulang lalu membandingkan.</p>`;
+}
+
+Pages.md5 = (root) => hashSimPage(root, {
+  def: 'abc', fn: Hash.md5, opLabel: (i) => `putaran ${Math.floor(i / 16) + 1}, operasi ${(i % 16) + 1}`,
+  render: (f, tr, v) => {
+    const N = ['A', 'B', 'C', 'D'];
+    if (f.ty === 'init') {
+      const b = tr.blocks[f.q];
+      return { ex: `<b>Blok Y${sub(f.q)} — inisialisasi.</b> Blok 512 bit dipecah menjadi 16 word 32-bit X[0..15] (MD5 membaca byte secara <b>little-endian</b>). Buffer MD${sub(f.q)} = ${f.q === 0 ? 'nilai awal' : 'hasil blok sebelumnya'} disalin ke register kerja A, B, C, D.`,
+        vis: `${regsHTML(N, b.before, -1)}${f.q === 0 ? `<div class="note small">Slide menulis A = 01234567, B = 89ABCDEF, … (urutan byte di memori). Sebagai word little-endian: A = 67452301, B = EFCDAB89, C = 98BADCFE, D = 10325476.</div>` : ''}${wordsTable(b.X, -1, 'X')}` };
+    }
+    if (f.ty === 'op') {
+      const o = tr.blocks[f.q].steps[f.i];
+      const ex = `<b>Putaran ${o.r + 1} (fungsi ${o.fn.name}), operasi ke-${o.j + 1}</b> — notasi [${o.role} &nbsp;${o.k} &nbsp;${o.s} &nbsp;${o.i + 1}]: a = ${o.role[0]}, b = ${o.role[1]}, c = ${o.role[2]}, d = ${o.role[3]}.
+        <div class="formula">a ← b + CLS<sub>${o.s}</sub>(a + ${o.fn.name}(b,c,d) + X[${o.k}] + T[${o.i + 1}])</div>
+        <pre class="calc">${o.fn.name}(b,c,d) = ${o.fn.expr}
+         = ${o.fn.name}(${H8(o.b)}, ${H8(o.c)}, ${H8(o.d)}) = ${H8(o.g)}
+a + g + X[${o.k}] + T[${o.i + 1}] = ${H8(o.a)} + ${H8(o.g)} + ${H8(o.Xk)} + ${H8(o.T)}
+                      = ${H8(o.sum)}   (mod 2³²)
+CLS${sub(o.s)}(${H8(o.sum)}): ${bin4(o.sum)}
+             → ${bin4(o.rot)} = ${H8(o.rot)}
+a baru = b + ${H8(o.rot)} = ${H8(o.b)} + ${H8(o.rot)} = ${H8(o.nv)}  → disimpan di register ${N[o.target]}</pre>`;
+      return { ex, vis: `<div class="grid g2"><div><h4>Register (sesudah operasi)</h4>${regsHTML(N, o.regsAfter, o.target, o.regsBefore)}<h4 style="margin-top:.8rem">Diagram alir operasi dasar</h4>${md5OpSVG(o)}</div>
+        <div><h4>Tabel putaran ${o.r + 1}</h4><div class="tbl-wrap">${md5RoundTable(o.r, o.j)}</div></div></div><h4>Word blok X[k]</h4>${wordsTable(tr.blocks[f.q].X, o.k, 'X')}` };
+    }
+    if (f.ty === 'add') {
+      const b = tr.blocks[f.q];
+      return { ex: `<b>Akhir blok Y${sub(f.q)}.</b> Setelah putaran ke-4, a, b, c, d ditambahkan ke A, B, C, D awal blok (mod 2³²) → MD${sub(f.q + 1)}.`,
+        vis: `<pre class="calc">${N.map((n, k) => `${n} = ${H8(b.before[k])} + ${H8(b.end[k])} = ${H8(b.after[k])}`).join('\n')}</pre>` };
+    }
+    const fin = tr.final, bytes = fin.map((w) => Hash.bytesToHex([w & 255, (w >>> 8) & 255, (w >>> 16) & 255, (w >>> 24) & 255]));
+    return { ex: `<b>Digest akhir.</b> Luaran MD5 adalah penyambungan bit A, B, C, D. Karena MD5 little-endian, setiap word ditulis byte terendahnya dulu (dibalik per byte).`,
+      vis: `<pre class="calc">${N.map((n, k) => `${n} = ${H8(fin[k])} → byte: ${bytes[k]}`).join('\n')}</pre><p>MD5("${esc(v)}") = <b class="hex">${tr.hex}</b></p>${verifyHTML('md5', v, tr.hex)}` };
+  },
+  extra: (el) => {
+    el.innerHTML = `<div class="grid g2"><div class="card"><h3>Pseudocode MD5 (per blok)</h3><pre class="calc">AA,BB,CC,DD ← A,B,C,D          { simpan MD_q }
+for i ← 0 to 63 do
+   r ← i div 16                  { putaran 1..4 }
+   g ← F/G/H/I(b,c,d) sesuai r
+   a ← b + CLS_s(a + g + X[k] + T[i+1])
+   geser peran: (a,b,c,d) ← (d,a,b,c)
+A,B,C,D ← A+AA, B+BB, C+CC, D+DD   { MD_q+1 }</pre></div>
+      <div class="card"><h3>Fungsi dasar MD5</h3><table><tr><th>Nama</th><th>g(b, c, d)</th></tr>${Hash.MD5_FN.map((f) => `<tr><td>f<sub>${f.name}</sub></td><td class="math">${f.expr}</td></tr>`).join('')}</table>
+      <p class="small">Operator ∧, ∨, ~, ⊕ = AND, OR, NOT, XOR. Konstanta T[i] = ⌊2³² · |sin(i)|⌋ (Tabel 2 di materi).</p>
+      <div class="note warn small">Koreksi: slide 12 menulis I = c ⊕ (b ∧ ~d). Yang benar menurut RFC 1321 adalah <b>c ⊕ (b ∨ ~d)</b>.</div></div></div>`;
+  }
+});
+
+/* ============================== C7: SHA-1 ============================== */
+Pages.sha1 = (root) => hashSimPage(root, {
+  def: 'abc', fn: Hash.sha1, opLabel: (i) => `putaran t = ${i}`,
+  render: (f, tr, v) => {
+    const N = ['A', 'B', 'C', 'D', 'E'];
+    if (f.ty === 'init') {
+      const b = tr.blocks[f.q];
+      return { ex: `<b>Blok Y${sub(f.q)}.</b> 16 word pertama W₀…W₁₅ diambil dari blok (<b>big-endian</b>). W₁₆…W₇₉ diekspansi dengan <span class="math">W<sub>t</sub> = CLS₁(W<sub>t−3</sub> ⊕ W<sub>t−8</sub> ⊕ W<sub>t−14</sub> ⊕ W<sub>t−16</sub>)</span>.
+        <div class="note warn small">Koreksi slide 38: rumus tanpa CLS₁ adalah SHA-0. SHA-1 menambahkan rotasi 1 bit.</div>`,
+        vis: `${regsHTML(N, b.before, -1)}${wordsTable(b.W, -1, 'W')}` };
+    }
+    if (f.ty === 'op') {
+      const b = tr.blocks[f.q], o = b.steps[f.i], t = o.t, W = b.W;
+      const wcalc = t >= 16 ? `W${sub(t)} = CLS₁(${H8(W[t - 3])} ⊕ ${H8(W[t - 8])} ⊕ ${H8(W[t - 14])} ⊕ ${H8(W[t - 16])}) = ${H8(W[t])}\n` : `W${sub(t)} = word ke-${t} dari blok = ${H8(W[t])}\n`;
+      return { ex: `<b>Putaran t = ${t}</b> (${t < 20 ? '0..19' : t < 40 ? '20..39' : t < 60 ? '40..59' : '60..79'}): f<sub>t</sub> = ${o.fexpr}, K<sub>t</sub> = ${H8(o.K)}.
+        <pre class="calc">${wcalc}f(b,c,d) = f(${H8(o.prev[1])}, ${H8(o.prev[2])}, ${H8(o.prev[3])}) = ${H8(o.f)}
+CLS₅(a)  = CLS₅(${H8(o.prev[0])}) = ${H8(o.ra)}
+temp     = CLS₅(a) + f + e + W${sub(t)} + K${sub(t)}
+         = ${H8(o.ra)} + ${H8(o.f)} + ${H8(o.prev[4])} + ${H8(o.W)} + ${H8(o.K)} = ${H8(o.temp)}
+e ← d = ${H8(o.next[4])};  d ← c = ${H8(o.next[3])};  c ← CLS₃₀(b) = ${H8(o.next[2])}
+b ← a = ${H8(o.next[1])};  a ← temp = ${H8(o.next[0])}</pre>`,
+        vis: `<h4>Register sesudah putaran</h4>${regsHTML(N, o.next, 0, o.prev)}<h4>Ekspansi W (yang dipakai disorot)</h4>${wordsTable(W, t, 'W')}` };
+    }
+    if (f.ty === 'add') { const b = tr.blocks[f.q]; const end = b.steps[79].next;
+      return { ex: `<b>Akhir blok.</b> Hasil 80 putaran ditambahkan ke buffer awal blok (mod 2³²).`, vis: `<pre class="calc">${N.map((n, k) => `${n} = ${H8(b.before[k])} + ${H8(end[k])} = ${H8(b.after[k])}`).join('\n')}</pre>` }; }
+    return { ex: '<b>Digest akhir</b> = A ‖ B ‖ C ‖ D ‖ E (big-endian, 160 bit).', vis: `<p>SHA-1("${esc(v)}") = <b class="hex">${tr.hex}</b></p>${verifyHTML('sha1', v, tr.hex)}` };
+  },
+  extra: (el) => { el.innerHTML = `<div class="grid g2"><div class="card"><h3>Operasi dasar SHA-1</h3><pre class="calc">temp ← CLS₅(a) + f_t(b,c,d) + e + W_t + K_t
+e ← d;  d ← c;  c ← CLS₃₀(b);  b ← a;  a ← temp</pre>
+    <table class="small"><tr><th>Putaran</th><th>f<sub>t</sub>(b,c,d)</th><th>K<sub>t</sub></th></tr>${['0..19', '20..39', '40..59', '60..79'].map((r, k) => `<tr><td>${r}</td><td class="math">${Hash.SHA1_F[k].expr}</td><td class="mono">${H8(Hash.SHA1_K[k])}</td></tr>`).join('')}</table></div>
+    <div class="card"><h3>MD5 vs SHA-1</h3><table class="small"><tr><th></th><th>MD5</th><th>SHA-1</th></tr><tr><td>Buffer</td><td>4 × 32 bit</td><td>5 × 32 bit</td></tr><tr><td>Digest</td><td>128 bit</td><td>160 bit</td></tr><tr><td>Langkah per blok</td><td>4 × 16 = 64</td><td>80</td></tr><tr><td>Urutan byte</td><td>little-endian</td><td>big-endian</td></tr><tr><td>Nilai awal A–D</td><td colspan="2">sama: 67452301, EFCDAB89, 98BADCFE, 10325476 (SHA-1 + E = C3D2E1F0)</td></tr></table></div></div>`; }
+});
+
+/* ============================== C8: SHA-256 ============================== */
+Pages.sha256 = (root) => {
+  const inst = hashSimPage(root, {
+    def: 'abc', fn: Hash.sha256, opLabel: (i) => `putaran t = ${i}`,
+    render: (f, tr, v) => {
+      const N = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      if (f.ty === 'init') { const b = tr.blocks[f.q];
+        return { ex: `<b>Blok Y${sub(f.q)}.</b> W₀…W₁₅ dari blok (big-endian); W₁₆…W₆₃: <span class="math">W<sub>t</sub> = σ₁(W<sub>t−2</sub>) + W<sub>t−7</sub> + σ₀(W<sub>t−15</sub>) + W<sub>t−16</sub></span> <span class="tag">tambahan, FIPS 180-4</span>. Nilai awal A–H dari akar kuadrat 8 bilangan prima pertama.`, vis: `${regsHTML(N, b.before, -1)}${wordsTable(b.W, -1, 'W')}` }; }
+      if (f.ty === 'op') { const b = tr.blocks[f.q], o = b.steps[f.i], p = o.prev;
+        return { ex: `<b>Putaran t = ${o.t}</b>, K<sub>t</sub> = ${H8(o.K)} (akar kubik bilangan prima ke-${o.t + 1}).
+          <pre class="calc">Σ1(E) = (E⋙6)⊕(E⋙11)⊕(E⋙25) = ${H8(o.S1)}
+Ch(E,F,G) = (E∧F)⊕(~E∧G)       = ${H8(o.ch)}
+T1 = H + Σ1 + Ch + K + W = ${H8(p[7])} + ${H8(o.S1)} + ${H8(o.ch)} + ${H8(o.K)} + ${H8(o.W)} = ${H8(o.T1)}
+Σ0(A) = (A⋙2)⊕(A⋙13)⊕(A⋙22) = ${H8(o.S0)}
+Ma(A,B,C) = (A∧B)⊕(A∧C)⊕(B∧C)  = ${H8(o.maj)}
+T2 = Σ0 + Ma = ${H8(o.T2)}
+A ← T1 + T2 = ${H8(o.next[0])};   E ← D + T1 = ${H8(o.next[4])};   yang lain bergeser</pre>`,
+          vis: `<h4>Register sesudah putaran</h4>${regsHTML(N, o.next, -1, p)}${wordsTable(b.W, o.t, 'W')}` }; }
+      if (f.ty === 'add') { const b = tr.blocks[f.q], end = b.steps[63].next;
+        return { ex: '<b>Akhir blok.</b> Tambahkan ke buffer awal blok.', vis: `<pre class="calc">${N.map((n, k) => `${n} = ${H8(b.before[k])} + ${H8(end[k])} = ${H8(b.after[k])}`).join('\n')}</pre>` }; }
+      return { ex: '<b>Digest akhir</b> = A ‖ B ‖ … ‖ H (256 bit).', vis: `<p>SHA-256("${esc(v)}") = <b class="hex">${tr.hex}</b></p>${verifyHTML('sha256', v, tr.hex)}` };
+    },
+    extra: (el) => { el.innerHTML = `<div class="card"><h3>SHA-1 vs SHA-256 (materi slide 44 & 48)</h3><div class="tbl-wrap"><table class="small"><tr><th>Aspek</th><th>SHA-1</th><th>SHA-256</th></tr>
+      <tr><td>Struktur</td><td colspan="2">Merkle–Damgård, blok 512 bit, word 32 bit</td></tr><tr><td>Putaran</td><td>80</td><td>64</td></tr><tr><td>Register</td><td>5 (A–E)</td><td>8 (A–H)</td></tr>
+      <tr><td>Fungsi</td><td>4 fungsi bergantian</td><td>Ch, Maj, Σ0, Σ1 tetap</td></tr><tr><td>Konstanta</td><td>4 nilai</td><td>64 nilai (akar kubik 64 prima pertama)</td></tr><tr><td>Operasi</td><td>rotasi, + mod 2³²</td><td>rotasi, shift, + mod 2³²</td></tr>
+      <tr><td>Collision resistance</td><td>Sudah ditembus (SHAttered 2017)</td><td>Belum ada kolisi diketahui</td></tr><tr><td>Status</td><td>Tidak direkomendasikan</td><td>Direkomendasikan NIST</td></tr></table></div></div><div id="cek"></div>`; cekBox($('#cek', el), 'SHA-1 & SHA-256', 'sha'); }
+  });
+  return inst;
+};
+
+/* ============================== C9: Spons (Keccak / SHA-3) ============================== */
+function spongeSVG(n, hl) {
+  // hl: {ph:'pad'|'xor'|'f'|'sq', i}
+  const m = Math.min(n, 3), w = 760;
+  let s = `<svg viewBox="0 0 ${w} 210" width="100%" role="img" aria-label="Diagram konstruksi spons">`;
+  s += `<text x="10" y="70" font-size="14">r</text><text x="10" y="150" font-size="14">c</text>`;
+  s += `<rect x="28" y="40" width="26" height="60" class="${hl.ph === 'pad' ? 'box-hl' : 'box'}"/><rect x="28" y="100" width="26" height="80" class="${hl.ph === 'pad' ? 'box-hl' : 'box'}"/><text x="41" y="75" text-anchor="middle" font-size="11">0</text><text x="41" y="145" text-anchor="middle" font-size="11">0</text>`;
+  for (let k = 0; k < m; k++) {
+    const idx = n > 3 && k === 2 ? n - 1 : k, x = 80 + k * 130;
+    const onX = hl.ph === 'xor' && hl.i === idx, onF = hl.ph === 'f' && hl.i === idx;
+    s += `<text x="${x + 10}" y="18" font-size="13" text-anchor="middle">P${sub(idx)}</text><line x1="${x + 10}" y1="24" x2="${x + 10}" y2="62" class="stroke" marker-end="url(#a4)"/>`;
+    s += `<circle cx="${x + 10}" cy="70" r="9" class="${onX ? 'box-hl' : 'box'}"/><text x="${x + 10}" y="75" text-anchor="middle" font-size="13">⊕</text>`;
+    s += `<line x1="${x - 24}" y1="70" x2="${x}" y2="70" class="stroke"/><line x1="${x - 24}" y1="140" x2="${x + 40}" y2="140" class="stroke"/><line x1="${x + 19}" y1="70" x2="${x + 40}" y2="70" class="stroke"/>`;
+    s += `<rect x="${x + 40}" y="40" width="34" height="140" rx="17" class="${onF ? 'box-hl' : 'acc'}"/><text x="${x + 57}" y="115" text-anchor="middle" font-size="14" font-style="italic">f</text>`;
+    if (n > 3 && k === 2) s += `<text x="${x - 40}" y="115" font-size="16">…</text>`;
+    s += `<line x1="${x + 74}" y1="70" x2="${x + 106}" y2="70" class="stroke"/><line x1="${x + 74}" y1="140" x2="${x + 106}" y2="140" class="stroke"/>`;
+  }
+  const xs = 80 + m * 130;
+  s += `<line x1="${xs - 14}" y1="4" x2="${xs - 14}" y2="206" class="stroke" stroke-dasharray="5 4"/><text x="${xs - 20}" y="202" text-anchor="end" font-size="11">absorbing</text><text x="${xs - 8}" y="202" font-size="11">squeezing</text>`;
+  s += `<rect x="${xs}" y="40" width="26" height="60" class="${hl.ph === 'sq' ? 'box-hl' : 'box'}"/><rect x="${xs}" y="100" width="26" height="80" class="box"/>`;
+  s += `<line x1="${xs + 13}" y1="40" x2="${xs + 13}" y2="14" class="stroke" marker-end="url(#a4)"/><text x="${xs + 22}" y="18" font-size="13">Z₀ → digest</text>`;
+  return s + `<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-2)"/></marker></defs></svg>`;
+}
+function laneGrid(lanes, rateLanes, hlRate) {
+  let s = '<div class="tbl-wrap"><table class="small mono"><tr><th></th>' + [0, 1, 2, 3, 4].map((x) => `<th>x=${x}</th>`).join('') + '</tr>';
+  for (let y = 0; y < 5; y++) { s += `<tr><th>y=${y}</th>`; for (let x = 0; x < 5; x++) { const i = x + 5 * y; s += `<td style="${i < rateLanes ? 'background:var(--accent-soft)' : ''}" class="${hlRate && i < rateLanes ? 'hl-cell' : ''}" title="lane ${i}">${lanes[i]}</td>`; } s += '</tr>'; }
+  return s + '</table></div><div class="legend"><span style="--c:var(--accent-soft)">bagian r (rate, 17 lane = 1088 bit)</span><span style="--c:var(--surface)">bagian c (capacity, 8 lane = 512 bit)</span></div>';
+}
+Pages.spons = (root) => {
+  root.innerHTML = `<div class="grid g2"><div class="card"><h3>Keccak & kompetisi SHA-3</h3><p>NIST menyelenggarakan kompetisi terbuka (2007–2012): 64 submisi → 51 → 14 → 5 finalis (BLAKE, Grøstl, JH, Keccak, Skein). Pemenangnya <b>Keccak</b> (Guido Bertoni, Joan Daemen, Michaël Peeters, Gilles Van Assche). Namanya dari tari <b>Kecak</b> Bali.</p>
+      <p>Berbeda dari finalis lain yang memakai fungsi kompresi, Keccak memakai <b>konstruksi spons</b>: menyerap (<i>absorbing</i>) lalu memeras (<i>squeezing</i>) digest.</p></div>
+    <div class="card"><h3>Parameter SHA3-256</h3><ul><li>State <i>b</i> = r + c = 1600 bit (5×5 lane × 64 bit)</li><li>rate <i>r</i> = 1088 bit (136 byte), capacity <i>c</i> = 512 bit</li><li>digest <i>d</i> = 256 bit; f = Keccak-f[1600], 24 putaran (θ, ρ, π, χ, ι)</li></ul>
+      <div class="note warn small">Slide 72–73 memakai <b>Keccak-256</b> (padding 0x01, versi asli; dipakai Ethereum). Standar <b>SHA3-256</b> (FIPS 202) memakai padding 0x06 sehingga hasilnya berbeda.</div></div></div>
+    <div class="card"><div class="row"><label class="fld" style="flex:1">Pesan<input type="text" id="kIn" class="wide" value="halo"></label>
+      <label class="fld">Varian<select id="kAlg"><option value="keccak256">Keccak-256 (seperti slide)</option><option value="sha3_256">SHA3-256 (FIPS 202)</option></select></label>
+      <button class="btn primary" id="kGo">Simulasikan</button></div><p id="kErr" class="err" hidden></p>
+      <div id="kSt"></div><div class="explain" id="kEx" aria-live="polite"></div><div id="kVis"></div></div>`;
+  let st = null;
+  function run() {
+    const v = $('#kIn', root).value, alg = $('#kAlg', root).value, err = $('#kErr', root);
+    err.hidden = true;
+    if (Hash.toBytes(v).length > 2000) { err.hidden = false; err.textContent = 'Pesan maksimal 2000 byte untuk simulasi.'; return; }
+    const tr = Hash[alg](v, { trace: true }), n = tr.nBlocks, ds = alg === 'sha3_256' ? '06' : '01';
+    const steps = [{ ph: 'pad' }];
+    for (let i = 0; i < n; i++) steps.push({ ph: 'xor', i }, { ph: 'f', i });
+    steps.push({ ph: 'sq' });
+    const zero = Array(25).fill('0000000000000000');
+    if (st) st.destroy();
+    st = SimStepper($('#kSt', root), { count: steps.length, label: (k) => `Tahap ${k + 1}/${steps.length}`, render: (k) => {
+      const s = steps[k]; let ex = '', lanes = zero, hlR = false;
+      if (s.ph === 'pad') {
+        const P = Hash.bytesToHex(tr.P), ml = tr.msgLen;
+        ex = `<b>Praproses (padding).</b> Pesan ${ml} byte ditambah byte <span class="mono">${ds}</span>, nol, dan bit akhir <span class="mono">80</span> hingga kelipatan r = 136 byte → n = ${n} blok P₀…P${sub(n - 1)}. State S (1600 bit) diinisialisasi nol.
+          <div class="calc">${P.slice(0, ml * 2)}<span class="hl">${P.slice(ml * 2, ml * 2 + 2)}</span>${P.slice(ml * 2 + 2, Math.min(P.length - 2, ml * 2 + 40))}${P.length - 2 > ml * 2 + 40 ? '…' : ''}<span class="hl">${P.slice(-2)}</span></div>`;
+      } else if (s.ph === 'xor') { lanes = tr.absorb[s.i].afterXor; hlR = true;
+        ex = `<b>Absorbing — blok P${sub(s.i)}.</b> XOR-kan P${sub(s.i)} (r bit) dengan r bit pertama state. Bagian c <b>tidak disentuh langsung</b>.`;
+      } else if (s.ph === 'f') { lanes = tr.absorb[s.i].afterF;
+        ex = `<b>Permutasi f</b> (Keccak-f[1600], 24 putaran) mengaduk seluruh 1600 bit state → state baru S.${s.i === n - 1 ? ' Semua blok sudah diserap; beralih ke fase squeezing.' : ''}`;
+      } else { lanes = tr.squeeze[0].state; hlR = true;
+        ex = `<b>Squeezing.</b> Z diinisialisasi kosong. Ambil r bit pertama state; karena d = 256 ≤ r = 1088, cukup ambil 256 bit pertama (4 lane pertama, byte dibaca little-endian). f tidak perlu dipanggil lagi.
+          <p>${alg === 'sha3_256' ? 'SHA3-256' : 'Keccak-256'}("${esc(v)}") = <b class="hex">${tr.hex}</b></p>${verifyHTML(alg, v, tr.hex)}`;
+      }
+      $('#kEx', root).innerHTML = ex;
+      $('#kVis', root).innerHTML = spongeSVG(n, s) + '<h4>State S (25 lane × 64 bit, hex)</h4>' + laneGrid(lanes, 17, hlR);
+    } });
+  }
+  $('#kGo', root).onclick = run; $('#kAlg', root).onchange = run;
+  run();
+  return { destroy: () => st && st.destroy() };
+};
+
+/* ============================== C10: Lab kolisi ============================== */
+Pages.kolisi = (root) => {
+  const K = DATA.kolisiMD5;
+  root.innerHTML = `<div class="card"><h3>Laboratorium: kolisi vs preimage <span class="tag">tambahan di luar materi</span></h3>
+    <p>Digest SHA-256 dipotong menjadi <b>n bit</b> pertama agar bisa diserang dalam hitungan detik. Bandingkan berapa percobaan untuk menemukan <b>kolisi</b> (dua pesan apa saja) vs <b>preimage</b> (pesan dengan digest tertentu).</p>
+    <div class="row"><label class="fld">n bit <input type="range" id="lN" min="8" max="32" value="16"></label><b id="lNv" class="mono">16</b>
+      <button class="btn primary" id="lCol">Cari kolisi</button><button class="btn" id="lPre">Cari preimage</button><button class="btn" id="lStop" disabled>Hentikan</button></div>
+    <p id="lErr" class="err" hidden></p><div class="explain" id="lOut" aria-live="polite">Pilih n lalu jalankan.</div>
+    <table class="small" id="lHist"><tr><th>Serangan</th><th>n</th><th>Percobaan</th><th>Perkiraan teori</th><th>Waktu</th></tr></table>
+    <div class="note small">Birthday paradox: dengan N = 2ⁿ kemungkinan digest, kolisi diharapkan muncul setelah ≈ √(πN/2) ≈ 1,25 · 2ⁿᐟ² percobaan, sedangkan preimage butuh ≈ 2ⁿ. Jumlah percobaan sebenarnya acak (bisa jauh di atas/bawah perkiraan) — ulangi beberapa kali dan bandingkan rata-ratanya. Untuk n = 256: 2¹²⁸ vs 2²⁵⁶ — keduanya mustahil dengan komputer saat ini.</div></div>
+  <div class="card"><h3>Kolisi MD5 nyata (materi slide 26)</h3><p class="small">${esc(K.sumber)} Dua pesan (128 byte) berbeda di beberapa digit hex (disorot):</p>
+    <p class="small"><b>M1</b></p><div class="hex small calc" id="m1"></div><p class="small"><b>M2</b></p><div class="hex small calc" id="m2"></div>
+    <button class="btn primary" id="mGo">Hitung hash keduanya sekarang</button><div id="mOut"></div></div>
+  <div class="card"><h3>Linimasa kriptanalisis</h3><table>${DATA.sejarah.map((s) => `<tr><td><b>${s.th}</b></td><td>${s.isi}</td></tr>`).join('')}</table></div><div id="cek"></div>`;
+  const tr = (s, n) => parseInt(Hash.sha256(s).slice(0, 8), 16) >>> (32 - n);
+  let running = false;
+  $('#lN', root).oninput = () => { $('#lNv', root).textContent = $('#lN', root).value; };
+  function stopAll() { running = false; $('#lStop', root).disabled = true; $('#lCol', root).disabled = $('#lPre', root).disabled = false; }
+  function runAttack(kind) {
+    const n = +$('#lN', root).value, err = $('#lErr', root); err.hidden = true;
+    if (kind === 'pre' && n > 20) { err.hidden = false; err.textContent = 'Preimage dengan n > 20 bit bisa memakan waktu beberapa menit di browser. Pilih n ≤ 20 (lalu bandingkan dengan kolisi pada n yang sama).'; return; }
+    running = true; $('#lStop', root).disabled = false; $('#lCol', root).disabled = $('#lPre', root).disabled = true;
+    const seen = new Map(), pre = 'msg-' + rnd(1e6) + '-', t0 = performance.now(), target = tr('pesan-rahasia', n);
+    const expect = kind === 'col' ? Math.round(Math.sqrt(Math.PI / 2 * 2 ** n)) : 2 ** n;
+    let i = 0;
+    const out = $('#lOut', root);
+    (function chunk() {
+      if (!running) { out.innerHTML += '<br><span class="err">Dihentikan.</span>'; return; }
+      const end = i + 3000;
+      for (; i < end; i++) {
+        const m = pre + i, h = tr(m, n);
+        if (kind === 'col') {
+          if (seen.has(h)) { const m0 = seen.get(h); done(`<span class="okmsg">Kolisi ditemukan setelah ${fmt(i + 1)} percobaan!</span><br>"${m0}" dan "${m}" sama-sama → ${n} bit pertama = <span class="mono">${h.toString(16).padStart(Math.ceil(n / 4), '0')}</span>`); return; }
+          seen.set(h, m);
+        } else if (h === target) { done(`<span class="okmsg">Preimage ditemukan setelah ${fmt(i + 1)} percobaan!</span><br>"${m}" punya ${n} bit pertama sama dengan H("pesan-rahasia") = <span class="mono">${target.toString(16)}</span>`); return; }
+      }
+      out.innerHTML = `${kind === 'col' ? 'Mencari kolisi' : 'Mencari preimage'}… ${fmt(i)} percobaan (perkiraan teori ≈ ${fmt(expect)})`;
+      requestAnimationFrame(chunk);
+    })();
+    function done(msg) {
+      const ms = performance.now() - t0; stopAll();
+      out.innerHTML = msg + `<br><span class="small muted">Waktu ${fmt(ms / 1000, 2)} detik.</span>`;
+      $('#lHist', root).insertAdjacentHTML('beforeend', `<tr><td>${kind === 'col' ? 'Kolisi' : 'Preimage'}</td><td>${n}</td><td>${fmt(i + 1)}</td><td>≈ ${fmt(expect)}</td><td>${fmt(ms / 1000, 2)} s</td></tr>`);
+    }
+  }
+  $('#lCol', root).onclick = () => runAttack('col');
+  $('#lPre', root).onclick = () => runAttack('pre');
+  $('#lStop', root).onclick = stopAll;
+  $('#m1', root).innerHTML = hexDiffHTML(K.m1, K.m2); $('#m2', root).innerHTML = hexDiffHTML(K.m2, K.m1);
+  $('#mGo', root).onclick = () => {
+    const b1 = Hash.hexToBytes(K.m1), b2 = Hash.hexToBytes(K.m2), h1 = Hash.md5(b1), h2 = Hash.md5(b2);
+    let bits = 0; b1.forEach((x, k) => { let y = x ^ b2[k]; while (y) { bits += y & 1; y >>= 1; } });
+    $('#mOut', root).innerHTML = `<table class="small" style="margin-top:.6rem"><tr><th></th><th>MD5</th><th>SHA-256</th></tr><tr><td>M1</td><td class="hex">${h1}</td><td class="hex small">${Hash.sha256(b1)}</td></tr><tr><td>M2</td><td class="hex">${h2}</td><td class="hex small">${Hash.sha256(b2)}</td></tr></table>
+      <p>${h1 === h2 ? `<span class="okmsg">MD5 sama (${h1})</span> padahal kedua pesan berbeda ${bits} bit → <b>kolisi MD5</b>.` : '<span class="badmsg">Tidak sama</span>'} SHA-256 keduanya berbeda.</p>`;
+  };
+  cekBox($('#cek', root), 'Kolisi & kriptanalisis', 'kolisi');
+  return { destroy: () => { running = false; } };
+};
+
+/* =====================================================================
+   BAGIAN 5 — HALAMAN O (contoh), E (evaluasi)
+   ===================================================================== */
+
+/* ============================== O1: Ordinary — sidik jari ============================== */
+function fingerprintSVG(hex, size = 150) {
+  const by = Hash.hexToBytes(hex);
+  let s = `<svg viewBox="0 0 120 150" width="${size}" role="img" aria-label="Sidik jari dari nilai hash">`;
+  s += `<ellipse cx="60" cy="75" rx="56" ry="70" class="box-soft"/>`;
+  for (let k = 0; k < 13; k++) {
+    const b1 = by[k % 32], b2 = by[(k + 7) % 32], b3 = by[(k + 13) % 32];
+    const rx = 6 + k * 3.9, ry = 8 + k * 4.9;
+    s += `<ellipse cx="60" cy="${78 - (b3 % 5)}" rx="${rx}" ry="${ry}" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"
+      stroke-dasharray="${8 + (b1 % 30)} ${3 + (b2 % 9)} ${12 + (b2 % 25)} ${4 + (b1 % 7)}" stroke-dashoffset="${b3}"/>`;
+  }
+  return s + '</svg>';
+}
+Pages.ordinary = (root) => {
+  const O = DATA.ordinary;
+  root.innerHTML = `<div class="grid g2"><div class="card"><h3>Analogi: ${esc(O.judul)}</h3><p>${O.narasi}</p>
+      <label class="fld">Ketik nama seseorang (= pesan)<input type="text" id="fpIn" value="Dina Lestari"></label>
+      <div class="row" style="margin:.4rem 0"><button class="btn sm" id="fpMut">Ubah 1 huruf</button></div>
+      <p class="small muted">Sidik jari di samping digambar dari nilai SHA-256 nama tersebut. Ukurannya selalu sama, berapa pun panjang namanya.</p></div>
+    <div class="card" style="text-align:center"><div class="row" style="justify-content:center;gap:2rem">
+      <div><div id="fpA"></div><div class="small mono" id="fpAh"></div></div></div>
+      <p id="fpTxt" class="small"></p></div></div>
+    <div class="card"><h3>Pemetaan analogi ↔ konsep kriptografi</h3><div class="tbl-wrap"><table><tr><th>🖐 Sidik jari (analogi)</th><th>#️⃣ Fungsi hash (konsep)</th></tr>
+      ${O.pemetaan.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table></div>
+      <div class="note warn small"><b>Batas analogi.</b> ${esc(O.batas)}</div></div>`;
+  let prevHex = null;
+  function draw() {
+    const v = $('#fpIn', root).value, h = Hash.sha256(v);
+    $('#fpA', root).innerHTML = fingerprintSVG(h, 170);
+    $('#fpAh', root).textContent = h.slice(0, 16) + '…';
+    $('#fpTxt', root).innerHTML = prevHex && prevHex !== h ? `Berubah ${Hash.bitDiff(prevHex, h)} dari 256 bit → pola sidik jari berubah total (efek longsoran).` : 'Ketik atau ubah nama untuk melihat sidik jarinya berubah.';
+    prevHex = h;
+  }
+  $('#fpIn', root).addEventListener('input', draw);
+  $('#fpMut', root).onclick = () => { const i = $('#fpIn', root); const s = [...(i.value || 'a')], k = rnd(s.length); let c; do { c = String.fromCharCode(97 + rnd(26)); } while (c === s[k]); s[k] = c; i.value = s.join(''); draw(); };
+  draw();
+};
+
+/* ============================== O2: Theoretical — soal & generator ============================== */
+const normHex = (s) => String(s).replace(/^0x/i, '').replace(/\s+/g, '').toUpperCase().padStart(8, '0');
+/** Membuat soal (tetap atau acak) beserta kunci & pembahasan bertahap */
+function makeProblem(tipe, p = {}) {
+  if (tipe === 'padding') {
+    const K = p.K ?? pick([rnd(440), 448 + rnd(64), 512 + rnd(1500), 1000 + rnd(9000), 32000]);
+    const r = K % 512, P = Hash.padInfo(K);
+    return { soal: p.soal || `Pesan berukuran <b>K = ${fmt(K)} bit</b>. Hitung (a) jumlah bit pengganjal, (b) panjang total setelah ditambah 64 bit panjang, (c) jumlah blok 512-bit.`,
+      fields: [['a. Bit pengganjal', 'p', 'int'], ['b. Panjang total (bit)', 't', 'int'], ['c. Jumlah blok', 'L', 'int']],
+      ans: { p: P.padBits, t: P.total, L: P.blocks },
+      steps: [`K mod 512 = ${fmt(K)} mod 512 = <b>${r}</b>.`,
+        r < 448 ? `Karena ${r} < 448: p = 448 − ${r} = <b>${P.padBits}</b> (1 bit "1" dan ${P.padBits - 1} bit "0").` : `Karena ${r} ≥ 448, padding harus melewati batas blok: p = 448 + 512 − ${r} = <b>${P.padBits}</b>.`,
+        `Cek: (${fmt(K)} + ${P.padBits}) mod 512 = ${(K + P.padBits) % 512} ✔`,
+        `Panjang total = ${fmt(K)} + ${P.padBits} + 64 = <b>${fmt(P.total)}</b> bit.`, `Jumlah blok L = ${fmt(P.total)} / 512 = <b>${P.blocks}</b>.`] };
+  }
+  if (tipe === 'boolean') {
+    const b = p.b ?? rnd32(), c = p.c ?? rnd32(), d = p.d ?? rnd32(), x = p.x ?? rnd32(), s = p.s ?? 1 + rnd(31);
+    const F = Hash.MD5_FN[0].f(b, c, d), Hh = Hash.MD5_FN[2].f(b, c, d), cl = Hash.rotl(x, s);
+    return { soal: p.soal || `Diketahui b = ${H8(b)}, c = ${H8(c)}, d = ${H8(d)} (hex). Hitung (a) F(b,c,d) = (b ∧ c) ∨ (~b ∧ d), (b) H(b,c,d) = b ⊕ c ⊕ d, (c) CLS${sub(s)}(${H8(x)}).`,
+      fields: [['a. F(b,c,d)', 'F', 'hex'], ['b. H(b,c,d)', 'H', 'hex'], [`c. CLS${sub(s)}`, 'C', 'hex']], ans: { F: H8(F), H: H8(Hh), C: H8(cl) },
+      steps: [`<pre class="calc">b      = ${bin4(b)}  (${H8(b)})\nc      = ${bin4(c)}  (${H8(c)})\nd      = ${bin4(d)}  (${H8(d)})</pre>`,
+        `<pre class="calc">b ∧ c  = ${bin4((b & c) >>> 0)}  (${H8(b & c)})\n~b     = ${bin4(~b >>> 0)}  (${H8(~b)})\n~b ∧ d = ${bin4((~b & d) >>> 0)}  (${H8(~b & d)})\nF = (b∧c) ∨ (~b∧d) = <b>${H8(F)}</b></pre>`,
+        `<pre class="calc">b ⊕ c  = ${bin4((b ^ c) >>> 0)}  (${H8(b ^ c)})\n⊕ d    = ${bin4(Hh)}  → H = <b>${H8(Hh)}</b></pre>`,
+        `<pre class="calc">x        = ${bin4(x)}\nCLS${sub(s)}(x) = ${bin4(cl)}  → <b>${H8(cl)}</b>\n(${s} bit paling kiri pindah ke kanan)</pre>`] };
+  }
+  if (tipe === 'cls') {
+    const x = rnd32(), s = 1 + rnd(31), cl = Hash.rotl(x, s);
+    return { soal: `Hitung CLS${sub(s)}(${H8(x)}) dalam hex.`, fields: [['Hasil (hex)', 'C', 'hex']], ans: { C: H8(cl) },
+      steps: [`<pre class="calc">x = ${bin4(x)}\n${s} bit kiri: ${Hash.bin32(x).slice(0, s)} → dipindah ke ujung kanan\nCLS = ${bin4(cl)} = <b>${H8(cl)}</b></pre>`] };
+  }
+  if (tipe === 'md5step') {
+    const bytes = Hash.toBytes(p.pesan || 'abc'), pad = Hash.mdPad(bytes, true);
+    const X0 = (pad.padded[0] | (pad.padded[1] << 8) | (pad.padded[2] << 16) | (pad.padded[3] << 24)) >>> 0;
+    const [a, b, c, d] = Hash.MD5_INIT, g = Hash.MD5_FN[0].f(b, c, d), T = Hash.MD5_T[0];
+    const sum = Hash.add(a, g, X0, T), rot = Hash.rotl(sum, 7), nv = Hash.add(b, rot);
+    return { soal: p.soal, fields: [['a + F + X[0] + T[1] (hex)', 'S', 'hex'], ['a baru (hex)', 'N', 'hex']], ans: { S: H8(sum), N: H8(nv) },
+      steps: [`Byte blok pertama: <span class="mono">${Hash.bytesToHex(pad.padded.slice(0, 4)).replace(/(..)/g, '$1 ')}</span> → little-endian X[0] = <b>${H8(X0)}</b>.`,
+        `F(b,c,d) = (EFCDAB89 ∧ 98BADCFE) ∨ (~EFCDAB89 ∧ 10325476) = ${H8((b & c) >>> 0)} ∨ ${H8((~b & d) >>> 0)} = <b>${H8(g)}</b>.`,
+        `<pre class="calc">  ${H8(a)}  (a)\n+ ${H8(g)}  (F)\n= ${H8(Hash.add(a, g))}\n+ ${H8(X0)}  (X[0])\n= ${H8(Hash.add(a, g, X0))}\n+ ${H8(T)}  (T[1])\n= <b>${H8(sum)}</b>  (semua mod 2³², carry dibuang)</pre>`,
+        `<pre class="calc">CLS₇: ${bin4(sum)}\n   →  ${bin4(rot)} = ${H8(rot)}</pre>`,
+        `a baru = b + CLS₇(…) = ${H8(b)} + ${H8(rot)} = <b>${H8(nv)}</b>. Nilai ini masuk ke register A; operasi berikutnya memakai notasi [DABC 1 12 2].`] };
+  }
+  if (tipe === 'md5op') {
+    const a = rnd32(), b = rnd32(), c = rnd32(), d = rnd32(), X = rnd32(), r = rnd(4), j = rnd(16), i = r * 16 + j;
+    const f = Hash.MD5_FN[r], g = f.f(b, c, d), T = Hash.MD5_T[i], s = Hash.MD5_S[r][j % 4], sum = Hash.add(a, g, X, T), rot = Hash.rotl(sum, s), nv = Hash.add(b, rot);
+    return { soal: `Satu operasi dasar MD5 putaran ${r + 1} (fungsi ${f.name}), i = ${i + 1}: a = ${H8(a)}, b = ${H8(b)}, c = ${H8(c)}, d = ${H8(d)}, X[k] = ${H8(X)}, T[${i + 1}] = ${H8(T)}, s = ${s}. Hitung a baru = b + CLS${sub(s)}(a + ${f.name}(b,c,d) + X[k] + T[${i + 1}]).`,
+      fields: [[`${f.name}(b,c,d)`, 'G', 'hex'], ['a baru', 'N', 'hex']], ans: { G: H8(g), N: H8(nv) },
+      steps: [`${f.name}(b,c,d) = ${f.expr} = <b>${H8(g)}</b>`, `Jumlah = ${H8(a)} + ${H8(g)} + ${H8(X)} + ${H8(T)} = <b>${H8(sum)}</b> (mod 2³²)`, `CLS${sub(s)}(${H8(sum)}) = ${H8(rot)}`, `a baru = ${H8(b)} + ${H8(rot)} = <b>${H8(nv)}</b>`] };
+  }
+  if (tipe === 'sha1w') {
+    const w3 = rnd32(), w8 = rnd32(), w14 = rnd32(), w16 = rnd32(), x = (w3 ^ w8 ^ w14 ^ w16) >>> 0, W = Hash.rotl(x, 1), t = 16 + rnd(64);
+    return { soal: `Ekspansi SHA-1: W${sub(t - 3)} = ${H8(w3)}, W${sub(t - 8)} = ${H8(w8)}, W${sub(t - 14)} = ${H8(w14)}, W${sub(t - 16)} = ${H8(w16)}. Hitung W${sub(t)} = CLS₁(W${sub(t - 3)} ⊕ W${sub(t - 8)} ⊕ W${sub(t - 14)} ⊕ W${sub(t - 16)}).`,
+      fields: [['XOR keempatnya', 'X', 'hex'], [`W${sub(t)}`, 'W', 'hex']], ans: { X: H8(x), W: H8(W) },
+      steps: [`XOR = ${H8(w3)} ⊕ ${H8(w8)} ⊕ ${H8(w14)} ⊕ ${H8(w16)} = <b>${H8(x)}</b>`, `<pre class="calc">${bin4(x)}\nCLS₁ → ${bin4(W)} = <b>${H8(W)}</b></pre>`] };
+  }
+  if (tipe === 'birthday') {
+    const N = pick([26, 365, 676, 1024]), n = 5 + rnd(Math.min(60, N));
+    let q = 1; for (let i = 0; i < n; i++) q *= (1 - i / N);
+    const P = 100 * (1 - q);
+    return { soal: `Sebuah "hash" hanya punya N = ${N} kemungkinan nilai. Jika ${n} pesan berbeda di-hash (anggap acak seragam), berapa peluang (dalam %) <b>minimal ada satu kolisi</b>? (toleransi ±0,5%)`,
+      fields: [['Peluang (%)', 'P', 'pct']], ans: { P: P.toFixed(2) },
+      steps: [`P(tidak ada kolisi) = ∏<sub>i=0</sub><sup>n−1</sup> (1 − i/N) = (1 − 0/${N})(1 − 1/${N})…(1 − ${n - 1}/${N}) = ${q.toFixed(4)}`, `P(minimal satu kolisi) = 1 − ${q.toFixed(4)} = <b>${P.toFixed(2)}%</b>`, `Pendekatan: 1 − e<sup>−n(n−1)/(2N)</sup> = ${(100 * (1 - Math.exp(-n * (n - 1) / (2 * N)))).toFixed(2)}% <span class="tag">tambahan</span>`] };
+  }
+}
+function problemBox(el, pr, meta = {}) {
+  el.innerHTML = `<div class="card">${meta.head || ''}<p>${pr.soal}</p>
+    <div class="grid g3">${pr.fields.map(([lbl, k, t]) => `<label class="fld">${lbl}<input type="text" data-k="${k}" data-t="${t}" placeholder="${t === 'hex' ? 'mis. 1A2B3C4D' : t === 'pct' ? 'mis. 12.5' : 'angka'}"></label>`).join('')}</div>
+    <div class="row" style="margin:.6rem 0"><button class="btn primary" data-a="cek">Periksa jawaban</button>${meta.hint ? '<button class="btn" data-a="hint">💡 Petunjuk</button>' : ''}<button class="btn" data-a="sol">📖 Lihat pembahasan</button></div>
+    <div data-r="fb" aria-live="polite"></div>${meta.hint ? `<div class="note small" data-r="hint" hidden>${meta.hint}</div>` : ''}
+    <div data-r="sol" hidden><h4>Pembahasan langkah demi langkah</h4><ol data-r="steps"></ol><div class="row"><button class="btn sm" data-a="more">Langkah berikutnya ▶</button><button class="btn sm" data-a="all">Tampilkan semua</button></div></div></div>`;
+  let shown = 0;
+  const showSteps = () => { $('[data-r=steps]', el).innerHTML = pr.steps.slice(0, shown).map((s) => `<li class="fade-in">${s}</li>`).join(''); };
+  el.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'hint') $('[data-r=hint]', el).hidden = !$('[data-r=hint]', el).hidden;
+    if (a.dataset.a === 'sol') { $('[data-r=sol]', el).hidden = false; if (!shown) { shown = 1; showSteps(); } }
+    if (a.dataset.a === 'more') { shown = Math.min(pr.steps.length, shown + 1); showSteps(); }
+    if (a.dataset.a === 'all') { shown = pr.steps.length; showSteps(); }
+    if (a.dataset.a === 'cek') {
+      let ok = 0, msgs = [];
+      for (const inp of $$('input[data-k]', el)) {
+        const k = inp.dataset.k, t = inp.dataset.t, v = inp.value.trim(), exp = pr.ans[k];
+        if (!v) { msgs.push(`<span class="err">Isi kolom "${pr.fields.find((f) => f[1] === k)[0]}".</span>`); continue; }
+        let good;
+        if (t === 'hex') { if (!/^(0x)?[0-9a-fA-F\s]{1,10}$/.test(v)) { msgs.push(`<span class="err">"${esc(v)}" bukan bilangan hex 32-bit yang valid.</span>`); continue; } good = normHex(v) === exp; }
+        else if (t === 'pct') { const x = parseFloat(v.replace(',', '.')); if (isNaN(x)) { msgs.push('<span class="err">Peluang harus angka.</span>'); continue; } good = Math.abs(x - parseFloat(exp)) <= 0.5; }
+        else { const x = Number(v.replace(/\./g, '')); if (!Number.isInteger(x)) { msgs.push(`<span class="err">"${esc(v)}" harus bilangan bulat.</span>`); continue; } good = x === exp; }
+        inp.style.borderColor = good ? 'var(--ok)' : 'var(--bad)'; if (good) ok++;
+      }
+      $('[data-r=fb]', el).innerHTML = msgs.join('<br>') + (msgs.length ? '' : (ok === pr.fields.length ? '<span class="okmsg">Semua benar! Mantap.</span>' : `<span class="badmsg">${ok}/${pr.fields.length} benar.</span> Kolom merah perlu dicek ulang — gunakan petunjuk atau pembahasan.`));
+      if (meta.key && !msgs.length) { Store.d.teori[meta.key] = ok === pr.fields.length; Store.save(); }
+    }
+  });
+}
+Pages.teori = (root) => {
+  root.innerHTML = `<div id="fixed"></div><div class="card"><h3>🎲 Generator Soal Acak</h3><p>Latihan tanpa batas dengan angka berbeda, lengkap dengan kunci & pembahasan.</p>
+    <div class="row"><label class="fld">Jenis soal<select id="gT"><option value="padding">Padding & jumlah blok</option><option value="boolean">Fungsi F, H & CLS</option><option value="cls">Rotasi CLS saja</option>
+      <option value="md5op">Satu operasi dasar MD5 (acak)</option><option value="sha1w">Ekspansi W SHA-1</option><option value="birthday">Peluang kolisi (birthday)</option></select></label>
+      <button class="btn primary" id="gGo">Buat soal baru</button></div><div id="gOut"></div></div>`;
+  const fx = $('#fixed', root);
+  DATA.teori.forEach((t, k) => {
+    const d = document.createElement('div'); fx.appendChild(d);
+    problemBox(d, makeProblem(t.tipe, { ...t.param, soal: t.soal }), { head: `<span class="chip">${t.level}</span> <b>Soal ${k + 1}: ${esc(t.judul)}</b> ${Store.d.teori['t' + k] ? '<span class="okmsg small">sudah benar</span>' : ''}`, hint: t.petunjuk, key: 't' + k });
+  });
+  const gen = () => problemBox($('#gOut', root), makeProblem($('#gT', root).value), { hint: 'Ikuti langkah yang sama seperti soal tetap di atas. Semua operasi aritmetika modulo 2³².' });
+  $('#gGo', root).onclick = gen; gen();
+};
+
+/* ============================== O3: Practical — magang ============================== */
+Pages.praktik = (root) => {
+  const T = DATA.praktik, off = Hash.sha256(T.tugas1.isiAsli);
+  const mirrors = [{ n: 'Mirror A (cdn-cepat.example)', isi: T.tugas1.isiPalsu }, { n: 'Mirror B (mirror.kampus.example)', isi: T.tugas1.isiAsli }];
+  const users = T.tugas2.users.map((u) => ({ ...u, h: Hash.md5(u.p), salt: Hash.sha256(u.u + 'garam').slice(0, 8) }));
+  root.innerHTML = `<div class="note"><b>Skenario.</b> ${esc(T.peran)}</div>
+  <div class="card"><h3>${esc(T.tugas1.judul)}</h3><p>${esc(T.tugas1.konteks)}</p>
+    <p>Checksum resmi (SHA-256) dari situs: <span class="hex small" style="display:block">${off}</span></p>
+    <div class="grid g2">${mirrors.map((m, i) => `<div class="card soft"><h4>${m.n}</h4><pre class="calc small">${esc(m.isi)}</pre><button class="btn sm" data-h="${i}">Hitung SHA-256</button><div data-o="${i}" class="small"></div>
+      <button class="btn sm" data-use="${i}">Pakai mirror ini</button></div>`).join('')}</div><div id="t1fb" aria-live="polite"></div>
+    <details><summary><b>Coba dengan file milikmu</b> (dihitung lokal, tidak diunggah ke mana pun)</summary>
+      <div class="row" style="margin:.5rem 0"><input type="file" id="fIn"><input type="text" id="fExp" class="wide" placeholder="Tempel checksum SHA-256 resmi (64 hex)"></div>
+      <div id="fOut" class="small"></div></details>
+    <p class="small muted">${esc(T.tugas1.standar)}</p></div>
+  <div class="card"><h3>${esc(T.tugas2.judul)}</h3><p>${esc(T.tugas2.konteks)}</p>
+    <div class="tbl-wrap"><table id="uT"><tr><th>username</th><th>password_md5 (tanpa salt)</th><th>hasil serangan</th></tr>${users.map((u, i) => `<tr data-i="${i}"><td>${u.u}</td><td class="hex small">${u.h}</td><td data-c></td></tr>`).join('')}</table></div>
+    <p><b>Pertanyaan 1.</b> Tanpa menebak apa pun, pengguna mana yang <b>pasti</b> memakai password yang sama? Centang:</p>
+    <div class="row">${users.map((u, i) => `<label><input type="checkbox" data-sm="${i}"> ${u.u}</label>`).join('')}<button class="btn sm primary" id="smCek">Periksa</button></div><div id="smFb"></div>
+    <p style="margin-top:.8rem"><b>Pertanyaan 2 — serangan kamus.</b> Tebak password, hitung MD5-nya, cocokkan dengan tabel.</p>
+    <div class="row"><input type="text" id="gw" placeholder="tebakan password"><button class="btn sm" id="gwGo">Coba</button><button class="btn sm" id="dict">Jalankan kamus (${T.tugas2.kamus.length} kata umum)</button></div><div id="gwOut" class="small"></div>
+    <details style="margin-top:.6rem"><summary><b>Bandingkan: versi dengan salt</b></summary><p class="small">Setiap pengguna diberi <i>salt</i> acak; yang disimpan H(salt ‖ password). Password sama → hash berbeda, dan tabel tebakan siap pakai tidak berguna.</p>
+      <table class="small"><tr><th>username</th><th>salt</th><th>SHA-256(salt ‖ password)</th></tr>${users.map((u) => `<tr><td>${u.u}</td><td class="mono">${u.salt}</td><td class="hex">${Hash.sha256(u.salt + u.p).slice(0, 32)}…</td></tr>`).join('')}</table>
+      <div class="note warn small">${T.tugas2.standar}</div></details></div>
+  <div class="card"><h3>Tugas 3 — Pilih algoritma yang tepat (peran: Arsitek Keamanan)</h3><div id="t3"></div></div>`;
+  $$('[data-h]', root).forEach((b) => b.onclick = () => { const i = +b.dataset.h, h = Hash.sha256(mirrors[i].isi);
+    $(`[data-o="${i}"]`, root).innerHTML = `<span class="hex">${hexDiffHTML(h, off)}</span><br>${h === off ? '<span class="okmsg">Cocok dengan checksum resmi</span>' : '<span class="badmsg">TIDAK cocok dengan checksum resmi</span>'}`; });
+  $$('[data-use]', root).forEach((b) => b.onclick = () => { const i = +b.dataset.use, good = Hash.sha256(mirrors[i].isi) === off;
+    $('#t1fb', root).innerHTML = good ? '<p class="okmsg">Benar! Mirror B identik dengan rilis resmi. Mirror A sudah dimodifikasi: endpoint diarahkan ke domain lain (pola serangan rantai pasok).</p>' : '<p class="badmsg">Bahaya! Mirror A tidak cocok — isinya diubah (lihat baris endpoint). Selalu bandingkan checksum sebelum memakai.</p>';
+    Store.d.praktik.t1 = good; Store.save(); });
+  $('#fIn', root).onchange = async () => {
+    const f = $('#fIn', root).files[0], out = $('#fOut', root); if (!f) return;
+    out.textContent = 'Menghitung…';
+    try {
+      const buf = new Uint8Array(await f.arrayBuffer());
+      let h;
+      if (window.crypto && crypto.subtle && window.isSecureContext) h = Hash.bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)));
+      else if (buf.length > 64e6) { out.innerHTML = '<span class="err">File > 64 MB terlalu besar untuk dihitung tanpa Web Crypto di browser ini.</span>'; return; }
+      else h = Hash.sha256(buf);
+      const exp = $('#fExp', root).value.trim().toLowerCase();
+      let v = '';
+      if (exp) v = /^[0-9a-f]{64}$/.test(exp) ? (exp === h ? '<span class="okmsg">Cocok — file utuh.</span>' : '<span class="badmsg">Tidak cocok — jangan pakai file ini.</span>') : '<span class="err">Checksum resmi harus 64 karakter hex.</span>';
+      out.innerHTML = `${esc(f.name)} (${fmt(f.size)} byte)<br>SHA-256: <span class="hex">${h}</span><br>${v}`;
+    } catch (e) { out.innerHTML = `<span class="err">Gagal membaca file: ${esc(e.message)}</span>`; }
+  };
+  $('#smCek', root).onclick = () => {
+    const sel = $$('[data-sm]', root).filter((c) => c.checked).map((c) => users[+c.dataset.sm].u).sort().join(',');
+    const ans = users.filter((u) => users.filter((w) => w.h === u.h).length > 1).map((u) => u.u).sort().join(',');
+    $('#smFb', root).innerHTML = sel === ans ? `<span class="okmsg">Tepat: ${ans.replace(',', ' & ')} punya hash identik → password identik.</span> Tanpa salt, siapa pun yang membobol satu akun langsung tahu password akun lainnya.` : '<span class="badmsg">Belum tepat.</span> Petunjuk: cari baris dengan nilai hash yang sama persis.';
+  };
+  const crack = (word) => { let hit = []; users.forEach((u, i) => { if (Hash.md5(word) === u.h) { hit.push(u.u); $(`#uT tr[data-i="${i}"] [data-c]`, root).innerHTML = `<span class="badmsg">terbongkar: "${esc(word)}"</span>`; } }); return hit; };
+  $('#gwGo', root).onclick = () => { const w = $('#gw', root).value; if (!w) { $('#gwOut', root).innerHTML = '<span class="err">Ketik tebakan dulu.</span>'; return; }
+    const h = crack(w); $('#gwOut', root).innerHTML = `MD5("${esc(w)}") = <span class="mono">${Hash.md5(w)}</span> → ${h.length ? `<b>cocok: ${h.join(', ')}</b>` : 'tidak ada yang cocok'}`; };
+  $('#dict', root).onclick = () => { let all = []; T.tugas2.kamus.forEach((w) => { all = all.concat(crack(w)); });
+    $('#gwOut', root).innerHTML = `Kamus ${T.tugas2.kamus.length} kata membongkar <b>${all.length} dari ${users.length}</b> akun dalam sekejap. Hash tidak "dibalik" — penyerang hanya <b>menebak lalu mencocokkan</b>. (Inilah jawaban adegan TokoKita.)`; };
+  MiniQuiz($('#t3', root), T.tugas3.map((t) => ({ q: t.kasus, opsi: t.opsi, benar: t.benar, why: t.why })), 'praktik3');
+};
+
+/* ============================== E1: Kuis evaluasi ============================== */
+Pages.kuis = (root) => {
+  const Q = DATA.kuis, S = Store.d.kuis;
+  function draw() {
+    root.innerHTML = `<p>${Q.length} soal: pilihan ganda, isian, dan hitungan. Jawaban tersimpan otomatis. Klik <b>Kumpulkan</b> untuk melihat skor & pembahasan.</p>
+    ${S.submitted ? `<div class="note ${S.skor >= 70 ? 'ok' : 'warn'}" style="font-size:1.2rem">Skor kamu: <b>${S.skor}</b> / 100 (${Q.filter((q, i) => isRight(q, S.ans[i])).length} dari ${Q.length} benar)</div>` : ''}
+    ${Q.map((q, i) => { const a = S.ans[i], r = isRight(q, a);
+      return `<div class="quiz-q" data-i="${i}"><div><span class="chip">${q.tipe === 'pg' ? 'Pilihan ganda' : q.tipe === 'isian' ? 'Isian' : 'Hitungan'}</span> <b>${i + 1}.</b> ${q.q}</div>
+      ${q.tipe === 'pg' ? `<div class="opts">${q.opsi.map((o, k) => `<button class="opt ${a === k ? 'sel' : ''} ${S.submitted && k === q.benar ? 'right' : ''} ${S.submitted && a === k && !r ? 'wrong' : ''}" data-k="${k}" ${S.submitted ? 'disabled' : ''}><span class="k">${'ABCD'[k]}.</span>${esc(o)}</button>`).join('')}</div>`
+        : `<input type="${q.tipe === 'hitung' ? 'number' : 'text'}" class="wide" value="${esc(a ?? '')}" ${S.submitted ? 'disabled' : ''} aria-label="Jawaban soal ${i + 1}" style="margin:.4rem 0">`}
+      ${S.submitted ? `<div class="feedback">${r ? '<span class="okmsg">Benar.</span>' : `<span class="badmsg">Salah.</span> Jawaban: <b>${q.tipe === 'pg' ? 'ABCD'[q.benar] + '. ' + esc(q.opsi[q.benar]) : q.tipe === 'isian' ? q.tampil : q.benar}</b>.`} ${q.why}</div>`
+        : ''}</div>`; }).join('')}
+    <div class="row"><button class="btn primary" id="kSub" ${S.submitted ? 'disabled' : ''}>Kumpulkan</button><button class="btn" id="kRe">Ulangi kuis</button></div><p id="kErr" class="err" hidden></p>`;
+    $$('.opt', root).forEach((o) => o.onclick = () => { S.ans[+o.closest('.quiz-q').dataset.i] = +o.dataset.k; Store.save(); draw(); });
+    $$('.quiz-q input', root).forEach((inp) => inp.oninput = () => { S.ans[+inp.closest('.quiz-q').dataset.i] = inp.value; Store.save(); });
+    $('#kSub', root).onclick = () => {
+      const empty = Q.map((q, i) => (S.ans[i] === undefined || S.ans[i] === '') ? i + 1 : null).filter(Boolean);
+      if (empty.length && !confirm(`Soal ${empty.join(', ')} belum dijawab. Tetap kumpulkan?`)) return;
+      S.submitted = true; S.skor = Math.round(100 * Q.filter((q, i) => isRight(q, S.ans[i])).length / Q.length); Store.save(); draw(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    $('#kRe', root).onclick = () => { Store.d.kuis = { ans: {}, submitted: false, skor: null }; Object.assign(S, Store.d.kuis); Store.save(); draw(); };
+  }
+  function isRight(q, a) {
+    if (a === undefined || a === '') return false;
+    if (q.tipe === 'pg') return a === q.benar;
+    if (q.tipe === 'hitung') return Number(a) === q.benar;
+    const n = String(a).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
+    return q.kunci.some((k) => k.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[–—]/g, '-') === n || n.replace(/^0x/, '') === k);
+  }
+  draw();
+};
+
+/* ============================== E2: Jawaban pemantik & kesimpulan ============================== */
+function conceptMapSVG() {
+  const N = (x, y, w, t, cls = 'box') => `<rect x="${x - w / 2}" y="${y - 16}" width="${w}" height="32" rx="10" class="${cls}"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="12">${t}</text>`;
+  const L = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="stroke" stroke-width="1.5"/>`;
+  return `<svg viewBox="0 0 760 330" width="100%" role="img" aria-label="Peta konsep fungsi hash">
+    ${L(380, 40, 120, 110)}${L(380, 40, 300, 110)}${L(380, 40, 500, 110)}${L(380, 40, 660, 110)}
+    ${L(120, 110, 60, 190)}${L(120, 110, 120, 240)}${L(120, 110, 185, 190)}
+    ${L(300, 110, 255, 190)}${L(300, 110, 365, 190)}${L(255, 190, 220, 260)}${L(255, 190, 290, 260)}${L(255, 190, 255, 300)}${L(365, 190, 365, 260)}
+    ${L(500, 110, 470, 190)}${L(500, 110, 545, 240)}${L(500, 110, 560, 190)}${L(660, 110, 660, 190)}${L(660, 110, 700, 250)}
+    ${N(380, 40, 170, 'Fungsi hash h = H(M)', 'box-hl')}
+    ${N(120, 110, 120, 'Sifat', 'acc')}${N(300, 110, 120, 'Konstruksi', 'acc')}${N(500, 110, 110, 'Aplikasi', 'acc')}${N(660, 110, 120, 'Keamanan', 'acc')}
+    ${N(60, 190, 100, 'Preimage')}${N(120, 240, 120, '2nd preimage')}${N(185, 190, 100, 'Collision')}
+    ${N(255, 190, 120, 'Merkle–Damgård')}${N(365, 190, 90, 'Spons')}${N(220, 260, 60, 'MD5')}${N(290, 260, 60, 'SHA-1')}${N(255, 300, 70, 'SHA-2')}${N(365, 260, 70, 'SHA-3')}
+    ${N(470, 190, 90, 'Integritas')}${N(545, 240, 110, 'Hemat kirim')}${N(560, 190, 80, 'Password')}
+    ${N(660, 190, 120, 'MD5 rusak 2004')}${N(700, 250, 110, 'SHA-1 rusak 2017')}</svg>`;
+}
+Pages.kesimpulan = (root) => {
+  root.innerHTML = `<div class="card"><h3>Kembali ke cerita Dina: jawaban pertanyaan pemantik</h3>
+    ${DATA.cerita.pemantik.map((p, k) => `<div class="quiz-q"><b>${k + 1}. ${esc(p.q)}</b>${Store.d.tebakan[k] ? `<p class="small">Tebakanmu di awal: <i>"${esc(Store.d.tebakan[k])}"</i></p>` : ''}
+      <button class="btn sm" data-k="${k}">Tampilkan jawaban</button><div class="note ok" data-a="${k}" hidden>${p.jawab}</div></div>`).join('')}</div>
+    <div class="card"><h3>Kesimpulan</h3><ol>${DATA.kesimpulan.map((k) => `<li style="margin:.35rem 0">${esc(k)}</li>`).join('')}</ol></div>
+    <div class="card"><h3>Peta konsep</h3>${conceptMapSVG()}</div>`;
+  $$('[data-k]', root).forEach((b) => b.onclick = () => { const a = $(`[data-a="${b.dataset.k}"]`, root); a.hidden = !a.hidden; b.textContent = a.hidden ? 'Tampilkan jawaban' : 'Sembunyikan'; });
+};
+
+/* ============================== E3: Etika, refleksi, pratinjau ============================== */
+Pages.refleksi = (root) => {
+  const R = Store.d.refleksi, pv = DATA.pratinjau;
+  const lbl = ['', 'Belum paham sama sekali', 'Masih bingung', 'Cukup paham', 'Paham', 'Sangat paham, bisa menjelaskan ke teman'];
+  root.innerHTML = `<div class="grid g3">${DATA.etika.map((e) => `<div class="card"><h3>⚖️ ${esc(e.judul)}</h3><p>${esc(e.isi)}</p></div>`).join('')}</div>
+    <div class="card"><h3>🪞 Refleksi diri</h3><label class="fld">Seberapa paham kamu tentang fungsi hash hari ini? <b id="rv">${R.nilai} — ${lbl[R.nilai]}</b>
+      <input type="range" id="rN" min="1" max="5" value="${R.nilai}" aria-valuetext="${lbl[R.nilai]}"></label>
+      <label class="fld" style="margin-top:.6rem">Satu hal yang masih membingungkan:<textarea id="rT" rows="3" placeholder="mis. Kenapa MD5 memakai little-endian?">${esc(R.teks)}</textarea></label>
+      <div class="row" style="margin-top:.5rem"><button class="btn primary" id="rS">Simpan</button><button class="btn" id="rC">Salin ke clipboard</button><button class="btn" id="rE">Ekspor .txt</button></div>
+      <p class="small muted" id="rInfo">${R.waktu ? 'Terakhir disimpan: ' + new Date(R.waktu).toLocaleString('id-ID') : 'Belum disimpan.'} Data tersimpan di browser ini (localStorage).</p></div>
+    <div class="card"><h3>📊 Ringkasan progres</h3><p>Halaman dibuka: ${Object.keys(Store.d.visited).length}/${FLAT.length} · Skor kuis: ${Store.d.kuis.submitted ? Store.d.kuis.skor : 'belum dikumpulkan'} · Soal teori benar: ${Object.values(Store.d.teori).filter(Boolean).length}/${DATA.teori.length}</p></div>
+    <div class="card"><h3>🔭 ${esc(pv.judul)} ${pv.opsional ? '<span class="tag">opsional — sesuaikan</span>' : ''}</h3><p>${esc(pv.isi)}</p></div>`;
+  const text = () => `Refleksi — ${DATA.meta.judul}\nTanggal: ${new Date().toLocaleString('id-ID')}\nPemahaman: ${R.nilai}/5 (${lbl[R.nilai]})\nMasih membingungkan: ${R.teks || '-'}\nSkor kuis: ${Store.d.kuis.submitted ? Store.d.kuis.skor : '-'}\n`;
+  $('#rN', root).oninput = () => { R.nilai = +$('#rN', root).value; $('#rv', root).textContent = `${R.nilai} — ${lbl[R.nilai]}`; $('#rN', root).setAttribute('aria-valuetext', lbl[R.nilai]); };
+  $('#rS', root).onclick = () => { R.teks = $('#rT', root).value; R.waktu = Date.now(); Store.save(); $('#rInfo', root).textContent = 'Tersimpan: ' + new Date(R.waktu).toLocaleString('id-ID'); toast('Refleksi disimpan'); };
+  $('#rC', root).onclick = async () => { R.teks = $('#rT', root).value; try { await navigator.clipboard.writeText(text()); toast('Disalin ke clipboard'); } catch (e) { openModal(`<h3>Salin manual</h3><textarea rows="7">${esc(text())}</textarea>`); } };
+  $('#rE', root).onclick = () => { R.teks = $('#rT', root).value; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text()], { type: 'text/plain' })); a.download = 'refleksi-fungsi-hash.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+};
+
+/* =====================================================================
+   BAGIAN 6 — INISIALISASI & PINTASAN KEYBOARD
+   ===================================================================== */
+(function init() {
+  Store.load();
+  document.title = `${DATA.meta.judul} — Pembelajaran SCOPE`;
+  applyTheme();
+  setPresent(!!Store.d.present, false);    // pulihkan mode tanpa memaksa layar penuh saat dibuka
+  $('#btnTheme').onclick = () => { Store.d.theme = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; Store.save(); applyTheme(); };
+  $('#btnMode').onclick = () => setPresent(!document.body.classList.contains('present'));
+  $('#btnMenu').onclick = openMenu;
+  $('#btnPrev').onclick = prev;
+  $('#btnNext').onclick = () => { if (Store.d.pos === FLAT.length - 1 && !(current && current.onNext && current.onNext())) { toast('🎉 Selesai! Terima kasih sudah belajar.'); return; } next(); };
+  $('#modalBg').addEventListener('click', (e) => { if (e.target.id === 'modalBg') closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if ($('#modalBg').classList.contains('on')) { if (e.key === 'Escape') closeModal(); return; }
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (/^[1-9]$/.test(e.key) && +e.key <= DATA.sections.length) go(FLAT.findIndex((f) => f.si === +e.key - 1));
+    else if (e.key === 'f' || e.key === 'F') setPresent(!document.body.classList.contains('present'));
+    else if (e.key === 't' || e.key === 'T') $('#btnTheme').click();
+  });
+  addEventListener('resize', () => document.documentElement.style.setProperty('--topH', $('#topbar').offsetHeight + 'px'));
+  go(Store.d.pos || 0);
+})();
+
+</script>
+</body>
+</html>

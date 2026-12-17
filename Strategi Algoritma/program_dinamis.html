@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program Dinamis — Kitab Sang Penyusun Tabel</title>
+<style>
+:root{--gold:#f2c14e;--gold2:#b8862b;--ink:#2b1d0e;--text:#eee8ff;--muted:#a99fd0;--green:#4ade80;--red:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#0b0920;color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+#sky{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% -10%,#3a2a7a 0%,#15103a 45%,#0b0920 80%)}
+#sky::before,#sky::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90px 120px,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 160px 60px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40px 170px,#cfc4ff 50%,transparent 51%),radial-gradient(1px 1px at 130px 190px,#fff 50%,transparent 51%);background-size:200px 200px;animation:tw 4s ease-in-out infinite alternate;opacity:.7}
+#sky::after{background-size:330px 330px;animation-delay:2s}
+@keyframes tw{from{opacity:.2}to{opacity:.75}}
+.hidden{display:none!important}
+.px{font-family:Consolas,"Courier New",monospace;font-weight:800}
+.box{background:linear-gradient(180deg,#2b2266,#17123c);border:3px solid var(--gold);border-radius:8px;box-shadow:0 0 0 3px #06041a,0 10px 28px rgba(0,0,0,.45),inset 0 0 0 2px #4b3d9e;padding:14px 16px}
+.parch{background:linear-gradient(#f8ecd0,#efdcb0);color:var(--ink);border:3px solid #8a5a2b;border-radius:6px;box-shadow:0 0 0 3px #3b2410,0 10px 28px rgba(0,0,0,.45),inset 0 0 40px rgba(138,90,43,.25);padding:18px 26px;font-size:17px}
+.parch h2{font-family:Consolas,monospace;color:#6b2f0c;border-bottom:2px dashed #b08550;padding-bottom:4px;margin:26px 0 10px;font-size:21px}
+.parch h2:first-child{margin-top:0}
+.parch h3{font-family:Consolas,monospace;color:#7a3b12;margin:16px 0 6px;font-size:17px}
+.parch code{font-family:Consolas,monospace;background:#e7d3a4;padding:1px 5px;border-radius:3px}
+.parch pre{background:#231a3d;color:#f3ecff;padding:12px 14px;border-radius:6px;overflow:auto;font-size:14.5px;border:2px solid #8a5a2b;line-height:1.45}
+.parch table{border-collapse:collapse;margin:8px 0}
+.parch th,.parch td{border:2px solid #8a5a2b;padding:5px 12px;text-align:center}
+.parch th{background:#e3c98f}
+.parch li{margin:3px 0}
+.fm{display:block;font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:19px;background:#fff6dc;border:2px solid #c8a46b;border-radius:6px;padding:8px 16px;margin:8px 0;line-height:1.7}
+.fm .lb{float:right;font-family:Consolas,monospace;font-size:14px;color:#8a5a2b}
+.tip{background:#fff6dc;border-left:5px solid #c8902e;padding:8px 12px;margin:10px 0;border-radius:4px}
+.tip.ok{border-left-color:#1f8a4c;background:#eefbe8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+.card2{background:#fffaf0;border:2px solid #c8a46b;border-radius:8px;padding:10px 14px}
+.card2 h3{margin-top:0}
+.btn{font-family:Consolas,"Courier New",monospace;font-weight:800;font-size:15px;background:linear-gradient(#ffd977,#d29a35);color:#2b1606;border:2px solid #120a02;border-bottom-width:5px;border-radius:7px;padding:8px 14px;cursor:pointer;box-shadow:inset 0 0 0 2px #fbe7a9;transition:transform .08s,filter .15s;white-space:nowrap}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(3px);border-bottom-width:2px}
+.btn:disabled{filter:grayscale(1);opacity:.5;cursor:not-allowed}
+.btn.alt{background:linear-gradient(#8270ea,#4a3aa8);color:#fff;box-shadow:inset 0 0 0 2px #b3a6ff}
+.btn.sm{padding:5px 11px;font-size:14px;border-bottom-width:4px}
+.btn.big{font-size:22px;padding:12px 28px}
+input,select{font:inherit;font-family:Consolas,monospace;background:#0f0b2a;color:#fff;border:2px solid #6b5bd0;border-radius:6px;padding:5px 8px;outline:none}
+input[type=checkbox]{accent-color:var(--gold);width:17px;height:17px;vertical-align:middle}
+input[type=range]{padding:0;accent-color:var(--gold);border:none;background:none}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.3)}
+input:disabled{opacity:.55}
+label{cursor:pointer}
+/* title */
+.screen{display:none}
+.screen.active{display:block;animation:fadein .4s}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#scr-title{text-align:center;padding:60px 16px}
+.floaters{font-size:50px;display:flex;justify-content:center;gap:40px;margin-bottom:8px}
+.floaters span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.floaters span:nth-child(2){animation-delay:.4s}.floaters span:nth-child(3){animation-delay:.8s}.floaters span:nth-child(4){animation-delay:1.2s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.logo-sub{font-family:Consolas,monospace;color:#cfc4ff;letter-spacing:4px}
+.logo-main{font-family:Consolas,"Courier New",monospace;font-weight:800;font-size:clamp(40px,8.5vw,92px);line-height:1.05;margin:12px 0;color:var(--gold);letter-spacing:5px;text-shadow:4px 4px 0 #8a4b12,8px 8px 0 #2a1306,0 0 30px rgba(242,193,78,.5)}
+.logo-tag{color:#bdb3ea;font-family:Consolas,monospace;margin-bottom:30px;font-size:18px}
+.credit{margin-top:34px;font-size:14px;color:#a99fd0}
+.credit b{color:#e9e3ff}.credit .sep{margin:0 8px;color:#6b5bd0}
+/* hud */
+#hud{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;justify-content:space-between;padding:8px 16px;background:linear-gradient(#1d1650,#120d35);border-bottom:3px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.hud-l{display:flex;align-items:center;gap:10px;min-width:0}
+.hero{font-size:30px;filter:drop-shadow(0 0 6px #7c6bff)}
+.hud-name{font-family:Consolas,monospace;font-weight:800;color:var(--gold)}
+.hud-chap{font-size:13px;color:#cfc4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-r{display:flex;gap:8px}
+.hud-r .btn.off{filter:grayscale(1) brightness(.75)}
+/* layout */
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;max-width:1500px;margin:0 auto;padding:16px 16px 60px}
+#side{display:flex;flex-direction:column;gap:8px;position:sticky;top:70px;align-self:start}
+.chap{font:inherit;color:inherit;cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center;background:linear-gradient(180deg,#2a2370,#16123c);border:2px solid #4a3fa0;border-radius:10px;padding:9px 10px;transition:transform .12s,border-color .12s}
+.chap:hover{transform:translateX(3px);border-color:#a99cff}
+.chap.on{border-color:var(--gold);background:linear-gradient(180deg,#4a3a12,#241a08);box-shadow:0 0 14px rgba(242,193,78,.45)}
+.chap .ci{font-size:28px;line-height:1}
+.chap .cn{font-family:Consolas,monospace;font-weight:800;font-size:14.5px;line-height:1.2}
+.chap.on .cn{color:var(--gold)}
+.chap .cs{font-size:12px;color:var(--muted);line-height:1.25}
+.side-hint{font-size:12px;color:var(--muted);margin-top:8px;padding:8px;border:1px dashed #4a3fa0;border-radius:8px}
+.side-hint kbd{font-family:Consolas,monospace;background:#1d1650;border:1px solid #6b5bd0;border-radius:4px;padding:0 5px;color:#fff}
+@media(max-width:900px){.layout{grid-template-columns:1fr}#side{position:static;flex-direction:row;overflow-x:auto}.chap{min-width:190px}.side-hint{display:none}}
+.chapter-h{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.chapter-h .big-i{font-size:44px;filter:drop-shadow(0 0 8px rgba(242,193,78,.5))}
+.chapter-h h1{margin:0;font-family:Consolas,monospace;color:var(--gold);font-size:30px;line-height:1.1;text-shadow:3px 3px 0 #2a1306}
+.chapter-h .sub{color:#cfc4ff;font-size:15px}
+/* npc */
+.npc{display:flex;gap:14px;align-items:flex-start;cursor:pointer;user-select:none;margin-bottom:16px}
+.face{font-size:52px;line-height:1;background:#0f0b2a;border:3px solid var(--gold);border-radius:8px;width:78px;height:78px;display:flex;align-items:center;justify-content:center;flex:none}
+.npc-body{flex:1;min-height:78px}
+.npc-name{font-family:Consolas,monospace;font-weight:800;color:var(--gold)}
+.npc-text{font-size:17px;min-height:52px}
+.npc-next{font-size:12px;color:var(--muted);text-align:right;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.35}}
+/* tabs */
+.tabbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:-3px;position:relative;z-index:2}
+.tab{font-family:Consolas,monospace;font-weight:800;font-size:15px;background:#1d1650;color:#cfc4ff;border:3px solid #6b5bd0;border-bottom:none;border-radius:8px 8px 0 0;padding:8px 16px;cursor:pointer}
+.tab.on{background:#2b2266;color:var(--gold);border-color:var(--gold)}
+.tabpanes{border-top:3px solid var(--gold);padding-top:16px}
+.pane{display:none}
+.pane.on{display:block;animation:fadein .3s}
+/* home */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:6px 0 18px}
+.hcard{font:inherit;color:inherit;cursor:pointer;text-align:left;background:linear-gradient(180deg,#2a2370,#16123c);border:3px solid #4a3fa0;border-radius:12px;padding:14px;transition:transform .15s,border-color .15s}
+.hcard:hover{transform:translateY(-4px);border-color:var(--gold)}
+.hcard .hi{font-size:40px}
+.hcard .hn{font-family:Consolas,monospace;font-weight:800;color:var(--gold);font-size:17px;margin:4px 0}
+.hcard .hs{font-size:14px;color:#d8d0ff}
+/* toolbar & editor */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:2px solid #6b5bd0;border-radius:8px;overflow:hidden}
+.seg button{font:800 14px Consolas,monospace;background:#1d1650;color:#cfc4ff;border:none;padding:7px 12px;cursor:pointer}
+.seg button+button{border-left:2px solid #6b5bd0}
+.seg button.on{background:var(--gold);color:#2b1606}
+details.editor{background:#120d35;border:2px dashed #6b5bd0;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+details.editor summary{cursor:pointer;font:800 15px Consolas,monospace;color:var(--gold)}
+.ed{margin-top:10px;font-size:14.5px}
+.ed input[type=number]{width:62px;padding:3px 5px}
+.edgrp{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 12px}
+.edgrp label{font-family:Consolas,monospace;font-size:14px;white-space:nowrap}
+.edt{color:var(--gold);font:800 14px Consolas,monospace;margin-top:6px}
+.ed table{border-collapse:collapse}
+.ed th,.ed td{padding:3px 6px;text-align:center;font-family:Consolas,monospace}
+.ed th{color:var(--muted);font-weight:400}
+.ed .note{color:var(--muted);font-size:13px}
+.plants-ed{display:flex;flex-wrap:wrap;gap:12px}
+.plants-ed>div{border:1px solid #4a3fa0;border-radius:8px;padding:6px 8px}
+/* simulasi */
+.simgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.simL{position:sticky;top:66px;max-height:calc(100vh - 76px);overflow-y:auto;padding:0 4px 4px 0}
+@media(max-width:1150px){.simgrid{grid-template-columns:1fr}.simL{position:static;max-height:none}}
+.player .ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stepno{margin-left:6px;color:var(--gold);font-size:14px}
+.spd{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.spd input{width:90px}
+.prog{height:6px;background:#0a0720;border:1px solid #4b3d9e;border-radius:4px;margin:8px 0 6px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#fbbf24);width:0;transition:width .25s}
+.marks{display:flex;flex-wrap:wrap;gap:5px}
+.mk{font:700 12.5px Consolas,monospace;background:#1d1650;color:#cfc4ff;border:1px solid #6b5bd0;border-radius:999px;padding:2px 10px;cursor:pointer}
+.mk:hover{border-color:#a99cff}
+.mk.on{background:#3a2e10;color:var(--gold);border-color:var(--gold)}
+.narr{margin:10px 0;background:linear-gradient(#f8ecd0,#efdcb0);color:var(--ink);border:3px solid #8a5a2b;border-radius:8px;padding:10px 14px;font-size:17px;min-height:84px;box-shadow:0 0 0 2px #3b2410}
+.narr b{color:#7a2a05}
+.narr .eq{font-family:"Cambria Math",Cambria,serif;font-size:18px}
+.vis{background:#fffaf0;color:var(--ink);border:3px solid #8a5a2b;border-radius:8px;padding:8px;box-shadow:0 0 0 2px #3b2410}
+.vis svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#5a3a1a;padding:4px 6px 0;font-family:Consolas,monospace}
+.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.legend b{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:middle;margin-right:4px;border:2px solid #6b2f0c}
+.tbls{display:flex;flex-direction:column;gap:12px}
+.dpt-wrap{background:linear-gradient(#f8ecd0,#efdcb0);color:var(--ink);border:3px solid #8a5a2b;border-radius:8px;padding:8px 12px;box-shadow:0 0 0 2px #3b2410;transition:opacity .3s,box-shadow .3s}
+.dpt-wrap.future{opacity:.42}
+.dpt-wrap.act{border-color:#d29a35;box-shadow:0 0 0 2px #3b2410,0 0 20px rgba(242,193,78,.85)}
+.dpt-title{font:800 16px Consolas,monospace;color:#6b2f0c}
+.dpt-f{font-family:"Cambria Math",Cambria,serif;font-size:16.5px;margin:2px 0 6px;color:#4a2a0a}
+.sx{overflow-x:auto}
+table.dpt{border-collapse:collapse;font-family:Consolas,monospace;font-size:15px}
+.dpt th,.dpt td{border:2px solid #8a5a2b;padding:4px 9px;text-align:center;min-width:46px;height:32px}
+.dpt th{background:#e3c98f;font-size:14px;font-weight:700}
+.dpt td.lbl{background:#efdcb0;font-weight:800}
+.dpt td.fcol{background:#e6f4dc}
+.dpt td.xcol{background:#eef2ff}
+.dpt td.pend{background:repeating-linear-gradient(45deg,#efe0bb 0 6px,#e8d5aa 6px 12px)}
+.dpt td.na{color:#a08560}
+.dpt td.txt{text-align:left;font-size:14px}
+.dpt td.pickc{color:#15803d;font-weight:800;text-decoration:underline}
+.dpt td.ref{background:#bfdbfe;box-shadow:inset 0 0 0 3px #2563eb}
+.dpt td.cur{background:#ffe066;box-shadow:inset 0 0 0 3px #b45309;animation:flash .45s}
+.dpt td.win{background:#fca5a5;box-shadow:inset 0 0 0 3px #b91c1c}
+@keyframes flash{from{background:#fff7c2}}
+/* svg graf */
+.g-e{stroke:#a07a4a;stroke-width:2.2;fill:none}
+.g-e.best{stroke:#16a34a;stroke-width:3.2;stroke-dasharray:7 4}
+.g-e.greedy{stroke:#f59e0b;stroke-width:5.5}
+.g-e.cand{stroke:#2563eb;stroke-width:5}
+.g-e.pick{stroke:#16a34a;stroke-width:5.5}
+.g-e.path{stroke:#dc2626;stroke-width:6}
+.g-e.faint{stroke:#e2d3b3;stroke-width:1.4}
+.g-w rect{fill:#fffaf0;stroke:#c9a46b;stroke-width:1.5}
+.g-w text{font:800 17px Consolas,monospace;fill:#3b2410;text-anchor:middle;dominant-baseline:central}
+.g-w.cand rect{fill:#dbeafe;stroke:#2563eb;stroke-width:2.5}
+.g-w.pick rect,.g-w.best rect{fill:#dcfce7;stroke:#16a34a}
+.g-w.path rect{fill:#fee2e2;stroke:#dc2626;stroke-width:2.5}
+.g-w.greedy rect{fill:#fef3c7;stroke:#f59e0b;stroke-width:2.5}
+.g-n circle{fill:#fff;stroke:#6b2f0c;stroke-width:3}
+.g-n text{font:800 19px Consolas,monospace;fill:#2b1d0e;text-anchor:middle;dominant-baseline:central}
+.g-n.done circle{fill:#d9f99d}
+.g-n.cur2 circle{fill:#fff3bf;stroke:#d29a35}
+.g-n.ref circle{fill:#93c5fd;stroke:#1d4ed8}
+.g-n.cur circle{fill:#ffe066;stroke:#b45309;stroke-width:4}
+.g-n.path circle{fill:#fca5a5;stroke:#b91c1c}
+.g-n.greedy circle{fill:#fde68a;stroke:#d97706}
+.g-f rect{fill:#166534}
+.g-f text{fill:#fff;font:800 14px Consolas,monospace;text-anchor:middle;dominant-baseline:central}
+.g-st{font:700 14px Consolas,monospace;fill:#8a5a2b;text-anchor:middle}
+/* knapsack vis */
+.items{display:flex;flex-wrap:wrap;gap:8px}
+.item{border:2px solid #8a5a2b;border-radius:8px;padding:6px 12px;background:#fff;font:700 15px Consolas,monospace;text-align:center;min-width:100px;transition:transform .2s}
+.item .em{font-size:36px;line-height:1.15}
+.item.cur{background:#ffe066;transform:translateY(-4px);box-shadow:0 4px 0 #b45309}
+.item.in{outline:3px solid #16a34a}
+.bags{margin-top:8px}
+.bagrow{display:flex;align-items:center;gap:10px;margin-top:10px;font:700 15px Consolas,monospace;flex-wrap:wrap}
+.bl{width:170px;color:#6b2f0c}
+.cap{display:flex;gap:2px;padding:3px;border:3px solid #6b2f0c;border-radius:6px;background:#f3e6c6}
+.slot{width:28px;height:40px;border:2px dashed #b08550;border-radius:4px;background:#fffaf0}
+.slot.out{background:#9ca3af;border-color:#6b7280;opacity:.45}
+.blk{height:40px;border:2px solid #3b2410;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
+.bv{color:#1d4ed8}
+.no{color:#b91c1c}
+/* capital */
+.plants{display:flex;flex-wrap:wrap;gap:10px}
+.plant{border:2px solid #8a5a2b;border-radius:8px;background:#fff;padding:8px 12px;min-width:180px;font:16px Consolas,monospace}
+.plant.cur{background:#fff7d6;box-shadow:0 0 0 3px #f2c14e}
+.plant .pt{font-weight:800;color:#6b2f0c;font-size:17px}
+.pp{padding:1px 6px;border-radius:4px;margin:2px 0}
+.pp.on{background:#2563eb;color:#fff;font-weight:800}
+.pp.sel{background:#dc2626;color:#fff;font-weight:800}
+.budget{margin-top:8px;font:800 15px Consolas,monospace;color:#6b2f0c}
+.coins{letter-spacing:2px}
+/* tsp */
+.tspv{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.vis .tspv svg{width:330px;max-width:100%}
+table.mx{border-collapse:collapse;font:700 16px Consolas,monospace}
+.mx th,.mx td{border:2px solid #8a5a2b;width:42px;height:36px;text-align:center}
+.mx th{background:#e3c98f}
+.mx td.dg{color:#b8a07a}
+.mx td.cand{background:#bfdbfe;box-shadow:inset 0 0 0 3px #2563eb}
+.mx td.pick{background:#bbf7d0;box-shadow:inset 0 0 0 3px #16a34a}
+.mx td.path{background:#fca5a5;box-shadow:inset 0 0 0 3px #b91c1c}
+.mx caption{font:800 13px Consolas,monospace;color:#6b2f0c;padding-bottom:3px}
+/* SCOPE */
+.dpt.sm th,.dpt.sm td{min-width:34px;padding:3px 5px}.dpt.nw{font-size:13px}.dpt.nw th{font-size:13px}.dpt.nw td,.dpt.nw th{white-space:nowrap}.dpt.nw td.txt{font-size:13px}
+.trg{display:grid;grid-template-columns:repeat(2,minmax(130px,190px));gap:8px;margin-top:12px;justify-content:center}
+.tc{border:3px solid #b08550;border-radius:8px;background:#fff;text-align:center;padding:4px 8px;font:700 15px Consolas,monospace;display:flex;flex-direction:column;justify-content:center;min-height:78px}
+.tc b{font-size:24px;line-height:1.1}.tc small{font-size:13px}
+.tc.no{opacity:.6;background:#f3ead6}.tc.ok{border-color:#16a34a;background:#ecfdf5}
+.tc.pick{border-color:#dc2626;background:#fee2e2;box-shadow:0 0 0 3px #fca5a5}
+.tc.here{border-color:#b45309;background:#ffe066}
+#side .cs,#side .cn+br{display:none}
+.pane>.vis svg{max-height:380px}
+#side{max-height:calc(100vh - 84px);overflow-y:auto;padding-right:4px;gap:6px}
+.chap{padding:6px 9px}.chap .ci{font-size:23px}
+.grp{display:flex;align-items:center;gap:8px;font:800 14px Consolas,monospace;color:#e9e3ff;margin:8px 0 1px}
+.grp b,.hcard .gl{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;background:linear-gradient(#ffd977,#d29a35);color:#2b1606;font:800 18px Consolas,monospace;flex:none}
+.hcard .gl{width:46px;height:46px;font-size:30px}
+.hlink{display:inline-block;margin:6px 6px 0 0}
+.scene-em{font-size:64px;text-align:center;line-height:1.2;margin:8px 0}
+.scene .vis svg{max-height:430px}
+.parch a{color:#7a2a05}
+.sticks{display:flex;gap:12px;flex-wrap:wrap;min-height:110px;align-items:center;margin:10px 0}
+.sticks i{width:12px;height:100px;border-radius:6px;background:linear-gradient(90deg,#b98445,#e3b878,#8a5a2b)}
+.sticks i.new{background:linear-gradient(90deg,#dc2626,#fca5a5,#b91c1c);animation:bob 1s ease-in-out 2}
+.vbox{font-size:19px}.vou{background:#fde68a;border:2px dashed #b45309;border-radius:6px;padding:4px 10px;font:800 17px Consolas,monospace}
+.let{display:inline-flex;width:36px;height:40px;align-items:center;justify-content:center;border:2px solid #8a5a2b;border-radius:5px;background:#fff;font:800 20px Consolas,monospace}
+.let.on{background:#ffe066;border-color:#b45309}
+.ops{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+.op{border:2px solid #8a5a2b;border-radius:5px;padding:2px 10px;text-align:center;font:800 18px/1.4 Consolas,monospace}
+.op.eq{background:#bbf7d0}.op.gt{background:#fde68a}.op.hp{background:#fecaca}.op.sp{background:#bfdbfe}
+textarea{width:100%;font:17px Consolas,monospace;border:2px solid #8a5a2b;border-radius:6px;padding:8px;background:#fffaf0;color:#2b1d0e}
+.sp-out{background:#fffaf0;border:2px solid #c8a46b;border-radius:6px;padding:10px;margin:10px 0;font-size:20px;min-height:48px;white-space:pre-wrap}
+.bad{font:inherit;color:#b91c1c;background:#fee2e2;border:none;border-bottom:3px wavy #dc2626;text-decoration:underline wavy #dc2626;cursor:pointer;border-radius:4px;padding:0 4px}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.rcard{background:#fffaf0;color:#2b1d0e;border:3px solid #8a5a2b;border-radius:10px;padding:10px 14px;font-size:16px;break-inside:avoid}
+.rcard p,.rcard ul{margin:6px 0}.rcard ul{padding-left:20px}
+.rn{font:800 44px/1 Consolas,monospace;color:#7a2a05}.rs{color:#8a5a2b;font-weight:700}
+.gboard{display:flex;flex-wrap:wrap;gap:12px}
+.gst{background:#120d35;border:2px solid #6b5bd0;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.gst label{font:800 18px Consolas,monospace}.gst input{width:84px;font-size:18px}
+.okv{border-color:#22c55e;background:#14532d}.nov{border-color:#ef4444;background:#7f1d1d}
+#print-area{display:none}
+@media print{body>*:not(#print-area){display:none!important}body{background:#fff}#print-area{display:block;color:#000}#print-area .rcards{grid-template-columns:1fr 1fr}}
+/* modal & toast */
+.modal{position:fixed;inset:0;background:rgba(5,3,20,.75);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{width:min(460px,100%)}
+.modal h2{margin:0 0 12px;color:var(--gold);font-family:Consolas,monospace}
+.setrow{display:flex;align-items:center;gap:10px;margin:10px 0;justify-content:space-between}
+.setrow input[type=range]{width:160px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+#toasts{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:linear-gradient(#2b2266,#17123c);border:3px solid var(--gold);color:var(--gold);border-radius:8px;padding:9px 18px;font-family:Consolas,monospace;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.6);transition:opacity .4s,transform .4s}
+.toast.out{opacity:0;transform:translateY(-10px)}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0;font-family:Consolas,monospace;font-weight:800}
+.chain .st{border:2px solid #8a5a2b;background:#fff;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.chain .st.k{background:#bbf7d0}.chain .st.k1{background:#ffe066}
+.chain .ar{color:#8a5a2b}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+
+<section id="scr-title" class="screen active">
+  <div class="floaters"><span>📜</span><span>🧙‍♂️</span><span>🗺️</span><span>🎒</span></div>
+  <div class="logo-sub">STRATEGI ALGORITMA</div>
+  <div class="logo-main">PROGRAM<br>DINAMIS</div>
+  <div class="logo-tag">Kitab Sang Penyusun Tabel — keputusan optimal, tahap demi tahap</div>
+  <button class="btn big" id="btn-start">▶ Buka Kitab</button>
+  <div class="credit"><span>🍎</span> Ide &amp; desain game oleh <b>Red Apple</b> <span class="sep">•</span> dibuat dengan bantuan <b>Claude Code AI</b></div>
+</section>
+
+<div id="app" class="hidden">
+  <header id="hud">
+    <div class="hud-l"><span class="hero">🧙‍♂️</span><div><div class="hud-name">Kitab Program Dinamis</div><div class="hud-chap" id="hud-chap"></div></div></div>
+    <div class="hud-r">
+      <button class="btn sm alt" id="hud-music" title="Musik latar">🎵 Musik</button>
+      <button class="btn sm alt" id="hud-sfx" title="Efek suara">🔔 Efek</button>
+      <button class="btn sm alt" id="hud-set" title="Pengaturan suara">⚙️</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav id="side"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<div id="modal-set" class="modal hidden">
+  <div class="box">
+    <h2>⚙️ Pengaturan Suara</h2>
+    <div class="setrow"><label><input type="checkbox" id="s-music"> 🎵 Musik latar</label><input type="range" id="s-mv" min="0" max="1" step="0.05"></div>
+    <div class="setrow"><label><input type="checkbox" id="s-sfx"> 🔔 Efek suara</label><input type="range" id="s-sv" min="0" max="1" step="0.05"></div>
+    <div class="setrow"><label><input type="checkbox" id="s-typing"> ⌨️ Suara ketikan dialog NPC</label></div>
+    <div class="modal-foot"><button class="btn" id="s-close">Tutup</button></div>
+  </div>
+</div>
+<div id="toasts"></div>
+<div id="print-area"></div>
+
+<script>
+"use strict";
+/* ================= UTIL ================= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const INF=Infinity;
+const fmt=v=>v===INF?"∞":v===-INF?"−∞":String(v);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const num=(v,lo,hi,d)=>{v=parseInt(v,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
+const F=(k,s)=>`f<sub>${k}</sub>(${s})`;
+const Cc=(u,v)=>`c<sub>${u},${v}</sub>`;
+const X=k=>`x<sub>${k}</sub>`;
+let UID=0;
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;$("#toasts").appendChild(t);setTimeout(()=>t.classList.add("out"),2400);setTimeout(()=>t.remove(),2900)}
+
+/* ================= PENGATURAN ================= */
+const SKEY="pdrpg-settings";
+let settings={music:true,sfx:true,typing:true,mv:.45,sv:.6};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){}
+function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}}
+
+/* ================= AUDIO (Web Audio, tanpa file) ================= */
+const AU={ctx:null,mg:null,sg:null};
+function auInit(){
+  if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  AU.ctx=new C();AU.mg=AU.ctx.createGain();AU.sg=AU.ctx.createGain();
+  AU.mg.connect(AU.ctx.destination);AU.sg.connect(AU.ctx.destination);auVol();
+}
+function auVol(){if(!AU.ctx)return;AU.mg.gain.value=settings.mv;AU.sg.gain.value=settings.sv}
+const mtof=n=>440*Math.pow(2,(n-69)/12);
+function tone(f,t,dur,type,vol,dest,f2){
+  const c=AU.ctx,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+0.03);
+}
+let NOISE=null;
+function noiseBuf(){const c=AU.ctx;if(!NOISE){NOISE=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NOISE}
+function noise(t,dur,vol,freq,type="highpass",dest,q){
+  const c=AU.ctx,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseBuf();fl.type=type;fl.frequency.value=freq;if(q)fl.Q.value=q;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(dest||AU.sg);s.start(t,Math.random()*1.5);s.stop(t+dur+0.03);
+}
+const SFX={
+  click:t=>tone(660,t,.06,"square",.12,AU.sg),
+  type:t=>tone(1500,t,.018,"square",.035,AU.sg),
+  step:t=>{tone(740,t,.05,"square",.08,AU.sg);tone(990,t+.04,.05,"square",.06,AU.sg)},
+  cand:t=>tone(1050,t,.06,"triangle",.16,AU.sg,1250),
+  better:t=>{tone(880,t,.07,"square",.12,AU.sg);tone(1320,t+.06,.09,"square",.1,AU.sg)},
+  worse:t=>tone(320,t,.14,"triangle",.2,AU.sg,190),
+  pick:t=>[76,79,84].forEach((n,i)=>tone(mtof(n),t+i*.06,.14,"square",.1,AU.sg)),
+  stage:t=>{[67,72,79].forEach((n,i)=>tone(mtof(n),t+i*.08,.2,"square",.11,AU.sg));noise(t,.12,.08,5000,"bandpass",AU.sg,1.5)},
+  open:t=>{tone(523,t,.1,"triangle",.25,AU.sg);tone(784,t+.08,.16,"triangle",.25,AU.sg)},
+  page:t=>{noise(t,.14,.22,3800,"bandpass",AU.sg,1.2);noise(t+.08,.12,.15,5200,"bandpass",AU.sg,1.4)},
+  magic:t=>{tone(480,t,.32,"sine",.17,AU.sg,1700);tone(720,t+.05,.3,"triangle",.1,AU.sg,2400)},
+  chime:t=>[84,88,91,96,100].forEach((n,i)=>tone(mtof(n),t+i*.055,.4,"sine",.08,AU.sg)),
+  found:t=>[72,76,79,84,88].forEach((n,i)=>tone(mtof(n),t+i*.09,.2,"square",.12,AU.sg)),
+  fail:t=>[64,60,55,48].forEach((n,i)=>tone(mtof(n),t+i*.15,.28,"triangle",.26,AU.sg)),
+  fanfare:t=>[[67,0],[72,.15],[76,.3],[79,.45],[76,.75],[79,.9],[84,1.05]].forEach(([n,d],i)=>tone(mtof(n),t+d,i===6?.7:.22,"square",.12,AU.sg))
+};
+function sfx(n){if(!settings.sfx||!AU.ctx)return;try{SFX[n](AU.ctx.currentTime+0.005)}catch(e){}}
+function drum(d,t){
+  if(!d||d===".")return;const M=AU.mg;
+  if(/[kxb]/.test(d)){tone(150,t,.22,"sine",.42,M,40);noise(t,.03,.12,900,"lowpass",M)}
+  if(/[sb]/.test(d)){noise(t,.17,.26,1900,"bandpass",M,.8);tone(200,t,.09,"triangle",.13,M,140)}
+  if(/[hx]/.test(d))noise(t,.035,.08,7800,"highpass",M);
+  if(/o/.test(d))noise(t,.2,.07,6800,"highpass",M);
+  if(/t/.test(d))tone(210,t,.2,"sine",.28,M,85);
+}
+/* musik chiptune: not 1/8 per langkah, nomor MIDI */
+const TRACKS={
+  title:{tempo:92,lead:"triangle",lv:.07,
+    chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
+    mel:[72,null,74,76,null,79,76,74,72,null,67,null,69,71,72,null,76,null,77,79,null,81,79,77,76,null,74,72,74,null,null,null],
+    bass:[48,null,null,null,55,null,null,null,45,null,null,null,52,null,null,null,41,null,null,null,48,null,null,null,43,null,null,null,50,null,47,null]},
+  map:{tempo:128,lead:"square",
+    mel:[72,null,76,79,77,76,74,null,71,null,74,77,76,74,72,null,69,null,72,76,74,72,71,72,74,null,71,67,72,null,null,null],
+    bass:[48,null,55,null,53,null,57,null,55,null,50,null,48,null,55,null,45,null,52,null,53,null,48,null,55,null,50,null,48,null,43,null]},
+  lore:{tempo:112,lead:"triangle",lv:.075,drum:"k...h...s...h.h.",
+    chords:[[62,65,69],[60,64,67],[58,62,65],[57,61,64]],
+    mel:[74,null,72,69,null,67,69,null,65,null,67,69,72,null,69,null,74,null,76,77,null,76,74,72,69,null,null,64,null,61,64,null],
+    bass:[50,null,null,57,null,null,50,null,48,null,null,55,null,null,48,null,46,null,null,53,null,null,46,null,45,null,null,52,null,49,null,null]},
+  tale:{tempo:100,lead:"triangle",lv:.075,drum:"k.....h.s.....h.",
+    chords:[[55,59,62],[52,55,59],[60,64,67],[50,54,57]],
+    mel:[67,null,71,74,null,71,72,null,71,null,67,64,null,67,null,null,72,null,76,74,null,72,71,null,69,null,66,69,74,null,null,null],
+    bass:[43,null,null,50,null,null,43,null,40,null,null,47,null,null,40,null,48,null,null,55,null,null,48,null,50,null,null,45,null,null,50,null]},
+  fest:{tempo:162,lead:"square",lv:.042,drum:"k.h.s.h.k.hks.ht",
+    chords:[[65,69,72],[58,62,65],[60,64,67],[65,69,72]],
+    mel:[77,null,77,81,79,77,null,72,74,null,77,null,82,81,79,77,76,null,79,null,84,82,81,79,77,null,72,null,77,null,null,null],
+    bass:[41,null,48,null,41,null,48,null,46,null,53,null,46,null,53,null,48,null,55,null,48,null,55,null,41,null,48,null,41,null,48,null]},
+  field:{tempo:150,lead:"square",lv:.045,drum:"k.h.s.hkk.h.s.ho",
+    chords:[[62,66,69],[55,59,62],[62,66,69],[57,61,64]],
+    mel:[74,null,74,76,78,null,76,74,71,null,74,null,73,71,69,null,74,null,74,76,78,79,81,null,79,78,76,74,76,null,73,null],
+    bass:[50,null,50,57,50,null,57,50,43,null,43,50,43,null,50,43,50,null,50,57,50,null,57,50,45,null,45,52,45,null,52,49]},
+  beach:{tempo:158,lead:"triangle",lv:.06,drum:"k.h.s.hkk.hks.h.",
+    chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
+    mel:[76,null,79,76,74,72,null,74,76,null,72,null,69,null,null,null,77,null,76,74,72,null,74,76,79,null,77,76,74,null,72,null],
+    bass:[48,null,55,null,48,52,55,null,45,null,52,null,45,48,52,null,41,null,48,null,41,45,48,null,43,null,50,null,43,47,50,null]},
+  desert:{tempo:138,lead:"square",lv:.042,drum:"k.hhs.h.k.hks.hh",
+    chords:[[64,68,71],[65,69,72],[64,68,71],[62,65,69]],
+    mel:[76,77,80,null,77,76,null,null,77,null,80,81,80,77,76,null,76,77,80,81,83,null,81,80,77,76,77,null,76,null,null,null],
+    bass:[40,null,40,47,40,null,41,40,41,null,41,48,41,null,40,41,40,null,40,47,40,null,41,40,38,null,38,45,38,null,40,41]},
+  jungle:{tempo:144,lead:"square",lv:.04,drum:"k.kts.k.kkt.s.tk",
+    chords:[[57,60,64],[55,59,62],[57,60,64],[52,55,59]],
+    mel:[69,null,72,74,76,null,74,72,69,null,67,null,64,null,67,null,69,72,74,null,76,79,76,74,72,null,69,null,67,69,null,null],
+    bass:[45,45,null,45,52,null,45,null,43,43,null,43,50,null,43,null,45,45,null,45,52,null,45,null,40,40,null,40,47,null,43,null]}
+};
+const SEQ={want:null,name:null,timer:null,step:0,next:0};
+function playMusic(name){
+  SEQ.want=name;
+  if(!settings.music||!AU.ctx){stopMusic(true);return}
+  if(SEQ.name===name&&SEQ.timer)return;
+  stopMusic(true);SEQ.name=name;SEQ.step=0;SEQ.next=AU.ctx.currentTime+0.08;SEQ.timer=setInterval(schedule,30);
+}
+function stopMusic(keepWant){clearInterval(SEQ.timer);SEQ.timer=null;SEQ.name=null;if(!keepWant)SEQ.want=null}
+function schedule(){
+  const tr=TRACKS[SEQ.name];if(!tr||!AU.ctx)return;
+  const st=60/tr.tempo/2;
+  while(SEQ.next<AU.ctx.currentTime+0.15){
+    const k=SEQ.step%tr.mel.length;
+    if(tr.mel[k]!=null){tone(mtof(tr.mel[k]),SEQ.next,st*0.9,tr.lead,tr.lv||0.05,AU.mg);if(tr.chords)tone(mtof(tr.mel[k])*1.004,SEQ.next+.012,st*0.85,"triangle",(tr.lv||.05)*.45,AU.mg)}
+    if(tr.bass[k]!=null)tone(mtof(tr.bass[k]),SEQ.next,st*1.6,"triangle",0.11,AU.mg);
+    if(tr.chords&&k%8===0)tr.chords[(k/8)%tr.chords.length].forEach(n=>{tone(mtof(n),SEQ.next,st*7.8,"triangle",.024,AU.mg);tone(mtof(n)*1.003,SEQ.next,st*7.8,"sawtooth",.007,AU.mg)});
+    if(tr.drum)drum(tr.drum[k%tr.drum.length],SEQ.next);
+    SEQ.next+=st;SEQ.step++;
+  }
+}
+
+/* ================= KOMPONEN UI ================= */
+function npc(el,who,face,lines){
+  el.innerHTML=`<div class="npc box"><div class="face">${face}</div><div class="npc-body"><div class="npc-name">${esc(who)}</div><div class="npc-text"></div><div class="npc-next"></div></div></div>`;
+  const tx=$(".npc-text",el),nx=$(".npc-next",el);let li=0,ci=0,timer=null,full=false;
+  function start(){clearInterval(timer);ci=0;full=false;tx.textContent="";nx.style.visibility="hidden";
+    const L=lines[li];timer=setInterval(()=>{ci++;tx.textContent=L.slice(0,ci);if(settings.typing&&ci%3===0)sfx("type");if(ci>=L.length)finish()},20)}
+  function finish(){clearInterval(timer);full=true;tx.textContent=lines[li];nx.style.visibility="visible";
+    nx.textContent=li<lines.length-1?`▼ klik untuk lanjut (${li+1}/${lines.length})`:"✔ klik untuk mengulang dialog"}
+  $(".npc",el).onclick=()=>{if(!full){finish();return}li=li<lines.length-1?li+1:0;sfx("click");start()};
+  start();
+}
+function tabs(el,list){
+  el.innerHTML=`<div class="tabbar">${list.map((t,i)=>`<button class="tab" data-i="${i}">${t.label}</button>`).join("")}</div><div class="tabpanes">${list.map((t,i)=>`<div class="pane" data-i="${i}"></div>`).join("")}</div>`;
+  const bar=el.querySelector(":scope>.tabbar"),panes=el.querySelector(":scope>.tabpanes");
+  const open=i=>{
+    PLAYERS.forEach(p=>p.pause());
+    [...bar.children].forEach(b=>b.classList.toggle("on",+b.dataset.i===i));
+    [...panes.children].forEach(p=>{const on=+p.dataset.i===i;p.classList.toggle("on",on);if(on&&!p.dataset.r){p.dataset.r=1;list[i].pl=list[i].render(p)}});
+    if(list[i].pl)curPlayer=list[i].pl;
+  };
+  [...bar.children].forEach(b=>b.onclick=()=>{sfx("page");open(+b.dataset.i)});
+  open(0);return{open,list};
+}
+
+/* ================= PEMUTAR LANGKAH SIMULASI ================= */
+const PLAYERS=[];let curPlayer=null;
+const SPEEDS=[2200,1500,1000,600,300];
+function makePlayer(el,render){
+  el.classList.add("player");
+  el.innerHTML=`<div class="ctrl">
+    <button class="btn sm alt" data-a="first" title="Ke awal (Home)">⏮</button>
+    <button class="btn sm alt" data-a="prev" title="Langkah sebelumnya (←)">◀</button>
+    <button class="btn sm" data-a="play" title="Putar / jeda (Spasi)">▶ Putar</button>
+    <button class="btn sm alt" data-a="next" title="Langkah berikutnya (→)">▶</button>
+    <button class="btn sm alt" data-a="last" title="Ke akhir (End)">⏭</button>
+    <span class="stepno px"></span>
+    <label class="spd" title="Kecepatan putar otomatis">🐢 <input type="range" min="1" max="5" value="3"> 🐇</label>
+  </div><div class="prog"><i></i></div><div class="marks"></div>`;
+  const P={i:0,steps:[],timer:null,el};
+  const B=a=>el.querySelector(`[data-a="${a}"]`),rng=el.querySelector("input[type=range]");
+  function upd(){
+    el.querySelector(".stepno").textContent=`Langkah ${P.i+1} / ${P.steps.length}`;
+    el.querySelector(".prog i").style.width=(P.steps.length>1?P.i/(P.steps.length-1)*100:100)+"%";
+    B("play").textContent=P.timer?"⏸ Jeda":"▶ Putar";
+    B("prev").disabled=B("first").disabled=P.i<=0;B("next").disabled=B("last").disabled=P.i>=P.steps.length-1;
+    let cur=-1;P.steps.forEach((s,k)=>{if(s.mark&&k<=P.i)cur=k});
+    $$(".mk",el).forEach(b=>b.classList.toggle("on",+b.dataset.k===cur));
+  }
+  P.go=(i,how)=>{
+    if(!P.steps.length)return;
+    i=Math.max(0,Math.min(P.steps.length-1,i));const prev=P.i;P.i=i;render(i,P.steps[i]);upd();
+    if(how==="silent"||i===prev)return;
+    if(i===prev+1)sfx(P.steps[i].sfx||"step");else sfx("click");
+  };
+  P.pause=()=>{clearInterval(P.timer);P.timer=null;upd()};
+  P.play=()=>{if(P.i>=P.steps.length-1)P.go(0,"silent");clearInterval(P.timer);P.timer=setInterval(()=>{if(P.i>=P.steps.length-1){P.pause();sfx("chime");return}P.go(P.i+1)},SPEEDS[rng.value-1]);upd()};
+  P.toggle=()=>P.timer?P.pause():P.play();
+  rng.oninput=()=>{if(P.timer)P.play()};
+  P.set=steps=>{
+    P.pause();P.steps=steps;
+    el.querySelector(".marks").innerHTML=steps.map((s,k)=>s.mark?`<button class="mk" data-k="${k}">${s.mark}</button>`:"").join("");
+    $$(".mk",el).forEach(b=>b.onclick=e=>{e.currentTarget.blur();curPlayer=P;P.pause();P.go(+b.dataset.k)});
+    P.i=0;P.go(0,"silent");
+  };
+  const on=(a,f)=>B(a).onclick=e=>{e.currentTarget.blur();curPlayer=P;f()};
+  on("first",()=>{P.pause();P.go(0)});
+  on("prev",()=>{P.pause();P.go(P.i-1)});
+  on("next",()=>{P.pause();P.go(P.i+1)});
+  on("last",()=>{P.pause();P.go(P.steps.length-1)});
+  on("play",()=>P.toggle());
+  PLAYERS.push(P);return P;
+}
+document.addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(!$("#modal-set").classList.contains("hidden"))return;
+  const P=curPlayer;if(!P||!P.el.offsetParent)return;
+  const k=e.key;
+  if(k==="ArrowRight"){P.pause();P.go(P.i+1)}
+  else if(k==="ArrowLeft"){P.pause();P.go(P.i-1)}
+  else if(k===" "){P.toggle()}
+  else if(k==="Home"){P.pause();P.go(0)}
+  else if(k==="End"){P.pause();P.go(P.steps.length-1)}
+  else return;
+  e.preventDefault();
+});
+
+/* tabel DP generik: sel {h, at, id, cls}; at = indeks langkah saat sel terisi (-1 = selalu tampak) */
+function renderTables(tables,i,st){
+  const refs=new Set(st.refs||[]),win=new Set(st.win||[]);
+  return tables.map(t=>{
+    const cells=t.rows.flat().filter(c=>c.at>=0);
+    const first=cells.length?Math.min(...cells.map(c=>c.at)):-1;
+    const act=cells.some(c=>c.at===i)||(st.tbl!==undefined&&st.tbl===t);
+    return `<div class="dpt-wrap ${first>i?"future":""} ${act?"act":""}"><div class="dpt-title">${t.title}</div>${t.formula?`<div class="dpt-f">${t.formula}</div>`:""}<div class="sx"><table class="dpt ${t.cls||""}"><tr>${t.head.map(h=>`<th>${h}</th>`).join("")}</tr>${t.rows.map(r=>`<tr>${r.map(c=>{
+      const vis=c.at<=i;
+      const cl=[c.cls||"",vis?"":"pend",vis&&c.pk&&c.pk<=i?"pickc":"",c.at===i?"cur":"",c.id&&refs.has(c.id)?"ref":"",c.id&&win.has(c.id)?"win":""].join(" ");
+      return `<td class="${cl}">${vis?c.h:""}</td>`}).join("")}</tr>`).join("")}</table></div></div>`}).join("");
+}
+function scrollCur(pane,P){
+  if(!P.timer&&!pane._stepped)return;
+  const td=pane.querySelector(".tbls td.cur")||pane.querySelector(".tbls td.win");if(!td)return;
+  const r=td.getBoundingClientRect();
+  if(r.top<80||r.bottom>innerHeight-20)td.scrollIntoView({block:"center",behavior:"smooth"});
+}
+/* kerangka pane simulasi */
+function simFrame(pane,toolbarHTML,editorTitle){
+  pane.innerHTML=`<div class="toolbar">${toolbarHTML}</div>
+  <details class="editor"><summary>✏️ ${editorTitle}</summary><div class="ed"></div></details>
+  <div class="simgrid"><div class="simL"><div class="pl"></div><div class="narr"></div><div class="vis"></div></div><div class="simR"><div class="tbls"></div></div></div>`;
+  pane.addEventListener("click",e=>{if(e.target.closest(".player"))pane._stepped=1});
+  document.addEventListener("keydown",()=>{pane._stepped=1});
+}
+
+/* ================= GRAF MULTITAHAP ================= */
+const SP_DEF={stages:[["1"],["2","3","4"],["5","6","7"],["8","9"],["10"]],
+  w:{"1>2":2,"1>3":4,"1>4":3,"2>5":7,"2>6":4,"2>7":6,"3>5":3,"3>6":2,"3>7":4,"4>5":4,"4>6":1,"4>7":5,"5>8":1,"5>9":4,"6>8":6,"6>9":3,"7>8":3,"7>9":3,"8>10":3,"9>10":4}};
+function svgGraph(G,st){
+  st=st||{};
+  const S=G.stages,ns=S.length,maxL=Math.max(...S.map(s=>s.length));
+  const W=G.W||Math.max(560,ns*(G.wide?205:G.cap?175:150)),H=G.H||Math.max(270,maxL*(G.wide?128:96)+80),r=21,u="g"+(++UID);
+  const pos={};S.forEach((s,k)=>s.forEach((v,i)=>pos[v]={x:55+k*(W-110)/(ns-1),y:34+(H-80)/(s.length+1)*(i+1)}));if(G.pos)Object.assign(pos,G.pos);
+  const boxes=S.flat().map(v=>({x:pos[v].x,y:pos[v].y,w:46,h:46}));
+  const pri={"":0,best:1,greedy:2,cand:3,pick:4,path:5};
+  const col={"":"#a07a4a",best:"#16a34a",greedy:"#f59e0b",cand:"#2563eb",pick:"#16a34a",path:"#dc2626"};
+  const E=Object.keys(G.w).filter(k=>G.w[k]!=null).map(k=>{const[a,b]=k.split(">");return{a,b,k,w:G.w[k],c:(st.e&&st.e[k])||(st.best&&st.best[k]?"best":"")}}).filter(e=>pos[e.a]&&pos[e.b]).sort((x,y)=>pri[x.c]-pri[y.c]);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graf multitahap"><defs>${Object.entries(col).map(([c,f])=>`<marker id="${u}m${c}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="${c?16:13}" markerHeight="${c?16:13}" orient="auto"><path d="M0,0L10,5L0,10z" fill="${f}"/></marker>`).join("")}</defs>`;
+  let L="",WL="",N="";
+  /* letak label bobot: dipilih sekali per graf (urutan tetap) agar tidak bergeser antar langkah */
+  const lab={};Object.keys(G.w).filter(k=>G.w[k]!=null).sort().forEach(k=>{const[a,b]=k.split(">"),p=pos[a],q=pos[b];if(!p||!q)return;
+    const w=String(G.w[k]).length>2?40:String(G.w[k]).length>1?32:24;let bt=.3,bo=1e9;
+    [.3,.25,.35,.2,.4,.45,.5,.55,.6,.65,.7,.75].forEach(t=>{const x=p.x+(q.x-p.x)*t,y=p.y+(q.y-p.y)*t;const o=boxes.reduce((m,c)=>m+Math.max(0,(c.w+w)/2+1-Math.abs(c.x-x))*Math.max(0,(c.h+24)/2+1-Math.abs(c.y-y)),0);if(o<bo-.01){bo=o;bt=t}});
+    lab[k]=bt;boxes.push({x:p.x+(q.x-p.x)*bt,y:p.y+(q.y-p.y)*bt,w,h:24})});
+  E.forEach(e=>{const p=pos[e.a],q=pos[e.b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
+    L+=`<line class="g-e ${e.c}" x1="${(p.x+ux*r).toFixed(1)}" y1="${(p.y+uy*r).toFixed(1)}" x2="${(q.x-ux*(r+2)).toFixed(1)}" y2="${(q.y-uy*(r+2)).toFixed(1)}" marker-end="url(#${u}m${e.c})"/>`;
+    const ww=String(e.w).length>2?40:String(e.w).length>1?32:24,at=G.lab&&G.lab[e.k]||lab[e.k],lx=p.x+dx*at,ly=p.y+dy*at;
+    WL+=`<g class="g-w ${e.c}"><rect x="${(lx-ww/2).toFixed(1)}" y="${(ly-12).toFixed(1)}" width="${ww}" height="24" rx="6"/><text x="${lx.toFixed(1)}" y="${(ly+1).toFixed(1)}">${e.w}</text></g>`});
+  S.flat().forEach(v=>{const p=pos[v],has=st.fv&&st.fv[v]!==undefined;const c=(st.n&&st.n[v])||(has?"done":"");
+    N+=`<g class="g-n ${c}"><circle cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y+1}">${esc(v)}</text></g>`;
+    if(G.cap&&G.cap[v])N+=`<text class="g-st" x="${p.x}" y="${p.y+r+17}">${esc(G.cap[v])}</text>`;
+    if(has){const t="f="+fmt(st.fv[v]),w=t.length*9+12;N+=`<g class="g-f"><rect x="${p.x-w/2}" y="${p.y-r-25}" width="${w}" height="21" rx="5"/><text x="${p.x}" y="${p.y-r-14}">${t}</text></g>`}});
+  const SL=G.pos?"":S.map((s,k)=>`<text class="g-st" x="${55+k*(W-110)/(ns-1)}" y="${H-8}">V${k+1}</text>`).join("");
+  return s+L+WL+N+SL+"</svg>";
+}
+const GRAPH_LEGEND=`<div class="legend"><span><i style="background:#2563eb"></i>sisi yang dicoba</span><span><i style="background:#16a34a"></i>pilihan terbaik (x*)</span><span><i style="background:#dc2626"></i>lintasan optimal</span><span><b style="background:#ffe066"></b>status dihitung</span><span><b style="background:#93c5fd"></b>nilai yang dirujuk</span><span><b style="background:#d9f99d"></b>sudah punya f</span></div>`;
+function randGraph(struct){
+  let id=1;const stages=struct.map(n=>Array.from({length:n},()=>String(id++)));const w={};
+  for(let k=0;k<stages.length-1;k++){
+    const A=stages[k],B=stages[k+1];
+    A.forEach(a=>B.forEach(b=>{if(A.length===1||B.length===1||Math.random()<.68)w[a+">"+b]=ri(1,9)}));
+    B.forEach(b=>{if(!A.some(a=>w[a+">"+b]!=null))w[A[ri(0,A.length-1)]+">"+b]=ri(1,9)});
+    A.forEach(a=>{if(!B.some(b=>w[a+">"+b]!=null))w[a+">"+B[ri(0,B.length-1)]]=ri(1,9)});
+  }
+  return{stages,w};
+}
+function spBuild(G,dir){
+  const S=G.stages,n=S.length-1,src=S[0][0],dst=S[n][0];
+  const W=(a,b)=>{const w=G.w[a+">"+b];return w==null?null:w};
+  const steps=[],tables=[],fv={},best={},arg={};
+  const push=o=>{steps.push(Object.assign({fv:{...fv},best:{...best},n:{},e:{}},o));return steps.length-1};
+  const fwd=dir==="f";
+  if(fwd){
+    fv[src]=0;
+    push({mark:"Mulai",sfx:"open",msg:`<b>Program dinamis maju.</b> Perhitungan bergerak dari tahap 1 menuju tahap ${n}. Pada tahap <i>k</i>, status <i>s</i> adalah simpul tujuan di V<sub>k+1</sub> dan keputusan ${X("k")} adalah simpul asal di V<sub>k</sub>. Rumus: <span class="eq">${F(1,"s")} = c<sub>x<sub>1</sub>,s</sub></span> (basis) dan <span class="eq">${F("k","s")} = min{ ${F("k−1",X("k"))} + c<sub>x<sub>k</sub>,s</sub> }</span>.`,n:{[src]:"cur"}});
+    for(let k=1;k<=n;k++){
+      const cols=S[k-1],rows=S[k],ti=tables.length;
+      const T={title:`Tahap ${k}`,formula:k===1?`${F(1,"s")} = c<sub>x<sub>1</sub>,s</sub>`:`${F(k,"s")} = min { ${F(k-1,X(k))} + c<sub>x<sub>${k}</sub>,s</sub> }`,
+        head:["s",...cols.map(x=>`${X(k)} = ${esc(x)}`),F(k,"s"),`${X(k)}*`],rows:[]};
+      tables.push(T);
+      push({mark:`Tahap ${k}`,sfx:"stage",tbl:T,msg:`<b>Tahap ${k}</b>: hitung ${F(k,"s")} untuk setiap status s ∈ {${rows.join(", ")}} (simpul di V<sub>${k+1}</sub>). Keputusan ${X(k)} dipilih dari {${cols.join(", ")}}${k>1?`, memakai nilai ${F(k-1,"·")} dari tahap sebelumnya (prinsip optimalitas)`:""}.`,n:Object.fromEntries(rows.map(s=>[s,"cur2"]))});
+      rows.forEach(s=>{
+        const row=[{h:`<b>${esc(s)}</b>`,at:-1,cls:"lbl"}],cand=[],rs=steps.length,cellRefs=[];let mn=INF;
+        cols.forEach(x=>{
+          const w=W(x,s);
+          if(w==null||fv[x]===undefined||fv[x]===INF){row.push({h:"–",at:rs,cls:"na"});return}
+          const v=fv[x]+w,better=v<mn;
+          const at=push({sfx:mn===INF?"cand":better?"better":"worse",n:{[s]:"cur",[x]:"ref"},e:{[x+">"+s]:"cand"},refs:k>1?[`t${ti-1}:${x}`]:[],
+            msg:`${F(k,s)} dengan ${X(k)} = ${x}: ${k===1?`${Cc(x,s)} = <b>${w}</b>`:`${F(k-1,x)} + ${Cc(x,s)} = ${fv[x]} + ${w} = <b>${v}</b>`}. ${mn===INF?"Ini kandidat pertama.":better?`Lebih kecil dari minimum sementara (${mn}) → <b>minimum baru!</b>`:`Tidak lebih kecil dari minimum sementara (${mn}).`}`});
+          if(better)mn=v;const cell={h:k===1?`${w}`:`${fv[x]}+${w}=${v}`,at};row.push(cell);cand.push({x,v,cell});
+        });
+        const xs=cand.filter(c=>c.v===mn).map(c=>c.x);
+        fv[s]=mn;arg[s]=xs;xs.forEach(x=>best[x+">"+s]=1);
+        const sa=push({sfx:mn===INF?"worse":"pick",n:{[s]:"cur"},e:Object.fromEntries(xs.map(x=>[x+">"+s,"pick"])),
+          msg:mn===INF?`${F(k,s)} = ∞ — simpul ${s} tidak dapat dicapai dari ${src}.`:`${F(k,s)} = min{ ${cand.map(c=>c.v).join(", ")} } = <b>${mn}</b>, diperoleh dari ${X(k)}* = <b>${xs.join(" atau ")}</b>. Catat di tabel!`});
+        cand.forEach(c=>{if(c.v===mn)c.cell.pk=sa});
+        row.push({h:`<b>${fmt(mn)}</b>`,at:sa,id:`t${ti}:${s}`,cls:"fcol"},{h:xs.join(", ")||"–",at:sa,cls:"xcol"});
+        T.rows.push(row);
+      });
+    }
+  }else{
+    fv[dst]=0;
+    push({mark:"Mulai",sfx:"open",msg:`<b>Program dinamis mundur.</b> Perhitungan bergerak dari tahap ${n} kembali ke tahap 1. Pada tahap <i>k</i>, status <i>s</i> adalah simpul di V<sub>k</sub> dan keputusan ${X("k")} adalah simpul berikutnya di V<sub>k+1</sub>. Rumus: <span class="eq">${F(n,"s")} = c<sub>s,x<sub>${n}</sub></sub></span> (basis) dan <span class="eq">${F("k","s")} = min{ c<sub>s,x<sub>k</sub></sub> + ${F("k+1",X("k"))} }</span>.`,n:{[dst]:"cur"}});
+    for(let k=n;k>=1;k--){
+      const rows=S[k-1],cols=S[k],ti=tables.length;
+      const T={title:`Tahap ${k}`,formula:k===n?`${F(n,"s")} = c<sub>s,x<sub>${n}</sub></sub>`:`${F(k,"s")} = min { c<sub>s,x<sub>${k}</sub></sub> + ${F(k+1,X(k))} }`,
+        head:["s",...cols.map(x=>`${X(k)} = ${esc(x)}`),F(k,"s"),`${X(k)}*`],rows:[]};
+      tables.push(T);
+      push({mark:`Tahap ${k}`,sfx:"stage",tbl:T,msg:`<b>Tahap ${k}</b>: hitung ${F(k,"s")} untuk setiap status s ∈ {${rows.join(", ")}} (simpul di V<sub>${k}</sub>). Keputusan ${X(k)} dipilih dari {${cols.join(", ")}}${k<n?`, memakai nilai ${F(k+1,"·")} yang sudah dihitung`:""}.`,n:Object.fromEntries(rows.map(s=>[s,"cur2"]))});
+      rows.forEach(s=>{
+        const row=[{h:`<b>${esc(s)}</b>`,at:-1,cls:"lbl"}],cand=[],rs=steps.length;let mn=INF;
+        cols.forEach(x=>{
+          const w=W(s,x);
+          if(w==null||fv[x]===undefined||fv[x]===INF){row.push({h:"–",at:rs,cls:"na"});return}
+          const v=w+fv[x],better=v<mn;
+          const at=push({sfx:mn===INF?"cand":better?"better":"worse",n:{[s]:"cur",[x]:"ref"},e:{[s+">"+x]:"cand"},refs:k<n?[`t${ti-1}:${x}`]:[],
+            msg:`${F(k,s)} dengan ${X(k)} = ${x}: ${k===n?`${Cc(s,x)} = <b>${w}</b>`:`${Cc(s,x)} + ${F(k+1,x)} = ${w} + ${fv[x]} = <b>${v}</b>`}. ${mn===INF?"Ini kandidat pertama.":better?`Lebih kecil dari minimum sementara (${mn}) → <b>minimum baru!</b>`:`Tidak lebih kecil dari minimum sementara (${mn}).`}`});
+          if(better)mn=v;const cell={h:k===n?`${w}`:`${w}+${fv[x]}=${v}`,at};row.push(cell);cand.push({x,v,cell});
+        });
+        const xs=cand.filter(c=>c.v===mn).map(c=>c.x);
+        fv[s]=mn;arg[s]=xs;xs.forEach(x=>best[s+">"+x]=1);
+        const sa=push({sfx:mn===INF?"worse":"pick",n:{[s]:"cur"},e:Object.fromEntries(xs.map(x=>[s+">"+x,"pick"])),
+          msg:mn===INF?`${F(k,s)} = ∞ — dari simpul ${s} tidak ada jalan ke ${dst}.`:`${F(k,s)} = min{ ${cand.map(c=>c.v).join(", ")} } = <b>${mn}</b>, dengan ${X(k)}* = <b>${xs.join(" atau ")}</b>. Catat di tabel!`});
+        cand.forEach(c=>{if(c.v===mn)c.cell.pk=sa});
+        row.push({h:`<b>${fmt(mn)}</b>`,at:sa,id:`t${ti}:${s}`,cls:"fcol"},{h:xs.join(", ")||"–",at:sa,cls:"xcol"});
+        T.rows.push(row);
+      });
+    }
+  }
+  const total=fwd?fv[dst]:fv[src],lastT=`t${tables.length-1}:${fwd?dst:src}`;
+  let paths=[],nPaths=0;
+  if(total!==INF){
+    const back=v=>v===src?[[src]]:arg[v].flatMap(x=>back(x).map(p=>[...p,v]));
+    const forw=v=>v===dst?[[dst]]:arg[v].flatMap(x=>forw(x).map(p=>[v,...p]));
+    paths=fwd?back(dst):forw(src);nPaths=paths.length;paths=paths.slice(0,12);
+  }
+  if(total===INF){push({mark:"Hasil",sfx:"fail",win:[lastT],msg:`Tidak ada lintasan dari ${src} ke ${dst}.`});return{steps,tables,total,paths}}
+  push({mark:"Rekonstruksi",sfx:"magic",win:[lastT],msg:`Nilai optimal diperoleh: <b>${fwd?F(n,dst):F(1,src)} = ${total}</b>. Sekarang <b>rekonstruksi</b> lintasannya ${fwd?`secara mundur dari simpul ${dst}, mengikuti kolom x* pada setiap tabel`:`secara maju dari simpul ${src}, mengikuti kolom x* pada setiap tabel`}.`});
+  const RT={title:"Rekonstruksi solusi",head:["#",fwd?`Dibaca mundur (${S.map((_,k)=>k?`x<sub>${n-k+1}</sub>`:"").filter(Boolean).join(" ← ")})`:"Dibaca maju (x<sub>1</sub> → … → x<sub>"+n+"</sub>)","Lintasan","Panjang"],rows:[]};
+  tables.push(RT);
+  paths.forEach((p,idx)=>{
+    const e={},nn={},win=[];
+    for(let k=0;k<p.length-1;k++)e[p[k]+">"+p[k+1]]="path";
+    p.forEach(v=>nn[v]="path");
+    if(fwd)for(let k=1;k<=n;k++)win.push(`t${k-1}:${p[k]}`);else for(let k=1;k<=n;k++)win.push(`t${n-k}:${p[k-1]}`);
+    const trace=fwd?[...p].reverse().join(" ← "):p.join(" → ");
+    const at=push({sfx:"chime",e,n:nn,win,msg:`Lintasan optimal ${paths.length>1?`ke-${idx+1}`:""}: <b>${p.join(" → ")}</b> dengan panjang <b>${total}</b>. ${fwd?`Ditelusuri mundur: ${trace}.`:`Ditelusuri maju: ${trace}.`}`});
+    RT.rows.push([{h:idx+1,at:-1,cls:"lbl"},{h:trace,at},{h:`<b>${p.join(" → ")}</b>`,at},{h:`<b>${total}</b>`,at,cls:"fcol"}]);
+  });
+  const eAll={},nAll={};paths.forEach(p=>{for(let k=0;k<p.length-1;k++)eAll[p[k]+">"+p[k+1]]="path";p.forEach(v=>nAll[v]="path")});
+  push({mark:"Hasil",sfx:"fanfare",e:eAll,n:nAll,win:[lastT],msg:`🏆 Selesai! Terdapat <b>${nPaths}</b> lintasan terpendek dari ${src} ke ${dst} dengan panjang <b>${total}</b>${nPaths>12?" (ditampilkan 12)":""}:<br>${paths.map(p=>"• "+p.join(" → ")).join("<br>")}`});
+  return{steps,tables,total,paths};
+}
+function greedyBuild(G){
+  const S=G.stages,n=S.length-1,src=S[0][0],dst=S[n][0],steps=[],gE={},gN={[src]:"greedy"};
+  const push=o=>steps.push(Object.assign({n:{},e:{}},o));
+  push({mark:"Greedy",sfx:"open",n:{[src]:"cur"},msg:`<b>Strategi greedy</b>: mulai dari simpul ${src}. Di setiap simpul, langsung ambil sisi keluar dengan <b>bobot terkecil</b> — tanpa melihat akibatnya di tahap berikutnya.`});
+  let u=src,cost=0;const path=[src],parts=[];
+  while(u!==dst){
+    const outs=Object.keys(G.w).filter(k=>G.w[k]!=null&&k.split(">")[0]===u).map(k=>({k,v:k.split(">")[1],w:G.w[k]}));
+    if(!outs.length){push({sfx:"fail",n:{...gN,[u]:"cur"},e:{...gE},msg:`Greedy buntu di simpul ${u}.`});break}
+    push({sfx:"cand",n:{...gN,[u]:"cur"},e:{...gE,...Object.fromEntries(outs.map(o=>[o.k,"cand"]))},msg:`Di simpul <b>${u}</b>, pilihan sisi: ${outs.map(o=>`${u}→${o.v} (${o.w})`).join(", ")}.`});
+    const m=outs.reduce((a,b)=>b.w<a.w?b:a);
+    cost+=m.w;parts.push(m.w);gE[m.k]="greedy";gN[m.v]="greedy";path.push(m.v);
+    push({sfx:"pick",n:{...gN,[m.v]:"cur"},e:{...gE},msg:`Greedy mengambil bobot terkecil: <b>${u}→${m.v}</b> (${m.w}). Biaya sejauh ini = <b>${cost}</b>.`});
+    u=m.v;
+  }
+  if(u===dst)push({mark:"Hasil greedy",sfx:"worse",n:{...gN},e:{...gE},msg:`Solusi greedy: <b>${path.join(" – ")}</b> dengan biaya ${parts.join(" + ")} = <b>${cost}</b>. Apakah ini optimal? Mari bandingkan dengan program dinamis…`});
+  const R=spBuild(G,"f");
+  const eP={...gE},nP={...gN};R.paths.forEach(p=>{for(let k=0;k<p.length-1;k++)eP[p[k]+">"+p[k+1]]="path";p.forEach(v=>nP[v]="path")});
+  const opt=R.total;
+  push({mark:"Program Dinamis",sfx:u===dst&&cost>opt?"fanfare":"chime",n:nP,e:eP,fv:{},msg:`<b>Program dinamis</b> mempertimbangkan <i>semua</i> rangkaian keputusan lewat tabel tahap demi tahap dan menemukan panjang minimum <b>${fmt(opt)}</b>:<br>${R.paths.map(p=>"• "+p.join(" → ")).join("<br>")}<br>${u!==dst?"Greedy bahkan gagal mencapai tujuan.":cost>opt?`Greedy (${cost}) <b>tidak optimal</b> — selisih ${cost-opt}. Keputusan lokal terbaik belum tentu menghasilkan solusi global terbaik.`:`Kali ini greedy kebetulan optimal (${cost}), tetapi greedy tidak <i>menjamin</i> optimal.`} <i>(oranye = greedy, merah = optimal)</i>`});
+  return steps;
+}
+function graphEditor(host,G,onChange){
+  const S=G.stages;let h=`<div class="note">Kosongkan kotak untuk menghapus sisi. Bobot 1–99. Perubahan langsung menghitung ulang simulasi.</div>`;
+  for(let k=0;k<S.length-1;k++){
+    h+=`<div class="edt">V${k+1} → V${k+2}</div><div class="edgrp">`;
+    S[k].forEach(a=>S[k+1].forEach(b=>{const key=a+">"+b;h+=`<label>${a}→${b} <input type="number" min="1" max="99" data-k="${key}" value="${G.w[key]??""}"></label>`}));
+    h+="</div>";
+  }
+  host.innerHTML=h;
+  $$("input",host).forEach(inp=>inp.onchange=()=>{const v=inp.value.trim();G.w[inp.dataset.k]=v===""?null:num(v,1,99,1);if(v!=="")inp.value=G.w[inp.dataset.k];onChange()});
+}
+function structOf(G){return G.stages.map(s=>s.length).join("-")}
+function parseStruct(s){
+  const a=String(s).split(/[^0-9]+/).filter(Boolean).map(Number);
+  if(a.length<3||a.length>7)return null;
+  if(a[0]!==1||a[a.length-1]!==1)return null;
+  if(a.slice(1,-1).some(x=>x<1||x>4))return null;
+  return a;
+}
+
+/* ================= SIMULASI: LINTASAN TERPENDEK ================= */
+function simSP(pane){
+  let G=clone(SP_DEF),dir="f",built;
+  simFrame(pane,`<span class="seg" data-g="dir"><button data-v="f" class="on">➡️ PD Maju</button><button data-v="b">⬅️ PD Mundur</button></span>
+    <button class="btn sm" data-a="reset">📜 Contoh slide</button>
+    <button class="btn sm alt" data-a="rw">🎲 Acak bobot</button>
+    <button class="btn sm alt" data-a="rg">🎲 Graf acak</button>
+    <label class="px" style="font-size:13px">Struktur <input data-a="struct" style="width:110px" title="Jumlah simpul per tahap, mis. 1-3-3-2-1"></label>
+    <button class="btn sm alt" data-a="mk">Buat</button>`,"Ubah bobot sisi graf");
+  const P=makePlayer($(".pl",pane),(i,st)=>{
+    $(".narr",pane).innerHTML=st.msg;$(".vis",pane).innerHTML=svgGraph(G,st)+GRAPH_LEGEND;
+    $(".tbls",pane).innerHTML=renderTables(built.tables,i,st);scrollCur(pane,P);
+  });
+  const ed=$(".ed",pane),si=$("[data-a=struct]",pane);
+  function rebuild(edit){built=spBuild(G,dir);P.set(built.steps);si.value=structOf(G);if(!edit)graphEditor(ed,G,()=>rebuild(true))}
+  $$("[data-g=dir] button",pane).forEach(b=>b.onclick=()=>{dir=b.dataset.v;$$("[data-g=dir] button",pane).forEach(x=>x.classList.toggle("on",x===b));sfx("open");rebuild()});
+  $("[data-a=reset]",pane).onclick=()=>{G=clone(SP_DEF);sfx("page");rebuild()};
+  $("[data-a=rw]",pane).onclick=()=>{Object.keys(G.w).forEach(k=>{if(G.w[k]!=null)G.w[k]=ri(1,9)});sfx("magic");rebuild()};
+  $("[data-a=rg]",pane).onclick=()=>{const st=[1];const m=ri(2,4);for(let i=0;i<m;i++)st.push(ri(2,3));st.push(1);G=randGraph(st);sfx("magic");rebuild()};
+  $("[data-a=mk]",pane).onclick=()=>{const a=parseStruct(si.value);if(!a){toast("Format struktur: mis. 1-3-3-2-1 (awal & akhir = 1, tengah 1–4 simpul, 3–7 tahap)");sfx("fail");return}G=randGraph(a);sfx("magic");rebuild()};
+  rebuild();return P;
+}
+function simGreedy(pane){
+  let G=clone(SP_DEF);
+  simFrame(pane,`<button class="btn sm" data-a="reset">📜 Graf dari slide</button><button class="btn sm alt" data-a="rg">🎲 Graf acak</button><span class="hint px" style="font-size:13px;color:var(--muted)">Coba graf acak: kadang greedy kebetulan optimal, kadang tidak.</span>`,"Ubah bobot sisi graf");
+  pane.querySelector(".simgrid").style.gridTemplateColumns="1fr";
+  $(".simR",pane).classList.add("hidden");$(".simL",pane).style.position="static";$(".simL",pane).style.maxHeight="none";
+  const P=makePlayer($(".pl",pane),(i,st)=>{$(".narr",pane).innerHTML=st.msg;$(".vis",pane).innerHTML=svgGraph(G,st)+`<div class="legend"><span><i style="background:#2563eb"></i>pilihan sisi</span><span><i style="background:#f59e0b"></i>lintasan greedy</span><span><i style="background:#dc2626"></i>lintasan optimal (PD)</span></div>`});
+  const ed=$(".ed",pane);
+  function rebuild(edit){P.set(greedyBuild(G));if(!edit)graphEditor(ed,G,()=>rebuild(true))}
+  $("[data-a=reset]",pane).onclick=()=>{G=clone(SP_DEF);sfx("page");rebuild()};
+  $("[data-a=rg]",pane).onclick=()=>{const st=[1];const m=ri(2,4);for(let i=0;i<m;i++)st.push(ri(2,3));st.push(1);G=randGraph(st);sfx("magic");rebuild()};
+  rebuild();return P;
+}
+
+/* ================= SIMULASI: INTEGER KNAPSACK ================= */
+const KP_DEF={M:5,items:[{w:2,p:65},{w:3,p:80},{w:1,p:30}]};
+const EMO=["🗡️","🛡️","💎","📜","🧪","🏺"],ICOL=["#fca5a5","#93c5fd","#c4b5fd","#fde68a","#86efac","#f9a8d4"];
+function kpBuild(D){
+  const{M,items}=D,n=items.length,steps=[],tables=[];
+  const f=[Array(M+1).fill(0)],sol=[Array.from({length:M+1},()=>[])];
+  const push=o=>{steps.push(Object.assign({cur:0,bag:null},o));return steps.length-1};
+  const fk=k=>`f<sub>${k}</sub>`;
+  push({mark:"Mulai",sfx:"open",msg:`Knapsack berkapasitas <b>M = ${M}</b> dengan <b>${n}</b> barang. Basis: <span class="eq">${fk(0)}(y) = 0</span> untuk y = 0, 1, …, ${M} (belum ada barang) dan <span class="eq">${fk("k")}(y) = −∞</span> untuk y &lt; 0 (kapasitas negatif tidak mungkin). Setiap tahap k memutuskan barang ke-k: dimasukkan atau tidak.`});
+  for(let k=1;k<=n;k++){
+    const{w,p}=items[k-1],ti=tables.length;
+    const T={title:`Tahap ${k}: barang ${k} ${EMO[k-1]} (w<sub>${k}</sub>=${w}, p<sub>${k}</sub>=${p})`,
+      formula:`${fk(k)}(y) = max { ${fk(k-1)}(y), ${p} + ${fk(k-1)}(y − ${w}) }`,
+      head:["y",`${fk(k-1)}(y)`,`${p} + ${fk(k-1)}(y − ${w})`,`${fk(k)}(y)`,`(${Array.from({length:k},(_,i)=>`x<sub>${i+1}</sub>*`).join(", ")})`],rows:[]};
+    tables.push(T);
+    push({mark:`Tahap ${k}`,sfx:"stage",cur:k,tbl:T,msg:`<b>Tahap ${k}</b>: pertimbangkan barang ${k} ${EMO[k-1]} (bobot ${w}, keuntungan ${p}) untuk setiap kapasitas y = 0 … ${M}. Bandingkan <i>tidak memasukkan</i> (${fk(k-1)}(y)) dengan <i>memasukkan</i> (${p} + ${fk(k-1)}(y − ${w})).`});
+    for(let y=0;y<=M;y++){
+      const a=f[k-1][y],can=y>=w,b=can?p+f[k-1][y-w]:-INF;
+      const refs=k>1?[`t${ti-1}:${y}`,...(can?[`t${ti-1}:${y-w}`]:[])]:[];
+      const at1=push({cur:k,refs,sfx:"cand",bag:{y,vec:sol[k-1][y],cand:can?[...sol[k-1][y-w],1]:null},
+        msg:`y = ${y}. Tanpa barang ${k}: ${fk(k-1)}(${y}) = <b>${a}</b>. Dengan barang ${k}: ${can?`${p} + ${fk(k-1)}(${y} − ${w}) = ${p} + ${fk(k-1)}(${y-w}) = ${p} + ${f[k-1][y-w]} = <b>${b}</b>`:`sisa kapasitas ${y} − ${w} = ${y-w} &lt; 0 → ${p} + (−∞) = <b>−∞</b> (barang tidak muat)`}.`});
+      const take=b>a,v=take?b:a,vec=take?[...sol[k-1][y-w],1]:[...sol[k-1][y],0];
+      f[k]=f[k]||[];sol[k]=sol[k]||[];f[k][y]=v;sol[k][y]=vec;
+      const at2=push({cur:k,sfx:take?"better":"pick",bag:{y,vec},
+        msg:`max{ ${a}, ${fmt(b)} } = <b>${v}</b> → ${take?`barang ${k} <b>dimasukkan</b> (lebih untung).`:can?(b===a?`sama besar, barang ${k} <b>tidak dimasukkan</b>.`:`barang ${k} <b>tidak dimasukkan</b>.`):`barang ${k} tidak muat, tidak dimasukkan.`} ${fk(k)}(${y}) = ${v}, solusi (${vec.join(", ")}).`});
+      T.rows.push([{h:`<b>${y}</b>`,at:-1,cls:"lbl"},{h:`${a}`,at:at1,pk:take?0:at2},{h:can?`${p} + ${f[k-1][y-w]} = ${b}`:`${p} + (−∞) = −∞`,at:at1,pk:take?at2:0},{h:`<b>${v}</b>`,at:at2,id:`t${ti}:${y}`,cls:"fcol"},{h:`(${vec.join(", ")})`,at:at2,cls:"xcol"}]);
+    }
+  }
+  const X1=sol[n][M],tw=X1.reduce((s,b,i)=>s+(b?items[i].w:0),0);
+  push({mark:"Hasil",sfx:"magic",win:[`t${n-1}:${M}`],bag:{y:M,vec:X1},msg:`Solusi optimum ada di <b>${fk(n)}(${M}) = ${f[n][M]}</b> dengan X = <b>(${X1.join(", ")})</b>. Total bobot ${tw} ≤ ${M}, total keuntungan Σp = <b>${f[n][M]}</b>. Mari telusuri balik mengapa barang-barang itu terpilih…`});
+  let y=M;const RT={title:"Penelusuran balik (traceback)",head:["k","y",`f<sub>k</sub>(y) vs f<sub>k−1</sub>(y)`,"x<sub>k</sub>","sisa y"],rows:[]};tables.push(RT);
+  for(let k=n;k>=1;k--){
+    const a=f[k][y],b=f[k-1][y],x=a!==b?1:0,w=items[k-1].w;
+    const at=push({cur:k,sfx:x?"better":"worse",refs:[`t${k-1}:${y}`,...(k>1?[`t${k-2}:${y}`]:[])],bag:{y:M,vec:X1},
+      msg:`k = ${k}, y = ${y}: ${fk(k)}(${y}) = ${a} ${x?"≠":"="} ${fk(k-1)}(${y}) = ${b} → ${x?`nilai berubah, jadi barang ${k} <b>dimasukkan</b> (x<sub>${k}</sub> = 1); sisa kapasitas ${y} − ${w} = ${y-w}.`:`nilai sama, barang ${k} <b>tidak dimasukkan</b> (x<sub>${k}</sub> = 0).`}`});
+    RT.rows.push([{h:k,at:-1,cls:"lbl"},{h:y,at},{h:`${a} ${x?"≠":"="} ${b}`,at},{h:`<b>${x}</b>`,at,cls:"fcol"},{h:x?y-w:y,at}]);
+    if(x)y-=w;
+  }
+  push({mark:"Selesai",sfx:"fanfare",win:[`t${n-1}:${M}`],bag:{y:M,vec:X1},msg:`🏆 Isi knapsack optimal: ${X1.map((b,i)=>b?`${EMO[i]} barang ${i+1}`:null).filter(Boolean).join(", ")||"(kosong)"} — keuntungan maksimum <b>${f[n][M]}</b>. Kompleksitas: tabel berukuran n × (M+1), jadi O(nM).`});
+  return{steps,tables};
+}
+function bagRow(D,y,vec,lbl){
+  let cells="",used=0,val=0;
+  (vec||[]).forEach((b,i)=>{if(b){const w=D.items[i].w;used+=w;val+=D.items[i].p;cells+=`<span class="blk" style="width:${w*30-2}px;background:${ICOL[i]}" title="Barang ${i+1}">${EMO[i]}</span>`}});
+  for(let k=used;k<D.M;k++)cells+=`<span class="slot ${k<y?"":"out"}"></span>`;
+  return `<div class="bagrow"><span class="bl">${lbl}</span><span class="cap">${cells}</span><span class="bv">bobot ${used}/${y} • untung ${val}</span></div>`;
+}
+function kpVis(D,st){
+  const it=D.items.map((x,i)=>`<div class="item ${st.cur===i+1?"cur":""} ${st.bag&&st.bag.vec&&st.bag.vec[i]===1?"in":""}"><div class="em">${EMO[i]}</div>Barang ${i+1}<br>w=${x.w} • p=${x.p}</div>`).join("");
+  let bags="";
+  if(st.bag){
+    if("cand" in st.bag){bags+=bagRow(D,st.bag.y,st.bag.vec,`Tanpa barang ${st.cur}`);
+      bags+=st.bag.cand?bagRow(D,st.bag.y,st.bag.cand,`Dengan barang ${st.cur}`):`<div class="bagrow"><span class="bl">Dengan barang ${st.cur}</span><span class="no">❌ tidak muat (w=${D.items[st.cur-1].w} &gt; y=${st.bag.y})</span></div>`}
+    else bags+=bagRow(D,st.bag.y,st.bag.vec,`Knapsack (y=${st.bag.y})`);
+  }else bags=bagRow(D,D.M,[],"Knapsack (kosong)");
+  return `<div class="items">${it}</div><div class="bags">${bags}</div><div class="legend"><span><b style="background:#ffe066"></b>barang tahap ini</span><span><b style="background:#fff;border-color:#16a34a"></b>barang di dalam solusi</span><span>slot abu-abu = di luar kapasitas y</span></div>`;
+}
+function simKP(pane){
+  let D=clone(KP_DEF),built;
+  simFrame(pane,`<button class="btn sm" data-a="reset">📜 Contoh slide</button><button class="btn sm alt" data-a="rnd">🎲 Soal acak</button>`,"Ubah kapasitas & barang");
+  const P=makePlayer($(".pl",pane),(i,st)=>{$(".narr",pane).innerHTML=st.msg;$(".vis",pane).innerHTML=kpVis(D,st);$(".tbls",pane).innerHTML=renderTables(built.tables,i,st);scrollCur(pane,P)});
+  const ed=$(".ed",pane);
+  function editor(){
+    ed.innerHTML=`<label>Kapasitas M <input type="number" min="1" max="15" data-f="M" value="${D.M}"></label> <span class="note">(1–15)</span>
+      <table style="margin-top:8px"><tr><th>Barang</th><th>w (bobot)</th><th>p (untung)</th><th></th></tr>${D.items.map((x,i)=>`<tr><td>${EMO[i]} ${i+1}</td><td><input type="number" min="1" max="15" data-i="${i}" data-f="w" value="${x.w}"></td><td><input type="number" min="1" max="999" data-i="${i}" data-f="p" value="${x.p}"></td><td>${D.items.length>1?`<button class="btn sm alt" data-del="${i}">✖</button>`:""}</td></tr>`).join("")}</table>
+      ${D.items.length<6?`<button class="btn sm alt" data-add="1" style="margin-top:6px">➕ Tambah barang</button>`:""} <span class="note">maks. 6 barang</span>`;
+    $$("input",ed).forEach(inp=>inp.onchange=()=>{const f=inp.dataset.f;if(f==="M")D.M=num(inp.value,1,15,D.M);else D.items[+inp.dataset.i][f]=num(inp.value,1,f==="w"?15:999,1);editor();rebuild(true)});
+    $$("[data-del]",ed).forEach(b=>b.onclick=()=>{D.items.splice(+b.dataset.del,1);editor();rebuild(true)});
+    const ad=$("[data-add]",ed);if(ad)ad.onclick=()=>{D.items.push({w:ri(1,4),p:ri(2,9)*10});editor();rebuild(true)};
+  }
+  function rebuild(edit){built=kpBuild(D);P.set(built.steps);if(!edit)editor()}
+  $("[data-a=reset]",pane).onclick=()=>{D=clone(KP_DEF);sfx("page");rebuild()};
+  $("[data-a=rnd]",pane).onclick=()=>{const n=ri(3,4);D={M:ri(5,8),items:Array.from({length:n},()=>({w:ri(1,4),p:ri(2,12)*5}))};sfx("magic");rebuild()};
+  rebuild();return P;
+}
+
+/* ================= SIMULASI: PENGANGGARAN MODAL ================= */
+const CB_DEF={B:5,plants:[[{c:0,R:0},{c:1,R:5},{c:2,R:6}],[{c:0,R:0},{c:2,R:8},{c:3,R:9},{c:4,R:12}],[{c:0,R:0},{c:1,R:3}]]};
+function cbBuild(D){
+  const{B,plants}=D,m=plants.length,steps=[],tables=[],f=[],arg=[];
+  const push=o=>{steps.push(Object.assign({cur:null,sel:null,x:null},o));return steps.length-1};
+  push({mark:"Mulai",sfx:"open",msg:`Anggaran <b>${B}</b> (milyar) dibagi ke <b>${m}</b> pabrik. Tahap k = pengalokasian dana untuk pabrik k; status ${X("k")} = dana yang tersedia untuk pabrik 1 … k; alternatif p<sub>k</sub> = proposal pabrik k. Proposal yang <i>layak</i> (feasible) hanyalah yang biayanya c<sub>k</sub>(p<sub>k</sub>) ≤ ${X("k")}.`});
+  for(let k=1;k<=m;k++){
+    const props=plants[k-1],ti=tables.length;f[k-1]=[];arg[k-1]=[];
+    const T={title:`Tahap ${k}: Pabrik ${k} 🏭`,formula:k===1?`f<sub>1</sub>(x<sub>1</sub>) = max<sub>feasible p<sub>1</sub></sub> { R<sub>1</sub>(p<sub>1</sub>) }`:`f<sub>${k}</sub>(x<sub>${k}</sub>) = max<sub>feasible p<sub>${k}</sub></sub> { R<sub>${k}</sub>(p<sub>${k}</sub>) + f<sub>${k-1}</sub>(x<sub>${k}</sub> − c<sub>${k}</sub>(p<sub>${k}</sub>)) }`,
+      head:[X(k),...props.map((pr,j)=>`p<sub>${k}</sub>=${j+1}<br><small>c=${pr.c}, R=${pr.R}</small>`),`f<sub>${k}</sub>(x<sub>${k}</sub>)`,`p<sub>${k}</sub>*`],rows:[]};
+    tables.push(T);
+    push({mark:`Tahap ${k}`,sfx:"stage",tbl:T,cur:{k:k-1,j:-1},msg:`<b>Tahap ${k}</b>: untuk setiap dana x<sub>${k}</sub> = 0 … ${B}, coba setiap proposal pabrik ${k} yang layak${k>1?`, lalu sisa dana x<sub>${k}</sub> − c<sub>${k}</sub>(p<sub>${k}</sub>) diserahkan ke pabrik 1…${k-1} dengan nilai optimal f<sub>${k-1}</sub> yang sudah dihitung`:""}.`});
+    for(let x=0;x<=B;x++){
+      const row=[{h:`<b>${x}</b>`,at:-1,cls:"lbl"}],rs=steps.length,cand=[];let mx=-INF;
+      props.forEach((pr,j)=>{
+        if(pr.c>x){row.push({h:"–",at:rs,cls:"na"});return}
+        const prev=k===1?0:f[k-2][x-pr.c],v=pr.R+prev,better=v>mx;
+        const at=push({cur:{k:k-1,j},x,refs:k>1?[`t${ti-1}:${x-pr.c}`]:[],sfx:mx===-INF?"cand":better?"better":"worse",
+          msg:`x<sub>${k}</sub> = ${x}, proposal p<sub>${k}</sub> = ${j+1} (c = ${pr.c}, R = ${pr.R}): ${k===1?`R<sub>1</sub>(${j+1}) = <b>${pr.R}</b>`:`R<sub>${k}</sub>(${j+1}) + f<sub>${k-1}</sub>(${x} − ${pr.c}) = ${pr.R} + f<sub>${k-1}</sub>(${x-pr.c}) = ${pr.R} + ${prev} = <b>${v}</b>`}. ${mx===-INF?"Kandidat pertama.":better?`Lebih besar dari maksimum sementara (${mx}) → <b>maksimum baru!</b>`:`Tidak lebih besar dari maksimum sementara (${mx}).`}`});
+        if(better)mx=v;const cell={h:k===1?`${pr.R}`:`${pr.R}+${prev}=${v}`,at,id:`c${ti}:${x}:${j}`};row.push(cell);cand.push({j,v,cell});
+      });
+      const ps=cand.filter(c=>c.v===mx).map(c=>c.j);
+      f[k-1][x]=mx;arg[k-1][x]=ps;
+      const sa=push({cur:{k:k-1,j:ps[0]},x,sfx:"pick",msg:`f<sub>${k}</sub>(${x}) = max{ ${cand.map(c=>c.v).join(", ")} } = <b>${mx}</b>, dengan p<sub>${k}</sub>* = <b>${ps.map(j=>j+1).join(" atau ")}</b>${ps.length>1?" (ada lebih dari satu pilihan optimal)":""}.`});
+      cand.forEach(c=>{if(c.v===mx)c.cell.pk=sa});
+      row.push({h:`<b>${mx}</b>`,at:sa,id:`t${ti}:${x}`,cls:"fcol"},{h:ps.map(j=>j+1).join(", "),at:sa,cls:"xcol"});
+      T.rows.push(row);
+    }
+  }
+  const best=f[m-1][B];
+  push({mark:"Rekonstruksi",sfx:"magic",win:[`t${m-1}:${B}`],x:B,msg:`Keuntungan maksimum: <b>f<sub>${m}</sub>(${B}) = ${best}</b>. Rekonstruksi dimulai dari x<sub>${m}</sub> = ${B}: ambil p<sub>${m}</sub>*, kurangi dananya (x<sub>k−1</sub> = x<sub>k</sub> − c<sub>k</sub>(p<sub>k</sub>)), lalu lanjut ke tahap sebelumnya.`});
+  const rec=(k,x)=>k<0?[[]]:arg[k][x].flatMap(j=>rec(k-1,x-plants[k][j].c).map(s=>[...s,{j,x}]));
+  const allSols=rec(m-1,B),sols=allSols.slice(0,12);
+  const RT={title:"Rekonstruksi solusi",head:["#",...plants.map((_,k)=>`x<sub>${k+1}</sub> → p<sub>${k+1}</sub>*`),"(p<sub>1</sub>*, …)","Σc","ΣR"],rows:[]};tables.push(RT);
+  sols.forEach((s,idx)=>{
+    const sel=s.map(o=>o.j),win=s.flatMap((o,k)=>[`c${k}:${o.x}:${o.j}`,`t${k}:${o.x}`]);
+    const sc=s.reduce((a,o,k)=>a+plants[k][o.j].c,0),sr=s.reduce((a,o,k)=>a+plants[k][o.j].R,0);
+    const at=push({sfx:"chime",sel,win,msg:`Solusi ${sols.length>1?`ke-${idx+1}`:""}: ${s.slice().reverse().map((o,ii)=>{const k=m-1-ii;return `x<sub>${k+1}</sub> = ${o.x} → p<sub>${k+1}</sub>* = ${o.j+1}`}).join("; ")}. Jadi (p<sub>1</sub>*, …, p<sub>${m}</sub>*) = <b>(${sel.map(j=>j+1).join(", ")})</b>, biaya ${sc}, keuntungan <b>${sr}</b>.`});
+    RT.rows.push([{h:idx+1,at:-1,cls:"lbl"},...s.map((o,k)=>({h:`${o.x} → ${o.j+1}`,at})),{h:`<b>(${sel.map(j=>j+1).join(", ")})</b>`,at},{h:sc,at},{h:`<b>${sr}</b>`,at,cls:"fcol"}]);
+  });
+  push({mark:"Hasil",sfx:"fanfare",win:[`t${m-1}:${B}`],sel:sols[0]&&sols[0].map(o=>o.j),msg:`🏆 Keuntungan maksimum <b>${best}</b> dari anggaran ${B}, dengan <b>${allSols.length}</b> alternatif alokasi optimal${allSols.length>12?" (ditampilkan 12)":""}: ${sols.map(s=>`(${s.map(o=>o.j+1).join(", ")})`).join(", ")}.`});
+  return{steps,tables};
+}
+function cbVis(D,st){
+  const pl=D.plants.map((props,k)=>`<div class="plant ${st.cur&&st.cur.k===k?"cur":""}"><div class="pt">🏭 Pabrik ${k+1}</div>${props.map((p,j)=>`<div class="pp ${st.cur&&st.cur.k===k&&st.cur.j===j?"on":""} ${st.sel&&st.sel[k]===j?"sel":""}">p=${j+1}: c=${p.c}, R=${p.R}</div>`).join("")}</div>`).join("");
+  const x=st.x;
+  return `<div class="plants">${pl}</div><div class="budget">💰 Anggaran B = ${D.B}${x!=null?` <span style="margin-left:14px">dana tahap ini x = ${x}:</span> <span class="coins">${"🪙".repeat(x)||"—"}</span>`:""}</div><div class="legend"><span><b style="background:#2563eb"></b>proposal yang dicoba</span><span><b style="background:#dc2626"></b>proposal terpilih (solusi)</span></div>`;
+}
+function simCB(pane){
+  let D=clone(CB_DEF),built;
+  simFrame(pane,`<button class="btn sm" data-a="reset">📜 Contoh slide</button><button class="btn sm alt" data-a="rnd">🎲 Soal acak</button>`,"Ubah anggaran & proposal");
+  const P=makePlayer($(".pl",pane),(i,st)=>{$(".narr",pane).innerHTML=st.msg;$(".vis",pane).innerHTML=cbVis(D,st);$(".tbls",pane).innerHTML=renderTables(built.tables,i,st);scrollCur(pane,P)});
+  const ed=$(".ed",pane);
+  function editor(){
+    ed.innerHTML=`<label>Anggaran B <input type="number" min="1" max="8" data-b="1" value="${D.B}"></label> <span class="note">(1–8). Proposal 1 = (0, 0) artinya pabrik tidak diberi dana (selalu ada).</span>
+    <div class="plants-ed" style="margin-top:8px">${D.plants.map((props,k)=>`<div><div class="edt">🏭 Pabrik ${k+1} ${D.plants.length>2?`<button class="btn sm alt" data-dp="${k}">✖</button>`:""}</div><table><tr><th>p</th><th>c</th><th>R</th><th></th></tr>${props.map((p,j)=>`<tr><td>${j+1}</td><td><input type="number" min="0" max="8" data-k="${k}" data-j="${j}" data-f="c" value="${p.c}" ${j?"":"disabled"}></td><td><input type="number" min="0" max="99" data-k="${k}" data-j="${j}" data-f="R" value="${p.R}" ${j?"":"disabled"}></td><td>${j?`<button class="btn sm alt" data-dj="${k}:${j}">✖</button>`:""}</td></tr>`).join("")}</table>${props.length<5?`<button class="btn sm alt" data-ap="${k}">➕ proposal</button>`:""}</div>`).join("")}</div>
+    ${D.plants.length<4?`<button class="btn sm alt" data-apl="1" style="margin-top:8px">➕ Tambah pabrik</button>`:""}`;
+    $("[data-b]",ed).onchange=e=>{D.B=num(e.target.value,1,8,D.B);editor();rebuild(true)};
+    $$("input[data-f]",ed).forEach(inp=>inp.onchange=()=>{D.plants[+inp.dataset.k][+inp.dataset.j][inp.dataset.f]=num(inp.value,inp.dataset.f==="c"?1:0,inp.dataset.f==="c"?8:99,1);editor();rebuild(true)});
+    $$("[data-dj]",ed).forEach(b=>b.onclick=()=>{const[k,j]=b.dataset.dj.split(":").map(Number);D.plants[k].splice(j,1);editor();rebuild(true)});
+    $$("[data-dp]",ed).forEach(b=>b.onclick=()=>{D.plants.splice(+b.dataset.dp,1);editor();rebuild(true)});
+    $$("[data-ap]",ed).forEach(b=>b.onclick=()=>{D.plants[+b.dataset.ap].push({c:ri(1,4),R:ri(2,12)});editor();rebuild(true)});
+    const apl=$("[data-apl]",ed);if(apl)apl.onclick=()=>{D.plants.push([{c:0,R:0},{c:1,R:ri(2,5)},{c:2,R:ri(5,9)}]);editor();rebuild(true)};
+  }
+  function rebuild(edit){built=cbBuild(D);P.set(built.steps);if(!edit)editor()}
+  $("[data-a=reset]",pane).onclick=()=>{D=clone(CB_DEF);sfx("page");rebuild()};
+  $("[data-a=rnd]",pane).onclick=()=>{const m=3,B=ri(4,6);D={B,plants:Array.from({length:m},()=>{const n=ri(2,4),cs=[...new Set(Array.from({length:n},()=>ri(1,4)))].sort((a,b)=>a-b);let R=0;return[{c:0,R:0},...cs.map(c=>({c,R:(R+=ri(2,6))}))]})};sfx("magic");rebuild()};
+  rebuild();return P;
+}
+
+/* ================= SIMULASI: TSP ================= */
+const TSP_DEF={n:4,c:[[0,10,15,20],[5,0,9,10],[6,13,0,12],[8,8,9,0]]};
+function combos(arr,k){const out=[];(function r(s,cur){if(cur.length===k){out.push(cur.slice());return}for(let i=s;i<arr.length;i++){cur.push(arr[i]);r(i+1,cur);cur.pop()}})(0,[]);return out}
+function tspBuild(D){
+  const n=D.n,c=D.c,steps=[],tables=[],Fv={},J={};
+  const key=(i,S)=>i+"|"+S.join(","),set=S=>S.length?`{${S.map(v=>v+1).join(", ")}}`:"∅",fs=(i,S)=>`f(${i+1}, ${set(S)})`,cc=(i,j)=>`c<sub>${i+1}${j+1}</sub>`;
+  const push=o=>{steps.push(Object.assign({mx:[],ge:[],gn:{}},o));return steps.length-1};
+  const all=Array.from({length:n-1},(_,i)=>i+1);
+  push({mark:"Mulai",sfx:"open",msg:`TSP dengan <b>n = ${n}</b> kota; tur dimulai dan berakhir di simpul 1. <span class="eq">f(i, S)</span> = bobot lintasan terpendek dari simpul i, melewati <i>semua</i> simpul di S tepat sekali, lalu berakhir di simpul 1. Kita hitung f(i, S) untuk |S| = 0, 1, 2, …, ${n-1}.`});
+  const T0={title:"Tahap 1: |S| = 0 (basis)",formula:"f(i, ∅) = c<sub>i,1</sub>, 2 ≤ i ≤ n",head:["f(i, S)","Perhitungan","Nilai"],rows:[]};tables.push(T0);
+  all.forEach((i,idx)=>{const v=c[i][0];Fv[key(i,[])]=v;
+    const at=push({mark:idx?null:"|S| = 0",sfx:"cand",mx:[[i,0,"cand"]],ge:[[i,0,"cand"]],gn:{[i]:"cur",0:"ref"},msg:`Basis: ${fs(i,[])} = ${cc(i,0)} = <b>${v}</b> (langsung kembali dari ${i+1} ke 1).`});
+    T0.rows.push([{h:fs(i,[]),at:-1,cls:"lbl"},{h:`${cc(i,0)}`,at,cls:"txt"},{h:`<b>${v}</b>`,at,id:`f:${key(i,[])}`,cls:"fcol"}])});
+  for(let s=1;s<=n-2;s++){
+    const T={title:`Tahap ${s+1}: |S| = ${s}`,formula:"f(i, S) = min<sub>j∈S</sub> { c<sub>ij</sub> + f(j, S − {j}) }",head:["f(i, S)","Perhitungan","Nilai","J(i, S)"],rows:[]};tables.push(T);
+    let firstMark=true;
+    all.forEach(i=>{
+      combos(all.filter(v=>v!==i),s).forEach(S=>{
+        const cand=S.map(j=>{const rest=S.filter(v=>v!==j);return{j,rest,v:c[i][j]+Fv[key(j,rest)]}});
+        const v=Math.min(...cand.map(x=>x.v)),jb=cand.find(x=>x.v===v).j,ties=cand.filter(x=>x.v===v).length;
+        Fv[key(i,S)]=v;J[key(i,S)]=jb;
+        const txt=`min{ ${cand.map(x=>`${cc(i,x.j)} + ${fs(x.j,x.rest)}`).join(", ")} }<br>= min{ ${cand.map(x=>`${c[i][x.j]} + ${Fv[key(x.j,x.rest)]}`).join(", ")} } = min{ ${cand.map(x=>x.v).join(", ")} }`;
+        const gn={[i]:"cur"};S.forEach(j=>gn[j]="ref");
+        const at=push({mark:firstMark?`|S| = ${s}`:null,sfx:"pick",mx:[...S.map(j=>[i,j,j===jb?"pick":"cand"])],ge:S.map(j=>[i,j,j===jb?"pick":"cand"]),gn,refs:cand.map(x=>`f:${key(x.j,x.rest)}`),
+          msg:`${fs(i,S)} = ${txt} = <b>${v}</b>. Minimum dicapai dengan j = <b>${jb+1}</b>, jadi J(${i+1}, ${set(S)}) = ${jb+1}${ties>1?" (ada nilai sama; dipilih j terkecil)":""}.`});
+        firstMark=false;
+        T.rows.push([{h:fs(i,S),at:-1,cls:"lbl"},{h:txt,at,cls:"txt"},{h:`<b>${v}</b>`,at,id:`f:${key(i,S)}`,cls:"fcol"},{h:jb+1,at,cls:"xcol"}]);
+      });
+    });
+  }
+  const cand=all.map(k=>{const rest=all.filter(v=>v!==k);return{j:k,rest,v:c[0][k]+Fv[key(k,rest)]}});
+  const best=Math.min(...cand.map(x=>x.v)),jb=cand.find(x=>x.v===best).j;J[key(0,all)]=jb;
+  const TF={title:`Tahap ${n}: |S| = ${n-1} (tur lengkap)`,formula:"f(1, V − {1}) = min<sub>2≤k≤n</sub> { c<sub>1k</sub> + f(k, V − {1, k}) }",head:["f(i, S)","Perhitungan","Nilai","J(i, S)"],rows:[]};tables.push(TF);
+  const txt=`min{ ${cand.map(x=>`${cc(0,x.j)} + ${fs(x.j,x.rest)}`).join(", ")} }<br>= min{ ${cand.map(x=>`${c[0][x.j]} + ${Fv[key(x.j,x.rest)]}`).join(", ")} } = min{ ${cand.map(x=>x.v).join(", ")} }`;
+  const atF=push({mark:"Tur lengkap",sfx:"magic",mx:all.map(j=>[0,j,j===jb?"pick":"cand"]),ge:all.map(j=>[0,j,j===jb?"pick":"cand"]),gn:{0:"cur"},refs:cand.map(x=>`f:${key(x.j,x.rest)}`),
+    msg:`Terakhir: ${fs(0,all)} = ${txt} = <b>${best}</b>. Inilah bobot tur terpendek! J(1, ${set(all)}) = ${jb+1}.`});
+  TF.rows.push([{h:fs(0,all),at:-1,cls:"lbl"},{h:txt,at:atF,cls:"txt"},{h:`<b>${best}</b>`,at:atF,id:`f:${key(0,all)}`,cls:"fcol"},{h:jb+1,at:atF,cls:"xcol"}]);
+  const RT={title:"Menentukan lintasan dengan J(i, S)",head:["Langkah","J(i, S)","Simpul berikutnya","Tur sejauh ini"],rows:[]};tables.push(RT);
+  let i=0,S=all.slice();const tour=[0],ge=[],mx=[];
+  push({mark:"Lintasan",sfx:"open",win:[`f:${key(0,all)}`],msg:`Untuk mendapatkan urutan kota, telusuri nilai J(i, S) — nilai j yang meminimumkan persamaan — mulai dari J(1, ${set(all)}).`,gn:{0:"cur"}});
+  let stp=1;
+  while(S.length){
+    const j=J[key(i,S)],k0=key(i,S);ge.push([i,j,"path"]);mx.push([i,j,"path"]);tour.push(j);
+    const rest=S.filter(v=>v!==j);
+    const at=push({sfx:"chime",ge:ge.slice(),mx:mx.slice(),gn:Object.fromEntries(tour.map(v=>[v,"path"])),win:[`f:${k0}`],msg:`J(${i+1}, ${set(S)}) = <b>${j+1}</b> → dari simpul ${i+1} lanjut ke simpul <b>${j+1}</b>${rest.length?`, sisa ${set(rest)}`:""}.`});
+    RT.rows.push([{h:stp++,at:-1,cls:"lbl"},{h:`J(${i+1}, ${set(S)}) = ${j+1}`,at},{h:j+1,at,cls:"fcol"},{h:tour.map(v=>v+1).join(" → "),at}]);
+    i=j;S=rest;
+  }
+  ge.push([i,0,"path"]);mx.push([i,0,"path"]);tour.push(0);
+  push({mark:"Hasil",sfx:"fanfare",ge,mx,gn:Object.fromEntries(tour.map(v=>[v,"path"])),win:[`f:${key(0,all)}`],msg:`🏆 Tur optimal: <b>${tour.map(v=>v+1).join(" → ")}</b> dengan bobot ${tour.slice(1).map((v,k)=>c[tour[k]][v]).join(" + ")} = <b>${best}</b>.`});
+  return{steps,tables};
+}
+function tspVis(D,st){
+  const n=D.n,c=D.c,W=400,H=360,cx=200,cy=178,R=135,r=21,u="t"+(++UID);
+  const pos=Array.from({length:n},(_,i)=>{const a=-Math.PI/2+2*Math.PI*i/n;return{x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)}});
+  const col={cand:"#2563eb",pick:"#16a34a",path:"#dc2626"};
+  let s=`<svg viewBox="0 0 ${W} ${H}"><defs>${Object.entries(col).map(([k,f])=>`<marker id="${u}${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto"><path d="M0,0L10,5L0,10z" fill="${f}"/></marker>`).join("")}</defs>`;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)s+=`<line class="g-e faint" x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[j].x}" y2="${pos[j].y}"/>`;
+  let lab="";
+  (st.ge||[]).forEach(([i,j,k])=>{const p=pos[i],q=pos[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),nx=-dy/d,ny=dx/d;
+    const mx=(p.x+q.x)/2+nx*26,my=(p.y+q.y)/2+ny*26;
+    const u1=Math.hypot(mx-p.x,my-p.y),u2=Math.hypot(mx-q.x,my-q.y);
+    const sx=p.x+(mx-p.x)/u1*r,sy=p.y+(my-p.y)/u1*r,ex=q.x+(mx-q.x)/u2*(r+2),ey=q.y+(my-q.y)/u2*(r+2);
+    s+=`<path class="g-e ${k}" d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" marker-end="url(#${u}${k})"/>`;
+    const lx=.25*p.x+.5*mx+.25*q.x,ly=.25*p.y+.5*my+.25*q.y,ww=String(c[i][j]).length>1?32:24;
+    lab+=`<g class="g-w ${k}"><rect x="${lx-ww/2}" y="${ly-12}" width="${ww}" height="24" rx="6"/><text x="${lx}" y="${ly+1}">${c[i][j]}</text></g>`});
+  s+=lab;
+  pos.forEach((p,i)=>{s+=`<g class="g-n ${(st.gn&&st.gn[i])||""}"><circle cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y+1}">${i+1}</text></g>`});
+  s+="</svg>";
+  const hl={};(st.mx||[]).forEach(([i,j,k])=>hl[i+","+j]=k);
+  const mxT=`<table class="mx"><caption>Matriks bobot c<sub>ij</sub> (baris i → kolom j)</caption><tr><th></th>${c.map((_,j)=>`<th>${j+1}</th>`).join("")}</tr>${c.map((row,i)=>`<tr><th>${i+1}</th>${row.map((v,j)=>`<td class="${i===j?"dg":""} ${hl[i+","+j]||""}">${i===j?"–":v}</td>`).join("")}</tr>`).join("")}</table>`;
+  return `<div class="tspv">${s}${mxT}</div><div class="legend"><span><i style="background:#2563eb"></i>c<sub>ij</sub> yang dicoba</span><span><i style="background:#16a34a"></i>pemberi minimum</span><span><i style="background:#dc2626"></i>tur optimal</span><span><b style="background:#ffe066"></b>simpul i</span><span><b style="background:#93c5fd"></b>simpul di S</span></div>`;
+}
+function simTSP(pane){
+  let D=clone(TSP_DEF),built;
+  simFrame(pane,`<button class="btn sm" data-a="reset">📜 Contoh slide</button><button class="btn sm alt" data-a="rnd">🎲 Matriks acak</button>`,"Ubah jumlah kota & matriks bobot");
+  const P=makePlayer($(".pl",pane),(i,st)=>{$(".narr",pane).innerHTML=st.msg;$(".vis",pane).innerHTML=tspVis(D,st);$(".tbls",pane).innerHTML=renderTables(built.tables,i,st);scrollCur(pane,P)});
+  const ed=$(".ed",pane);
+  function editor(){
+    ed.innerHTML=`<label>Jumlah kota n <select data-n="1">${[3,4,5,6].map(v=>`<option ${v===D.n?"selected":""}>${v}</option>`).join("")}</select></label> <span class="note">Graf lengkap berarah; c<sub>ij</sub> boleh berbeda dengan c<sub>ji</sub>. Bobot 1–99.</span>
+    <table style="margin-top:8px"><tr><th></th>${D.c.map((_,j)=>`<th>ke ${j+1}</th>`).join("")}</tr>${D.c.map((row,i)=>`<tr><th>dari ${i+1}</th>${row.map((v,j)=>`<td>${i===j?"–":`<input type="number" min="1" max="99" data-i="${i}" data-j="${j}" value="${v}">`}</td>`).join("")}</tr>`).join("")}</table>`;
+    $("[data-n]",ed).onchange=e=>{const n=+e.target.value;D={n,c:Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?0:(D.c[i]&&D.c[i][j])||ri(3,20)))};editor();rebuild(true)};
+    $$("input",ed).forEach(inp=>inp.onchange=()=>{D.c[+inp.dataset.i][+inp.dataset.j]=num(inp.value,1,99,1);editor();rebuild(true)});
+  }
+  function rebuild(edit){built=tspBuild(D);P.set(built.steps);if(!edit)editor()}
+  $("[data-a=reset]",pane).onclick=()=>{D=clone(TSP_DEF);sfx("page");rebuild()};
+  $("[data-a=rnd]",pane).onclick=()=>{const n=D.n;D={n,c:Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?0:ri(3,20)))};sfx("magic");rebuild()};
+  rebuild();return P;
+}
+
+/* ================= GULUNGAN TEORI ================= */
+function parch(pane,html){pane.innerHTML=`<div class="parch">${html}</div>`}
+function thKonsep(pane){parch(pane,`
+<h2>📜 Apa itu Program Dinamis?</h2>
+<p><b>Program dinamis</b> (<i>dynamic programming</i>) adalah metode pemecahan masalah dengan cara <b>menguraikan solusi menjadi sekumpulan tahapan</b> (<i>stage</i>), sedemikian sehingga solusi persoalan dapat dipandang sebagai <b>serangkaian keputusan yang saling berkaitan</b>.</p>
+<ul>
+<li>Kata <i>“program”</i> tidak ada kaitannya dengan pemrograman.</li>
+<li>Istilah <i>“dinamis”</i> muncul karena pencarian solusinya melakukan perhitungan dengan menggunakan <b>tabel</b> (yang dapat berkembang).</li>
+<li>Program dinamis digunakan untuk menyelesaikan persoalan <b>optimasi</b> (maksimasi atau minimisasi).</li>
+</ul>
+<h2>⚖️ Greedy vs Program Dinamis</h2>
+<table><tr><th>Algoritma Greedy</th><th>Program Dinamis</th></tr>
+<tr><td>Hanya <b>satu</b> rangkaian keputusan yang dihasilkan</td><td><b>Lebih dari satu</b> rangkaian keputusan yang dipertimbangkan</td></tr>
+<tr><td>Mengambil pilihan terbaik saat itu (lokal)</td><td>Menggabungkan hasil optimal tahap sebelumnya (tabel)</td></tr>
+<tr><td>Belum tentu optimal</td><td>Menjamin solusi optimal (bila prinsip optimalitas berlaku)</td></tr></table>
+<div class="tip">Contoh: lintasan terpendek dari 1 ke 10. Greedy memilih sisi terkecil di setiap simpul: <b>1 – 2 – 6 – 9 – 10</b> dengan biaya 2 + 4 + 3 + 4 = <b>13</b> — <b>tidak optimal!</b> Program dinamis menemukan panjang <b>11</b>. Lihat tab <b>⚔️ Greedy vs PD</b>.</div>
+<h2>🌟 Prinsip Optimalitas</h2>
+<p>Pada program dinamis, rangkaian keputusan yang optimal dibuat dengan menggunakan <b>Prinsip Optimalitas</b>:</p>
+<div class="fm">Jika solusi total optimal, maka bagian solusi sampai tahap ke-k juga optimal.</div>
+<p>Artinya, jika kita bekerja dari tahap k ke tahap k + 1, kita dapat menggunakan <b>hasil optimal dari tahap k</b> tanpa harus kembali ke tahap awal.</p>
+<div class="chain"><span class="st">1</span><span class="ar">→</span><span class="st">2</span><span class="ar">→ … →</span><span class="st k">k</span><span class="ar">→</span><span class="st k1">k+1</span><span class="ar">→ … →</span><span class="st">n</span></div>
+<div class="fm">ongkos pada tahap k + 1 = (ongkos yang dihasilkan pada tahap k) + (ongkos dari tahap k ke tahap k + 1)</div>
+<h2>🧩 Karakteristik Persoalan Program Dinamis</h2>
+<ol>
+<li>Persoalan dapat dibagi menjadi beberapa <b>tahap</b> (<i>stage</i>), yang pada setiap tahap hanya diambil <b>satu keputusan</b>.</li>
+<li>Masing-masing tahap terdiri dari sejumlah <b>status</b> (<i>state</i>) yang berhubungan dengan tahap tersebut. Secara umum, status adalah bermacam kemungkinan masukan yang ada pada suatu tahap. (Pada <b>graf multitahap</b>, tiap simpul menyatakan status dan V<sub>1</sub>, V<sub>2</sub>, … menyatakan tahap.)</li>
+<li>Hasil dari keputusan yang diambil pada setiap tahap <b>ditransformasikan</b> dari status yang bersangkutan ke status berikutnya pada tahap berikutnya.</li>
+<li>Ongkos (<i>cost</i>) pada suatu tahap meningkat secara teratur (<i>steadily</i>) dengan bertambahnya jumlah tahapan.</li>
+<li>Ongkos pada suatu tahap bergantung pada ongkos tahap-tahap yang sudah berjalan dan ongkos dari tahap tersebut ke tahap berikutnya.</li>
+<li>Ada <b>hubungan rekursif</b> yang mengidentifikasikan keputusan terbaik untuk setiap status pada tahap k, yang memberikan keputusan terbaik untuk setiap status pada tahap k + 1.</li>
+<li><b>Prinsip optimalitas</b> berlaku pada persoalan tersebut.</li>
+</ol>
+<h2>🧭 Dua Pendekatan Program Dinamis</h2>
+<p>Misalkan x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub> menyatakan peubah keputusan yang harus ditentukan masing-masing untuk tahap 1, 2, …, n.</p>
+<div class="two">
+<div class="card2"><h3>➡️ Program dinamis maju</h3><p>(<i>forward</i> / <i>up-down</i>) — bergerak mulai dari tahap 1, terus maju ke tahap 2, 3, dan seterusnya sampai tahap n.</p><p>Rangkaian peubah keputusan: <b>x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub></b></p></div>
+<div class="card2"><h3>⬅️ Program dinamis mundur</h3><p>(<i>backward</i> / <i>bottom-up</i>) — bergerak mulai dari tahap n, terus mundur ke tahap n − 1, n − 2, dan seterusnya sampai tahap 1.</p><p>Rangkaian peubah keputusan: <b>x<sub>n</sub>, x<sub>n−1</sub>, …, x<sub>1</sub></b></p></div>
+</div>
+<h2>🛠️ Langkah-langkah Pengembangan Algoritma</h2>
+<ol>
+<li><b>Karakteristikkan struktur solusi optimal</b> — tentukan tahap, peubah keputusan, status, dsb.</li>
+<li><b>Definisikan secara rekursif nilai solusi optimal</b> — hubungan nilai optimal suatu tahap dengan tahap sebelumnya (basis + rekurens).</li>
+<li><b>Hitung nilai solusi optimal</b> secara maju atau mundur — menggunakan tabel.</li>
+<li><b>Rekonstruksi solusi optimal</b> (opsional) — telusuri kembali keputusan yang dicatat di tabel.</li>
+</ol>
+<div class="tip ok">Keempat langkah ini dipakai pada setiap bab persoalan: <b>Lintasan Terpendek</b>, <b>Integer Knapsack</b>, <b>Penganggaran Modal</b>, dan <b>TSP</b>.</div>`)}
+function thSP(pane){parch(pane,`
+<h2>🗺️ Persoalan: Lintasan Terpendek pada Graf Multitahap</h2>
+<p>Tentukan lintasan terpendek dari simpul 1 ke simpul 10 pada graf multitahap berikut:</p>
+<div class="vis" style="margin:8px 0">${svgGraph(SP_DEF,{})}</div>
+<h2>(a) Karakteristikkan struktur solusi optimal</h2>
+<p>Misalkan x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>, x<sub>4</sub> adalah simpul-simpul yang dikunjungi pada tahap k (k = 1, 2, 3, 4). Tahap 5 tidak ada karena x<sub>5</sub> = 10. Dengan pendekatan <b>program dinamis maju</b>, rute yang dilalui adalah</p>
+<div class="fm">x<sub>1</sub> → x<sub>2</sub> → x<sub>3</sub> → x<sub>4</sub> → x<sub>5</sub> = 10</div>
+<ul><li><b>Tahap (k)</b> adalah proses memilih simpul tujuan berikutnya (ada 4 tahap).</li>
+<li><b>Status (s)</b> yang berhubungan dengan masing-masing tahap adalah simpul-simpul di dalam graf multitahap.</li></ul>
+<h2>(b) Definisikan hubungan rekursif solusi optimal</h2>
+<h3>➡️ Program dinamis maju</h3>
+<div class="fm">f<sub>1</sub>(s) = c<sub>x<sub>1</sub>,s</sub> <span class="lb">(basis)</span><br>f<sub>k</sub>(s) = min { f<sub>k−1</sub>(x<sub>k</sub>) + c<sub>x<sub>k</sub>,s</sub> }, k = 2, 3, 4 <span class="lb">(rekurens)</span></div>
+<ul><li>x<sub>k</sub> : peubah keputusan pada tahap k</li><li>s : status pada setiap tahap</li><li>c<sub>x<sub>k</sub>,s</sub> : bobot (cost) sisi dari x<sub>k</sub> ke s</li><li>f<sub>k</sub>(s) : nilai minimum dari f<sub>k</sub>(x<sub>k</sub>, s)</li><li>f<sub>k−1</sub>(x<sub>k</sub>) : nilai minimum tahap sebelumnya sampai x<sub>k</sub></li></ul>
+<h3>⬅️ Program dinamis mundur (latihan di slide)</h3>
+<div class="fm">f<sub>4</sub>(s) = c<sub>s,x<sub>4</sub></sub> <span class="lb">(basis)</span><br>f<sub>k</sub>(s) = min { c<sub>s,x<sub>k</sub></sub> + f<sub>k+1</sub>(x<sub>k</sub>) }, k = 3, 2, 1 <span class="lb">(rekurens)</span></div>
+<p>Di sini f<sub>k</sub>(s) adalah panjang lintasan terpendek <b>dari s ke simpul tujuan</b>; jawabannya adalah f<sub>1</sub>(1).</p>
+<h2>(c) Hitung nilai solusi optimal</h2>
+<p>Nilai f dihitung tahap demi tahap dan dicatat dalam <b>tabel</b>: baris = status s, kolom = keputusan x<sub>k</sub>, ditambah kolom f<sub>k</sub>(s) dan x<sub>k</sub>* (keputusan yang memberi minimum). Jalankan tab <b>⚔️ Simulasi</b> untuk melihatnya langkah demi langkah.</p>
+<pre>// PD maju pada graf multitahap V1..V(n+1)
+f[sumber] = 0
+for k = 1 to n:
+  for setiap s di V(k+1):
+    f[s] = ∞
+    for setiap x di V(k) dengan sisi (x, s):
+      if f[x] + c(x, s) &lt; f[s]:
+        f[s] = f[x] + c(x, s);  xbest[s] = x
+return f[tujuan]   // lintasan: telusuri xbest mundur dari tujuan</pre>
+<h2>(d) Rekonstruksi solusi optimal</h2>
+<p>Mulai dari simpul 10, ikuti kolom x* secara mundur. Untuk graf di atas diperoleh <b>tiga</b> lintasan terpendek dengan panjang sama, yaitu <b>11</b>:</p>
+<div class="fm">1 → 3 → 5 → 8 → 10<br>1 → 4 → 5 → 8 → 10<br>1 → 4 → 6 → 9 → 10</div>
+<div class="tip">Bandingkan dengan greedy (1 – 2 – 6 – 9 – 10 = 13). Program dinamis memeriksa semua kemungkinan secara efisien karena setiap f<sub>k</sub>(s) hanya dihitung sekali lalu dipakai ulang.</div>`)}
+function thKP(pane){parch(pane,`
+<h2>🎒 Persoalan: Integer (0/1) Knapsack</h2>
+<p>Diberikan sebuah knapsack dengan kapasitas <b>M</b>. Terdapat <b>n</b> buah objek; setiap objek i memiliki bobot <b>w<sub>i</sub></b> dan keuntungan <b>p<sub>i</sub></b>. Bagaimana memilih objek-objek yang dimasukkan ke dalam knapsack sehingga <b>total keuntungan maksimal</b> (tanpa melebihi kapasitas)? Setiap objek hanya boleh dimasukkan seluruhnya (x<sub>i</sub> = 1) atau tidak sama sekali (x<sub>i</sub> = 0).</p>
+<p>Contoh: n = 3, M = 5</p>
+<table><tr><th>Barang ke-i</th><th>w<sub>i</sub></th><th>p<sub>i</sub></th></tr><tr><td>1 🗡️</td><td>2</td><td>65</td></tr><tr><td>2 🛡️</td><td>3</td><td>80</td></tr><tr><td>3 💎</td><td>1</td><td>30</td></tr></table>
+<h2>(a) Struktur solusi</h2>
+<ul><li><b>Tahap (k)</b> adalah proses memasukkan objek ke dalam knapsack (pada contoh ada 3 tahap).</li>
+<li><b>Status (y)</b> menyatakan kapasitas muat knapsack yang tersisa setelah memasukkan objek pada tahap sebelumnya.</li>
+<li>Dari tahap ke-1, objek ke-1 dicoba untuk setiap satuan kapasitas knapsack sampai batas kapasitas maksimumnya. Karena kapasitas knapsack adalah bilangan bulat, pendekatan ini praktis.</li></ul>
+<h2>(b) Hubungan rekursif</h2>
+<p>Misalkan ketika memasukkan objek pada tahap k, kapasitas muat knapsack sekarang menjadi <b>y − w<sub>k</sub></b>. Untuk mengisi kapasitas sisanya, terapkan prinsip optimalitas dengan mengacu pada nilai optimum tahap sebelumnya untuk kapasitas sisa, yaitu f<sub>k−1</sub>(y − w<sub>k</sub>). Lalu bandingkan:</p>
+<ul><li>keuntungan bila objek ke-k dimasukkan: <b>p<sub>k</sub> + f<sub>k−1</sub>(y − w<sub>k</sub>)</b>, dengan</li>
+<li>keuntungan bila hanya k − 1 objek: <b>f<sub>k−1</sub>(y)</b>.</li></ul>
+<p>Jika p<sub>k</sub> + f<sub>k−1</sub>(y − w<sub>k</sub>) lebih kecil dari f<sub>k−1</sub>(y), objek ke-k <b>tidak dimasukkan</b>; jika lebih besar, objek ke-k <b>dimasukkan</b>.</p>
+<div class="fm">f<sub>0</sub>(y) = 0, y = 0, 1, 2, …, M <span class="lb">(basis)</span><br>f<sub>k</sub>(y) = −∞, y &lt; 0 <span class="lb">(basis)</span><br>f<sub>k</sub>(y) = max { f<sub>k−1</sub>(y), p<sub>k</sub> + f<sub>k−1</sub>(y − w<sub>k</sub>) }, k = 1, 2, …, n <span class="lb">(rekurens)</span></div>
+<ul><li>f<sub>k</sub>(y) : keuntungan optimum pada tahap k untuk kapasitas knapsack sebesar y</li><li>f<sub>0</sub>(y) = 0 : nilai persoalan knapsack kosong (tidak ada objek)</li><li>f<sub>k</sub>(y) = −∞ : nilai untuk kapasitas negatif (tidak mungkin)</li><li>Solusi optimum persoalan knapsack adalah <b>f<sub>n</sub>(M)</b>.</li></ul>
+<h2>(c) Hitung tabel</h2>
+<pre>for y = 0 to M:  f[0][y] = 0
+for k = 1 to n:
+  for y = 0 to M:
+    f[k][y] = f[k-1][y]                       // objek k tidak diambil
+    if y ≥ w[k] and p[k] + f[k-1][y-w[k]] &gt; f[k][y]:
+      f[k][y] = p[k] + f[k-1][y-w[k]]          // objek k diambil
+return f[n][M]          // kompleksitas O(nM)</pre>
+<h2>(d) Hasil contoh</h2>
+<p>Tabel tahap 3 memberi f<sub>3</sub>(5) = <b>145</b> dengan solusi <b>X = (1, 1, 0)</b>: barang 1 dan 2 dimasukkan (bobot 2 + 3 = 5, keuntungan 65 + 80 = 145).</p>
+<div class="tip">Rekonstruksi juga dapat dilakukan dengan <b>menelusuri balik</b>: mulai dari f<sub>n</sub>(M); jika f<sub>k</sub>(y) ≠ f<sub>k−1</sub>(y) maka x<sub>k</sub> = 1 dan y dikurangi w<sub>k</sub>. Simulasi menampilkan kedua cara: vektor solusi di setiap baris tabel dan penelusuran balik di akhir.</div>`)}
+function thCB(pane){parch(pane,`
+<h2>💰 Persoalan: Penganggaran Modal (Capital Budgeting)</h2>
+<p>Sebuah perusahaan berencana mengembangkan usaha (proyek) melalui ketiga pabrik (<i>plant</i>) yang dimilikinya. Setiap pabrik diminta mengirimkan proposal (boleh lebih dari satu) ke perusahaan untuk proyek yang akan dikembangkan. Setiap proposal memuat total biaya yang dibutuhkan (<b>c</b>) dan total keuntungan (<i>revenue</i>) yang akan diperoleh (<b>R</b>). Perusahaan menganggarkan <b>Rp 5 milyar</b> untuk dialokasikan bagi ketiga pabriknya.</p>
+<table><tr><th rowspan="2">Proyek</th><th colspan="2">Pabrik 1</th><th colspan="2">Pabrik 2</th><th colspan="2">Pabrik 3</th></tr>
+<tr><th>c<sub>1</sub></th><th>R<sub>1</sub></th><th>c<sub>2</sub></th><th>R<sub>2</sub></th><th>c<sub>3</sub></th><th>R<sub>3</sub></th></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>2</td><td>1</td><td>5</td><td>2</td><td>8</td><td>1</td><td>3</td></tr>
+<tr><td>3</td><td>2</td><td>6</td><td>3</td><td>9</td><td>–</td><td>–</td></tr>
+<tr><td>4</td><td>–</td><td>–</td><td>4</td><td>12</td><td>–</td><td>–</td></tr></table>
+<p>Proposal proyek bernilai nol sengaja dicantumkan, artinya tidak ada alokasi dana untuk pabrik itu. Tujuan perusahaan: memperoleh <b>keuntungan maksimum</b> dari pengalokasian dana sebesar Rp 5 milyar.</p>
+<h2>(a) Struktur solusi</h2>
+<ul><li><b>Tahap (k)</b> adalah proses mengalokasikan dana untuk setiap pabrik (ada 3 tahap; tiap pabrik mendefinisikan sebuah tahap).</li>
+<li><b>Status (x<sub>k</sub>)</b> menyatakan jumlah modal yang dialokasikan pada setiap tahap (namun terikat bersama semua tahap lainnya). Pada PD maju, x<sub>k</sub> adalah total dana untuk pabrik 1, 2, …, k.</li>
+<li><b>Alternatif (p)</b> menyatakan proposal proyek yang diusulkan setiap pabrik. Pabrik 1, 2, dan 3 masing-masing memiliki 3, 4, dan 2 alternatif proposal.</li></ul>
+<h2>(b) Hubungan rekursif (PD maju)</h2>
+<p>Misalkan R<sub>k</sub>(p<sub>k</sub>) = keuntungan dari alternatif p<sub>k</sub> pada tahap k, dan f<sub>k</sub>(x<sub>k</sub>) = keuntungan optimal dari tahap 1, 2, …, k yang diberikan oleh status x<sub>k</sub>.</p>
+<div class="fm">f<sub>1</sub>(x<sub>1</sub>) = max<sub>feasible p<sub>1</sub></sub> { R<sub>1</sub>(p<sub>1</sub>) } <span class="lb">(basis)</span><br>f<sub>k</sub>(x<sub>k</sub>) = max<sub>feasible p<sub>k</sub></sub> { R<sub>k</sub>(p<sub>k</sub>) + f<sub>k−1</sub>(x<sub>k−1</sub>) }, k = 2, 3 <span class="lb">(rekurens)</span></div>
+<p>Catatan:</p>
+<ol><li>x<sub>k−1</sub> = x<sub>k</sub> − c<sub>k</sub>(p<sub>k</sub>), dengan c(p<sub>k</sub>) adalah biaya alternatif p<sub>k</sub> pada tahap k.</li>
+<li>Proposal p<sub>k</sub> dikatakan <b>layak</b> (<i>feasible</i>) jika biayanya c(p<sub>k</sub>) tidak melebihi nilai status x<sub>k</sub> pada tahap k.</li></ol>
+<h2>(c) Hitung tabel</h2>
+<p>Untuk setiap tahap, isi tabel dengan baris x<sub>k</sub> = 0, 1, …, 5 dan kolom proposal. Sel berisi R<sub>k</sub>(p<sub>k</sub>) + f<sub>k−1</sub>(x<sub>k</sub> − c<sub>k</sub>(p<sub>k</sub>)) atau “–” bila tidak layak. Ambil maksimumnya sebagai f<sub>k</sub>(x<sub>k</sub>) dan catat p<sub>k</sub>*.</p>
+<h2>(d) Rekonstruksi solusi</h2>
+<p>Mulai dari x<sub>3</sub> = 5 dan ikuti p* mundur. Keuntungan maksimum adalah <b>17</b>, dengan tiga alternatif alokasi optimal:</p>
+<div class="fm">(p<sub>1</sub>*, p<sub>2</sub>*, p<sub>3</sub>*) = (2, 4, 1), (3, 2, 2), atau (2, 3, 2)</div>
+<div class="tip">Mirip knapsack: dana adalah “kapasitas”, setiap pabrik adalah satu tahap, dan setiap tahap memilih <b>tepat satu</b> proposal (termasuk proposal nol).</div>`)}
+function thTSP(pane){parch(pane,`
+<h2>🧭 Persoalan: Travelling Salesperson Problem (TSP)</h2>
+<p>Diberikan sejumlah kota dan jarak antarkota. Tentukan <b>tur terpendek</b> yang harus dilalui seorang pedagang bila ia berangkat dari sebuah kota, menyinggahi setiap kota <b>tepat satu kali</b>, dan kembali lagi ke kota asal keberangkatan.</p>
+<h2>(a) Struktur solusi</h2>
+<ul><li>Misalkan G = (V, E) adalah graf lengkap berarah dengan sisi-sisi yang diberi harga c<sub>ij</sub> &gt; 0.</li>
+<li>Misalkan |V| = n dan n &gt; 1. Setiap simpul diberi nomor 1, 2, …, n. Asumsikan tur dimulai dan berakhir pada simpul 1.</li>
+<li>Setiap tur pasti terdiri dari sisi (1, k) untuk suatu k ∈ V − {1} dan sebuah lintasan dari simpul k ke simpul 1. Lintasan itu melalui setiap simpul di V − {1, k} tepat sekali.</li></ul>
+<div class="fm"><b>Prinsip optimalitas:</b> jika tur tersebut optimal, maka lintasan dari simpul k ke simpul 1 juga merupakan lintasan k ke 1 terpendek yang melalui simpul-simpul di dalam V − {1, k}.</div>
+<h2>(b) Hubungan rekursif</h2>
+<p>Misalkan <b>f(i, S)</b> adalah bobot lintasan terpendek yang berawal dari simpul i, melalui semua simpul di dalam S, dan berakhir pada simpul 1. Nilai <b>f(1, V − {1})</b> adalah bobot tur terpendek.</p>
+<div class="fm">f(1, V − {1}) = min<sub>2≤k≤n</sub> { c<sub>1k</sub> + f(k, V − {1, k}) } <span class="lb">(1)</span></div>
+<p>Dengan merampatkan persamaan (1), diperoleh</p>
+<div class="fm">f(i, ∅) = c<sub>i,1</sub>, 2 ≤ i ≤ n <span class="lb">(basis)</span><br>f(i, S) = min<sub>j∈S</sub> { c<sub>ij</sub> + f(j, S − {j}) } <span class="lb">(rekurens) (2)</span></div>
+<p>Gunakan persamaan (2) untuk memperoleh f(i, S) untuk |S| = 1, lalu |S| = 2, dan seterusnya sampai |S| = n − 1.</p>
+<h2>(c) Contoh n = 4</h2>
+<table><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><th>1</th><td>0</td><td>10</td><td>15</td><td>20</td></tr><tr><th>2</th><td>5</td><td>0</td><td>9</td><td>10</td></tr><tr><th>3</th><td>6</td><td>13</td><td>0</td><td>12</td></tr><tr><th>4</th><td>8</td><td>8</td><td>9</td><td>0</td></tr></table>
+<ul><li>|S| = 0: f(2, ∅) = 5; f(3, ∅) = 6; f(4, ∅) = 8</li>
+<li>|S| = 1: f(2,{3}) = 15; f(2,{4}) = 18; f(3,{2}) = 18; f(3,{4}) = 20; f(4,{2}) = 13; f(4,{3}) = 15</li>
+<li>|S| = 2: f(2,{3,4}) = 25; f(3,{2,4}) = 25; f(4,{2,3}) = 23</li>
+<li>|S| = 3: f(1,{2,3,4}) = min{10 + 25, 15 + 25, 20 + 23} = <b>35</b></li></ul>
+<h2>(d) Menentukan lintasan yang dilalui</h2>
+<p>Pada setiap f(i, S), catat nilai j yang meminimumkan persamaan (2); sebut <b>J(i, S)</b>.</p>
+<ul><li>J(1, {2, 3, 4}) = 2 → tur mulai dari simpul 1 ke simpul 2.</li>
+<li>J(2, {3, 4}) = 4 → simpul berikutnya adalah 4.</li>
+<li>J(4, {3}) = 3 → simpul terakhir adalah 3.</li></ul>
+<div class="fm">Tur optimal: 1 → 2 → 4 → 3 → 1 dengan bobot 10 + 10 + 9 + 6 = <b>35</b></div>
+<div class="tip">Banyaknya f(i, S) yang dihitung kira-kira n·2<sup>n</sup>, dan tiap perhitungan memeriksa hingga n pilihan, jadi kompleksitasnya O(n<sup>2</sup>·2<sup>n</sup>). Ini jauh lebih baik daripada brute force O(n!), tetapi tetap eksponensial.</div>`)}
+
+/* ================= S — STORYTELLING ================= */
+/* biaya dalam ribu rupiah; hanya tarif kapal (18 dan 44) yang berasal dari berita, dibulatkan */
+const ST_G={stages:[["A"],["B","C"],["D","E"],["F","G"],["H"]],
+  w:{"A>B":50,"A>C":55,"B>D":18,"C>E":44,"D>F":60,"D>G":90,"E>F":35,"E>G":10,"F>H":210,"G>H":170},
+  cap:{A:"Kampus",B:"Dermaga Reguler",C:"Dermaga Ekspres",D:"Merak (malam)",E:"Merak (sore)",F:"Terminal bus",G:"Stasiun",H:"Yogyakarta"}};
+const ST_SRC=[
+  ["Kompas.com, 13 November 2026","Diskon Tiket Kapal Merak-Bakauheni Nataru 2026, Ini Tarif Terbarunya","https://travel.kompas.com/read/2026/11/13/150300227/diskon-tiket-kapal-merak-bakauheni-nataru-2026-ini-tarif-terbarunya"],
+  ["IDN Times Lampung, 11 November 2026","Diskon Penyeberangan Bakauheni-Merak Nataru 2026/2027, Cek Tarifnya","https://lampung.idntimes.com/news/lampung/diskon-penyeberangan-bakauheni-merak-di-nataru-2026-2027-cek-tarifnya-00-5h6fh-dw7rm7"],
+  ["Suara Surabaya, 4 November 2026","Hadapi Libur Natal dan Tahun Baru 2027, Kemenhub Siapkan Penambahan Kapal Penyeberangan","https://www.suarasurabaya.net/kelanakota/2026/hadapi-libur-natal-dan-tahun-baru-2027-kemenhub-siapkan-penambahan-kapal-penyeberangan/"]];
+const ST_OPT=spBuild(ST_G,"f");
+function stRoute(host,done){
+  let path=["A"];
+  const cost=()=>path.slice(1).reduce((s,v,i)=>s+ST_G.w[path[i]+">"+v],0);
+  function draw(){
+    const u=path[path.length-1],outs=Object.keys(ST_G.w).filter(k=>k.startsWith(u+">")),e={},n={};
+    for(let i=0;i<path.length-1;i++)e[path[i]+">"+path[i+1]]="greedy";
+    path.forEach(v=>n[v]="greedy");n[u]="cur";outs.forEach(k=>e[k]="cand");
+    host.innerHTML=`<div class="vis">${svgGraph(ST_G,{e,n})}</div><div class="narr"><b>Biaya sejauh ini: Rp ${cost()} ribu.</b> ${u==="H"?`Raka tiba di Yogyakarta lewat ${path.map(v=>ST_G.cap[v]).join(" → ")}.`:`Raka ada di <b>${ST_G.cap[u]}</b>. Mau ke mana?`}</div>
+      <div class="toolbar">${outs.map(k=>{const v=k.split(">")[1];return `<button class="btn" data-v="${v}">${ST_G.cap[v]} (Rp ${ST_G.w[k]} ribu)</button>`}).join("")}${path.length>1?`<button class="btn sm alt" data-back>↩ Batalkan satu langkah</button>`:""}</div>`;
+    $$("[data-v]",host).forEach(b=>b.onclick=()=>{path.push(b.dataset.v);sfx(b.dataset.v==="H"?"found":"pick");draw()});
+    const bk=$("[data-back]",host);if(bk)bk.onclick=()=>{path.pop();sfx("click");draw()};
+    if(u==="H")done(path.slice(),cost());
+  }
+  draw();
+}
+let ST_LAST=null;
+function chStory(el){
+  const total=ST_OPT.total;
+  const SC=[
+   {t:"Kabar baik di akhir tahun",em:"📰⛴️",h:()=>`<p>Menjelang libur Natal 2026 dan Tahun Baru 2027, ramai diberitakan <b>tiket kapal Bakauheni–Merak lebih murah</b>. Untuk keberangkatan 22 Desember 2026 – 10 Januari 2027, tarif jasa kepelabuhanan dibebaskan 100%; tarif angkutan kapal dan iuran wajib tetap dibayar.</p>
+     <table><tr><th>Pejalan kaki</th><th>Tarif normal</th><th>Tarif diskon</th></tr><tr><td>Reguler</td><td>Rp 22.700</td><td><b>Rp 18.100</b></td></tr><tr><td>Ekspres</td><td>Rp 84.800</td><td><b>Rp 44.000</b></td></tr></table>
+     <p>Kementerian Perhubungan juga menyiapkan tambahan sarana penyeberangan di lintasan padat, termasuk Merak–Bakauheni.</p>
+     <div class="tip"><b>Sumber berita</b> (dibaca 30 November 2026; tarif dapat berubah, cek kanal resmi):<ul>${ST_SRC.map(s=>`<li>${s[0]}: <a href="${s[2]}" target="_blank" rel="noopener">${s[1]}</a></li>`).join("")}</ul></div>`},
+   {t:"Raka ingin pulang",em:"🧑‍🎓🎒",h:()=>`<p>Raka, mahasiswa ITERA asal Yogyakarta, membaca kabar itu di grup angkatan. Uang di rekeningnya tinggal <b>Rp 300 ribu</b>.</p><p>“Kapal reguler cuma 18 ribu, yang ekspres 44 ribu. Jelas pilih yang reguler!” katanya yakin. Temannya, Sinta, hanya tersenyum: <i>“Coba hitung sampai rumah dulu, jangan cuma sampai seberang.”</i></p><div class="tip">Raka, Sinta, dan biaya perjalanan selain tarif kapal adalah <b>rekaan</b> untuk keperluan belajar. Tarif kapal dibulatkan dari berita.</div>`},
+   {t:"Pilihkan rute untuk Raka",em:"🗺️🤔",h:()=>`<p>Bantu Raka memilih jalan di setiap persinggahan. Angka pada panah adalah biaya dalam <b>ribu rupiah</b>. Ingat, uangnya hanya 300 ribu.</p><div class="route-h"></div>`,after:r=>stRoute($(".route-h",r),(p,c)=>{ST_LAST={p,c}})},
+   {t:"Murah di depan, mahal di belakang",em:"💸😮",h:()=>{
+     const e={"A>B":"greedy","B>D":"greedy","D>F":"greedy","F>H":"greedy"},n={};ST_OPT.paths[0].forEach((v,i,a)=>{n[v]="path";if(i)e[a[i-1]+">"+v]="path"});
+     return `${ST_LAST?`<p>Rute pilihan kelas: <b>${ST_LAST.p.map(v=>ST_G.cap[v]).join(" → ")}</b> = <b>Rp ${ST_LAST.c} ribu</b> ${ST_LAST.c===total?"— tepat, ini yang termurah!":ST_LAST.c>300?"— melebihi uang Raka!":"— cukup, tetapi masih ada yang lebih murah."}</p>`:""}
+     <div class="vis">${svgGraph(ST_G,{e,n})}<div class="legend"><span><i style="background:#f59e0b"></i>selalu pilih yang termurah saat itu (greedy)</span><span><i style="background:#dc2626"></i>termurah sampai rumah</span></div></div>
+     <div class="two" style="margin-top:10px"><div class="card2"><h3>🏃 Cara Raka (greedy)</h3><p>50 + 18 + 60 + 210 = <b>Rp 338 ribu</b>. Uangnya tidak cukup.</p></div><div class="card2"><h3>🧠 Cara Sinta</h3><p>55 + 44 + 10 + 170 = <b>Rp ${total} ribu</b>. Kapal lebih mahal, tetapi tiba sore sehingga sempat naik kereta lokal.</p></div></div>
+     <p>Pilihan yang terbaik <b>saat itu</b> belum tentu terbaik <b>secara keseluruhan</b>.</p>`}},
+   {t:"Bagaimana Sinta menghitungnya?",em:"📝✨",h:()=>`<p>Sinta tidak mencoba semua rute satu per satu. Di setiap persinggahan ia mencatat satu angka saja: <b>biaya termurah untuk sampai ke sini</b>. Angka berikutnya dihitung dari catatan itu.</p>
+     <div class="vis">${svgGraph(ST_G,{fv:ST_OPT.steps[ST_OPT.steps.length-1].fv,best:ST_OPT.steps[ST_OPT.steps.length-1].best})}</div>
+     <p>Andai ada 10 persinggahan dengan masing-masing 3 pilihan yang saling terhubung, ada 3<sup>10</sup> = <b>59.049 rute</b>. Dengan catatan ala Sinta, cukup memeriksa 3 + 9 × 9 + 3 = <b>87 sisi</b>.</p>
+     <div class="tip ok">Memecah persoalan menjadi tahap, mencatat hasil terbaik tiap tahap, lalu memakainya kembali. Itulah <b>program dinamis</b>.</div>`},
+   {t:"Pertanyaan pemantik",em:"💬🔥",h:()=>`<ol><li>Pernahkah kamu memilih yang paling murah di awal, tetapi akhirnya lebih boros? Ceritakan.</li><li>Mengapa Sinta cukup menyimpan <i>satu</i> angka di setiap persinggahan, bukan semua rute?</li><li>Jika harga kereta dari stasiun naik, catatan mana yang harus dihitung ulang?</li><li>Jika ongkos berikutnya bergantung pada rute yang ditempuh sebelumnya, apakah satu angka masih cukup?</li></ol>
+     <p>Kegiatan Raka lainnya selama libur juga punya pola serupa:</p><table><tr><th>Cerita Raka</th><th>Persoalan</th></tr><tr><td>🗺️ Memilih rute pulang</td><td>Lintasan terpendek</td></tr><tr><td>🎒 Memilih oleh-oleh untuk tas yang terbatas</td><td>Integer knapsack</td></tr><tr><td>💰 Membagi uang untuk beberapa kegiatan</td><td>Penganggaran modal</td></tr><tr><td>🧭 Mengunjungi semua sahabat lalu pulang</td><td>TSP</td></tr></table>`}];
+  el.innerHTML=`<div class="player"><div class="ctrl"><button class="btn sm alt" data-p>◀ Sebelumnya</button><button class="btn sm" data-n>Lanjut ▶</button><span class="stepno px"></span></div><div class="marks">${SC.map((s,k)=>`<button class="mk" data-k="${k}">${k+1}. ${s.t}</button>`).join("")}</div></div><div class="scene"></div>`;
+  const P={i:0,el,steps:SC,timer:null,pause(){},toggle(){},go(i){
+    i=Math.max(0,Math.min(SC.length-1,i));if(i!==P.i)sfx("page");P.i=i;const s=SC[i],box=$(".scene",el);
+    box.innerHTML=`<div class="scene-em">${s.em}</div><div class="parch"><h2>${s.t}</h2>${s.h()}</div>`;if(s.after)s.after(box);
+    $(".stepno",el).textContent=`Adegan ${i+1} / ${SC.length}`;$("[data-p]",el).disabled=!i;$("[data-n]",el).disabled=i===SC.length-1;
+    $$(".mk",el).forEach(b=>b.classList.toggle("on",+b.dataset.k===i));
+  }};
+  $("[data-p]",el).onclick=()=>P.go(P.i-1);$("[data-n]",el).onclick=()=>P.go(P.i+1);
+  $$(".mk",el).forEach(b=>b.onclick=()=>P.go(+b.dataset.k));
+  P.go(0);return P;
+}
+
+/* ================= O1 — ORDINARY ================= */
+function ordIngat(pane){
+  let n=8,shown=false,hist=[];
+  function draw(){
+    pane.innerHTML=`<div class="parch"><h2>🧮 Analogi: mengingat agar tidak menghitung ulang</h2>
+    <p>Tanyakan kepada kelas: “Berapa banyak lidi ini?” Setelah dijawab, tambahkan satu lidi dan tanyakan lagi.</p>
+    <div class="sticks">${Array.from({length:n},(_,i)=>`<i class="${hist.length&&i===n-1?"new":""}"></i>`).join("")}</div>
+    <div class="toolbar"><button class="btn" data-s>${shown?"🙈 Sembunyikan":"👁️ Tampilkan jumlah"}</button><button class="btn alt" data-a ${n>=20?"disabled":""}>➕ Tambah satu lidi</button><button class="btn sm alt" data-r>↺ Ulang</button></div>
+    ${shown?`<div class="fm">${hist.length?`jumlah baru = jumlah tadi + 1 = ${n-1} + 1 = <b>${n}</b>`:`jumlah = 1 + 1 + … + 1 = <b>${n}</b>`}</div>`:""}
+    <div class="tip"><b>Mengapa jawaban kedua jauh lebih cepat?</b> Karena jawaban sebelumnya <b>diingat</b>. Program dinamis bekerja dengan cara yang sama: hasil tahap k disimpan, sehingga tahap k + 1 tinggal melanjutkan.</div>
+    <table><tr><th>Keseharian</th><th>Istilah program dinamis</th></tr><tr><td>Menambah lidi satu per satu</td><td>Tahap</td></tr><tr><td>Jumlah lidi saat ini</td><td>Status</td></tr><tr><td>Jawaban yang diingat</td><td>Nilai f di tabel</td></tr><tr><td>“Jumlah tadi + 1”</td><td>Relasi rekurens</td></tr></table></div>`;
+    $("[data-s]",pane).onclick=()=>{shown=!shown;sfx(shown?"better":"click");draw()};
+    $("[data-a]",pane).onclick=()=>{n++;hist.push(n);shown=false;sfx("pick");draw()};
+    $("[data-r]",pane).onclick=()=>{n=8;hist=[];shown=false;sfx("click");draw()};
+  }
+  draw();
+}
+function vcBuild(D){
+  const{T,nom}=D,steps=[],tables=[],f=[0],ch=[0];
+  const push=o=>{steps.push(Object.assign({x:null,set:null,gset:null},o));return steps.length-1};
+  push({mark:"Mulai",sfx:"open",msg:`Harga makanan di kantin <b>Rp ${T} ribu</b>, dibayar pas memakai voucher bernilai ${nom.map(v=>`${v} ribu`).join(", ")} (jumlahnya tak terbatas). Berapa <b>lembar paling sedikit</b>?`});
+  let sisa=T;const g=[];[...nom].sort((a,b)=>b-a).forEach(v=>{while(sisa>=v){g.push(v);sisa-=v}});
+  push({mark:"Greedy",sfx:"worse",x:T,gset:g,msg:`<b>Greedy</b>: selalu ambil voucher terbesar yang masih muat → ${g.join(" + ")||"–"}${sisa?`, tersisa ${sisa} ribu yang tidak bisa dibayar pas.`:` = ${T}, yaitu <b>${g.length} lembar</b>.`} Apakah ini yang paling sedikit?`});
+  const Tb={title:"Catatan lembar paling sedikit",formula:"f(0) = 0; &nbsp; f(x) = min { 1 + f(x − v) } untuk setiap voucher v ≤ x",head:["x",...nom.map(v=>`v = ${v}`),"f(x)","v*"],rows:[[{h:"<b>0</b>",at:-1,cls:"lbl"},...nom.map(()=>({h:"–",at:-1,cls:"na"})),{h:"<b>0</b>",at:-1,id:"v0",cls:"fcol"},{h:"–",at:-1,cls:"xcol"}]]};
+  tables.push(Tb);
+  for(let x=1;x<=T;x++){
+    const row=[{h:`<b>${x}</b>`,at:-1,cls:"lbl"}],rs=steps.length,cand=[];let mn=INF;
+    nom.forEach(v=>{
+      if(v>x||f[x-v]===INF){row.push({h:"–",at:rs,cls:"na"});return}
+      const c=1+f[x-v],b=c<mn;
+      const at=push({mark:x===1&&!cand.length?"Program dinamis":null,x,sfx:mn===INF?"cand":b?"better":"worse",refs:["v"+(x-v)],msg:`x = ${x}, pakai satu voucher ${v}: 1 + f(${x} − ${v}) = 1 + ${f[x-v]} = <b>${c}</b> lembar.`});
+      if(b)mn=c;const cell={h:`1+${f[x-v]}=${c}`,at};row.push(cell);cand.push({v,c,cell});
+    });
+    const vs=cand.filter(c=>c.c===mn).map(c=>c.v);f[x]=mn;ch[x]=vs[0]||0;
+    const set=[];if(mn!==INF)for(let r=x;r>0;r-=ch[r])set.push(ch[r]);
+    const sa=push({mark:x===1&&!cand.length?"Program dinamis":null,x,set,sfx:mn===INF?"worse":"pick",msg:mn===INF?`f(${x}) = ∞, tidak bisa dibayar pas.`:`f(${x}) = min{ ${cand.map(c=>c.c).join(", ")} } = <b>${mn}</b>, voucher ${vs.join(" atau ")}. Catat!`});
+    cand.forEach(c=>{if(c.c===mn)c.cell.pk=sa});
+    row.push({h:`<b>${fmt(mn)}</b>`,at:sa,id:"v"+x,cls:"fcol"},{h:vs.join(", ")||"–",at:sa,cls:"xcol"});Tb.rows.push(row);
+  }
+  const set=[],win=[];if(f[T]!==INF)for(let r=T;r>0;r-=ch[r]){set.push(ch[r]);win.push("v"+r)}
+  push({mark:"Hasil",sfx:f[T]===INF?"fail":"fanfare",x:T,set,gset:g,win,msg:f[T]===INF?`Harga ${T} ribu tidak dapat dibayar pas dengan voucher ini.`:`🏆 Paling sedikit <b>${f[T]} lembar</b>: ${set.join(" + ")}. ${sisa?"Greedy gagal membayar pas.":g.length>f[T]?`Greedy memakai ${g.length} lembar, jadi <b>tidak optimal</b>.`:"Kali ini greedy kebetulan sama baiknya."}`});
+  return{steps,tables,total:f[T]};
+}
+function vcVis(D,st){
+  const r=(l,s)=>`<div class="bagrow"><span class="bl">${l}</span>${(s||[]).map(v=>`<span class="vou">🎟️ ${v}rb</span>`).join("")||"—"}</div>`;
+  return `<div class="vbox">🍛 Harga makanan: <b>Rp ${D.T} ribu</b>${st.x!=null?` • sedang dihitung: <b>Rp ${st.x} ribu</b>`:""}</div>${st.gset?r("Greedy",st.gset):""}${st.set?r("Program dinamis",st.set):""}`;
+}
+function ordVoucher(pane){
+  const DEF={T:6,nom:[1,3,4]};let D=clone(DEF),built;
+  simFrame(pane,`<button class="btn sm" data-a="reset">📜 Contoh awal</button><button class="btn sm alt" data-a="rnd">🎲 Acak</button>`,"Ubah harga & nilai voucher");
+  const P=makePlayer($(".pl",pane),(i,st)=>{$(".narr",pane).innerHTML=st.msg;$(".vis",pane).innerHTML=vcVis(D,st);$(".tbls",pane).innerHTML=renderTables(built.tables,i,st);scrollCur(pane,P)});
+  const ed=$(".ed",pane);
+  function go(){built=vcBuild(D);P.set(built.steps);
+    ed.innerHTML=`<label>Harga (ribu) <input type="number" min="1" max="15" data-t value="${D.T}"></label> <label>Nilai voucher (ribu) <input data-v value="${D.nom.join(", ")}" style="width:150px"></label> <span class="note">2–4 nilai berbeda, 1–9</span>`;
+    $("[data-t]",ed).onchange=e=>{D.T=num(e.target.value,1,15,D.T);go()};
+    $("[data-v]",ed).onchange=e=>{const a=[...new Set(e.target.value.split(/[^0-9]+/).filter(Boolean).map(Number))].filter(v=>v>=1&&v<=9).sort((x,y)=>x-y);if(a.length<2||a.length>4){toast("Isi 2–4 nilai voucher berbeda, masing-masing 1–9");sfx("fail")}else D.nom=a;go()};
+  }
+  $("[data-a=reset]",pane).onclick=()=>{D=clone(DEF);sfx("page");go()};
+  $("[data-a=rnd]",pane).onclick=()=>{const s=new Set([1]);while(s.size<3)s.add(ri(2,7));D={T:ri(6,12),nom:[...s].sort((a,b)=>a-b)};sfx("magic");go()};
+  go();return P;
+}
+
+/* ================= O2 — THEORETICAL ================= */
+function exercise(pane,o){
+  let D=clone(o.def),built,mode=o.modes?o.modes[0][0]:null;const tx=v=>typeof v==="function"?v(mode):v;
+  pane.innerHTML=`<div class="toolbar">${o.modes?`<span class="seg" data-md>${o.modes.map((m,i)=>`<button data-v="${m[0]}" class="${i?"":"on"}">${m[1]}</button>`).join("")}</span>`:""}<button class="btn sm" data-a="def">📜 Soal utama</button><button class="btn sm alt" data-a="rnd">🎲 Variasi soal</button></div><div class="soal parch"></div>
+    <div class="toolbar" style="margin-top:12px"><button class="btn sm alt" data-a="hint">💡 Petunjuk</button><button class="btn sm alt" data-a="key">🔑 Jawaban akhir</button><button class="btn sm" data-a="bahas">📝 Pembahasan langkah demi langkah</button></div>
+    <div class="narr x-hint hidden"></div><div class="narr x-key hidden"></div><div class="bahas hidden"></div>`;
+  const H=$(".bahas",pane);simFrame(H,"","");$(".toolbar",H).remove();$(".editor",H).remove();
+  const P=makePlayer($(".pl",H),(i,st)=>{$(".narr",H).innerHTML=st.msg;$(".vis",H).innerHTML=o.vis(D,st);$(".tbls",H).innerHTML=renderTables(built.tables,i,st);scrollCur(H,P)});
+  function go(){
+    built=o.build(D,mode);$(".soal",pane).innerHTML=`<h2>${tx(o.title)}</h2>${o.soal(D,mode)}`;
+    $(".x-hint",pane).innerHTML=tx(o.hint);$(".x-key",pane).innerHTML=built.steps[built.steps.length-1].msg;
+    [$(".x-hint",pane),$(".x-key",pane),H].forEach(x=>x.classList.add("hidden"));P.set(built.steps);
+  }
+  const tog=(a,el)=>$(`[data-a=${a}]`,pane).onclick=()=>{el.classList.toggle("hidden");sfx("page")};
+  tog("hint",$(".x-hint",pane));tog("key",$(".x-key",pane));
+  $("[data-a=bahas]",pane).onclick=()=>{H.classList.toggle("hidden");curPlayer=P;sfx("page")};
+  $("[data-a=def]",pane).onclick=()=>{D=clone(o.def);sfx("page");go()};
+  $("[data-a=rnd]",pane).onclick=()=>{D=o.rnd();sfx("magic");go()};
+  $$("[data-md] button",pane).forEach(b=>b.onclick=()=>{mode=b.dataset.v;$$("[data-md] button",pane).forEach(x=>x.classList.toggle("on",x===b));sfx("open");go()});
+  go();return P;
+}
+/* DAG umum: satu simpul = satu tahap, menurut urutan topologis */
+const DAG_DEF={stages:[["1"],["3"],["2"],["5"],["4"],["6"]],W:640,H:330,pos:{1:{x:60,y:165},2:{x:220,y:70},3:{x:220,y:270},4:{x:430,y:70},5:{x:430,y:270},6:{x:580,y:165}},
+  w:{"1>2":9,"1>3":4,"3>2":4,"2>4":12,"2>5":5,"3>5":13,"5>4":3,"4>6":2,"5>6":15}};
+function dagBuild(G){
+  const ord=G.stages.flat(),src=ord[0],dst=ord[ord.length-1],fv={[src]:0},best={},arg={},steps=[],tables=[];
+  const push=o=>{steps.push(Object.assign({fv:{...fv},best:{...best},n:{},e:{}},o));return steps.length-1};
+  push({mark:"Mulai",sfx:"open",n:{[src]:"cur"},msg:`Graf ini berarah dan tanpa siklus, sehingga simpulnya dapat diurutkan: <b>${ord.join(", ")}</b> (setiap sisi selalu menuju simpul yang lebih belakang). Setiap simpul menjadi satu tahap: f(${src}) = 0 dan f(v) = min{ f(u) + c(u, v) }.`});
+  const T={title:"Jarak terpendek menurut urutan simpul",formula:"f(v) = min { f(u) + c<sub>u,v</sub> }",head:["v","Perhitungan","f(v)","u*"],rows:[[{h:`<b>${src}</b>`,at:-1,cls:"lbl"},{h:"basis",at:-1},{h:"<b>0</b>",at:-1,id:"g"+src,cls:"fcol"},{h:"–",at:-1,cls:"xcol"}]]};tables.push(T);
+  ord.slice(1).forEach(v=>{
+    const us=ord.filter(u=>G.w[u+">"+v]!=null),cand=us.map(u=>({u,c:fv[u]+G.w[u+">"+v],t:`${fv[u]} + ${G.w[u+">"+v]}`}));
+    push({mark:"Simpul "+v,sfx:"cand",n:{[v]:"cur",...Object.fromEntries(us.map(u=>[u,"ref"]))},e:Object.fromEntries(us.map(u=>[u+">"+v,"cand"])),refs:us.map(u=>"g"+u),msg:`Simpul <b>${v}</b> dapat dicapai dari ${us.join(" dan ")}: ${cand.map(x=>`${x.t} = ${x.c} (lewat ${x.u})`).join("; ")}.`});
+    const m=Math.min(...cand.map(x=>x.c));arg[v]=cand.filter(x=>x.c===m).map(x=>x.u);fv[v]=m;arg[v].forEach(u=>best[u+">"+v]=1);
+    const at=push({sfx:"pick",n:{[v]:"cur"},e:Object.fromEntries(arg[v].map(u=>[u+">"+v,"pick"])),msg:`f(${v}) = min{ ${cand.map(x=>x.c).join(", ")} } = <b>${m}</b>, datang dari simpul <b>${arg[v].join(" atau ")}</b>.`});
+    T.rows.push([{h:`<b>${v}</b>`,at:-1,cls:"lbl"},{h:`min{ ${cand.map(x=>x.t).join(", ")} }`,at,cls:"txt"},{h:`<b>${m}</b>`,at,id:"g"+v,cls:"fcol"},{h:arg[v].join(", "),at,cls:"xcol"}]);
+  });
+  const back=v=>v===src?[[src]]:arg[v].flatMap(u=>back(u).map(p=>[...p,v])),paths=back(dst),e={},n={};
+  paths.forEach(p=>p.forEach((v,i)=>{n[v]="path";if(i)e[p[i-1]+">"+v]="path"}));
+  push({mark:"Hasil",sfx:"fanfare",e,n,win:paths.flat().map(v=>"g"+v),msg:`🏆 Jarak terpendek dari ${src} ke ${dst} adalah <b>${fv[dst]}</b>: ${paths.map(p=>`<b>${p.join(" → ")}</b>`).join(" atau ")}.`});
+  return{steps,tables,total:fv[dst]};
+}
+const UAS_DEF=(()=>{const w={},I=[1,2,3,4].map(i=>"I"+i),Dd=[1,2,3,4].map(i=>"D"+i),Rr=[1,2,3,4].map(i=>"R"+i);
+  [35,40,30,45].forEach((c,i)=>w["T>"+I[i]]=c);
+  [[105,100,85,90],[90,85,100,95],[100,90,95,105],[110,105,120,110]].forEach((r,i)=>r.forEach((c,j)=>w[I[i]+">"+Dd[j]]=c));
+  [[70,75,85,80],[85,90,80,95],[90,70,85,80],[80,85,90,75]].forEach((r,i)=>r.forEach((c,j)=>w[Dd[i]+">"+Rr[j]]=c));
+  Rr.forEach(r=>w[r+">✓"]=0);return{stages:[["T"],I,Dd,Rr,["✓"]],w,wide:1}})();
+const mxTab=(G,A,B,ttl)=>`<h3>${ttl}</h3><table><tr><th>dari \\ ke</th>${B.map(b=>`<th>${b}</th>`).join("")}</tr>${A.map(a=>`<tr><th>${a}</th>${B.map(b=>`<td>${G.w[a+">"+b]}</td>`).join("")}</tr>`).join("")}</table>`;
+const EX={
+ sp:{title:m=>`Soal 1 — Lintasan terpendek (PD ${m==="b"?"mundur":"maju"})`,modes:[["f","➡️ PD Maju"],["b","⬅️ PD Mundur"]],def:{stages:[["1"],["2","3"],["4","5","6"],["7"]],w:{"1>2":4,"1>3":2,"2>4":3,"2>5":6,"2>6":7,"3>4":7,"3>5":3,"3>6":8,"4>7":5,"5>7":4,"6>7":1}},rnd:()=>randGraph([1,ri(2,3),ri(2,3),1]),
+  soal:(D,m)=>`<p>Dengan <b>program dinamis ${m==="b"?"mundur":"maju"}</b>, tentukan semua lintasan terpendek dari simpul pertama ke simpul terakhir. Tuliskan tabel setiap tahap.</p><div class="vis">${svgGraph(D,{})}</div>`,
+  hint:m=>m==="b"?"Mulai dari tahap terakhir: f<sub>n</sub>(s) = c<sub>s,x<sub>n</sub></sub>, dengan n banyaknya tahap dan x<sub>n</sub> simpul tujuan. Lalu mundur satu tahap demi satu tahap: f<sub>k</sub>(s) = min{ c<sub>s,x<sub>k</sub></sub> + f<sub>k+1</sub>(x<sub>k</sub>) }. Di sini f<sub>k</sub>(s) adalah panjang terpendek dari s ke tujuan, dan lintasannya dibaca maju dari simpul pertama.":"Mulai dari f<sub>1</sub>(s) = c<sub>x<sub>1</sub>,s</sub>. Di tahap berikutnya, setiap status cukup membandingkan f tahap sebelumnya ditambah bobot sisinya. Lintasannya dibaca mundur dari simpul terakhir.",build:(D,m)=>spBuild(D,m),vis:(D,st)=>svgGraph(D,st)+GRAPH_LEGEND},
+ dag:{title:"Soal 2 — Latihan slide: graf (a), dari 1 ke 6",def:DAG_DEF,rnd:()=>{const G=clone(DAG_DEF);Object.keys(G.w).forEach(k=>G.w[k]=ri(1,15));return G},
+  soal:D=>`<p>Carilah lintasan terpendek dari simpul <b>1</b> ke simpul <b>6</b>. Perhatikan: graf ini tidak tersusun rapi per tahap, tetapi tidak memiliki siklus.</p><div class="vis">${svgGraph(D,{})}</div>`,
+  hint:"Urutkan simpul sehingga semua sisi mengarah ke belakang: 1, 3, 2, 5, 4, 6. Lalu hitung f(v) menurut urutan itu.",build:dagBuild,vis:(D,st)=>svgGraph(D,st)+GRAPH_LEGEND},
+ uas:{title:"Soal 3 — UAS 2023: bengkel modifikasi mobil (PD mundur)",def:UAS_DEF,rnd:()=>{const G=clone(UAS_DEF);Object.keys(G.w).forEach(k=>{if(!k.endsWith("✓"))G.w[k]=(k[0]==="T"?ri(5,10):ri(13,24))*5});return G},
+  soal:D=>`<p>Mobil melalui empat tahapan: (1) Towing, (2) Inspection and Diagnostic, (3) Disassembling and Repair, dan (4) Reassembling and Testing. Biaya per unit dari satu stasiun ke stasiun lain diberikan di bawah. Tentukan <b>jadwal optimal</b> dan total biayanya dengan program dinamis <b>mundur</b>.</p><div class="two"><div>${mxTab(D,["T"],D.stages[1],"Towing (T) → I&amp;D")}${mxTab(D,D.stages[1],D.stages[2],"I&amp;D → D&amp;R")}</div><div>${mxTab(D,D.stages[2],D.stages[3],"D&amp;R → R&amp;T")}<p>I = Inspection &amp; Diagnostic, D = Disassembling &amp; Repair, R = Reassembling &amp; Testing.</p></div></div>`,
+  hint:"Mulai dari belakang: untuk setiap stasiun D&R cari biaya termurah ke R&T, lalu pakai hasilnya untuk I&D, terakhir Towing. Pada pembahasan, simpul ✓ (biaya 0) ditambahkan agar tujuannya tunggal; tahap itu tidak mengubah biaya.",build:D=>spBuild(D,"b"),vis:(D,st)=>svgGraph(D,st)+GRAPH_LEGEND},
+ kp:{title:"Soal 4 — Integer knapsack",def:{M:7,items:[{w:3,p:40},{w:4,p:50},{w:2,p:30},{w:5,p:75}]},rnd:()=>({M:ri(5,8),items:Array.from({length:ri(3,4)},()=>({w:ri(1,5),p:ri(2,12)*5}))}),
+  soal:D=>`<p>Kapasitas knapsack <b>M = ${D.M}</b>. Tentukan barang yang dipilih agar keuntungan maksimum. Tuliskan tabel f<sub>k</sub>(y) setiap tahap.</p><table><tr><th>Barang</th>${D.items.map((_,i)=>`<td>${i+1}</td>`).join("")}</tr><tr><th>w</th>${D.items.map(x=>`<td>${x.w}</td>`).join("")}</tr><tr><th>p</th>${D.items.map(x=>`<td>${x.p}</td>`).join("")}</tr></table>`,
+  hint:"f<sub>k</sub>(y) = max{ f<sub>k−1</sub>(y), p<sub>k</sub> + f<sub>k−1</sub>(y − w<sub>k</sub>) }. Barang tidak muat berarti −∞.",build:kpBuild,vis:kpVis},
+ cb:{title:"Soal 5 — Penganggaran modal",def:{B:4,plants:[[{c:0,R:0},{c:1,R:4},{c:3,R:8}],[{c:0,R:0},{c:1,R:3},{c:2,R:7}],[{c:0,R:0},{c:1,R:4},{c:2,R:5}]]},rnd:()=>({B:ri(4,5),plants:Array.from({length:3},()=>{let R=0;return[{c:0,R:0},...[...new Set([ri(1,2),ri(2,4)])].sort().map(c=>({c,R:R+=ri(2,6)}))]})}),
+  soal:D=>`<p>Anggaran <b>Rp ${D.B} milyar</b> untuk ${D.plants.length} pabrik. Pilih tepat satu proposal per pabrik (proposal 1 = tidak didanai) agar keuntungan maksimum.</p><table><tr><th>Pabrik</th><th>Proposal (c, R)</th></tr>${D.plants.map((p,k)=>`<tr><td>${k+1}</td><td>${p.map((x,j)=>`${j+1}: (${x.c}, ${x.R})`).join(" &nbsp; ")}</td></tr>`).join("")}</table>`,
+  hint:"Tahap = pabrik, status = dana tersedia. Sisa dana x<sub>k</sub> − c<sub>k</sub>(p<sub>k</sub>) dilihat di tabel tahap sebelumnya.",build:cbBuild,vis:cbVis},
+ tsp:{title:"Soal 6 — TSP 4 kota",def:{n:4,c:[[0,8,12,9],[7,0,6,11],[10,5,0,4],[6,9,7,0]]},rnd:()=>({n:4,c:Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>i===j?0:ri(3,20)))}),
+  soal:D=>`<p>Tentukan tur terpendek yang dimulai dan berakhir di simpul 1. Tuliskan semua f(i, S) dan J(i, S).</p><table><tr><th></th>${D.c.map((_,j)=>`<th>${j+1}</th>`).join("")}</tr>${D.c.map((r,i)=>`<tr><th>${i+1}</th>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</table>`,
+  hint:"Hitung berurutan: f(i, ∅), lalu |S| = 1, |S| = 2, terakhir f(1, {2, 3, 4}).",build:tspBuild,vis:tspVis}
+};
+
+/* ================= O3 — PRACTICAL: KOREKSI EJAAN ================= */
+function edBuild(D){
+  const a=[...D.a],b=[...D.b],m=a.length,n=b.length,M=[],steps=[],tables=[],id=(i,j)=>`d${i}_${j}`;
+  const push=o=>{steps.push(Object.assign({pi:-1,pj:-1,ops:null},o));return steps.length-1};
+  const T={cls:"sm",title:"Tabel jarak suntingan D(i, j)",formula:"D(i, j) = min { D(i−1, j) + 1, D(i, j−1) + 1, D(i−1, j−1) + [a<sub>i</sub> ≠ b<sub>j</sub>] }",head:["","ε",...b.map(esc)],rows:[]};tables.push(T);
+  push({mark:"Mulai",sfx:"open",msg:`Ubah ketikan <b>${esc(D.a)}</b> menjadi <b>${esc(D.b)}</b> dengan operasi <b>hapus</b>, <b>sisip</b>, atau <b>ganti</b> satu huruf (masing-masing biaya 1). D(i, j) = biaya minimum mengubah i huruf pertama menjadi j huruf pertama.`});
+  const b0=push({mark:"Basis",sfx:"stage",tbl:T,msg:`Basis: D(i, 0) = i (hapus semua i huruf) dan D(0, j) = j (sisip j huruf).`});
+  for(let i=0;i<=m;i++){M[i]=[];const row=[{h:`<b>${i?esc(a[i-1]):"ε"}</b>`,at:-1,cls:"lbl"}];T.rows.push(row);
+    for(let j=0;j<=n;j++){
+      if(!i||!j){M[i][j]=i+j;row.push({h:i+j,at:b0,id:id(i,j)});continue}
+      const same=a[i-1]===b[j-1],x=M[i-1][j]+1,y=M[i][j-1]+1,z=M[i-1][j-1]+(same?0:1),v=Math.min(x,y,z);M[i][j]=v;
+      const at=push({mark:j===1?`Huruf ${i}: ${esc(a[i-1])}`:null,sfx:same?"better":"cand",pi:i-1,pj:j-1,refs:[id(i-1,j),id(i,j-1),id(i-1,j-1)],
+        msg:`D(${i}, ${j}), huruf “${esc(a[i-1])}” dan “${esc(b[j-1])}” ${same?"<b>sama</b>":"<b>berbeda</b>"}: hapus ${M[i-1][j]} + 1 = ${x}; sisip ${M[i][j-1]} + 1 = ${y}; ${same?"biarkan":"ganti"} ${M[i-1][j-1]} + ${same?0:1} = ${z}. Minimum = <b>${v}</b>.`});
+      row.push({h:`<b>${v}</b>`,at,id:id(i,j)});
+    }
+  }
+  /* banyaknya jalur balik yang sama-sama optimal */
+  const cnt=Array.from({length:m+1},()=>Array(n+1).fill(0));cnt[0][0]=1;
+  const asal=(i,j)=>{const c=[];
+    c.push(i&&j?{k:"d",v:M[i-1][j-1],w:a[i-1]===b[j-1]?0:1,i:i-1,j:j-1}:{k:"d"});
+    c.push(i?{k:"h",v:M[i-1][j],w:1,i:i-1,j}:{k:"h"});
+    c.push(j?{k:"s",v:M[i][j-1],w:1,i,j:j-1}:{k:"s"});
+    c.forEach(x=>x.ok=x.v!==undefined&&x.v+x.w===M[i][j]);return c};
+  for(let i=0;i<=m;i++)for(let j=0;j<=n;j++)if(i||j)cnt[i][j]=asal(i,j).filter(x=>x.ok).reduce((t,x)=>t+cnt[x.i][x.j],0);
+  const prio=D.prio||"dhs",NM={d:"diagonal",h:"atas (hapus)",s:"kiri (sisip)"};
+  const ops=[],log=[];let i=m,j=n;const win=[id(m,n)];
+  const RT={cls:"sm nw",title:"Catatan penelusuran balik",formula:"Arah dipilih bila: <b>nilai sel asal + biaya = D(i, j)</b>",head:["(i, j)","D","↖ diagonal","↑ atas","← kiri","Keputusan"],rows:[]};
+  push({mark:"Rekonstruksi",sfx:"magic",win:win.slice(),tbl:RT,msg:`Jarak suntingan = <b>D(${m}, ${n}) = ${M[m][n]}</b>, tetapi angka itu belum memberi tahu <i>operasi apa saja</i> yang dipakai. Kita mulai dari <b>sel terakhir</b> karena hanya sel itu yang mewakili <i>seluruh</i> ketikan dan <i>seluruh</i> kata tujuan. Di setiap sel kita bertanya: <b>“Nilai ini dulu berasal dari tetangga yang mana?”</b>`});
+  const cek=x=>x.v===undefined?"di luar tabel":`${x.v} + ${x.w} = ${x.v+x.w} ${x.ok?"→ cocok ✓":`→ tidak cocok, harus ${M[i][j]} ✗`}`;
+  while(i||j){
+    const c=asal(i,j),v=M[i][j],ok=c.filter(x=>x.ok),o=[...prio].map(k=>c.find(x=>x.k===k)).find(x=>x.ok);
+    const ca=i?esc(a[i-1]):"",cb=j?esc(b[j-1]):"",same=i&&j&&a[i-1]===b[j-1];
+    const tr={i,j,v,c},refs=c.filter(x=>x.v!==undefined).map(x=>id(x.i,x.j));
+    push({sfx:"cand",win:win.slice(),refs,pi:i-1,pj:j-1,ops:ops.slice(),tr,
+      msg:`<b>Periksa asal sel D(${i}, ${j}) = ${v}.</b> ${!i?`Kita berada di baris ε: ketikan sudah habis, sedangkan “${cb}” masih diperlukan. Satu-satunya asal adalah <b>kiri</b>.`:!j?`Kita berada di kolom ε: kata tujuan sudah lengkap, sedangkan “${ca}” masih tersisa di ketikan. Satu-satunya asal adalah <b>atas</b>.`:`Huruf “${ca}” dan “${cb}” ${same?"<b>sama</b>, jadi biaya diagonal 0":"<b>berbeda</b>, jadi biaya diagonal 1 (ganti)"}; biaya atas dan kiri selalu 1.`}<br>↖ diagonal: ${cek(c[0])}<br>↑ atas: ${cek(c[1])}<br>← kiri: ${cek(c[2])}`});
+    const op=o.k==="d"?[same?"=":"g",a[i-1],b[j-1]]:o.k==="h"?["h",a[i-1],"·"]:["s","·",b[j-1]];
+    const act=op[0]==="="?`huruf “${ca}” <b>dibiarkan</b> (biaya 0)`:op[0]==="g"?`<b>ganti</b> “${ca}” menjadi “${cb}” (biaya 1)`:op[0]==="h"?`<b>hapus</b> “${ca}” (biaya 1)`:`<b>sisipkan</b> “${cb}” (biaya 1)`;
+    const arti=o.k==="d"?`Satu huruf ketikan dipasangkan dengan satu huruf tujuan, jadi <b>i dan j</b> sama-sama berkurang 1.`:o.k==="h"?`Huruf ketikan “${ca}” terpakai tanpa pasangan di kata tujuan, jadi hanya <b>i</b> yang berkurang 1.`:`Huruf tujuan “${cb}” muncul tanpa pasangan di ketikan, jadi hanya <b>j</b> yang berkurang 1.`;
+    const tolak=c.filter(x=>x.v!==undefined&&!x.ok).map(x=>`${NM[x.k]} ditolak karena ${x.v} + ${x.w} = ${x.v+x.w}, bukan ${v}${x.v<=o.v?" (angka selnya tidak lebih besar, tetapi jumlahnya tidak cocok)":""}`);
+    const seri=ok.length>1?` Ada <b>${ok.length} asal yang sah</b> (${ok.map(x=>NM[x.k]).join(", ")}); semuanya memberi total biaya yang sama, jadi dipilih menurut prioritas <b>${[...prio].map(k=>NM[k]).join(" → ")}</b>.`:c.filter(x=>x.v!==undefined).length>1?" Hanya asal ini yang sah.":"";
+    RT.rows.push([{h:`(${i}, ${j})`,at:-1,cls:"lbl"},{h:`<b>${v}</b>`,at:0},...c.map(x=>({h:x.v===undefined?"–":`${x.v}+${x.w}=${x.v+x.w} ${x.ok?"✓":"✗"}`,at:0,cls:x.v===undefined?"na":x.k===o.k?"fcol":""})),{h:`${NM[o.k]}: ${{"=":"biarkan",g:"ganti",h:"hapus",s:"sisip"}[op[0]]} ${op[0]==="g"?ca+"→"+cb:op[0]==="s"?cb:ca}`,at:0,cls:"txt"}]);
+    const row=RT.rows[RT.rows.length-1];
+    ops.unshift(op);const pi=i-1,pj=j-1,from=`D(${i}, ${j})`;i=o.i;j=o.j;win.push(id(i,j));
+    log.push({from,v,op,act,o,ok:ok.length,tolak,arti,to:`D(${i}, ${j})`,tv:M[i][j]});
+    const at=push({sfx:op[0]==="="?"better":"chime",win:win.slice(),pi,pj,ops:ops.slice(),tr:{...tr,pick:o.k},
+      msg:`<b>Keputusan: ${NM[o.k]}</b> → ${act}. <b>Alasan:</b> ${o.v} + ${o.w} = ${v}, tepat sama dengan ${from}.${seri}${tolak.length?" "+tolak.join("; ").replace(/^./,x=>x.toUpperCase())+".":""}<br>${arti} Pindah ke <b>D(${i}, ${j}) = ${M[i][j]}</b>${o.w?`; sisa biaya turun dari ${v} menjadi ${M[i][j]}`:"; sisa biaya tetap karena tidak ada operasi"}.`});
+    row.forEach(x=>x.at=at-.5);  /* tampil sejak langkah ini tanpa memindahkan gulir dari tabel utama */
+  }
+  tables.push(RT);
+  const ub=ops.filter(o=>o[0]!=="=");
+  push({mark:"Hasil",sfx:"fanfare",win,ops,msg:`🏆 Kita tiba di D(0, 0) = 0, jadi penelusuran selesai. Operasi dicatat dari belakang, lalu <b>dibalik</b> agar terbaca dari huruf pertama. ${esc(D.a)} → ${esc(D.b)} membutuhkan <b>${M[m][n]}</b> operasi${ub.length?": "+ub.map(o=>o[0]==="g"?`ganti ${esc(o[1])}→${esc(o[2])}`:o[0]==="h"?`hapus ${esc(o[1])}`:`sisip ${esc(o[2])}`).join(", "):" (kata sudah sama)"}. ${cnt[m][n]>1?`Ada <b>${cnt[m][n]}</b> jalur balik berbeda yang sama-sama optimal; ubah <i>prioritas saat seri</i> untuk mencoba jalur lain.`:"Jalur balik optimalnya hanya satu."}`});
+  return{steps,tables,total:M[m][n],ops,log,paths:cnt[m][n]};
+}
+function edDist(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+function edVis(D,st){
+  const w=(s,k,l)=>`<div class="bagrow"><span class="bl">${l}</span>${[...s].map((c,i)=>`<span class="let ${i===k?"on":""}">${esc(c)}</span>`).join("")}</div>`;
+  return w(D.a,st.pi,"Ketikan (a)")+w(D.b,st.pj,"Kamus (b)")+(st.tr?trVis(D,st.tr):"")+(st.ops&&st.ops.length?`<div class="ops">${st.ops.map(o=>`<span class="op ${{"=":"eq",g:"gt",h:"hp",s:"sp"}[o[0]]}">${esc(o[1])}<br>${esc(o[2])}</span>`).join("")}</div><div class="legend"><span><b style="background:#bbf7d0"></b>tetap</span><span><b style="background:#fde68a"></b>ganti</span><span><b style="background:#fecaca"></b>hapus</span><span><b style="background:#bfdbfe"></b>sisip</span></div>`:"");
+}
+function trVis(D,t){
+  const [d,h,s]=t.c,cell=(x,ar,nm)=>x.v===undefined?`<div class="tc no">${ar} ${nm}<br>di luar tabel</div>`:`<div class="tc ${x.ok?"ok":"no"} ${t.pick===x.k?"pick":""}"><small>${ar} ${nm}</small><b>${x.v}</b><span>+ ${x.w} = ${x.v+x.w} ${x.ok?"✓":"✗"}</span></div>`;
+  const ca=t.i?esc([...D.a][t.i-1]):"ε",cb=t.j?esc([...D.b][t.j-1]):"ε";
+  return `<div class="trg">${cell(d,"↖",t.i&&t.j&&ca===cb?"biarkan":"ganti")}${cell(h,"↑","hapus "+(t.i?ca:""))}${cell(s,"←","sisip "+(t.j?cb:""))}<div class="tc here"><small>sel sekarang (${t.i}, ${t.j})</small><b>${t.v}</b><span>${ca} / ${cb}</span></div></div>`;
+}
+function prRekon(pane){
+  const D={a:"mkann",b:"makan"},B=edBuild(D),last=B.steps[B.steps.length-1];
+  parch(pane,`<h2>🔙 Untuk apa rekonstruksi?</h2>
+<p>Pengisian tabel hanya menghasilkan <b>angka</b>: berapa operasi minimum. Rekonstruksi (penelusuran balik) menjawab <b>operasi apa saja</b> dan <b>di huruf mana</b>. Inilah yang dibutuhkan untuk menandai huruf yang salah di layar pengguna.</p>
+<h2>❓ Mengapa dimulai dari belakang?</h2>
+<ul><li><b>D(m, n)</b> adalah satu-satunya sel yang mewakili seluruh ketikan dan seluruh kata tujuan, jadi pasti berada di jalur solusi.</li>
+<li>Dari D(0, 0) kita belum tahu sel mana yang akhirnya terpakai, sebab banyak sel dihitung tetapi tidak ikut solusi. Dari belakang, setiap sel dapat <b>ditanya asalnya</b>.</li>
+<li><b>Prinsip optimalitas</b>: jika D(i, j) optimal dan berasal dari suatu tetangga, maka nilai di tetangga itu juga optimal. Jadi jalur boleh dilanjutkan dari sana tanpa memeriksa ulang.</li></ul>
+<h2>🧭 Tiga kemungkinan asal dan artinya</h2>
+<table><tr><th>Arah balik</th><th>Syarat dipilih</th><th>Operasi</th><th>Mengapa begitu?</th></tr>
+<tr><td>↖ diagonal, huruf sama</td><td>D(i−1, j−1) + 0 = D(i, j)</td><td>Biarkan</td><td>Kedua huruf sudah cocok, dipasangkan tanpa biaya. i dan j berkurang.</td></tr>
+<tr><td>↖ diagonal, huruf berbeda</td><td>D(i−1, j−1) + 1 = D(i, j)</td><td>Ganti a<sub>i</sub> → b<sub>j</sub></td><td>Satu huruf ketikan dipasangkan dengan satu huruf tujuan. i dan j berkurang.</td></tr>
+<tr><td>↑ atas</td><td>D(i−1, j) + 1 = D(i, j)</td><td>Hapus a<sub>i</sub></td><td>Huruf ketikan dipakai, kata tujuan tidak maju. Hanya i berkurang.</td></tr>
+<tr><td>← kiri</td><td>D(i, j−1) + 1 = D(i, j)</td><td>Sisipkan b<sub>j</sub></td><td>Huruf tujuan muncul tanpa memakai huruf ketikan. Hanya j berkurang.</td></tr></table>
+<div class="fm">Pilih arah yang memenuhi: &nbsp; nilai sel asal + biaya operasi = D(i, j)</div>
+<h2>⚠️ Jangan hanya memilih angka terkecil!</h2>
+<p>Yang dicocokkan adalah <b>jumlahnya</b>, bukan angka tetangganya saja. Contoh: huruf sama, D(i, j) = 1, diagonal = 1, atas = 1.</p>
+<ul><li>↖ diagonal: 1 + 0 = 1 → <b>sah</b>.</li><li>↑ atas: 1 + 1 = 2 ≠ 1 → <b>tidak sah</b>, walaupun angkanya sama-sama 1.</li></ul>
+<p>Jika huruf sama, diagonal <b>selalu</b> sah, karena pada rumus ini D(i, j) = D(i−1, j−1) setiap kali huruf terakhirnya sama. Jika huruf berbeda, diagonal sah hanya bila nilainya termasuk yang terkecil di antara ketiga tetangga.</p>
+<h2>🤝 Bagaimana bila lebih dari satu arah sah?</h2>
+<p>Artinya ada beberapa solusi dengan biaya yang <b>sama-sama minimum</b>. Memilih yang mana pun tidak mengubah jarak, hanya mengubah urutan operasinya. Karena itu program butuh <b>aturan prioritas</b> yang tetap. Di sini: diagonal → atas (hapus) → kiri (sisip). Diagonal didahulukan agar huruf yang cocok tetap berpasangan sehingga hasilnya mudah dibaca. Prioritas ini kesepakatan, bukan bagian dari rumus.</p>
+<h2>🛑 Di tepi tabel dan kapan berhenti</h2>
+<ul><li><b>i = 0</b> (baris ε): ketikan sudah habis, jadi hanya bisa ke kiri → sisipkan sisa huruf tujuan.</li><li><b>j = 0</b> (kolom ε): kata tujuan sudah lengkap, jadi hanya bisa ke atas → hapus sisa huruf ketikan.</li><li>Berhenti di <b>D(0, 0)</b>. Karena operasi dicatat dari huruf terakhir, catatannya <b>dibalik</b>.</li></ul>
+<h2>📝 Contoh lengkap: ${D.a} → ${D.b}</h2>
+<p>Merah = sel yang dilalui, dari kanan bawah ke kiri atas.</p>
+${renderTables(B.tables,B.steps.length-1,last)}
+<ol>${B.log.map(x=>`<li style="margin:8px 0"><b>${x.from} = ${x.v}</b>: ${x.act}. ${x.o.v} + ${x.o.w} = ${x.v} ✓. ${x.arti}${x.tolak.length?` <i>${x.tolak.join("; ")}.</i>`:""}${x.ok>1?` <b>Ada ${x.ok} asal yang sah; dipilih menurut prioritas.</b>`:""} → ${x.to} = ${x.tv}</li>`).join("")}</ol>
+<div class="vis">${edVis(D,{pi:-1,pj:-1,ops:B.ops})}</div>
+<p>Total biaya = ${B.ops.filter(o=>o[0]!=="=").length} = D(${D.a.length}, ${D.b.length}). Ada ${B.paths} jalur balik yang sama-sama optimal.</p>
+<h2>💻 Kode rekonstruksi (Python)</h2><pre>def rekonstruksi(a, b, D):               # D = tabel lengkap
+    i, j, operasi = len(a), len(b), []
+    while i &gt; 0 or j &gt; 0:
+        beda = 1 if i and j and a[i-1] != b[j-1] else 0
+        if i and j and D[i][j] == D[i-1][j-1] + beda:      # diagonal
+            operasi.append(("ganti" if beda else "biarkan", a[i-1], b[j-1]))
+            i -= 1; j -= 1
+        elif i and D[i][j] == D[i-1][j] + 1:               # atas
+            operasi.append(("hapus", a[i-1])); i -= 1
+        else:                                              # kiri
+            operasi.append(("sisip", b[j-1])); j -= 1
+    return operasi[::-1]                                   # dibalik</pre>
+<div class="tip">Rekonstruksi ini membutuhkan <b>tabel lengkap</b> O(m·n). Versi hemat memori di tab Tiket Kerja hanya menyimpan satu baris, jadi hanya memberi jarak. Waktu penelusuran balik O(m + n), karena setiap langkah mengurangi i, j, atau keduanya.</div>`);
+}
+function prTiket(pane){parch(pane,`<h2>🎫 Tiket kerja: “Pencarian tidak menemukan apa-apa”</h2>
+<div class="card2"><p><b>Dari:</b> Tim produk toko buku daring &nbsp; <b>Untuk:</b> Software Engineer (kamu)</p><p>“Banyak pengguna mengetik <code>algortima</code> atau <code>progam</code>, lalu hasil pencarian kosong. Tolong tampilkan saran <i>Mungkin maksud Anda: algoritma</i>.”</p></div>
+<h2>🔍 Bagian pekerjaan yang akan dikerjakan</h2><ol><li>Mengukur seberapa mirip dua kata dengan <b>jarak suntingan</b> (<i>edit distance</i> / Levenshtein).</li><li>Mencari kata kamus yang jaraknya paling kecil.</li><li>Menampilkan saran dan memperbaiki teks.</li></ol>
+<h2>📐 Rumus program dinamis</h2><p>Persoalan ini tidak ada di slide, tetapi polanya sama: tahap = huruf yang sudah diproses, status = pasangan (i, j).</p>
+<div class="fm">D(i, 0) = i, &nbsp; D(0, j) = j <span class="lb">(basis)</span><br>D(i, j) = min { D(i−1, j) + 1, &nbsp; D(i, j−1) + 1, &nbsp; D(i−1, j−1) + [a<sub>i</sub> ≠ b<sub>j</sub>] } <span class="lb">(rekurens)</span></div>
+<ul><li>D(i−1, j) + 1 : <b>hapus</b> a<sub>i</sub></li><li>D(i, j−1) + 1 : <b>sisipkan</b> b<sub>j</sub></li><li>D(i−1, j−1) + 0 atau 1 : <b>biarkan</b> bila sama, <b>ganti</b> bila berbeda</li></ul>
+<h2>💻 Kode inti (Python)</h2><pre>def jarak(a, b):
+    baris = list(range(len(b) + 1))          # D(0, j) = j
+    for i, ca in enumerate(a, 1):
+        baru = [i]                           # D(i, 0) = i
+        for j, cb in enumerate(b, 1):
+            baru.append(min(baris[j] + 1,            # hapus
+                            baru[j-1] + 1,           # sisip
+                            baris[j-1] + (ca != cb)))# biarkan / ganti
+        baris = baru
+    return baris[-1]
+
+def saran(kata, kamus, batas=2):
+    calon = [(jarak(kata, k), k) for k in kamus]
+    return [k for d, k in sorted(calon) if d &lt;= batas][:5]</pre>
+<div class="tip">Waktu O(m·n) per pasangan kata. Bila hanya jaraknya yang dibutuhkan, memori cukup O(n) karena hanya baris sebelumnya yang dirujuk; untuk rekonstruksi diperlukan tabel lengkap (lihat tab 🔙 Rekonstruksi). Sistem nyata biasanya menambahkan frekuensi kata, konteks kalimat, dan indeks agar tidak memeriksa seluruh kamus.</div>`)}
+function prSim(pane){
+  const DEF={a:"algortima",b:"algoritma"};let D=clone(DEF),built;
+  simFrame(pane,`<label class="px">Ketikan <input data-a="a" maxlength="12" style="width:140px"></label><label class="px">Kata kamus <input data-a="b" maxlength="12" style="width:140px"></label><button class="btn sm" data-a="go">⚔️ Hitung</button><button class="btn sm alt" data-a="ex">🎲 Contoh lain</button><span class="px" style="font-size:13px">Prioritas saat seri</span><span class="seg" data-pr><button data-v="dhs" class="on">↖ diagonal</button><button data-v="hsd">↑ hapus</button><button data-v="shd">← sisip</button></span>`,"");
+  $(".editor",pane).remove();
+  const P=makePlayer($(".pl",pane),(i,st)=>{$(".narr",pane).innerHTML=st.msg;$(".vis",pane).innerHTML=edVis(D,st);$(".tbls",pane).innerHTML=renderTables(built.tables,i,st);scrollCur(pane,P)});
+  const ia=$("[data-a=a]",pane),ib=$("[data-a=b]",pane);
+  let prio="dhs";const go=()=>{ia.value=D.a;ib.value=D.b;D.prio=prio;built=edBuild(D);P.set(built.steps)};
+  $$("[data-pr] button",pane).forEach(b=>b.onclick=()=>{prio=b.dataset.v;$$("[data-pr] button",pane).forEach(x=>x.classList.toggle("on",x===b));sfx("open");go();P.go(P.steps.findIndex(s=>s.mark==="Rekonstruksi"),"silent")});
+  const run=()=>{const a=ia.value.trim().toLowerCase(),b=ib.value.trim().toLowerCase();if(!a||!b||[...a].length>12||[...b].length>12){toast("Isi kedua kata, masing-masing 1–12 huruf");sfx("fail");return}D={a,b};sfx("magic");go()};
+  $("[data-a=go]",pane).onclick=run;[ia,ib].forEach(x=>x.onkeydown=e=>{if(e.key==="Enter")run()});
+  let k=0;const EXS=[["progam","program"],["dinamiss","dinamis"],["mahasisaw","mahasiswa"],["optmal","optimal"],["algortima","algoritma"],["mkann","makan"],["utk","untuk"]];
+  $("[data-a=ex]",pane).onclick=()=>{const x=EXS[k++%EXS.length];D={a:x[0],b:x[1]};sfx("page");go()};
+  go();return P;
+}
+const KAMUS="ada adalah agar akan aku algoritma aman anda anggaran antara apa atau awal bagaimana bagian bahasa bahwa baik baru banyak barang beberapa belajar beli belum berat besar biaya bisa buku cari cepat contoh dan dapat dari data dengan di dinamis dosen dua hasil harga hari harus hitung ini itu jalan jarak jika juga kamus kami karena kapal kata ke kelas kerja keputusan kereta kita kode kota kuliah lagi lain lebih lintasan maka makan mahasiswa masalah materi mencari memilih menghitung menjadi mudah mulai nilai oleh optimal orang pada pagi paling pasar pencarian pelajaran pendek perlu persoalan pilih pilihan program proyek pulang rumah rute saat sama sampai satu saya sebuah sedang sekolah selalu semua sering setiap simpul sistem solusi strategi sudah sulit tabel tahap tahun teman tempat terbaik terpendek tidak tiga toko tugas uang ujian untuk waktu yang".split(" ");
+function prApp(pane){
+  let kamus=KAMUS.slice();
+  pane.innerHTML=`<div class="parch"><h2>⌨️ Purwarupa pemeriksa ejaan</h2><p>Ketik kalimat. Kata yang tidak ada di kamus ditandai; klik untuk melihat saran.</p><textarea class="sp-in" rows="3">saya sedang belajr algortima progam dinamis utk mencari solsi terbaik</textarea><div class="sp-out"></div><div class="sp-sug"></div>
+    <details style="margin-top:12px"><summary><b>📖 Kamus mini (${kamus.length} kata, bisa diubah)</b></summary><textarea class="sp-k" rows="6"></textarea></details>
+    <div class="tip">Kamusnya sengaja kecil, jadi kata yang benar pun bisa ditandai salah. Diskusikan: bagaimana memilih saran bila beberapa kata berjarak sama?</div></div>`;
+  const inp=$(".sp-in",pane),out=$(".sp-out",pane),sug=$(".sp-sug",pane),kt=$(".sp-k",pane);kt.value=kamus.join(" ");
+  function draw(){
+    let h="",pos=0;const s=inp.value,re=/\p{L}+/gu;let m;
+    while((m=re.exec(s))){h+=esc(s.slice(pos,m.index));const ok=kamus.includes(m[0].toLowerCase());h+=ok?esc(m[0]):`<button class="bad" data-i="${m.index}" data-w="${esc(m[0])}">${esc(m[0])}</button>`;pos=m.index+m[0].length}
+    out.innerHTML=h+esc(s.slice(pos));sug.innerHTML="";
+    $$(".bad",out).forEach(b=>b.onclick=()=>{
+      const w=b.dataset.w.toLowerCase(),c=kamus.map(k=>({k,d:edDist([...w],[...k])})).sort((x,y)=>x.d-y.d||(x.k<y.k?-1:1)).slice(0,5);sfx("open");
+      sug.innerHTML=`<table><tr><th>Saran untuk “${esc(w)}”</th><th>Jarak</th><th></th></tr>${c.map((x,i)=>`<tr><td><b>${esc(x.k)}</b></td><td>${x.d}${x.d>2?" (di atas batas 2)":""}</td><td><button class="btn sm" data-k="${i}">Pakai</button></td></tr>`).join("")}</table>`;
+      $$("[data-k]",sug).forEach(q=>q.onclick=()=>{const i=+b.dataset.i;inp.value=s.slice(0,i)+c[+q.dataset.k].k+s.slice(i+b.dataset.w.length);sfx("better");draw()});
+    });
+  }
+  inp.oninput=draw;kt.oninput=()=>{kamus=[...new Set(kt.value.toLowerCase().match(/\p{L}+/gu)||[])];draw()};draw();
+}
+
+/* ================= P — PHYSICAL GAMES ================= */
+const GM={struct:[1,3,3,1],dir:"f",G:null,sol:null,ans:{},ok:{},path:{},view:"",msg:""};
+let gmDraw=()=>{};
+function gmNew(){
+  for(let t=0;t<300;t++){const G=randGraph(GM.struct),B=spBuild(G,GM.dir);GM.G=G;GM.sol=B;GM.greedy=gmGreedy(G);if(GM.greedy.cost>B.total)break}
+  GM.ans={};GM.ok={};GM.path={};GM.view="";GM.msg="Graf baru siap. Pasang di lantai, lalu bagikan kartu peran.";
+}
+function gmGreedy(G){const S=G.stages;let u=S[0][0],cost=0;const path=[u];for(let k=1;k<S.length;k++){const v=S[k].filter(x=>G.w[u+">"+x]!=null).reduce((a,b)=>G.w[u+">"+b]<G.w[u+">"+a]?b:a);cost+=G.w[u+">"+v];path.push(v);u=v}return{path,cost}}
+const gmF=()=>GM.sol.steps[GM.sol.steps.length-1].fv;
+const gmBase=()=>{const S=GM.G.stages;return GM.dir==="f"?S[0][0]:S[S.length-1][0]};
+function gmCards(){
+  const G=GM.G,S=G.stages,base=gmBase(),out=[];
+  S.forEach((st,k)=>st.forEach(v=>{
+    const from=GM.dir==="f"?(S[k-1]||[]).filter(u=>G.w[u+">"+v]!=null).map(u=>[u,G.w[u+">"+v]]):(S[k+1]||[]).filter(u=>G.w[v+">"+u]!=null).map(u=>[u,G.w[v+">"+u]]);
+    const to=GM.dir==="f"?(S[k+1]||[]).filter(u=>G.w[v+">"+u]!=null):(S[k-1]||[]).filter(u=>G.w[u+">"+v]!=null);
+    out.push(`<div class="rcard"><div class="rn">${v}</div><div class="rs">Barisan V${k+1}</div>${v===base?`<p><b>Simpul awal perhitungan</b><br>f(${v}) = 0</p>`:`<p><b>Dengarkan bisikan dari:</b></p><ul>${from.map(([u,w])=>`<li>simpul ${u}: f(${u}) + <b>${w}</b> = ____</li>`).join("")}</ul><p>f(${v}) = yang terkecil = <b>____</b><br>${GM.dir==="f"?"datang dari":"lanjut ke"} simpul <b>____</b></p>`}<p>${to.length?`<b>Bisikkan f(${v}) ke:</b> simpul ${to.join(", ")}`:"<b>Umumkan hasil akhirmu!</b>"}</p></div>`);
+  }));
+  return out.join("");
+}
+function gmRules(pane){parch(pane,`<h2>🕸️ Graf Manusia: Estafet Bisikan</h2><p>Mahasiswa menjadi <b>simpul</b> graf. Setiap simpul hanya boleh tahu bisikan dari barisan sebelumnya, menghitung nilai terkecil, lalu membisikkannya ke barisan berikutnya.</p>
+<h2>🎒 Yang dibutuhkan</h2><ul><li>Kartu peran (cetak dari tab 🎴 Kartu Peran, atau salin dari layar) dan alat tulis.</li><li>Tali rafia atau lakban untuk sisi graf, dan kertas bertuliskan bobot sisi.</li><li>Ruang kosong yang aman; tali ditempel rata di lantai agar tidak tersandung.</li></ul>
+<h2>👥 Peran</h2><ul><li><b>Simpul</b>: satu orang atau satu kelompok kecil untuk setiap simpul. Mahasiswa yang kesulitan bergerak dapat menjadi simpul sambil duduk atau pencatat.</li><li><b>Pelari Greedy</b>: satu orang.</li><li><b>Pencatat</b>: mengisi papan di aplikasi.</li></ul>
+<h2>▶️ Babak 1 — Pelari Greedy</h2><ol><li>Pelari berdiri di simpul pertama.</li><li>Di setiap simpul ia berjalan ke sisi berbobot <b>terkecil</b> tanpa melihat sisi berikutnya.</li><li>Catat total bobotnya.</li></ol>
+<h2>▶️ Babak 2 — Estafet Bisikan (PD maju)</h2><ol><li>Simpul pertama membisikkan 0 ke barisan berikutnya.</li><li>Setiap simpul menjumlahkan bisikan dengan bobot sisinya, memilih yang <b>terkecil</b>, lalu mencatat dari siapa nilai itu datang.</li><li>Setelah satu barisan sepakat, pencatat mengisi nilainya di tab 🧩 Papan dan memeriksanya.</li><li>Simpul terakhir mengumumkan nilai f.</li></ol>
+<h2>▶️ Babak 3 — Jejak Pulang (rekonstruksi)</h2><ol><li>Dari simpul terakhir, tunjuk simpul asal yang dicatat. Simpul yang ditunjuk mengangkat tangan dan menunjuk asalnya, terus hingga simpul pertama.</li><li>Pilih simpul-simpul itu di papan dan bandingkan dengan Pelari Greedy.</li></ol>
+<h2>🔁 Babak 4 — Arah sebaliknya (PD mundur)</h2><p>Ubah arah di papan menjadi PD mundur, cetak kartu baru, lalu bisikkan dari simpul terakhir. Graf harus tetap sama, dan hasil akhirnya juga harus sama.</p>
+<h2>💬 Diskusi setelah bermain</h2><ul><li>Siapa yang mengetahui seluruh graf? Mengapa jawabannya tetap optimal?</li><li>Apa yang terjadi bila satu simpul salah hitung?</li><li>Berapa kali setiap simpul menghitung? Bandingkan dengan jumlah semua lintasan.</li></ul>`)}
+function gmBar(){const L=[[1,2,2,1],[1,3,3,1],[1,3,3,2,1],[1,3,4,3,2,1]];return `<div class="toolbar"><label class="px">Susunan <select data-g="st">${L.map(a=>`<option value="${a.join("-")}" ${a.join()===GM.struct.join()?"selected":""}>${a.join("-")} (${a.reduce((x,y)=>x+y)} simpul)</option>`).join("")}</select></label><span class="seg"><button data-dir="f" class="${GM.dir==="f"?"on":""}">➡️ PD Maju</button><button data-dir="b" class="${GM.dir==="b"?"on":""}">⬅️ PD Mundur</button></span><button class="btn sm alt" data-g="new">🎲 Graf baru</button></div>`}
+function gmWire(pane){
+  $("[data-g=st]",pane).onchange=e=>{GM.struct=e.target.value.split("-").map(Number);gmNew();sfx("magic");gmDraw()};
+  $$("[data-dir]",pane).forEach(b=>b.onclick=()=>{GM.dir=b.dataset.dir;GM.sol=spBuild(GM.G,GM.dir);GM.ans={};GM.ok={};GM.path={};GM.view="";GM.msg="Arah perhitungan diubah; graf tetap sama. Bagikan kartu peran yang baru.";sfx("open");gmDraw()});
+  $("[data-g=new]",pane).onclick=()=>{gmNew();sfx("magic");gmDraw()};
+}
+function gmCardPane(pane){
+  pane.innerHTML=gmBar()+`<div class="toolbar"><button class="btn" data-g="print">🖨️ Cetak kartu</button></div><div class="vis">${svgGraph(GM.G,{})}</div><div class="rcards">${gmCards()}</div>`;
+  gmWire(pane);$("[data-g=print]",pane).onclick=()=>{$("#print-area").innerHTML=`<h2>Graf Manusia — ${GM.dir==="f"?"PD maju":"PD mundur"}</h2><div class="rcards">${gmCards()}</div>`;window.print()};
+}
+function gmBoard(pane){
+  const G=GM.G,S=G.stages,F0=gmF(),base=gmBase(),fv={[base]:0},e={},n={};
+  Object.keys(GM.ok).forEach(v=>{if(GM.ok[v]===1)fv[v]=F0[v]});
+  if(GM.view==="greedy"||GM.view==="key"){GM.greedy.path.forEach((v,i,a)=>{n[v]="greedy";if(i)e[a[i-1]+">"+v]="greedy"})}
+  if(GM.view==="key"){Object.assign(fv,F0);GM.sol.paths.forEach(p=>p.forEach((v,i)=>{n[v]="path";if(i)e[p[i-1]+">"+v]="path"}))}
+  if(GM.view==="path")S.forEach((_,k)=>{const v=GM.path[k];if(v){n[v]="path";const u=GM.path[k-1];if(u&&G.w[u+">"+v]!=null)e[u+">"+v]="path"}});
+  const order=S.map((_,k)=>k).filter(k=>!S[k].includes(base));if(GM.dir==="b")order.reverse();
+  pane.innerHTML=gmBar()+`<div class="vis">${svgGraph(G,{fv,e,n})}</div><div class="narr">${GM.msg}</div>
+   <div class="toolbar"><button class="btn sm alt" data-g="greedy">🏃 Jalur Pelari Greedy</button><button class="btn sm alt" data-g="key">🔑 Buka jawaban</button><button class="btn sm alt" data-g="clr">↺ Kosongkan papan</button></div>
+   <div class="gboard">${order.map(k=>`<div class="gst"><div class="edt">Barisan V${k+1}</div>${S[k].map(v=>`<label>f(${v}) = <input type="number" data-v="${v}" value="${GM.ans[v]??""}" class="${GM.ok[v]===1?"okv":GM.ok[v]===0?"nov":""}"></label>`).join("")}<button class="btn sm" data-chk="${k}">✔ Periksa</button></div>`).join("")}</div>
+   <h3 class="px" style="color:var(--gold);margin:14px 0 6px">🐾 Jejak pulang: pilih satu simpul tiap barisan</h3><div class="toolbar">${S.map((st,k)=>`<span class="seg">${st.map(v=>`<button data-pk="${k}" data-pv="${v}" class="${GM.path[k]===v?"on":""}">${v}</button>`).join("")}</span>`).join("<b>→</b>")}<button class="btn sm" data-g="pchk">✔ Periksa jejak</button></div>`;
+  gmWire(pane);
+  $$("[data-v]",pane).forEach(x=>x.oninput=()=>{GM.ans[x.dataset.v]=x.value;delete GM.ok[x.dataset.v];x.className=""});
+  $$("[data-chk]",pane).forEach(b=>b.onclick=()=>{const k=+b.dataset.chk;let bad=0,emp=0;S[k].forEach(v=>{const a=GM.ans[v];if(a===undefined||a===""){emp++;delete GM.ok[v];return}GM.ok[v]=+a===F0[v]?1:0;if(!GM.ok[v])bad++});
+    GM.msg=emp?`Masih ada ${emp} nilai kosong di barisan V${k+1}.`:bad?`Ada ${bad} nilai yang belum tepat di barisan V${k+1}. Hitung ulang bersama!`:`✅ Barisan V${k+1} tepat. Lanjutkan bisikan ke barisan berikutnya!`;sfx(emp||bad?"fail":"found");gmBoard(pane)});
+  $("[data-g=greedy]",pane).onclick=()=>{GM.view="greedy";GM.msg=`Pelari Greedy: <b>${GM.greedy.path.join(" → ")}</b> dengan total <b>${GM.greedy.cost}</b>.`;sfx("pick");gmBoard(pane)};
+  $("[data-g=key]",pane).onclick=()=>{GM.view="key";GM.msg=`🏆 Nilai optimal <b>${GM.sol.total}</b>: ${GM.sol.paths.map(p=>p.join(" → ")).join(" atau ")}. Pelari Greedy: ${GM.greedy.cost}${GM.greedy.cost>GM.sol.total?` (lebih mahal ${GM.greedy.cost-GM.sol.total}).`:" (kebetulan sama)."}`;sfx("fanfare");gmBoard(pane)};
+  $("[data-g=clr]",pane).onclick=()=>{GM.ans={};GM.ok={};GM.path={};GM.view="";GM.msg="Papan dikosongkan; graf tetap sama.";sfx("click");gmBoard(pane)};
+  $$("[data-pk]",pane).forEach(b=>b.onclick=()=>{GM.path[b.dataset.pk]=b.dataset.pv;GM.view="path";sfx("click");gmBoard(pane)});
+  $("[data-g=pchk]",pane).onclick=()=>{const p=S.map((_,k)=>GM.path[k]);GM.view="path";
+    if(p.some(v=>!v)){GM.msg="Pilih satu simpul di setiap barisan.";sfx("fail")}
+    else{let c=0,no="";for(let k=1;k<p.length;k++){const w=G.w[p[k-1]+">"+p[k]];if(w==null)no=`${p[k-1]} → ${p[k]}`;else c+=w}
+      if(no){GM.msg=`Tidak ada sisi ${no}. Periksa catatan asal simpulnya.`;sfx("fail")}
+      else{const w=c===GM.sol.total;GM.msg=w?`🎉 Jejak <b>${p.join(" → ")}</b> optimal dengan total <b>${c}</b>!`:`Jejak ${p.join(" → ")} bernilai ${c}, belum yang terkecil.`;sfx(w?"fanfare":"worse")}}
+    gmBoard(pane)};
+}
+function chGame(el){
+  gmNew();const T=tabs(el,[{label:"📋 Aturan",render:gmRules},{label:"🎴 Kartu Peran",render:gmCardPane},{label:"🧩 Papan",render:gmBoard}]);
+  const PN=$$(".pane",el);gmDraw=()=>{if(PN[1].dataset.r)gmCardPane(PN[1]);if(PN[2].dataset.r)gmBoard(PN[2])};
+  const op=T.open;$$(".tab",el).forEach(b=>b.addEventListener("click",()=>gmDraw()));
+  return null;
+}
+
+/* ================= BAB ================= */
+const CHAPS=[
+  {id:"home",icon:"🏰",name:"Gerbang Kitab",sub:"Daftar isi & cara pakai",music:"title",who:"Tetua Bellman",face:"🧙‍♂️",
+   lines:["Selamat datang, para penjelajah! Aku Tetua Bellman, penjaga Kitab Program Dinamis.","Di kitab ini, persoalan besar dipecah menjadi tahap-tahap kecil. Hasil setiap tahap dicatat dalam tabel agar tidak perlu dihitung ulang.","Perjalanan kita: dengarkan ceritanya, jelajahi konsepnya, pelajari tiga jenis contohnya, lalu bermain bersama.","Gunakan tombol ◀ ▶ atau panah keyboard untuk melangkah, dan Spasi untuk memutar otomatis. Selamat belajar!"]},
+  {id:"story",g:"S",icon:"📖",name:"Perjalanan Pulang Raka",sub:"Cerita dari berita diskon kapal",music:"tale",who:"Juru Cerita",face:"🧑‍🏫",
+   lines:["Duduklah melingkar. Hari ini ceritanya diambil dari berita yang sedang ramai: diskon kapal Bakauheni–Merak.","Raka yakin pilihan termurah di depan mata pasti paling hemat. Menurut kalian?"],render:chStory},
+  {id:"konsep",g:"C",icon:"📜",name:"Konsep Program Dinamis",sub:"Tahap, status, prinsip optimalitas",music:"lore",who:"Tetua Bellman",face:"🧙‍♂️",
+   lines:["Program dinamis bukan tentang menulis program, melainkan tentang menyusun keputusan dalam tahap-tahap.","Prinsip optimalitas adalah kuncinya: jika solusi total optimal, bagian solusinya sampai tahap k juga optimal.","Penasaran mengapa greedy bisa tersesat? Buka tab Greedy vs PD dan saksikan sendiri!"],
+   tabs:[{label:"📜 Gulungan Teori",render:thKonsep},{label:"⚔️ Greedy vs PD",render:simGreedy}]},
+  {id:"sp",g:"C",icon:"🗺️",name:"Lintasan Terpendek",sub:"Graf multitahap, PD maju & mundur",music:"field",who:"Elyra si Pemandu Jalur",face:"🧝‍♀️",
+   lines:["Hai, pengelana! Jalan dari desa 1 menuju kastel 10 bercabang di setiap tahap.","Aku tidak menebak-nebak seperti si greedy. Aku mencatat jarak terpendek ke setiap simpul, tahap demi tahap.","Coba simulasi maju, lalu bandingkan dengan simulasi mundur. Hasil akhirnya harus sama!"],
+   tabs:[{label:"📜 Gulungan Teori",render:thSP},{label:"⚔️ Simulasi",render:simSP}]},
+  {id:"kp",g:"C",icon:"🎒",name:"Integer Knapsack",sub:"0/1 knapsack dengan tabel f_k(y)",music:"beach",who:"Bram si Saudagar",face:"🧔",
+   lines:["Tasku hanya muat sedikit, padahal harta di gua ini banyak sekali!","Untuk setiap barang aku bertanya: lebih untung dibawa atau ditinggal? Jawabannya kucari di tabel tahap sebelumnya.","Ubah isi gudang di editor, lalu lihat bagaimana tabel menentukan isi tas terbaik."],
+   tabs:[{label:"📜 Gulungan Teori",render:thKP},{label:"⚔️ Simulasi",render:simKP}]},
+  {id:"cb",g:"C",icon:"💰",name:"Penganggaran Modal",sub:"Capital budgeting 3 pabrik",music:"desert",who:"Ratu Bendahara",face:"👸",
+   lines:["Kerajaan punya 5 peti emas untuk tiga pabrik. Setiap pabrik mengajukan beberapa proposal.","Setiap pabrik adalah satu tahap, dan dana yang tersisa menjadi status. Proposal yang terlalu mahal tidak layak!","Ternyata ada lebih dari satu cara membagi dana dengan keuntungan yang sama besar. Temukan semuanya di simulasi."],
+   tabs:[{label:"📜 Gulungan Teori",render:thCB},{label:"⚔️ Simulasi",render:simCB}]},
+  {id:"tsp",g:"C",icon:"🧭",name:"Travelling Salesperson",sub:"TSP dengan f(i, S)",music:"jungle",who:"Kurir Kerajaan",face:"🏇",
+   lines:["Aku harus mengantar surat ke setiap kota tepat satu kali, lalu pulang ke kota 1.","Rahasianya ada pada f(i, S): jarak terpendek dari kota i, melewati semua kota di S, lalu kembali ke kota 1.","Ikuti tabel dari |S| = 0 sampai tur lengkap, lalu telusuri J(i, S) untuk menemukan rutenya."],
+   tabs:[{label:"📜 Gulungan Teori",render:thTSP},{label:"⚔️ Simulasi",render:simTSP}]},
+  {id:"ord",g:"O",icon:"🍛",name:"Ordinary Example",sub:"Lidi & voucher kantin",music:"beach",who:"Ibu Kantin",face:"👩‍🍳",
+   lines:["Sebelum rumus, mari mulai dari hal yang kalian temui setiap hari.","Coba bayar makan dengan lembar voucher sesedikit mungkin. Jangan langsung ambil yang terbesar, ya!"],
+   tabs:[{label:"🧮 Mengingat Lidi",render:ordIngat},{label:"🎟️ Voucher Kantin",render:ordVoucher}]},
+  {id:"teo",g:"O",icon:"📝",name:"Theoretical Example",sub:"Contoh soal latihan & ujian",music:"lore",who:"Penguji Akademi",face:"🧝‍♂️",
+   lines:["Kerjakan dulu di kertas, baru buka petunjuk atau pembahasan.","Setiap soal punya variasi acak, dan pembahasannya dihitung langkah demi langkah."],
+   tabs:[{label:"1 Lintasan",render:p=>exercise(p,EX.sp)},{label:"2 Graf (a)",render:p=>exercise(p,EX.dag)},{label:"3 UAS 2023",render:p=>exercise(p,EX.uas)},{label:"4 Knapsack",render:p=>exercise(p,EX.kp)},{label:"5 Anggaran",render:p=>exercise(p,EX.cb)},{label:"6 TSP",render:p=>exercise(p,EX.tsp)}]},
+  {id:"prak",g:"O",icon:"💻",name:"Practical Example",sub:"Koreksi ejaan di dunia kerja",music:"desert",who:"Kepala Bengkel Kode",face:"👩‍💻",
+   lines:["Selamat datang di tim! Ada tiket masuk: pencarian gagal karena pengguna salah ketik.","Program dinamis akan mengukur kemiripan kata, lalu kita bangun purwarupa pemeriksa ejaannya."],
+   tabs:[{label:"🎫 Tiket Kerja",render:prTiket},{label:"🔙 Rekonstruksi",render:prRekon},{label:"⚔️ Simulasi Jarak",render:prSim},{label:"⌨️ Purwarupa",render:prApp}]},
+  {id:"game",g:"P",icon:"🕸️",name:"Graf Manusia",sub:"Estafet bisikan di kelas",music:"fest",who:"Pemandu Permainan",face:"🧚",
+   lines:["Semua berdiri! Kali ini kalian adalah simpul-simpul graf.","Bisikkan nilai terbaikmu ke barisan berikutnya. Tidak perlu tahu seluruh graf untuk menemukan jawaban optimal!"],render:chGame}
+];
+const GRP={S:["Storytelling","Cerita pengantar"],C:["Concept Exploration","Konsep, rumus, dan simulasi"],O:["Ordinary → Theoretical → Practical","Tiga jenis contoh"],P:["Physical Games","Bermain sambil bergerak"]};
+const CDIV={},CTABS={},CPL={};
+function renderHome(el){
+  el.insertAdjacentHTML("beforeend",`<div class="hgrid">${Object.entries(GRP).map(([g,t])=>`<div class="hcard" style="cursor:default"><span class="gl">${g}</span><div class="hn">${t[0]}</div><div class="hs">${t[1]}</div>${CHAPS.filter(c=>c.g===g).map(c=>`<button class="btn sm alt hlink" data-go="${c.id}">${c.icon} ${c.name}</button>`).join("")}</div>`).join("")}</div>
+  <div class="parch"><h2>🧭 Cara memakai kitab ini</h2><ul>
+  <li><b>📜 Gulungan Teori</b> merangkum materi slide <i>13 – Program Dinamis</i>: definisi, rumus rekurens, dan contoh.</li>
+  <li><b>⚔️ Simulasi</b> menjalankan algoritma <b>langkah demi langkah</b>: narasi di kiri, tabel DP terisi di kanan. Sel kuning = sedang dihitung, biru = nilai tahap sebelumnya yang dirujuk, merah = bagian solusi.</li>
+  <li>Kontrol: <b>◀ ▶</b> atau tombol panah keyboard, <b>Spasi</b> = putar/jeda, <b>Home/End</b> = awal/akhir. Tombol bulat di bawah kontrol melompat ke awal setiap tahap.</li>
+  <li>Data awal sama dengan contoh di slide. Buka <b>✏️ Ubah …</b> untuk mengedit data, atau <b>🎲 acak</b> untuk soal baru. Simulasi dihitung ulang otomatis.</li>
+  <li><b>📝 Theoretical</b> menyediakan petunjuk, jawaban, pembahasan, dan variasi soal; <b>🕸️ Physical Games</b> menyediakan kartu peran yang bisa dicetak dan papan pemeriksa.</li>
+  <li>Musik dan efek suara bisa diatur lewat tombol 🎵 / 🔔 / ⚙️ di kanan atas.</li></ul></div>`);
+  $$("[data-go]",el).forEach(b=>b.onclick=()=>openChap(b.dataset.go));
+}
+function openChap(id){
+  PLAYERS.forEach(p=>p.pause());
+  const C=CHAPS.find(c=>c.id===id);
+  $$(".chap").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  Object.values(CDIV).forEach(d=>d.classList.add("hidden"));
+  if(!CDIV[id]){
+    const d=document.createElement("section");CDIV[id]=d;$("#main").appendChild(d);
+    d.innerHTML=`<div class="chapter-h"><span class="big-i">${C.icon}</span><div><h1>${C.name}</h1><div class="sub">${C.sub}</div></div></div><div class="npc-h"></div><div class="tabs-h"></div>`;
+    npc($(".npc-h",d),C.who,C.face,C.lines);
+    if(C.tabs)CTABS[id]=tabs($(".tabs-h",d),C.tabs);else if(C.render)CPL[id]=C.render($(".tabs-h",d));else renderHome($(".tabs-h",d));
+    if(CPL[id])curPlayer=CPL[id];
+  }else{
+    const T=CTABS[id];if(T){const on=$(".tab.on",CDIV[id]);const i=on?+on.dataset.i:0;if(T.list[i].pl)curPlayer=T.list[i].pl}
+    if(CPL[id])curPlayer=CPL[id];
+  }
+  CDIV[id].classList.remove("hidden");
+  $("#hud-chap").textContent=`${C.icon} ${C.name}`;
+  playMusic(C.music);sfx("open");window.scrollTo({top:0});
+}
+function buildSide(){
+  $("#side").innerHTML=CHAPS.map((c,i)=>(c.g&&c.g!==CHAPS[i-1].g?`<div class="grp"><b>${c.g}</b>${GRP[c.g][0]}</div>`:"")+`<button class="chap" data-id="${c.id}"><span class="ci">${c.icon}</span><span><span class="cn">${c.name}</span><br><span class="cs">${c.sub}</span></span></button>`).join("")+
+  `<div class="side-hint"><kbd>←</kbd> <kbd>→</kbd> langkah • <kbd>Spasi</kbd> putar/jeda • <kbd>Home</kbd>/<kbd>End</kbd> awal/akhir</div>`;
+  $$(".chap").forEach(b=>b.onclick=()=>openChap(b.dataset.id));
+}
+function hudBtns(){$("#hud-music").classList.toggle("off",!settings.music);$("#hud-sfx").classList.toggle("off",!settings.sfx)}
+$("#hud-music").onclick=()=>{auInit();settings.music=!settings.music;saveSet();hudBtns();if(settings.music)playMusic(SEQ.want);else stopMusic(true);toast(settings.music?"🎵 Musik menyala":"🎵 Musik mati")};
+$("#hud-sfx").onclick=()=>{auInit();settings.sfx=!settings.sfx;saveSet();hudBtns();sfx("click");toast(settings.sfx?"🔔 Efek suara menyala":"🔔 Efek suara mati")};
+$("#hud-set").onclick=()=>{["music","sfx","typing"].forEach(k=>$("#s-"+k).checked=settings[k]);$("#s-mv").value=settings.mv;$("#s-sv").value=settings.sv;$("#modal-set").classList.remove("hidden");sfx("open")};
+$("#s-close").onclick=()=>{$("#modal-set").classList.add("hidden");sfx("click")};
+$("#modal-set").onclick=e=>{if(e.target.id==="modal-set")$("#modal-set").classList.add("hidden")};
+$("#s-music").onchange=e=>{settings.music=e.target.checked;saveSet();hudBtns();if(settings.music)playMusic(SEQ.want);else stopMusic(true)};
+$("#s-sfx").onchange=e=>{settings.sfx=e.target.checked;saveSet();hudBtns()};
+$("#s-typing").onchange=e=>{settings.typing=e.target.checked;saveSet()};
+$("#s-mv").oninput=e=>{settings.mv=+e.target.value;auVol();saveSet()};
+$("#s-sv").oninput=e=>{settings.sv=+e.target.value;auVol();saveSet();sfx("click")};
+document.addEventListener("pointerdown",()=>{if(AU.ctx&&AU.ctx.state==="suspended")AU.ctx.resume()});
+$("#btn-start").onclick=()=>{
+  auInit();sfx("fanfare");
+  $("#scr-title").classList.remove("active");$("#app").classList.remove("hidden");
+  buildSide();hudBtns();openChap("home");
+};
+</script>
+</body>
+</html>

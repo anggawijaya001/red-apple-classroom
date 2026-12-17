@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanda Tangan Digital — Lab Forensik Dokumen (S-C-O-P)</title>
+<!-- Bahan ajar interaktif "Tanda Tangan Digital" (format S-C-O-P).
+     Satu file mandiri, berjalan offline tanpa library/CDN/gambar eksternal.
+     Sumber kode ada di folder _src (gabungkan dengan build.py). -->
+<style>
+/* =====================================================================
+   GAYA — tema "Lab Forensik Dokumen", terang/gelap, Mode Presentasi, responsif
+   ===================================================================== */
+:root {
+  --bg: #f4f1ea; --surface: #fffdf8; --surface-2: #ece6d9; --line: #c9bfa9;
+  --ink: #1d1a14; --ink-2: #463f33; --ink-3: #6a604f;
+  --accent: #1f4e79; --accent-ink: #ffffff; --accent-soft: #dde8f3;
+  --ok: #146c36; --ok-soft: #d8f1df; --bad: #a3231a; --bad-soft: #fbe1dd; --warn: #8a5300; --warn-soft: #fbedd0;
+  --hl: #ffdf6e; --hl-ink: #1b1400;
+  --cS: #b4440e; --cC: #1f4e79; --cO: #0d6e64; --cP: #6d3bc9; --cH: #4b5563;
+  --radius: 12px; --shadow: 0 1px 2px rgba(40,30,10,.07), 0 4px 14px rgba(40,30,10,.07);
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --fs: 18px; --side: 270px;
+}
+[data-theme="dark"] {
+  --bg: #12161d; --surface: #1a2029; --surface-2: #232b37; --line: #374253;
+  --ink: #eef1f6; --ink-2: #c3cad6; --ink-3: #9aa4b4;
+  --accent: #8fb8ea; --accent-ink: #0b1220; --accent-soft: #1f2f47;
+  --ok: #5fd68b; --ok-soft: #12301f; --bad: #ff8f84; --bad-soft: #3b1715; --warn: #f5bd4f; --warn-soft: #3a2a08;
+  --hl: #ffd84d; --hl-ink: #1b1400;
+  --cS: #fb9a5b; --cC: #8fb8ea; --cO: #3fd1c1; --cP: #b69cff; --cH: #b8c0cc;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: var(--fs); }
+html.present { --fs: 23px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+h1, h2, h3, h4 { line-height: 1.25; margin: .2em 0 .5em; }
+h1 { font-size: 1.9rem; } h2 { font-size: 1.55rem; } h3 { font-size: 1.22rem; } h4 { font-size: 1.05rem; }
+p { margin: .4em 0 .8em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Bilah atas ---------- */
+.topbar { position: sticky; top: 0; z-index: 30; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap;
+  padding: .5rem .9rem; background: var(--surface); border-bottom: 2px solid var(--line); }
+.brand { display: flex; align-items: center; gap: .6rem; min-width: 0; flex: 1 1 260px; }
+.brand svg { flex: none; }
+.brand b { display: block; font-size: 1.05rem; line-height: 1.2; }
+.brand small { color: var(--ink-3); display: block; font-size: .78rem; }
+.tools { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; }
+.icon-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: .4rem .65rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: .35rem; font-size: .88rem; min-height: 2.4rem; }
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.vol { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--ink-2); }
+.vol input { width: 90px; }
+#btnSide { display: none; }
+
+/* ---------- Tata letak: menu samping + isi ---------- */
+.layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: calc(100vh - 60px); }
+.side { border-right: 2px solid var(--line); background: var(--surface); padding: .7rem .6rem 5rem; position: sticky; top: var(--topH, 60px);
+  height: calc(100vh - var(--topH, 60px)); overflow-y: auto; }
+.side .grp { margin: .3rem 0 .8rem; }
+.side .grp-h { display: flex; align-items: center; gap: .5rem; font-weight: 800; font-size: .92rem; color: var(--ink-2); margin: .2rem .3rem .3rem; }
+.side .lt { width: 1.8rem; height: 1.8rem; flex: none; border-radius: 7px; display: grid; place-items: center; font-weight: 900; color: #fff; background: var(--g); font-size: .95rem; }
+[data-theme="dark"] .side .lt { color: #10141a; }
+.side button.pg { display: block; width: 100%; text-align: left; border: none; background: transparent; padding: .42rem .6rem .42rem 2.6rem;
+  border-radius: 8px; cursor: pointer; color: var(--ink); font-size: .9rem; line-height: 1.35; border-left: 4px solid transparent; }
+.side button.pg:hover { background: var(--surface-2); }
+.side button.pg[aria-current="page"] { background: var(--surface-2); font-weight: 800; border-left-color: var(--g); }
+.side button.pg[aria-current="page"]::before { content: "▸ "; }
+main { min-width: 0; padding: .4rem 1.3rem 6rem; max-width: 1250px; width: 100%; }
+.page-head { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin: 1rem 0 .4rem; }
+.page-head h2 { margin: 0; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; padding: .15rem .6rem; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
+.chip.sec { background: var(--sec); color: #fff; border-color: transparent; font-weight: 800; }
+[data-theme="dark"] .chip.sec { color: #10141a; }
+
+/* ---------- Komponen umum ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; box-shadow: var(--shadow); margin: .9rem 0; }
+.card.soft { background: var(--surface-2); box-shadow: none; }
+.card > h3:first-child, .card > h4:first-child { margin-top: 0; }
+.case { border: 2px solid var(--line); border-top: 10px solid var(--sec, var(--accent)); }
+.grid { display: grid; gap: .9rem; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.g4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.muted { color: var(--ink-3); }
+.small { font-size: .86rem; }
+.big { font-size: 1.15rem; }
+.tag { font-size: .74rem; font-weight: 700; padding: .05rem .45rem; border-radius: 6px; white-space: nowrap; border: 1px solid currentColor; }
+.tag.luar { color: var(--warn); background: var(--warn-soft); }
+.tag.rekaan { color: var(--cP); background: transparent; }
+.tag.fakta { color: var(--ok); background: var(--ok-soft); }
+.tag.slide { color: var(--accent); background: var(--accent-soft); }
+.note { border-left: 5px solid var(--accent); background: var(--accent-soft); padding: .65rem .9rem; border-radius: 0 8px 8px 0; margin: .8rem 0; }
+.note.warn { border-color: var(--warn); background: var(--warn-soft); }
+.note.ok { border-color: var(--ok); background: var(--ok-soft); }
+.note.bad { border-color: var(--bad); background: var(--bad-soft); }
+.note > b:first-child { display: block; margin-bottom: .2rem; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: .48rem 1rem; border-radius: 10px; cursor: pointer; font-weight: 700; min-height: 2.5rem; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn.bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+.btn.sm { padding: .28rem .65rem; font-size: .88rem; min-height: 2.1rem; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--accent); }
+input[type=text], input[type=number], textarea, select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .6rem; max-width: 100%; }
+textarea { width: 100%; resize: vertical; }
+label.fld { display: flex; flex-direction: column; gap: .2rem; font-size: .88rem; color: var(--ink-2); font-weight: 600; }
+.err { color: var(--bad); font-weight: 700; }
+.err::before { content: "⚠ "; }
+.okmsg { color: var(--ok); font-weight: 800; }
+.okmsg::before { content: "✔ "; }
+.badmsg { color: var(--bad); font-weight: 800; }
+.badmsg::before { content: "✘ "; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { border: 1px solid var(--line); padding: .38rem .55rem; text-align: left; vertical-align: top; }
+th { background: var(--surface-2); }
+.tbl-wrap { overflow-x: auto; }
+.num td { font-family: var(--mono); }
+.hex { font-family: var(--mono); word-break: break-all; letter-spacing: .02em; }
+.formula { font-family: "Cambria Math", "STIX Two Math", var(--serif); font-size: 1.3rem; text-align: center; padding: .6rem; background: var(--surface-2); border-radius: 10px; margin: .6rem 0; }
+.hl { background: var(--hl); color: var(--hl-ink); border-radius: 4px; padding: 0 .15rem; outline: 2px solid var(--hl); }
+.hl-row td { background: var(--hl); color: var(--hl-ink); font-weight: 700; }
+.calc { font-family: var(--mono); font-size: .95rem; white-space: pre-wrap; word-break: break-all; background: var(--surface-2); padding: .65rem .85rem; border-radius: 8px; }
+details.reveal { border: 1px solid var(--line); border-radius: 10px; margin: .5rem 0; background: var(--surface); }
+details.reveal > summary { cursor: pointer; padding: .5rem .8rem; font-weight: 800; list-style: none; }
+details.reveal > summary::before { content: "▸ "; }
+details.reveal[open] > summary::before { content: "▾ "; }
+details.reveal > div { padding: 0 .9rem .7rem; }
+details.reveal.hint > summary { color: var(--accent); }
+details.reveal.ans > summary { color: var(--ok); }
+details.reveal.pem > summary { color: var(--cP); }
+.verdict { display: inline-flex; align-items: center; gap: .5rem; font-weight: 900; font-size: 1.25rem; padding: .35rem .9rem; border-radius: 10px; border: 3px solid; }
+.verdict.ok { color: var(--ok); background: var(--ok-soft); }
+.verdict.bad { color: var(--bad); background: var(--bad-soft); }
+.verdict.ok::before { content: "✔ VALID"; }
+.verdict.bad::before { content: "✘ TIDAK VALID"; }
+.verdict span { font-weight: 600; font-size: .95rem; color: var(--ink); }
+
+/* ---------- Diagram SVG ---------- */
+svg { max-width: 100%; height: auto; }
+svg text { fill: var(--ink); font-family: var(--sans); }
+svg .box { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.6; }
+svg .box-soft { fill: var(--surface-2); stroke: var(--line); }
+svg .box-on { fill: var(--hl); stroke: var(--bad); stroke-width: 3; }
+svg .box-on + text, svg text.on { fill: var(--hl-ink); font-weight: 800; }
+svg .ln { stroke: var(--ink-2); stroke-width: 2; fill: none; }
+svg .ln-on { stroke: var(--bad); stroke-width: 3.5; fill: none; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+svg .okf { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 2; }
+svg .badf { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 2; }
+svg .ink2 { fill: var(--ink-2); }
+svg .skin { fill: #e8b88f; } svg .hair { fill: #3b2a1e; } svg .hair2 { fill: #6b3f1d; }
+svg .paper { fill: #fffef9; stroke: #9c927e; stroke-width: 1.5; }
+svg .paper-line { stroke: #b9b09c; stroke-width: 2; }
+svg text.dark { fill: #1d1a14; }
+.diagram { background: var(--surface-2); border-radius: var(--radius); padding: .5rem; }
+
+/* ---------- Simulasi ---------- */
+.sim-ctrl { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; padding: .55rem; background: var(--surface-2); border-radius: 10px; margin: .6rem 0; border: 1px solid var(--line); }
+.sim-ctrl.active { box-shadow: inset 0 0 0 2px var(--accent); }
+.sim-ctrl .pos { font-family: var(--mono); font-size: .9rem; min-width: 7.5rem; text-align: center; font-weight: 700; }
+.sim-ctrl select.jump { max-width: 18rem; }
+.explain { display: grid; gap: .5rem; margin: .5rem 0; }
+.explain > div { border-radius: 10px; padding: .6rem .85rem; border: 1px solid var(--line); background: var(--surface); }
+.explain .apa::before { content: "🔎 APA yang terjadi"; }
+.explain .kenapa::before { content: "💡 MENGAPA"; }
+.explain .tolak::before { content: "🚫 Mengapa bukan cara lain"; }
+.explain > div::before { display: block; font-weight: 900; font-size: .8rem; letter-spacing: .03em; color: var(--ink-2); margin-bottom: .15rem; }
+.stage { min-height: 6rem; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .8rem; align-items: baseline; }
+.kv > b { color: var(--ink-2); }
+.kv > span { font-family: var(--mono); word-break: break-all; }
+.pill { display: inline-block; font-family: var(--mono); padding: .05rem .45rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); }
+
+/* ---------- Cerita ---------- */
+.story { display: grid; grid-template-columns: minmax(260px, 470px) 1fr; gap: 1.2rem; align-items: start; }
+.story .art { background: var(--surface-2); border-radius: var(--radius); padding: .5rem; }
+.story .txt { font-size: 1.1rem; }
+.story .txt .who { font-weight: 800; }
+.choice { display: grid; gap: .5rem; margin: .7rem 0; }
+.choice button { text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: 10px; padding: .6rem .8rem; cursor: pointer; font-size: 1rem; }
+.choice button:hover { border-color: var(--accent); }
+.choice button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.choice button .k { font-weight: 900; margin-right: .4rem; }
+.scene-tag { font-size: .8rem; font-weight: 800; letter-spacing: .04em; color: var(--sec); text-transform: uppercase; }
+.pemantik li { margin: .6rem 0; font-size: 1.12rem; }
+
+/* ---------- Glosarium ---------- */
+.gl dt { font-weight: 800; margin-top: .5rem; }
+.gl dd { margin: .1rem 0 .3rem 1rem; }
+
+/* ---------- Permainan & cetak ---------- */
+.role-card, .print-card { border: 2px dashed var(--ink-3); border-radius: 12px; padding: .8rem 1rem; background: var(--surface); break-inside: avoid; }
+.role-card h4 { margin: 0 0 .3rem; font-size: 1.2rem; }
+.role-card .ico { font-size: 2rem; float: right; }
+.print-card .msg { font-family: var(--mono); font-size: 1.35rem; letter-spacing: .08em; font-weight: 800; }
+.ptable { font-family: var(--mono); font-size: .8rem; }
+.ptable td, .ptable th { padding: .12rem .25rem; text-align: center; }
+.big-instr { font-size: 1.3rem; line-height: 1.5; padding: 1rem 1.2rem; border-radius: var(--radius); background: var(--surface); border: 3px solid var(--sec); }
+.letters { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; font-family: var(--mono); text-align: center; font-size: .9rem; }
+.letters div { border: 1px solid var(--line); border-radius: 4px; padding: .1rem 0; background: var(--surface); }
+.letters b { display: block; }
+.code { font-family: var(--mono); font-size: .86rem; white-space: pre; overflow-x: auto; background: var(--surface-2); padding: .7rem .9rem; border-radius: 8px; line-height: 1.5; }
+.code .cm { color: var(--ink-3); font-style: italic; }
+.code .mk { background: var(--hl); color: var(--hl-ink); border-radius: 3px; }
+.ann { counter-reset: ann; }
+.ann li { margin: .35rem 0; }
+
+/* ---------- Pager bawah ---------- */
+.pager { position: fixed; bottom: 0; left: var(--side); right: 0; z-index: 25; display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+  padding: .45rem 1rem; background: var(--surface); border-top: 2px solid var(--line); }
+.pager .btn { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pager .kb { font-size: .78rem; color: var(--ink-3); text-align: center; }
+.kbd { font-family: var(--mono); font-size: .78rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3rem; background: var(--surface); }
+
+/* ---------- Toast ---------- */
+.toast { position: fixed; bottom: 4.5rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .5rem 1rem; border-radius: 10px; z-index: 60; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.toast.on { opacity: 1; }
+.fade-in { animation: fadein .35s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .toast { transition: none; } }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  #btnSide { display: inline-flex; }
+  .side { position: fixed; z-index: 40; left: 0; top: var(--topH, 60px); width: min(320px, 88vw); transform: translateX(-105%); transition: transform .2s; box-shadow: var(--shadow); }
+  body.side-open .side { transform: none; }
+  .pager { left: 0; }
+  .story { grid-template-columns: 1fr; }
+  main { padding: .3rem .8rem 6rem; }
+}
+@media (max-width: 600px) {
+  :root { --fs: 16px; }
+  html.present { --fs: 18px; }
+  .tools .lbl, .pager .kb, .vol span { display: none; }
+  .vol input { width: 70px; }
+  .letters { grid-template-columns: repeat(7, 1fr); }
+  .big-instr { font-size: 1.1rem; }
+  .formula { font-size: 1.05rem; }
+  .kv { grid-template-columns: 1fr; }
+}
+@media print {
+  .topbar, .side, .pager, .no-print, .sim-ctrl, .toast { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout { display: block; }
+  main { padding: 0; max-width: none; }
+  .card { box-shadow: none; }
+  body.print-only main > *:not(#pageRoot) { display: none; }
+  body.print-only #pageRoot > *:not(.print-area) { display: none !important; }
+  .print-area .role-card, .print-area .print-card { margin-bottom: .5rem; page-break-inside: avoid; }
+  .print-area .grid { display: grid !important; grid-template-columns: 1fr 1fr; }
+  .tbl-wrap { overflow: visible; }
+  .print-area h3 { break-after: avoid; }
+}
+
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Lewati ke konten</a>
+<header class="topbar" id="topbar">
+  <button class="icon-btn" id="btnSide" aria-expanded="false" aria-controls="side" title="Buka/tutup menu">☰ <span class="lbl">Menu</span></button>
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="6" y="3" width="24" height="31" rx="3" fill="var(--surface-2)" stroke="var(--ink-2)" stroke-width="2"/>
+      <line x1="10" y1="10" x2="26" y2="10" stroke="var(--ink-3)" stroke-width="2"/><line x1="10" y1="15" x2="24" y2="15" stroke="var(--ink-3)" stroke-width="2"/>
+      <circle cx="25" cy="25" r="8" fill="none" stroke="var(--accent)" stroke-width="3"/><line x1="31" y1="31" x2="37" y2="37" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+      <text x="25" y="29" text-anchor="middle" font-size="10" font-weight="900" style="fill:var(--accent)">✓</text>
+    </svg>
+    <div><b id="appTitle">Tanda Tangan Digital</b><small id="appSub">Lab Forensik Dokumen</small></div>
+  </div>
+  <div class="tools">
+    <button class="icon-btn" id="btnMode" aria-pressed="false" title="Mode Presentasi: huruf lebih besar (tombol F)">🖥 <span class="lbl">Presentasi</span></button>
+    <button class="icon-btn" id="btnTheme" title="Ganti tema terang/gelap (tombol T)">◐ <span class="lbl">Tema</span></button>
+    <button class="icon-btn" id="btnSound" aria-pressed="true" title="Efek suara hidup/mati (tombol M)">🔊 <span class="lbl">Suara</span></button>
+    <label class="vol" title="Volume efek suara"><span>Volume</span><input type="range" id="vol" min="0" max="100" value="50" aria-label="Volume efek suara"></label>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" id="side" aria-label="Menu S-C-O-P"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<footer class="pager">
+  <button class="btn" id="btnPrev">←</button>
+  <div class="kb"><span class="kbd">PgUp</span>/<span class="kbd">PgDn</span> halaman · <span class="kbd">←</span><span class="kbd">→</span> langkah · <span class="kbd">?</span> cara pakai</div>
+  <button class="btn primary" id="btnNext">→</button>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   DATA MATERI — ubah bagian ini untuk menyesuaikan isi tanpa menyentuh mesin.
+   Sumber utama: R. Munir, "Tanda-tangan Digital", IF4020 Kriptografi, ITB 2025
+   (39 slide). Tambahan di luar slide diberi label "di luar slide" + rujukan.
+   ===================================================================== */
+const DATA = {
+  meta: {
+    judul: 'Tanda Tangan Digital',
+    subjudul: 'Lab Forensik Dokumen · Kriptografi · format S-C-O-P',
+    sumber: 'Sumber utama: Rinaldi Munir, "Tanda-tangan Digital", IF4020 Kriptografi, Program Studi Teknik Informatika STEI ITB, 2025 (39 slide).',
+    sasaran: 'Mahasiswa S1 Informatika yang sudah mempelajari RSA dan fungsi hash.'
+  },
+  capaian: [
+    'Menjelaskan perbedaan tanda tangan digital dan tanda tangan hasil pindai (digitized signature).',
+    'Menjelaskan layanan otentikasi, integritas, dan nirpenyangkalan (non-repudiation) yang diberikan tanda tangan digital.',
+    'Membandingkan penandatanganan dengan kunci simetri, dengan arbiter, dan dengan kunci publik.',
+    'Melakukan proses signing dan verifikasi RSA + fungsi hash dengan bilangan kecil, termasuk mendeteksi pesan yang diubah.',
+    'Menerapkan verifikasi tanda tangan digital pada kasus kerja nyata (token JWT RS256) dan menyebut batasannya.'
+  ],
+  /* Menu dikelompokkan menurut S, C, O, P. Semua halaman bebas dibuka dalam urutan apa pun. */
+  menu: [
+    { id: 'H', huruf: '★', nama: 'Pembuka', color: 'var(--cH)', pages: [
+      { id: 'beranda', judul: 'Halaman Pembuka' },
+      { id: 'cara', judul: 'Cara Pakai' }] },
+    { id: 'S', huruf: 'S', nama: 'Storytelling', color: 'var(--cS)', pages: [
+      { id: 's-kasus', judul: 'Berkas Kasus: Surat Persetujuan' },
+      { id: 's-jembatan', judul: 'Jembatan ke Konsep & Pertanyaan Pemantik' }] },
+    { id: 'C', huruf: 'C', nama: 'Concept Exploration', color: 'var(--cC)', pages: [
+      { id: 'c-peta', judul: 'Gambaran Umum & Istilah' },
+      { id: 'c-cara', judul: 'Tiga Cara Menandatangani' },
+      { id: 'c-balik', judul: 'Kunci Publik yang “Dibalik”' },
+      { id: 'c-hash', judul: 'Alur Hash + Kunci Publik' },
+      { id: 'c-rsa', judul: 'Simulasi RSA Langkah demi Langkah' },
+      { id: 'c-lanjut', judul: 'Algoritma Lain, Padding & Kode Python' },
+      { id: 'c-koreksi', judul: 'Catatan atas Slide' }] },
+    { id: 'O', huruf: 'O', nama: 'Ordinary → Theoretical → Practical', color: 'var(--cO)', pages: [
+      { id: 'o-ordinary', judul: 'Ordinary: Cap Pribadi & Sidik Jari Dokumen' },
+      { id: 'o-teori', judul: 'Theoretical: Latihan Bertingkat' },
+      { id: 'o-praktik', judul: 'Practical: Tiket BE-142 Token Login' }] },
+    { id: 'P', huruf: 'P', nama: 'Physical Games', color: 'var(--cP)', pages: [
+      { id: 'p-panduan', judul: 'Panduan Permainan “Kurir Curang”' },
+      { id: 'p-kartu', judul: 'Kartu & Lembar Cetak' },
+      { id: 'p-papan', judul: 'Papan Pemeriksa Jawaban' },
+      { id: 'p-refleksi', judul: 'Diskusi & Pemetaan ke Konsep' }] }
+  ],
+
+  /* Contoh angka dari slide 26–27 (dicek ulang: p = 373, q = 599 hasil faktorisasi n) */
+  slideRSA: {
+    n: 223427n, e: 731n, d: 171635n, p: 373, q: 599,
+    hHex: 'A4C05176E1440FC879C06C72FA603A24',
+    hDec: '218991964599382371228554013295471770148',
+    S: 46489n, hModN: 125468n,
+    pesan: 'Pada wisuda sarjana baru ITB, ternyata ada seorang wisudawan yang paling muda. Umurnya baru 19 tahun. …'
+  },
+
+  /* Koreksi & catatan terhadap slide — ditampilkan di halaman "Catatan atas Slide" dan kotak terkait */
+  koreksi: [
+    { slide: '9, 15, 19', jenis: 'Kesalahan konsep', isi: 'Slide menyatakan penandatanganan dengan cara mengenkripsi memakai kunci privat sekaligus memberi <b>kerahasiaan</b> pesan.',
+      benar: 'Tidak memberi kerahasiaan: kunci publik pengirim diketahui siapa saja, jadi siapa pun dapat “mendekripsi” S dan membaca M. Kerahasiaan memerlukan enkripsi terpisah dengan kunci publik <b>penerima</b> (misalnya tandatangani dulu, lalu enkripsi).' },
+    { slide: '17–18', jenis: 'Penyederhanaan', isi: '“Mengenkripsi dengan kunci privat sama artinya dengan menandatangani.” Pada slide 18 hasil signing ditulis <i>c</i> = m<sup>d</sup> mod n.',
+      benar: 'Hanya berlaku untuk RSA “buku teks”. DSA, ECDSA, ElGamal, dan EdDSA tidak menandatangani dengan cara mengenkripsi. RSA dalam praktik juga memakai padding (PKCS#1 v1.5 atau PSS). Notasi yang lebih tepat: <i>s</i> = m<sup>d</sup> mod n.' },
+    { slide: '24, 26', jenis: 'Syarat yang terlewat', isi: 'S = h<sup>SK</sup> mod n, dengan h = 128 bit (≈ 2,19 × 10<sup>38</sup>) dan n = 223427.',
+      benar: 'Rumus RSA mensyaratkan <b>h &lt; n</b>. Karena h &gt; n, yang sebenarnya ditandatangani adalah h mod n = 125468. Akibatnya pesan lain mana pun yang hash-nya ≡ 125468 (mod n) memiliki tanda tangan yang sama. Contoh tetap sah sebagai latihan hitung, tetapi pada praktik n jauh lebih besar dari h (n ≥ 2048 bit).' },
+    { slide: '23', jenis: 'Informasi usang', isi: '“Dua algoritma signature yang digunakan secara luas adalah RSA dan ElGamal”; DSA sebagai bakuan DSS. Ada salah ketik “Digital <u>D</u>ignature Standard” dan “signat<u>ute</u>”.',
+      benar: 'Saat ini yang umum dipakai adalah RSA (PKCS#1 v1.5/PSS), ECDSA, dan EdDSA. FIPS 186-5 (NIST, Februari 2023) tidak lagi menyetujui DSA untuk membuat tanda tangan baru (hanya untuk memverifikasi tanda tangan lama).', luar: 'NIST FIPS 186-5 (2023)' },
+    { slide: '28, 33', jenis: 'Ukuran kunci', isi: 'Demo memakai kunci RSA 512 bit (8gwifi) dan 1024 bit (kode Python).',
+      benar: 'Cukup untuk demo, tetapi tidak aman. NIST SP 800-131A mensyaratkan RSA minimal 2048 bit untuk tanda tangan baru.', luar: 'NIST SP 800-131A Rev. 2' },
+    { slide: '37', jenis: 'Galat kode', isi: '<code>memverifikasi(..., \'kunci_publik_Alice.pem’)</code> — kutip penutupnya kutip miring ( ’ ).',
+      benar: 'Python akan berhenti dengan <i>SyntaxError</i> bila kode disalin. Ganti dengan kutip lurus <code>\'</code>. Selain itu <code>file.close()</code> di dalam blok <code>with</code> (slide 33) tidak diperlukan karena <code>with</code> sudah menutup berkas.' },
+    { slide: '3', jenis: 'Nuansa', isi: 'Lima karakteristik tanda tangan biasa (otentik, tidak dapat dilupakan, tidak dapat dipindah, dokumen tidak dapat diubah, tidak dapat disangkal).',
+      benar: 'Ini sifat <b>ideal</b>. Schneier menyatakan tidak satu pun dari pernyataan itu sepenuhnya benar untuk tanda tangan tulisan tangan (bisa ditiru, dipindah, dokumen bisa diubah). Justru itulah alasan diperlukan tanda tangan digital.', luar: 'B. Schneier, Applied Cryptography, ed. 2, bab 2.6' },
+    { slide: '5', jenis: 'Nuansa', isi: 'Tanda tangan digital “selalu berbeda-beda antara satu pesan dengan pesan lain”.',
+      benar: 'Tanda tangan berbeda bila pesan <b>atau</b> kunci berbeda. RSA PKCS#1 v1.5 bersifat deterministik: pesan dan kunci yang sama menghasilkan tanda tangan yang sama persis (contoh: token A pada halaman Practical).' },
+    { slide: '10', jenis: 'Terlalu mutlak', isi: '“Menandatangani pesan dengan kriptografi kunci simetri tidak dapat dilakukan.”',
+      benar: 'Tanpa pihak ketiga memang tidak bisa memberi nirpenyangkalan. Namun slide 11–13 sendiri menunjukkan bahwa dengan arbiter (BB) penandatanganan simetri dapat dilakukan, hanya saja rumit dan tidak praktis.' },
+    { slide: '25', jenis: 'Kalimat terpotong', isi: '“…sehingga pesan dianggap tidak asli lagi atau pengirimnya”.',
+      benar: 'Seharusnya: “…pesan dianggap tidak asli lagi (telah diubah) atau pengirimnya bukan pemilik kunci privat pasangan kunci publik tersebut.”' },
+    { slide: '26', jenis: 'Tidak dapat diverifikasi', isi: 'Fungsi hash H tidak disebutkan; h = A4C05176…3A24 (128 bit).',
+      benar: 'Panjang 128 bit menunjukkan kemungkinan MD5 (kini dianggap rusak untuk tanda tangan). Nilai h tidak dapat dihitung ulang karena format teks persis (spasi, baris baru) tidak diketahui. Semua hitungan sesudahnya (S = 46489, h′ = 125468) sudah dicek dan BENAR.' },
+    { slide: '12, 13, 17, 27', jenis: 'Salah ketik', isi: '“bekirim”, “terebut”, “menandatantangani”, “Tandda tangan”.', benar: '“berkirim”, “tersebut”, “menandatangani”, “Tanda tangan”.' }
+  ],
+
+  glosarium: [
+    ['Tanda tangan digital (digital signature)', 'Nilai kriptografis yang bergantung pada isi pesan dan kunci privat penanda tangan. Dihitung dengan algoritma, bukan gambar.'],
+    ['Tanda tangan hasil pindai (digitized signature)', 'Gambar coretan tanda tangan yang difoto/dipindai atau digambar di layar. Tidak terikat pada isi dokumen dan mudah disalin.'],
+    ['Signing (penandatanganan)', 'Proses membuat tanda tangan S dari pesan M memakai kunci privat.'],
+    ['Verification (verifikasi)', 'Proses memeriksa keabsahan S terhadap M memakai kunci publik penanda tangan.'],
+    ['Kunci privat (SK, secret key, d)', 'Kunci rahasia yang hanya dimiliki penanda tangan. Pada RSA: eksponen d.'],
+    ['Kunci publik (PK, public key, e dan n)', 'Pasangan kunci privat yang boleh diketahui siapa saja. Pada RSA: pasangan (e, n).'],
+    ['Fungsi hash H', 'Fungsi yang mengubah pesan sepanjang apa pun menjadi ringkasan berukuran tetap. Contoh: SHA-256.'],
+    ['Message digest (MD, h)', 'Hasil fungsi hash, h = H(M). Disebut juga nilai hash atau “sidik jari” pesan.'],
+    ['Otentikasi (authentication)', 'Kepastian tentang siapa pengirim pesan.'],
+    ['Integritas data (data integrity)', 'Kepastian bahwa pesan tidak berubah sejak dikirim. Slide 2 menyebutnya “keaslian pesan”.'],
+    ['Nirpenyangkalan (non-repudiation)', 'Pengirim tidak dapat menyangkal pernah mengirim/menandatangani pesan.'],
+    ['Arbiter (arbitrase, penengah)', 'Pihak ketiga yang dipercaya kedua pihak, misalnya “BB” pada slide 11.'],
+    ['Modulus n', 'Bilangan n = p·q pada RSA; semua hitungan dilakukan “mod n” (sisa bagi n).'],
+    ['φ(n) (phi)', 'φ(n) = (p − 1)(q − 1). Kunci privat d memenuhi e·d ≡ 1 (mod φ(n)).'],
+    ['Padding PKCS#1 v1.5', 'Aturan menyusun nilai yang dipangkatkan pada RSA: 00 01 FF…FF 00 ‖ DigestInfo ‖ H(M). Dipakai pada kode Python slide 34 (pkcs1_15).'],
+    ['Sertifikat digital & CA', 'Dokumen yang mengikat kunci publik dengan identitas pemiliknya, ditandatangani oleh Certificate Authority (otoritas sertifikat).'],
+    ['JWT RS256', 'JSON Web Token yang ditandatangani dengan RSA PKCS#1 v1.5 + SHA-256 (RFC 7518).']
+  ]
+};
+
+/* Dihasilkan oleh gen_jwt.py — kunci RSA 2048 bit KHUSUS DEMO (kunci privat sengaja disertakan). */
+const JWTDEMO = {
+ "n": "afa8de21c0462c4505c3f450e4ed9cd59ce388aecdd86ce3292ecbd60f5b880b940d9bd7bc0a99b56c9128747ead84ac1f14f8ae13104c6fff95023c8569ac28f7a25847639271baa7b4265c544d7ea2e11c417bc3163f17c1bbb87e24bde88d3c400241a6fde0b6725474dc9bce6e41b1a68c0c91241198469542615f1f64c7c013836a871db380b84a6d974eb5d5487bb620bea23a87221d70de3552b490f6402757b2ecbe239180547ef96f1a19d0929d82dd86e3c22eb290e9d8c98d7e0269b5db413149caa8a5d3db6e30154fe66df783fce27b7beef72335bdce5c093f1dc5294f1331ec0acc9784bf1c23dae604768f8d4d5db74156e1e4c991d1f8a5",
+ "e": 65537,
+ "d": "126d59981ace81b85fe97588c2eb3647a664ac23024f10e5279dd41e4990258e6962a0159a91561c951e092b675a968f63d7545b167ee035e38ee3242c2eb0b3bf7e955a2fd4ddff61b6614bd0402ce7b34bbe86d8294e4714b8b79aec09cc0a7ce68e160b0998f82ab83766292617a4e698fd1a1863bb40c92ec13eebb6a460af6ed98648ecc6e9bb35c56f30463e977d2d58de101061ae5cf769f409a3bcb62dee2a734a2fe38b476ea006825c210a6c4df41091105293e069536bd75596577b311f661d2dfa25afbed0085f70bb20577c0735efe4c95d21f9af93f92890e7ba65ecbd31cef5f9f7ae7d07b8db627c0ede42d9d05ee98ee2b2fb3d97efa2e1",
+ "tokens": [
+  {
+   "id": "A",
+   "jam": "08.12",
+   "ip": "10.8.3.21",
+   "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImthbXB1cy1kZW1vLTEifQ.eyJzdWIiOiJ1LTEwNDIiLCJuYW1lIjoiRGltYXMiLCJyb2xlIjoibWFoYXNpc3dhIiwiaWF0IjoxNzk2MTczODAwLCJleHAiOjE3OTYxNzc0MDB9.E3diN8eIcxXQkOGn7NPTZ1D8JZ_-0ZiLGjFDPk1Y2rJdekcnlpiRs8VpwawpB4ofMmvGmus72MbY9FmbmQgyZKmasX28pyIbaIY0JL9C-BQyammY6x0chEz6VdLTBmQwHiOyqErALZtByWBcrI-MiPbVxKOmyIyLSwEKFcN2W0vgF_5_KLUVNPpMTgI1h5dgDRC5Cxs6RScRriXUVEZVYu5lZENtPwH6wZeQ40BfDjwhRpQESlVRwqjGba0OBQXPJBCNQvSQP0x20RHLlEycxENB_2aNgq4jN46UralSZazbbfu7qgb5lSvUf6pFbVU85oU2LhzyrLHoC7JDi38G5g"
+  },
+  {
+   "id": "B",
+   "jam": "08.47",
+   "ip": "10.8.9.77",
+   "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImthbXB1cy1kZW1vLTEifQ.eyJzdWIiOiJ1LTEwNDIiLCJuYW1lIjoiRGltYXMiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3OTYxNzM4MDAsImV4cCI6MTc5NjE3NzQwMH0.E3diN8eIcxXQkOGn7NPTZ1D8JZ_-0ZiLGjFDPk1Y2rJdekcnlpiRs8VpwawpB4ofMmvGmus72MbY9FmbmQgyZKmasX28pyIbaIY0JL9C-BQyammY6x0chEz6VdLTBmQwHiOyqErALZtByWBcrI-MiPbVxKOmyIyLSwEKFcN2W0vgF_5_KLUVNPpMTgI1h5dgDRC5Cxs6RScRriXUVEZVYu5lZENtPwH6wZeQ40BfDjwhRpQESlVRwqjGba0OBQXPJBCNQvSQP0x20RHLlEycxENB_2aNgq4jN46UralSZazbbfu7qgb5lSvUf6pFbVU85oU2LhzyrLHoC7JDi38G5g"
+  },
+  {
+   "id": "C",
+   "jam": "08.49",
+   "ip": "10.8.9.77",
+   "token": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1LTEwNDIiLCJuYW1lIjoiRGltYXMiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3OTYxNzM4MDAsImV4cCI6MTc5NjE3NzQwMH0."
+  },
+  {
+   "id": "D",
+   "jam": "08.53",
+   "ip": "10.8.9.77",
+   "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImthbXB1cy1kZW1vLTEifQ.eyJzdWIiOiJ1LTEwNDIiLCJuYW1lIjoiRGltYXMiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3OTYxNzM4MDAsImV4cCI6MTc5NjE3NzQwMH0.D3bMXMswkBXDxkQERZUPdHdsob-R3vkQ5IPl7at_CxTBrVaSd-sIA-QYqqT4GI9BSRVfwi7q8u0nTHI_1db9mQDKoU77K9IYlqjcsL-CAongjwwdgoPPTKKOEMrO7whXRvrEpRnpBKsZP5jVkBuC5DO5zmiVQWZ18QephgRD7aQsLqnNfamMyH0pA36GRta21oiD8UsyLlNMWq2xTiY_jPXyvLNGO5K9p34bqPD58LRCQvqPhUdkLPcFLFACkzhSzLlfcko5V6NukyiQyqsw3WU8gPDCPmoY03F73icyHA-6L2QaxiHDWkZQnZ1w35tnEo24inVxVMySN3kqvbZLIw"
+  }
+ ]
+};
+
+/* =====================================================================
+   INTI KRIPTOGRAFI (tanpa library)
+   - SHA-256 (FIPS 180-4) — disalin dari aplikasi Fungsi Hash (sudah diuji test vector)
+   - Aritmetika RSA dengan BigInt: pangkat modulo + jejak square-and-multiply,
+     algoritma Euclid diperluas + jejak, uji prima kecil, bangkit kunci kecil
+   - PKCS#1 v1.5 + JWT RS256 (verifikasi & penandatanganan untuk demo)
+   - HASH-MAINAN untuk permainan kelas (BUKAN untuk keamanan)
+   ===================================================================== */
+const Kripto = (() => {
+  'use strict';
+  const enc = new TextEncoder();
+  const toBytes = (s) => (typeof s === 'string' ? enc.encode(s) : s);
+  const rotr = (x, n) => ((x >>> n) | (x << (32 - n))) >>> 0;
+  const add = (...xs) => xs.reduce((s, v) => (s + v) >>> 0, 0);
+  const bytesToHex = (b) => Array.from(b, (v) => v.toString(16).padStart(2, '0')).join('');
+  const hexToBytes = (h) => {
+    h = h.replace(/[^0-9a-fA-F]/g, ''); if (h.length % 2) h = '0' + h;
+    const out = new Uint8Array(h.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+    return out;
+  };
+
+  /* ---------------- SHA-256 ---------------- */
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  function sha256Bytes(input) {
+    const bytes = toBytes(input);
+    const L = bytes.length * 8;
+    const total = Math.ceil((bytes.length + 9) / 64) * 64;
+    const P = new Uint8Array(total); P.set(bytes); P[bytes.length] = 0x80;
+    const hi = Math.floor(L / 4294967296), lo = L >>> 0;
+    for (let i = 0; i < 4; i++) { P[total - 1 - i] = (lo >>> (8 * i)) & 0xff; P[total - 5 - i] = (hi >>> (8 * i)) & 0xff; }
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const W = new Array(64);
+    for (let q = 0; q < total; q += 64) {
+      for (let t = 0; t < 16; t++) W[t] = ((P[q + 4 * t] << 24) | (P[q + 4 * t + 1] << 16) | (P[q + 4 * t + 2] << 8) | P[q + 4 * t + 3]) >>> 0;
+      for (let t = 16; t < 64; t++) {
+        const s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+        const s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+        W[t] = add(W[t - 16], s0 >>> 0, W[t - 7], s1 >>> 0);
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let t = 0; t < 64; t++) {
+        const T1 = add(h, (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0, ((e & f) ^ (~e & g)) >>> 0, K[t], W[t]);
+        const T2 = add((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0, ((a & b) ^ (a & c) ^ (b & c)) >>> 0);
+        h = g; g = f; f = e; e = add(d, T1); d = c; c = b; b = a; a = add(T1, T2);
+      }
+      [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = add(H[i], v); });
+    }
+    const out = new Uint8Array(32);
+    H.forEach((w, t) => { for (let i = 0; i < 4; i++) out[t * 4 + i] = (w >>> (24 - 8 * i)) & 0xff; });
+    return out;
+  }
+  const sha256 = (m) => bytesToHex(sha256Bytes(m));
+
+  /* ---------------- Aritmetika BigInt ---------------- */
+  const B = (x) => BigInt(x);
+  const mod = (a, n) => ((a % n) + n) % n;
+  /** pangkat modulo cepat (kanan-ke-kiri) — dipakai sebagai cara KEDUA untuk cek silang */
+  function modpow(b, e, n) {
+    b = mod(B(b), B(n)); e = B(e); n = B(n);
+    let r = 1n;
+    while (e > 0n) { if (e & 1n) r = (r * b) % n; b = (b * b) % n; e >>= 1n; }
+    return r;
+  }
+  /** square-and-multiply KIRI-ke-KANAN dengan jejak tiap bit (untuk simulasi & pembahasan) */
+  function modpowTrace(b, e, n) {
+    b = mod(B(b), B(n)); e = B(e); n = B(n);
+    const bits = e.toString(2);
+    let r = 1n; const rows = [];
+    for (let i = 0; i < bits.length; i++) {
+      const sq = (r * r) % n;
+      const bit = bits[i];
+      const nr = bit === '1' ? (sq * b) % n : sq;
+      rows.push({ i, bit, prev: r, sq, res: nr, prefix: bits.slice(0, i + 1) });
+      r = nr;
+    }
+    return { base: b, exp: e, n, bits, rows, result: r };
+  }
+  /** algoritma Euclid diperluas, mencari d = e^{-1} mod φ, dengan jejak tabel */
+  function egcdTrace(e, phi) {
+    e = B(e); phi = B(phi);
+    let [r0, r1] = [phi, e], [t0, t1] = [0n, 1n];
+    const rows = [{ q: null, r: r0, t: t0 }, { q: null, r: r1, t: t1 }];
+    while (r1 !== 0n) {
+      const q = r0 / r1;
+      [r0, r1] = [r1, r0 - q * r1];
+      [t0, t1] = [t1, t0 - q * t1];
+      rows.push({ q, r: r1, t: t1 });
+    }
+    const g = r0;
+    return { g, d: g === 1n ? mod(t0, phi) : null, rows };
+  }
+  const gcd = (a, b) => { a = B(a); b = B(b); while (b) [a, b] = [b, a % b]; return a; };
+  function isPrimeSmall(n) {
+    n = Number(n); if (n < 2 || !Number.isInteger(n)) return false;
+    if (n % 2 === 0) return n === 2;
+    for (let i = 3; i * i <= n; i += 2) if (n % i === 0) return false;
+    return true;
+  }
+  const primesIn = (lo, hi) => { const a = []; for (let x = lo; x <= hi; x++) if (isPrimeSmall(x)) a.push(x); return a; };
+  function factorSmall(n) { n = Number(n); for (let p = 2; p * p <= n; p++) if (n % p === 0) return [p, n / p]; return null; }
+  /** bangkitkan kunci RSA kecil: p,q dari rentang [lo,hi], e dipilih dari daftar umum */
+  function genSmallKey(lo = 101, hi = 997, rand = Math.random) {
+    const ps = primesIn(lo, hi);
+    for (;;) {
+      const p = ps[Math.floor(rand() * ps.length)], q = ps[Math.floor(rand() * ps.length)];
+      if (p === q) continue;
+      const phi = B((p - 1) * (q - 1));
+      const cands = [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 65537].filter((e) => B(e) < phi && gcd(e, phi) === 1n);
+      if (!cands.length) continue;
+      const e = cands[Math.floor(rand() * Math.min(cands.length, 8))];
+      const d = egcdTrace(e, phi).d;
+      if (d === B(e)) continue; // hindari d = e (membingungkan untuk pembelajaran)
+      return { p, q, n: B(p) * B(q), phi, e: B(e), d };
+    }
+  }
+  const hexToBig = (h) => BigInt('0x' + (h.replace(/[^0-9a-fA-F]/g, '') || '0'));
+
+  /* ---------------- Base64url, PKCS#1 v1.5, JWT RS256 ---------------- */
+  function b64uToBytes(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    const bin = atob(s); const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64u(b) { let s = ''; b.forEach((x) => { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  const b64uToText = (s) => new TextDecoder().decode(b64uToBytes(s));
+  const textToB64u = (t) => bytesToB64u(enc.encode(t));
+  const DIGESTINFO_SHA256 = '3031300d060960864801650304020105000420';
+  const bytesToBig = (b) => (b.length ? hexToBig(bytesToHex(b)) : 0n);
+  const bigToBytes = (x, k) => hexToBytes(x.toString(16).padStart(k * 2, '0'));
+  /** bangun EM = 00 01 FF..FF 00 || DigestInfo || H  (RFC 8017, EMSA-PKCS1-v1_5) */
+  function emsaPkcs1(hashHex, k) {
+    const T = DIGESTINFO_SHA256 + hashHex;
+    const ps = 'ff'.repeat(k - T.length / 2 - 3);
+    return '0001' + ps + '00' + T;
+  }
+  /** verifikasi JWT RS256 dengan jejak setiap tahap. key = {n: BigInt, e: BigInt} */
+  function jwtVerify(token, key) {
+    const r = { steps: [], ok: false, reason: '' };
+    const parts = String(token).trim().split('.');
+    if (parts.length !== 3) { r.reason = 'Format token salah: harus 3 bagian dipisah titik (header.payload.signature).'; return r; }
+    let header, payload;
+    try { header = JSON.parse(b64uToText(parts[0])); payload = JSON.parse(b64uToText(parts[1])); }
+    catch (e) { r.reason = 'Header/payload bukan JSON base64url yang sah.'; return r; }
+    r.header = header; r.payload = payload; r.parts = parts;
+    r.steps.push({ k: 'decode', ok: true });
+    if (header.alg !== 'RS256') { r.reason = `Header meminta alg "${header.alg}". Server HANYA menerima RS256 — nilai alg dari token tidak boleh dipercaya (RFC 8725).`; r.steps.push({ k: 'alg', ok: false }); return r; }
+    r.steps.push({ k: 'alg', ok: true });
+    const k = Math.ceil(key.n.toString(16).length / 2);
+    let sig;
+    try { sig = b64uToBytes(parts[2]); } catch (e) { r.reason = 'Signature bukan base64url yang sah.'; return r; }
+    if (sig.length !== k) { r.reason = `Panjang signature ${sig.length} byte, seharusnya ${k} byte.`; r.steps.push({ k: 'len', ok: false }); return r; }
+    const input = parts[0] + '.' + parts[1];
+    r.hash = sha256(input);
+    r.steps.push({ k: 'hash', ok: true });
+    const s = bytesToBig(sig);
+    if (s >= key.n) { r.reason = 'Nilai signature ≥ n (tidak sah).'; return r; }
+    r.emGot = modpow(s, key.e, key.n).toString(16).padStart(k * 2, '0');
+    r.emExp = emsaPkcs1(r.hash, k);
+    r.steps.push({ k: 'pow', ok: true });
+    r.ok = r.emGot === r.emExp;
+    r.steps.push({ k: 'cmp', ok: r.ok });
+    if (!r.ok) {
+      const hGot = r.emGot.slice(-64);
+      r.reason = r.emGot.startsWith('0001ff') && r.emGot.includes('00' + DIGESTINFO_SHA256)
+        ? 'Struktur padding benar, tetapi nilai hash di dalamnya BERBEDA dengan hash header.payload → isi token telah diubah setelah ditandatangani.'
+        : 'Hasil S^e mod n tidak berbentuk padding PKCS#1 yang sah → token tidak ditandatangani dengan kunci privat pasangan kunci publik ini.';
+      r.hashInside = hGot;
+    }
+    return r;
+  }
+  function jwtSign(headerObj, payloadObj, key) {
+    const input = textToB64u(JSON.stringify(headerObj)) + '.' + textToB64u(JSON.stringify(payloadObj));
+    const k = Math.ceil(key.n.toString(16).length / 2);
+    const em = hexToBig(emsaPkcs1(sha256(input), k));
+    return input + '.' + bytesToB64u(bigToBytes(modpow(em, key.d, key.n), k));
+  }
+
+  /* ---------------- HASH-MAINAN (permainan "Kurir Curang") ----------------
+     Huruf A=1 … Z=26, karakter selain huruf diabaikan.
+     h = (1·x1 + 2·x2 + 3·x3 + …) mod n  — bobot posisi agar menukar urutan huruf
+     biasanya mengubah hasil. Sangat lemah, sengaja: bisa dihitung dengan tangan. */
+  function hashMainan(text, n) {
+    const clean = String(text).toUpperCase().replace(/[^A-Z]/g, '');
+    const terms = [...clean].map((ch, i) => ({ ch, v: ch.charCodeAt(0) - 64, w: i + 1 }));
+    const sum = terms.reduce((s, t) => s + t.v * t.w, 0);
+    return { clean, terms, sum, h: sum % Number(n) };
+  }
+  /** set kunci permainan. e dipilih agar FPB(e−1, p−1) = FPB(e−1, q−1) = 2, sehingga
+      hanya 9 nilai h yang menghasilkan S = h (titik tetap) — jumlah paling sedikit yang mungkin. */
+  const KUNCI_GAME = [
+    { id: 'Merah', n: 55, p: 5, q: 11, e: 3, d: 27 },
+    { id: 'Biru', n: 77, p: 7, q: 11, e: 17, d: 53 },
+    { id: 'Hijau', n: 91, p: 7, q: 13, e: 11, d: 59 }
+  ];
+
+  return {
+    sha256, sha256Bytes, bytesToHex, hexToBytes, hexToBig, modpow, modpowTrace, egcdTrace, gcd, isPrimeSmall, primesIn, factorSmall,
+    genSmallKey, b64uToBytes, bytesToB64u, b64uToText, textToB64u, emsaPkcs1, jwtVerify, jwtSign, DIGESTINFO_SHA256,
+    hashMainan, KUNCI_GAME, mod
+  };
+})();
+
+/* =====================================================================
+   MESIN APLIKASI
+   Menu S-C-O-P (bebas urutan), tema, Mode Presentasi, efek suara,
+   komponen simulasi (SimStepper) dan pintasan keyboard.
+   Catatan: TIDAK ada poin, skor, progres, pengatur waktu, atau penyimpanan
+   data mahasiswa. localStorage hanya menyimpan preferensi tampilan/suara.
+   ===================================================================== */
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const big = (x) => x.toString();
+/** angka besar dikelompokkan per 3 digit agar mudah dibaca di proyektor */
+const grp = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200); }
+const tagLuar = (ref) => `<span class="tag luar" title="Tambahan di luar slide${ref ? ': ' + esc(ref) : ''}">di luar slide${ref ? ' · ' + esc(ref) : ''}</span>`;
+const tagSlide = (no) => `<span class="tag slide">slide ${no}</span>`;
+const tagRekaan = '<span class="tag rekaan">REKAAN</span>';
+
+/* ---------------------------- Preferensi (bukan data mahasiswa) ---------------------------- */
+const Pref = {
+  key: 'ttd-digital-scop-pref-v1',
+  d: { theme: null, present: false, sound: true, vol: 50 },
+  load() { try { Object.assign(this.d, JSON.parse(localStorage.getItem(this.key) || '{}')); } catch (e) {} },
+  save() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) {} }
+};
+
+/* ---------------------------- Efek suara (Web Audio, tanpa berkas) ---------------------------- */
+const Sfx = {
+  ctx: null,
+  play(kind) {
+    if (!Pref.d.sound || Pref.d.vol <= 0) return;
+    try {
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const v = (Pref.d.vol / 100) * 0.18, t0 = this.ctx.currentTime;
+      const seq = { ok: [[660, 0, .12], [990, .11, .2]], bad: [[220, 0, .18], [180, .15, .25]], step: [[520, 0, .05]], click: [[400, 0, .04]], page: [[300, 0, .06], [450, .05, .08]] }[kind] || [[440, 0, .05]];
+      seq.forEach(([f, dt, dur]) => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = kind === 'bad' ? 'sawtooth' : 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(v, t0 + dt); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + dur);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t0 + dt); o.stop(t0 + dt + dur + .02);
+      });
+    } catch (e) {}
+  }
+};
+
+/* ---------------------------- Struktur menu ---------------------------- */
+const FLAT = [];
+DATA.menu.forEach((g) => g.pages.forEach((p) => FLAT.push({ g, p })));
+const Pages = {};   // Pages[id] = (root) => ({ destroy? })
+let current = null; let curIdx = 0;
+
+function renderSide() {
+  $('#side').innerHTML = DATA.menu.map((g) => `<div class="grp" style="--g:${g.color}">
+    <div class="grp-h"><span class="lt" aria-hidden="true">${g.huruf}</span><span>${esc(g.nama)}</span></div>
+    ${g.pages.map((p) => `<button class="pg" data-id="${p.id}">${esc(p.judul)}</button>`).join('')}</div>`).join('');
+  $$('#side .pg').forEach((b) => b.onclick = () => { go(b.dataset.id); document.body.classList.remove('side-open'); $('#btnSide').setAttribute('aria-expanded', 'false'); });
+}
+function go(id, opts = {}) {
+  let idx = FLAT.findIndex((f) => f.p.id === id); if (idx < 0) idx = 0;
+  if (current && current.destroy) { try { current.destroy(); } catch (e) { console.error(e); } }
+  Sims.list = []; Sims.active = null;
+  curIdx = idx;
+  const { g, p } = FLAT[idx];
+  document.body.style.setProperty('--sec', g.color);
+  $$('#side .pg').forEach((b) => b.toggleAttribute('aria-current', false));
+  const cb = $(`#side .pg[data-id="${p.id}"]`); if (cb) { cb.setAttribute('aria-current', 'page'); }
+  const main = $('#main');
+  main.innerHTML = `<div class="page-head"><span class="chip sec">${g.huruf === '★' ? '' : g.huruf + ' — '}${esc(g.nama)}</span><h2>${esc(p.judul)}</h2></div><div id="pageRoot"></div>`;
+  current = null;
+  try { current = (Pages[p.id] || ((r) => { r.textContent = 'Halaman belum tersedia.'; }))($('#pageRoot')) || {}; }
+  catch (e) { console.error(e); $('#pageRoot').innerHTML = `<p class="err">Terjadi kesalahan saat memuat halaman: ${esc(e.message)}</p>`; current = {}; }
+  const prevP = FLAT[idx - 1], nextP = FLAT[idx + 1];
+  $('#btnPrev').disabled = !prevP; $('#btnNext').disabled = !nextP;
+  $('#btnPrev').textContent = prevP ? '← ' + prevP.p.judul : '←';
+  $('#btnNext').textContent = nextP ? nextP.p.judul + ' →' : '→';
+  if (location.hash !== '#' + p.id) history.replaceState(null, '', '#' + p.id);
+  if (!opts.keepScroll) window.scrollTo({ top: 0 });
+  if (!opts.silent) Sfx.play('page');
+  main.focus({ preventScroll: true });
+}
+const goRel = (d) => { const t = FLAT[curIdx + d]; if (t) go(t.p.id); };
+
+/* ---------------------------- Tema & presentasi ---------------------------- */
+function applyTheme() {
+  const t = Pref.d.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.body.setAttribute('data-theme', t);
+}
+function setPresent(on) {
+  Pref.d.present = on; Pref.save();
+  document.documentElement.classList.toggle('present', on);
+  $('#btnMode').setAttribute('aria-pressed', on);
+  setTimeout(syncTop, 30);
+}
+function setSound(on) {
+  Pref.d.sound = on; Pref.save();
+  $('#btnSound').setAttribute('aria-pressed', on);
+  $('#btnSound').innerHTML = on ? '🔊 <span class="lbl">Suara</span>' : '🔇 <span class="lbl">Senyap</span>';
+  $('#btnSound').title = on ? 'Efek suara hidup — klik untuk mematikan (M)' : 'Efek suara mati — klik untuk menghidupkan (M)';
+}
+function syncTop() { document.documentElement.style.setProperty('--topH', $('#topbar').offsetHeight + 'px'); }
+
+/* ---------------------------- Komponen: SimStepper ----------------------------
+   SimStepper(el, { count, render(i), label(i), title }) — tombol Awal, Mundur,
+   Putar/Jeda, Maju, Akhir, pengatur kecepatan, dan "Lompat ke tahap".
+   Pintasan: ← → Home End Spasi (berlaku untuk simulasi yang aktif). */
+const Sims = { list: [], active: null };
+function SimStepper(el, cfg) {
+  const speeds = [['Lambat', 3200], ['Sedang', 1900], ['Cepat', 1000], ['Sangat cepat', 450]];
+  let i = 0, timer = null;
+  const lbl = (k) => (cfg.label ? cfg.label(k) : `Tahap ${k + 1}`);
+  el.innerHTML = `<div class="sim-ctrl" role="group" aria-label="Kontrol simulasi${cfg.title ? ': ' + esc(cfg.title) : ''}">
+    <button class="btn sm" data-a="first" title="Ke awal (Home)">⏮ Awal</button>
+    <button class="btn sm" data-a="prev" title="Mundur satu tahap (←)">◀ Mundur</button>
+    <button class="btn sm primary" data-a="play" title="Putar/jeda otomatis (Spasi)">▶ Putar</button>
+    <button class="btn sm" data-a="next" title="Maju satu tahap (→)">Maju ▶</button>
+    <button class="btn sm" data-a="last" title="Ke akhir (End)">Akhir ⏭</button>
+    <span class="pos" aria-live="polite"></span>
+    <label class="small">Kecepatan <select data-speed>${speeds.map((s, k) => `<option value="${k}" ${k === 1 ? 'selected' : ''}>${s[0]}</option>`).join('')}</select></label>
+    <label class="small">Lompat ke <select class="jump" data-jump>${Array.from({ length: cfg.count }, (_, k) => `<option value="${k}">${k + 1}. ${esc(lbl(k))}</option>`).join('')}</select></label></div>`;
+  const ctrl = $('.sim-ctrl', el), pos = $('.pos', el), playBtn = $('[data-a=play]', el), sp = $('[data-speed]', el), jump = $('[data-jump]', el);
+  const api = {
+    show(k, quiet) {
+      i = Math.max(0, Math.min(cfg.count - 1, k)); jump.value = i;
+      pos.textContent = `Tahap ${i + 1} dari ${cfg.count}`;
+      $$('[data-a=first],[data-a=prev]', el).forEach((b) => { b.disabled = i === 0; });
+      $$('[data-a=next],[data-a=last]', el).forEach((b) => { b.disabled = i === cfg.count - 1; });
+      cfg.render(i);
+      if (!quiet) Sfx.play('step');
+    },
+    stop() { clearInterval(timer); timer = null; playBtn.textContent = '▶ Putar'; },
+    toggle() {
+      if (timer) return api.stop();
+      if (i >= cfg.count - 1) api.show(0);
+      playBtn.textContent = '⏸ Jeda';
+      timer = setInterval(() => { if (i >= cfg.count - 1) return api.stop(); api.show(i + 1); }, speeds[+sp.value][1]);
+    },
+    act(a) { activate(); if (a === 'play') return api.toggle(); api.stop(); if (a === 'first') api.show(0); if (a === 'last') api.show(cfg.count - 1); if (a === 'prev') api.show(i - 1); if (a === 'next') api.show(i + 1); },
+    get i() { return i; }, ctrl,
+    destroy() { api.stop(); }
+  };
+  function activate() { Sims.active = api; Sims.list.forEach((s) => s.ctrl.classList.toggle('active', s === api)); }
+  el.addEventListener('click', (e) => { const a = e.target.closest('[data-a]'); if (a) api.act(a.dataset.a); else if (e.target.closest('.sim-ctrl')) activate(); });
+  jump.addEventListener('change', () => { activate(); api.stop(); api.show(+jump.value); });
+  sp.addEventListener('change', () => { if (timer) { api.stop(); api.toggle(); } });
+  Sims.list.push(api); if (!Sims.active) activate();
+  api.show(cfg.start || 0, true);
+  return api;
+}
+/** kotak penjelasan tiga bagian (APA / MENGAPA / mengapa bukan cara lain) */
+const explainHTML = (apa, kenapa, tolak) => `<div class="explain"><div class="apa">${apa}</div>${kenapa ? `<div class="kenapa">${kenapa}</div>` : ''}${tolak ? `<div class="tolak">${tolak}</div>` : ''}</div>`;
+
+/* ---------------------------- Keyboard ---------------------------- */
+function onKey(e) {
+  const tg = e.target, typing = tg.closest && tg.closest('input, textarea, select, [contenteditable]');
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'PageDown') { e.preventDefault(); return goRel(1); }
+  if (e.key === 'PageUp') { e.preventDefault(); return goRel(-1); }
+  if (typing) return;
+  const s = Sims.active;
+  if (s && Sims.list.includes(s)) {
+    const m = { ArrowRight: 'next', ArrowLeft: 'prev', Home: 'first', End: 'last', ' ': 'play' }[e.key];
+    if (m) { if (e.key === ' ' && tg.closest && tg.closest('button, a, summary')) return; e.preventDefault(); return s.act(m); }
+  }
+  if (current && current.onKey && current.onKey(e)) return;
+  if (e.key === 'f' || e.key === 'F') setPresent(!Pref.d.present);
+  else if (e.key === 't' || e.key === 'T') { Pref.d.theme = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; Pref.save(); applyTheme(); }
+  else if (e.key === 'm' || e.key === 'M') setSound(!Pref.d.sound);
+  else if (e.key === '?') go('cara');
+  else if (e.key === 'j' || e.key === 'J') { const j = $('.sim-ctrl.active [data-jump]') || $('[data-jump]'); if (j) { e.preventDefault(); j.focus(); } }
+}
+
+/* ---------------------------- Pembantu tampilan ---------------------------- */
+/** tabel square-and-multiply dari Kripto.modpowTrace */
+function sqmTable(tr, hiRow = -1, opts = {}) {
+  const sym = opts.sym || ['r', 'b'];
+  return `<div class="tbl-wrap"><table class="num small"><tr><th>#</th><th>bit</th><th>kuadratkan: ${sym[0]}² mod n</th><th>bit = 1? kalikan ${sym[1]}</th><th>hasil sementara</th></tr>
+  ${tr.rows.map((r, k) => `<tr class="${k === hiRow ? 'hl-row' : ''}"><td>${k + 1}</td><td>${r.bit}</td><td>${grp(r.prev)}² mod n = ${grp(r.sq)}</td><td>${r.bit === '1' ? `${grp(r.sq)} × ${grp(tr.base)} mod n = ${grp(r.res)}` : '— (bit 0, tidak dikali)'}</td><td><b>${grp(r.res)}</b></td></tr>`).join('')}</table></div>`;
+}
+function printCards(areaSel) {
+  document.body.classList.add('print-only');
+  const done = () => { document.body.classList.remove('print-only'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(done, 1500);
+}
+
+/* =====================================================================
+   HALAMAN PEMBUKA, CARA PAKAI, dan S — STORYTELLING
+   ===================================================================== */
+
+/* ---------- gambar pembantu (SVG dibuat di dalam aplikasi) ---------- */
+const Art = {
+  person(x, y, name, shirt, hair = 'hair', opts = {}) {
+    const longHair = opts.long ? `<path class="${hair}" d="M${x - 19} ${y - 10} q19 -34 38 0 v26 h-7 v-18 h-24 v18 h-7z"/>` : `<path class="${hair}" d="M${x - 17} ${y - 12} q17 -24 34 0 v-2 q-17 -14 -34 2z"/>`;
+    return `<g><rect x="${x - 26}" y="${y + 22}" width="52" height="48" rx="18" fill="${shirt}"/>
+      ${longHair}<circle class="skin" cx="${x}" cy="${y}" r="17"/>${opts.long ? '' : `<path class="${hair}" d="M${x - 17} ${y - 4} q2 -20 17 -19 q15 -1 17 19 q-6 -10 -17 -10 q-11 0 -17 10z"/>`}
+      ${opts.glasses ? `<circle cx="${x - 6}" cy="${y}" r="5" fill="none" stroke="#222" stroke-width="2"/><circle cx="${x + 6}" cy="${y}" r="5" fill="none" stroke="#222" stroke-width="2"/>` : `<circle cx="${x - 6}" cy="${y}" r="2" fill="#222"/><circle cx="${x + 6}" cy="${y}" r="2" fill="#222"/>`}
+      <path d="M${x - 6} ${y + 8} q6 5 12 0" stroke="#222" stroke-width="2" fill="none"/>
+      <text x="${x}" y="${y + 88}" text-anchor="middle" font-size="14" font-weight="700">${name}</text></g>`;
+  },
+  /** dokumen PDF; sig: 'scan' | 'digital' | 'edit' | null */
+  doc(x, y, title, sig, w = 120, h = 150) {
+    let s = `<g><rect class="paper" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>
+      <text class="dark" x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="11" font-weight="800">${title}</text>`;
+    for (let k = 0; k < 5; k++) s += `<line class="paper-line" x1="${x + 12}" y1="${y + 36 + k * 13}" x2="${x + w - 12 - (k % 2) * 18}" y2="${y + 36 + k * 13}"/>`;
+    if (sig === 'scan' || sig === 'edit') s += `<path d="M${x + 22} ${y + h - 28} c10 -22 18 10 26 -6 s12 -14 18 4 s10 -8 22 -2" stroke="#1d3d8f" stroke-width="2.4" fill="none"/>`;
+    if (sig === 'edit') s += `<rect x="${x + 10}" y="${y + 30}" width="${w - 20}" height="14" fill="#ffe27a" opacity=".8"/><text class="dark" x="${x + w / 2}" y="${y + 41}" text-anchor="middle" font-size="9" font-weight="700">nama diganti</text>`;
+    if (sig === 'digital') s += `<rect x="${x + 6}" y="${y + h - 42}" width="${w - 12}" height="30" rx="5" fill="#d8f1df" stroke="#146c36" stroke-width="2"/><text class="dark" x="${x + w / 2}" y="${y + h - 23}" text-anchor="middle" font-size="${w < 110 ? 9 : 10}" font-weight="800">🔏 TTD digital</text>`;
+    return s + '</g>';
+  },
+  bubble(x, y, w, text, flip) {
+    const lines = text.split('\n');
+    const h = 16 + lines.length * 17;
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="var(--surface)" stroke="var(--ink-3)" stroke-width="1.5"/>
+      <path d="M${flip ? x + w - 30 : x + 24} ${y + h} l${flip ? 8 : -6} 14 l10 -14z" fill="var(--surface)" stroke="var(--ink-3)" stroke-width="1.5"/>
+      ${lines.map((l, k) => `<text x="${x + 10}" y="${y + 21 + k * 17}" font-size="13">${l}</text>`).join('')}</g>`;
+  }
+};
+
+/* ============================ HALAMAN PEMBUKA ============================ */
+Pages['beranda'] = (root) => {
+  root.innerHTML = `<div class="card case" style="--sec:var(--cH)">
+    <div class="grid g2" style="align-items:center">
+      <div><h1 style="margin-top:0">🔍 Lab Forensik Dokumen</h1>
+        <p class="big">Selamat datang, penyidik! Di lab ini kita membedah satu pertanyaan:
+        <b>bagaimana membuktikan sebuah dokumen digital benar dari orang yang mengaku menandatanganinya, dan tidak diubah sesudahnya?</b></p>
+        <p>Topik: <b>Tanda Tangan Digital</b> — mata kuliah Kriptografi. ${esc(DATA.meta.sasaran)}</p></div>
+      <div class="diagram" aria-hidden="true"><svg viewBox="0 0 420 220">
+        ${Art.doc(20, 30, 'SURAT', 'scan')}${Art.doc(160, 30, 'SURAT', 'digital')}
+        <circle cx="340" cy="105" r="48" fill="none" stroke="var(--accent)" stroke-width="10"/><line x1="374" y1="140" x2="410" y2="200" stroke="var(--accent)" stroke-width="14" stroke-linecap="round"/>
+        <text x="80" y="205" text-anchor="middle" font-size="13" font-weight="700">gambar tanda tangan</text>
+        <text x="220" y="205" text-anchor="middle" font-size="13" font-weight="700">tanda tangan digital</text>
+        <text x="340" y="112" text-anchor="middle" font-size="24" font-weight="900" style="fill:var(--accent)">?</text></svg></div>
+    </div></div>
+  <div class="card"><h3>🎯 Capaian pembelajaran</h3><ol>${DATA.capaian.map((c) => `<li>${esc(c)}</li>`).join('')}</ol></div>
+  <h3>Isi lab — buka bagian mana saja, dalam urutan apa pun</h3>
+  <div class="grid g4">${DATA.menu.filter((g) => g.id !== 'H').map((g) => `<div class="card" style="border-top:8px solid ${g.color};margin:0">
+    <h4><span class="chip sec" style="--sec:${g.color}">${g.huruf}</span> ${esc(g.nama)}</h4>
+    <ul class="small">${g.pages.map((p) => `<li><a href="#${p.id}" data-go="${p.id}">${esc(p.judul)}</a></li>`).join('')}</ul></div>`).join('')}</div>
+  <div class="card soft"><h4>Label yang dipakai di aplikasi</h4>
+    <p>${tagSlide('n')} isi berasal dari slide nomor n · ${tagLuar('rujukan')} tambahan di luar slide beserta rujukannya · ${tagRekaan} cerita/data karangan untuk pembelajaran, bukan berita nyata.</p>
+    <p class="small muted">${esc(DATA.meta.sumber)} Isi slide yang perlu diluruskan dijelaskan di halaman <a href="#c-koreksi" data-go="c-koreksi">Catatan atas Slide</a>.</p></div>`;
+  root.addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
+};
+
+/* ============================ CARA PAKAI ============================ */
+Pages['cara'] = (root) => {
+  root.innerHTML = `<div class="grid g2">
+    <div class="card"><h3>🧭 Navigasi</h3><ul>
+      <li>Menu di kiri dikelompokkan menurut <b>S</b> (Storytelling), <b>C</b> (Concept), <b>O</b> (Ordinary → Theoretical → Practical), dan <b>P</b> (Physical Games). Di layar kecil, buka menu dengan tombol <b>☰ Menu</b>.</li>
+      <li>Semua halaman bebas dibuka dalam urutan apa pun. Tidak ada kunci tahap, poin, skor, atau pencatatan data mahasiswa.</li>
+      <li>Tombol di bagian bawah membuka halaman sebelum/sesudahnya dalam menu.</li></ul></div>
+    <div class="card"><h3>▶ Kontrol simulasi</h3>
+      <p>Setiap simulasi dan cerita memiliki tombol <b>⏮ Awal</b>, <b>◀ Mundur</b>, <b>▶ Putar / ⏸ Jeda</b>, <b>Maju ▶</b>, <b>Akhir ⏭</b>, pilihan <b>Kecepatan</b>, dan daftar <b>Lompat ke</b> tahap tertentu.</p>
+      <p>Bila satu halaman memuat lebih dari satu simulasi, pintasan keyboard berlaku untuk simulasi yang terakhir diklik (ditandai bingkai biru).</p></div>
+  </div>
+  <div class="card"><h3>⌨ Pintasan keyboard</h3><div class="tbl-wrap"><table>
+    <tr><th>Tombol</th><th>Fungsi</th></tr>
+    <tr><td><span class="kbd">→</span> / <span class="kbd">←</span></td><td>Maju / mundur satu tahap simulasi atau adegan</td></tr>
+    <tr><td><span class="kbd">Home</span> / <span class="kbd">End</span></td><td>Ke tahap awal / akhir</td></tr>
+    <tr><td><span class="kbd">Spasi</span></td><td>Putar / jeda otomatis</td></tr>
+    <tr><td><span class="kbd">J</span></td><td>Pilih “Lompat ke tahap” (lalu pakai panah atas/bawah dan Enter)</td></tr>
+    <tr><td><span class="kbd">PgDn</span> / <span class="kbd">PgUp</span></td><td>Halaman berikutnya / sebelumnya dalam menu</td></tr>
+    <tr><td><span class="kbd">F</span></td><td>Mode Presentasi (huruf lebih besar untuk proyektor)</td></tr>
+    <tr><td><span class="kbd">T</span></td><td>Tema terang / gelap</td></tr>
+    <tr><td><span class="kbd">M</span></td><td>Efek suara hidup / mati</td></tr>
+    <tr><td><span class="kbd">?</span></td><td>Buka halaman Cara Pakai ini</td></tr></table></div>
+    <p class="small muted">Pintasan tidak aktif ketika kursor sedang berada di kotak isian, agar tidak mengganggu pengetikan.</p></div>
+  <div class="grid g2">
+    <div class="card"><h3>🔊 Suara</h3><p>Aplikasi hanya memakai efek suara pendek (tanpa musik): bunyi tahap, bunyi “valid”, dan bunyi “tidak valid”. Matikan dengan tombol <b>🔊 Suara</b> (atau <span class="kbd">M</span>) dan atur kerasnya dengan penggeser <b>Volume</b> di bilah atas. Makna hasil selalu juga ditulis dengan teks dan simbol ✔/✘, tidak hanya dengan suara atau warna.</p></div>
+    <div class="card"><h3>🖨 Mencetak & luring</h3><p>Aplikasi berupa satu berkas HTML yang berjalan tanpa internet. Hanya tautan rujukan yang memerlukan internet. Kartu peran dan lembar kerja permainan dapat dicetak dari halaman <a href="#p-kartu" data-go="p-kartu">Kartu & Lembar Cetak</a>.</p>
+      <p class="small muted">Yang disimpan di browser hanya preferensi tema, Mode Presentasi, dan suara.</p></div></div>`;
+  root.addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
+};
+
+/* ============================ S1 — BERKAS KASUS ============================ */
+Pages['s-kasus'] = (root) => {
+  const st = { nadia: null, admin: null };
+  const NADIA = [
+    { k: 'A', t: 'Pakai saran Raka: ubah nama & judul di PDF milik Raka yang sudah bertanda tangan, lalu unggah.' },
+    { k: 'B', t: 'Kirim permintaan ke Pak Hendra agar menandatangani secara elektronik lewat aplikasi tanda tangan kampus, walau baru bisa besok pagi.' },
+    { k: 'C', t: 'Tempel gambar tanda tangan Pak Hendra hasil pindaian dari lembar KRS lama ke surat baru.' }];
+  const ADMIN = [
+    { k: 'A', t: 'Bandingkan gambar tanda tangan di PDF dengan contoh tanda tangan dosen di arsip.' },
+    { k: 'B', t: 'Hubungi setiap dosen pembimbing lewat WA untuk konfirmasi satu per satu.' },
+    { k: 'C', t: 'Buka panel tanda tangan (Signature Panel) di aplikasi pembaca PDF.' }];
+  const scenes = [
+    { tag: 'Adegan 1 · Situasi', judul: 'Malam batas pendaftaran seminar', art: () => `${Art.person(80, 70, 'Nadia', '#b4440e', 'hair2', { long: true })}${Art.doc(170, 30, 'SURAT PERSETUJUAN', null)}
+        ${Art.bubble(300, 20, 160, 'Batas unggah:\nbesok 08.00 …', false)}<rect x="320" y="110" width="120" height="80" rx="6" fill="var(--surface)" stroke="var(--ink-3)"/><text x="380" y="140" text-anchor="middle" font-size="13" font-weight="700">Portal Prodi</text><text x="380" y="162" text-anchor="middle" font-size="12">⬆ unggah PDF</text>`,
+      txt: `<p>${tagRekaan} Nadia, mahasiswi semester 7, harus mendaftar seminar proposal Tugas Akhir. Prodi meminta satu berkas PDF: <b>surat persetujuan</b> yang ditandatangani dosen pembimbing.</p><p>Portal pendaftaran ditutup besok pagi.</p>` },
+    { tag: 'Adegan 2 · Tokoh', judul: 'Siapa saja yang terlibat', art: () => `${Art.person(60, 60, 'Nadia', '#b4440e', 'hair2', { long: true })}${Art.person(170, 60, 'Raka', '#0d6e64')}${Art.person(280, 60, 'Bu Sari', '#6d3bc9', 'hair', { long: true, glasses: true })}${Art.person(390, 60, 'Dr. Hendra', '#1f4e79', 'hair', { glasses: true })}`,
+      txt: `<ul><li><b>Nadia</b> — mahasiswi yang mendaftar seminar.</li><li><b>Raka</b> — teman seangkatan, sudah lebih dulu mendapat surat persetujuan.</li><li><b>Bu Sari</b> — staf administrasi prodi yang memeriksa ±120 berkas pendaftaran.</li><li><b>Dr. Hendra</b> — dosen pembimbing Nadia dan Raka, sedang mengikuti konferensi di luar negeri.</li></ul><p class="small muted">Semua tokoh adalah rekaan.</p>` },
+    { tag: 'Adegan 3 · Masalah', judul: 'Dosen sulit dihubungi', art: () => `${Art.person(70, 110, 'Nadia', '#b4440e', 'hair2', { long: true })}${Art.person(230, 110, 'Raka', '#0d6e64')}${Art.bubble(195, 5, 275, 'Pakai PDF punyaku saja.\nGanti nama & judulnya.\nTanda tangannya kan cuma gambar.', false)}${Art.doc(375, 95, 'SURAT Raka', 'scan', 95, 120)}`,
+      txt: `<p>Pesan Nadia kepada Pak Hendra belum dibalas; di tempat konferensi sudah larut malam.</p><p>Raka menawarkan “jalan pintas”: <i>“Aku punya PDF surat persetujuan yang sudah ditandatangani Pak Hendra. Ganti saja nama dan judulnya. Tanda tangannya kan cuma gambar.”</i></p>` },
+    { tag: 'Adegan 4 · Pilihan 1', judul: 'Kelas memutuskan untuk Nadia', choice: 'nadia',
+      art: () => `${Art.person(70, 70, 'Nadia', '#b4440e', 'hair2', { long: true })}${Art.doc(160, 30, 'A: PDF Raka', 'edit', 95, 130)}${Art.doc(265, 30, 'B: minta TTE', 'digital', 95, 130)}${Art.doc(370, 30, 'C: tempel scan', 'scan', 95, 130)}`,
+      txt: '<p><b>Apa yang sebaiknya dilakukan Nadia?</b> Diskusikan sebentar, lalu pilih satu. Pilihan dapat diganti kapan saja.</p>' },
+    { tag: 'Adegan 5 · Pilihan 2', judul: 'Kelas memutuskan untuk Bu Sari', choice: 'admin',
+      art: () => `${Art.person(70, 70, 'Bu Sari', '#6d3bc9', 'hair', { long: true, glasses: true })}<rect x="150" y="30" width="300" height="160" rx="10" fill="var(--surface)" stroke="var(--ink-3)"/><text x="300" y="56" text-anchor="middle" font-size="14" font-weight="800">Antrean berkas: 120 PDF</text>
+        ${[0, 1, 2, 3, 4].map((k) => `<rect x="${170 + k * 54}" y="72" width="44" height="58" rx="3" class="paper"/><text class="dark" x="${192 + k * 54}" y="106" text-anchor="middle" font-size="11">PDF</text>`).join('')}<text x="300" y="165" text-anchor="middle" font-size="13">Bagaimana memeriksa keasliannya?</text>`,
+      txt: '<p>Pagi harinya, Bu Sari menerima berkas Nadia di antara 120 berkas lain. <b>Bagaimana Bu Sari sebaiknya memeriksa keaslian surat persetujuan?</b></p>' },
+    { tag: 'Adegan 6 · Akibat', judul: 'Apa yang terjadi?', result: true, art: () => resultArt(), txt: '' }
+  ];
+  function resultArt() {
+    const n = st.nadia, a = st.admin;
+    if (!n || !a) return `<text x="240" y="110" text-anchor="middle" font-size="16" font-weight="700">Pilih dulu keputusan di Adegan 4 dan 5.</text>`;
+    const panel = { A: ['badf', '✘ Tanda tangan TIDAK VALID', 'Dokumen diubah setelah', 'ditandatangani (milik: Raka)'], B: ['okf', '✔ Tanda tangan VALID', 'Ditandatangani: Dr. Hendra', 'Dokumen tidak berubah'], C: ['box-soft', '— Tidak ada tanda tangan digital', 'Hanya ada gambar', 'coretan tanda tangan'] }[n];
+    const docSig = { A: 'edit', B: 'digital', C: 'scan' }[n];
+    return `${Art.doc(20, 20, 'Surat Nadia', docSig, 120, 160)}
+      <rect x="170" y="35" width="290" height="${a === 'C' ? 120 : 70}" rx="10" class="${a === 'C' ? panel[0] : 'box-soft'}"/>
+      ${a === 'C' ? `<text x="185" y="62" font-size="15" font-weight="800">Panel tanda tangan PDF:</text><text x="185" y="88" font-size="15" font-weight="800">${panel[1]}</text><text x="185" y="112" font-size="13">${panel[2]}</text><text x="185" y="132" font-size="13">${panel[3]}</text>`
+        : a === 'A' ? `<text x="185" y="62" font-size="15" font-weight="800">Perbandingan gambar:</text><text x="185" y="88" font-size="14">${n === 'B' ? 'kotak TTD digital, bukan coretan' : '“mirip dengan arsip” 👍'}</text>`
+          : `<text x="185" y="62" font-size="15" font-weight="800">WA ke 30 dosen…</text><text x="185" y="88" font-size="14">baru 4 yang membalas ⌛</text>`}`;
+  }
+  function resultTxt() {
+    const n = st.nadia, a = st.admin;
+    if (!n || !a) return '<p class="err">Akibat baru terlihat setelah kelas memilih di Adegan 4 (Nadia) dan Adegan 5 (Bu Sari). Gunakan “Lompat ke” atau tombol Mundur.</p>';
+    const out = [];
+    if (a === 'A') {
+      out.push(n === 'B' ? '<p>Bu Sari melihat kotak tanda tangan digital, bukan coretan, lalu menerimanya tanpa benar-benar memeriksa. Kebetulan aman — tetapi caranya tidak memeriksa apa pun.</p>'
+        : `<p class="badmsg">Berkas palsu LOLOS.</p><p>Gambar tanda tangan memang <b>persis sama</b> dengan arsip — karena memang disalin dari dokumen asli. Membandingkan gambar tidak bisa membedakan salinan dari aslinya.</p>`);
+    }
+    if (a === 'B') out.push(`<p>Konfirmasi lewat WA memang bisa benar, tetapi lambat dan tidak dapat diskalakan untuk 120 berkas. Dosen juga mungkin tidak ingat setiap surat, dan pesan WA sendiri dapat dipalsukan atau dikirim dari nomor lain. ${n === 'B' ? 'Berkas Nadia akhirnya dikonfirmasi siang hari.' : 'Bila Pak Hendra sempat membalas “saya tidak pernah menandatangani surat itu”, berkas Nadia ditolak.'}</p>`);
+    if (a === 'C') out.push({
+      A: '<p class="badmsg">Terdeteksi: dokumen diubah setelah ditandatangani.</p><p>Panel PDF menghitung ulang “sidik jari” (hash) isi dokumen. Hasilnya tidak cocok dengan nilai yang terkunci di dalam tanda tangan Raka, sehingga perubahan nama dan judul langsung ketahuan. Nadia terancam sanksi pelanggaran etika akademik.</p>',
+      B: '<p class="okmsg">Terverifikasi dalam hitungan detik.</p><p>Panel PDF menunjukkan dokumen ditandatangani oleh Dr. Hendra dan tidak berubah sejak saat itu. Pak Hendra juga tidak bisa menyangkal karena hanya ia yang memegang kunci privatnya.</p>',
+      C: '<p class="badmsg">Tidak ada tanda tangan digital.</p><p>Panel PDF hanya melihat gambar. Gambar bisa ditempel siapa saja, jadi berkas tidak dapat dibuktikan asli dan dikembalikan.</p>' }[n]);
+    out.push('<p class="small muted">Akibat di atas adalah rekaan untuk keperluan diskusi.</p>');
+    return out.join('');
+  }
+  root.innerHTML = `<div class="card case"><div id="simS"></div><div class="story fade-in" id="sc"><div class="art"><svg id="scArt" viewBox="0 0 480 220"></svg></div><div class="txt" id="scTxt"></div></div></div>`;
+  const sim = SimStepper($('#simS', root), {
+    count: scenes.length, title: 'Adegan cerita', label: (k) => scenes[k].judul,
+    render(k) {
+      const s = scenes[k];
+      $('#scArt', root).innerHTML = s.art();
+      $('#scArt', root).setAttribute('aria-label', s.judul);
+      let t = `<div class="scene-tag">${s.tag}</div><h3>${s.judul}</h3>${s.result ? resultTxt() : s.txt}`;
+      if (s.choice) {
+        const opts = s.choice === 'nadia' ? NADIA : ADMIN;
+        t += `<div class="choice" role="group" aria-label="Pilihan">${opts.map((o) => `<button data-ch="${s.choice}" data-v="${o.k}" aria-pressed="${st[s.choice] === o.k}"><span class="k">${o.k}.</span>${esc(o.t)}</button>`).join('')}</div>
+          ${st[s.choice] ? `<p class="okmsg">Pilihan tercatat untuk adegan ini: ${st[s.choice]}. Maju ke adegan berikutnya.</p>` : ''}`;
+      }
+      if (s.result && st.nadia && st.admin) t += `<p class="small"><b>Kombinasi:</b> Nadia memilih ${st.nadia}, Bu Sari memilih ${st.admin}. Coba ganti pilihan untuk membandingkan akibatnya.</p>
+        <p><a href="#s-jembatan" data-go="s-jembatan">Lanjut ke Jembatan ke Konsep →</a></p>`;
+      const box = $('#sc', root); box.classList.remove('fade-in'); void box.offsetWidth; box.classList.add('fade-in');
+      $('#scTxt', root).innerHTML = t;
+    }
+  });
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ch]');
+    if (b) { st[b.dataset.ch] = b.dataset.v; Sfx.play('click'); sim.show(sim.i, true); return; }
+    const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); }
+  });
+  return { destroy: () => sim.destroy() };
+};
+
+/* ============================ S2 — JEMBATAN ============================ */
+Pages['s-jembatan'] = (root) => {
+  root.innerHTML = `<div class="card case"><h3>🌉 Apa yang membedakan berkas yang lolos dan yang tertangkap?</h3>
+    <div class="tbl-wrap"><table><tr><th>Yang dialami dalam cerita</th><th>Konsep yang akan dipelajari</th></tr>
+      <tr><td>Gambar tanda tangan Raka bisa ditempel ke surat lain dan tetap “mirip”.</td><td>Tanda tangan hasil pindai (<i>digitized signature</i>) tidak bergantung pada isi dokumen ${tagSlide(4)}.</td></tr>
+      <tr><td>Panel PDF langsung tahu bahwa nama dan judul telah diganti.</td><td>Tanda tangan digital adalah nilai kriptografis yang bergantung pada <b>isi pesan</b> dan <b>kunci</b> ${tagSlide(5)}; verifikasi membandingkan hash ${tagSlide('20–22')}.</td></tr>
+      <tr><td>Hanya Pak Hendra yang dapat membuat tanda tangan valid atas namanya.</td><td>Kunci privat hanya dimiliki penanda tangan → <b>otentikasi</b> dan <b>nirpenyangkalan</b> ${tagSlide('2, 15')}.</td></tr>
+      <tr><td>Siapa pun (Bu Sari, Nadia, prodi lain) dapat memeriksa.</td><td>Verifikasi memakai <b>kunci publik</b> yang boleh diketahui siapa saja ${tagSlide('15–17')}.</td></tr>
+      <tr><td>Konfirmasi lewat WA lambat dan bergantung pada pihak ketiga.</td><td>Skema dengan penengah/arbiter rumit dan tidak praktis ${tagSlide(13)}.</td></tr></table></div></div>
+  <div class="card"><h3>⚖ Fakta: tanda tangan elektronik dalam hukum Indonesia ${tagLuar('UU 11/2008 Pasal 11; PP 71/2019 Pasal 60')}</h3>
+    <ul><li><span class="tag fakta">FAKTA</span> UU No. 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik (beserta perubahannya), Pasal 11, menyatakan tanda tangan elektronik memiliki kekuatan hukum yang sah bila, antara lain: data pembuatannya terkait hanya kepada penanda tangan, berada dalam kuasa penanda tangan saat penandatanganan, dan setiap perubahan atas tanda tangan maupun informasi yang ditandatangani <b>dapat diketahui</b>.</li>
+      <li><span class="tag fakta">FAKTA</span> PP No. 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik, Pasal 60, membedakan tanda tangan elektronik <b>tersertifikasi</b> (memakai sertifikat elektronik dari penyelenggara sertifikasi elektronik Indonesia) dan <b>tidak tersertifikasi</b>.</li></ul>
+    <p class="small muted">Rangkuman di atas adalah parafrase; untuk bunyi lengkap silakan merujuk naskah resmi peraturan. Syarat “setiap perubahan dapat diketahui” tepat menggambarkan apa yang dilakukan panel tanda tangan PDF dalam cerita.</p></div>
+  <div class="card"><h3>❓ Pertanyaan pemantik</h3><ol class="pemantik">
+    <li>Jika gambar tanda tangan bisa disalin dengan mudah, <b>apa</b> yang membuat tanda tangan digital Pak Hendra tidak bisa “dipindahkan” ke surat lain?</li>
+    <li>Bu Sari tidak memegang rahasia apa pun milik Pak Hendra. Lalu <b>dengan apa</b> ia memeriksa tanda tangan itu?</li>
+    <li>Jika suatu hari Pak Hendra menyangkal, “Saya tidak pernah menyetujui surat itu,” <b>bukti apa</b> yang dapat diajukan prodi?</li>
+    <li>Mengapa yang diperiksa adalah “sidik jari” (hash) dokumen, bukan seluruh isi dokumen?</li></ol>
+    <p>Jawabannya dibangun di bagian <a href="#c-peta" data-go="c-peta">C — Concept Exploration</a>.</p></div>`;
+  root.addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
+};
+
+/* =====================================================================
+   C — CONCEPT EXPLORATION
+   ===================================================================== */
+const SR = DATA.slideRSA;
+/** "tanda tangan mainan" untuk demo: s = (SHA-256(M) mod n)^d mod n */
+const toySign = (msg, key) => Kripto.modpow(Kripto.hexToBig(Kripto.sha256(msg)) % key.n, key.d, key.n);
+const KEY_ALICE = { n: SR.n, e: SR.e, d: SR.d };
+/** kunci kedua (milik "orang lain"): p = 431, q = 587, e = 17 */
+const KEY_LAIN = (() => { const p = 431n, q = 587n; return { n: p * q, e: 17n, d: Kripto.egcdTrace(17n, (p - 1n) * (q - 1n)).d }; })();
+const goLinks = (root) => root.addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
+
+/* ============================ C1 — GAMBARAN UMUM ============================ */
+Pages['c-peta'] = (root) => {
+  const Y = '<span class="okmsg">ya</span>', N = '<span class="badmsg">tidak</span>';
+  root.innerHTML = `<div class="card"><h3>1. Di mana tanda tangan digital berada? ${tagSlide(2)}</h3>
+    <p>Kriptografi menyediakan empat layanan keamanan. Tabel menunjukkan mekanisme mana yang memberi layanan apa.</p>
+    <div class="tbl-wrap"><table><tr><th>Mekanisme</th><th>Kerahasiaan<br><small>(confidentiality)</small></th><th>Integritas data<br><small>(data integrity)</small></th><th>Otentikasi<br><small>(authentication)</small></th><th>Nirpenyangkalan<br><small>(non-repudiation)</small></th></tr>
+      <tr><td>Enkripsi/dekripsi</td><td>${Y}</td><td>${N}</td><td>${N}*</td><td>${N}</td></tr>
+      <tr><td>Fungsi hash saja</td><td>${N}</td><td>${Y}**</td><td>${N}</td><td>${N}</td></tr>
+      <tr><td>MAC (kunci rahasia bersama)</td><td>${N}</td><td>${Y}</td><td>${Y}</td><td>${N}</td></tr>
+      <tr><td><b>Tanda tangan digital</b></td><td>${N}</td><td>${Y}</td><td>${Y}</td><td>${Y}</td></tr></table></div>
+    <p class="small muted">* Enkripsi simetri memberi otentikasi terbatas antara dua pihak (slide 10). ** Hash saja mendeteksi perubahan tak disengaja; penyerang dapat menghitung ulang hash untuk pesan palsu, maka perlu kunci. Kolom kerahasiaan untuk tanda tangan digital diluruskan dari slide — lihat <a href="#c-koreksi" data-go="c-koreksi">Catatan atas Slide</a>.</p></div>
+
+  <div class="grid g2">
+    <div class="card"><h3>2. Tanda tangan tulisan tangan ${tagSlide(3)}</h3><p>Idealnya, tanda tangan:</p>
+      <ol><li>bukti yang otentik,</li><li>tidak dapat dilupakan,</li><li>tidak dapat dipindah untuk digunakan ulang,</li><li>membuat dokumen tidak dapat diubah,</li><li>tidak dapat disangkal.</li></ol>
+      <div class="note warn"><b>Catatan ${tagLuar('Schneier, Applied Cryptography 2.6')}</b>Kelimanya adalah sifat <i>ideal</i>; pada tanda tangan kertas tidak satu pun sepenuhnya benar. Cerita di bagian S memperlihatkan sifat nomor 3 dan 4 gagal.</div></div>
+    <div class="card"><h3>3. Digital ≠ hasil pindai ${tagSlide('4–5')}</h3>
+      <p>Tanda tangan digital adalah <b>nilai kriptografis</b> yang bergantung pada <b>isi pesan</b> dan <b>kunci</b>. Coba ketik pesan di bawah dan lihat bedanya.</p>
+      <label class="fld">Pesan<input type="text" id="dm" value="Saya menyetujui proposal TA Nadia." class="wide"></label>
+      <div class="row" style="margin:.4rem 0"><span class="small">Kunci yang dipakai:</span>
+        <button class="btn sm" data-k="A" aria-pressed="true">Kunci privat Alice</button><button class="btn sm" data-k="L" aria-pressed="false">Kunci privat orang lain</button></div>
+      <div class="grid g2"><div class="card soft" style="margin:0"><b>Hasil pindai</b><svg viewBox="0 0 160 50" aria-label="gambar tanda tangan yang sama"><path d="M10 35 c15 -30 25 15 38 -8 s18 -20 26 6 s15 -12 30 -3 s20 4 40 -6" stroke="var(--accent)" stroke-width="3" fill="none"/></svg><p class="small">Selalu sama, apa pun isinya.</p></div>
+        <div class="card soft" style="margin:0"><b>Tanda tangan digital</b><p class="hex big" id="dsig"></p><p class="small" id="dnote"></p></div></div>
+      <p class="small muted">Demo memakai kunci RSA kecil dari slide 26 dan SHA-256 (lihat simulasi RSA). Nilai asli berukuran ratusan digit.</p></div></div>
+
+  <div class="grid g2">
+    <div class="card"><h3>4. Persyaratan tanda tangan digital ${tagSlide(7)}</h3><ol>
+      <li>Berupa rangkaian bit yang bergantung pada pesan yang ditandatangani.</li>
+      <li>Memakai informasi unik pengirim (= kunci) untuk mencegah pemalsuan dan penyangkalan.</li>
+      <li>Mudah dibangkitkan.</li><li>Mudah dikenali dan diverifikasi.</li>
+      <li>Secara komputasi hampir tidak mungkin dipalsukan, baik dengan membuat pesan baru untuk tanda tangan yang sudah ada maupun membuat tanda tangan curang untuk pesan tertentu.</li>
+      <li>Salinannya mudah disimpan.</li></ol></div>
+    <div class="card"><h3>5. Dua proses ${tagSlide(8)}</h3>
+      <div class="diagram"><svg viewBox="0 0 440 150" role="img" aria-label="Signing oleh pengirim memakai kunci privat; verifikasi oleh penerima memakai kunci publik">
+        <rect class="acc" x="10" y="40" width="170" height="70" rx="10"/><text x="95" y="68" text-anchor="middle" font-size="16" font-weight="800">1. Signing</text><text x="95" y="92" text-anchor="middle" font-size="13">pengirim + kunci PRIVAT</text>
+        <rect class="okf" x="260" y="40" width="170" height="70" rx="10"/><text x="345" y="68" text-anchor="middle" font-size="16" font-weight="800">2. Verifikasi</text><text x="345" y="92" text-anchor="middle" font-size="13">penerima + kunci PUBLIK</text>
+        <path class="ln" d="M180 75 H255" marker-end="url(#ah)"/><text x="218" y="66" text-anchor="middle" font-size="12">M + S</text>
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink-2)"/></marker></defs></svg></div>
+      <p>Penandatanganan menghasilkan S. Verifikasi menjawab: “Apakah S benar dibuat dengan kunci privat pasangan kunci publik ini, untuk pesan M persis seperti yang saya terima?”</p></div></div>
+
+  <div class="card"><h3>6. Miskonsepsi umum</h3><div class="tbl-wrap"><table><tr><th>Miskonsepsi</th><th>Yang benar</th></tr>
+    <tr><td>“Tanda tangan digital = gambar tanda tangan yang ditempel di PDF.”</td><td>Itu tanda tangan hasil pindai. Tanda tangan digital adalah hasil perhitungan dari isi dokumen dan kunci privat.</td></tr>
+    <tr><td>“Dokumen yang ditandatangani digital menjadi rahasia.”</td><td>Tidak. Siapa pun yang punya kunci publik bisa memverifikasi (dan pada RSA buku teks, membaca). Kerahasiaan perlu enkripsi tersendiri.</td></tr>
+    <tr><td>“Penerima perlu kunci privat pengirim untuk memverifikasi.”</td><td>Penerima hanya perlu kunci <b>publik</b> pengirim. Kunci privat tidak pernah dibagikan.</td></tr>
+    <tr><td>“Hash saja sudah cukup sebagai tanda tangan.”</td><td>Penyerang dapat mengubah pesan lalu menghitung hash baru. Tanpa kunci privat, tidak ada yang membuktikan siapa pembuatnya.</td></tr>
+    <tr><td>“Tanda tangan valid berarti isi dokumen benar.”</td><td>Valid hanya berarti: dibuat dengan kunci privat tersebut dan tidak berubah sejak ditandatangani. Kebenaran isi adalah soal lain.</td></tr>
+    <tr><td>“Kunci publik yang saya terima pasti milik orang itu.”</td><td>Kunci publik bisa diganti penipu. Karena itu dipakai sertifikat digital yang ditandatangani otoritas sertifikat (CA). ${tagLuar('RFC 5280')}</td></tr></table></div></div>
+
+  <div class="card"><h3>7. Glosarium istilah & simbol</h3><dl class="gl">${DATA.glosarium.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></div>`;
+  let key = KEY_ALICE;
+  const upd = () => {
+    const m = $('#dm', root).value;
+    $('#dsig', root).textContent = grp(toySign(m, key));
+    $('#dnote', root).textContent = `Berubah bila pesan diubah (walau satu huruf) atau kuncinya diganti. Kunci: ${key === KEY_ALICE ? 'Alice' : 'orang lain'}.`;
+  };
+  $('#dm', root).addEventListener('input', upd);
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; key = b.dataset.k === 'A' ? KEY_ALICE : KEY_LAIN; $$('[data-k]', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); Sfx.play('click'); upd(); });
+  goLinks(root); upd();
+};
+
+/* ============================ C2 — TIGA CARA ============================ */
+Pages['c-cara'] = (root) => {
+  const SCH = {
+    sim: { nama: 'a. Kunci simetri', slide: '10', nodes: ['Alice', 'Bob'], steps: [
+      { hl: [0, 1], arrow: [0, 1], lbl: 'E_K(M)', apa: 'Alice mengenkripsi M dengan kunci simetri K yang hanya diketahui Alice dan Bob, lalu mengirim cipherteks ke Bob.', kenapa: 'Karena hanya Alice dan Bob yang tahu K, Bob yakin pesan itu bukan dari Charlie (otentikasi antara dua pihak).', tolak: 'Enkripsi dengan kunci simetri tidak membedakan Alice dari Bob: keduanya memegang K yang sama.' },
+      { hl: [1], apa: 'Bob mendekripsi dengan K dan membaca M.', kenapa: 'Dekripsi berhasil → pesan dibuat oleh pemegang K.', tolak: '' },
+      { hl: [0], judge: true, apa: 'Sengketa: Alice menyangkal, “Pesan itu dibuat Bob sendiri!”', kenapa: 'Hakim tidak dapat memutuskan, karena Bob juga mampu membuat cipherteks yang sama dengan K. <b>Tidak ada nirpenyangkalan.</b>', tolak: 'Kesimpulan slide 10: tanpa pihak ketiga, penandatanganan dengan kunci simetri tidak memberi nirpenyangkalan.', verdict: false }] },
+    arb: { nama: 'b. Kunci simetri + arbiter (BB)', slide: '11–13', nodes: ['Alice', 'BB', 'Bob'], steps: [
+      { hl: [1], apa: 'BB (“Big Brothers”), arbiter yang dipercaya Alice dan Bob, memberi kunci rahasia K<sub>A</sub> ke Alice dan K<sub>B</sub> ke Bob.', kenapa: 'Hanya Alice dan BB yang tahu K<sub>A</sub>; hanya Bob dan BB yang tahu K<sub>B</sub>.', tolak: '' },
+      { hl: [0, 1], arrow: [0, 1], lbl: 'E_KA(M)', apa: '1. Alice mengenkripsi M dengan K<sub>A</sub> dan mengirimnya ke BB.', kenapa: 'BB satu-satunya pihak lain yang dapat membuka pesan ber-K<sub>A</sub>.', tolak: 'Alice tidak mengirim langsung ke Bob karena Bob tidak tahu K<sub>A</sub>.' },
+      { hl: [1], apa: '2. BB mendekripsi dengan K<sub>A</sub>, sehingga tahu pesan itu dari Alice.', kenapa: 'Hanya Alice (selain BB) yang memegang K<sub>A</sub>, jadi bukan dari Charlie.', tolak: '' },
+      { hl: [1], apa: '3. BB membuat pernyataan S: “Saya menerima pesan ini dari Alice”, lalu menggabungkannya dengan M.', kenapa: 'S inilah yang berperan sebagai tanda tangan.', tolak: '' },
+      { hl: [1, 2], arrow: [1, 2], lbl: 'E_KB(M+S)', apa: '4. BB mengenkripsi (M + S) dengan K<sub>B</sub> dan mengirimnya ke Bob.', kenapa: 'Hanya Bob yang dapat membacanya.', tolak: '' },
+      { hl: [2], apa: '5. Bob mendekripsi dengan K<sub>B</sub>, membaca M dan pernyataan S dari BB.', kenapa: 'Bob percaya kepada BB.', tolak: '' },
+      { hl: [0], judge: true, apa: 'Sengketa: Alice menyangkal.', kenapa: 'Pernyataan S dari BB dipakai untuk menolak sangkalan Alice. <b>Nirpenyangkalan tercapai.</b>', tolak: 'Kelemahan (slide 13): melibatkan pihak ketiga pada setiap pesan → rumit, tidak praktis, tidak sangkil (efisien), dan BB harus selalu dipercaya serta tersedia.', verdict: true }] },
+    pub: { nama: 'c. Kunci publik', slide: '14–17', nodes: ['Alice', 'Bob'], steps: [
+      { hl: [0], apa: 'Alice memiliki pasangan kunci: kunci privat SK (rahasia) dan kunci publik PK (diumumkan).', kenapa: 'Hanya Alice yang tahu SK.', tolak: '' },
+      { hl: [0, 1], arrow: [0, 1], lbl: 'M + S', apa: 'Alice menandatangani: S = E<sub>SK</sub>(M), lalu mengirim M dan S.', kenapa: 'Proses dibalik dari enkripsi biasa: “enkripsi” dengan kunci privat pengirim.', tolak: 'Mengenkripsi dengan kunci publik penerima (slide 14) tidak mengotentikasi pengirim, karena kunci publik dimiliki siapa saja.' },
+      { hl: [1], apa: 'Bob memverifikasi: D<sub>PK</sub>(S) dan membandingkannya dengan M.', kenapa: 'Kunci publik dan privat berpasangan: hanya S yang dibuat dengan SK Alice yang “terbuka” dengan PK Alice.', tolak: '' },
+      { hl: [0], judge: true, apa: 'Sengketa: Alice menyangkal.', kenapa: 'Hakim memakai PK Alice yang publik. Karena hanya Alice yang memegang SK, hanya Alice yang mungkin membuat S. <b>Nirpenyangkalan tercapai tanpa arbiter.</b>', tolak: '', verdict: true }] }
+  };
+  let cur = 'sim', sim = null;
+  root.innerHTML = `<div class="row" role="group" aria-label="Pilih skema">${Object.entries(SCH).map(([k, s]) => `<button class="btn" data-s="${k}" aria-pressed="${k === cur}">${s.nama}</button>`).join('')}</div>
+    <div class="card case"><h3 id="schT"></h3><div id="simC"></div><div class="grid g2"><div class="diagram"><svg id="schSvg" viewBox="0 0 460 230"></svg></div><div id="schX"></div></div></div>
+    <div class="card"><h3>Perbandingan ketiga skema</h3><div class="tbl-wrap"><table><tr><th>Aspek</th><th>a. Simetri</th><th>b. Simetri + arbiter</th><th>c. Kunci publik</th></tr>
+      <tr><td>Otentikasi pengirim</td><td>✔ hanya bagi Bob</td><td>✔ (lewat BB)</td><td>✔ bagi siapa saja</td></tr>
+      <tr><td>Nirpenyangkalan</td><td>✘</td><td>✔</td><td>✔</td></tr>
+      <tr><td>Perlu pihak ketiga tiap pesan</td><td>✘</td><td>✔ (BB)</td><td>✘</td></tr>
+      <tr><td>Kepraktisan</td><td>praktis, tetapi tidak cukup</td><td>rumit, tidak sangkil</td><td>praktis → dipakai di dunia nyata</td></tr></table></div></div>`;
+  const pos = (n, k) => (n === 2 ? [[90, 70], [370, 70]][k] : [[70, 70], [230, 70], [390, 70]][k]);
+  function draw(i) {
+    const s = SCH[cur], st = s.steps[i];
+    let g = '<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--bad)"/></marker></defs>';
+    s.nodes.forEach((nm, k) => { const [x, y] = pos(s.nodes.length, k); const on = st.hl.includes(k); g += `<rect class="${on ? 'box-on' : 'box'}" x="${x - 62}" y="${y - 30}" width="124" height="60" rx="10"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="800" class="${on ? 'on' : ''}">${nm}${on ? ' ◆' : ''}</text>`; });
+    if (st.arrow) { const [a, b] = st.arrow.map((k) => pos(s.nodes.length, k)); g += `<path class="ln-on" d="M${a[0] + 64} ${a[1]} H${b[0] - 66}" marker-end="url(#ah2)"/><text x="${(a[0] + b[0]) / 2}" y="${a[1] - 40}" text-anchor="middle" font-size="19" font-weight="800">${st.lbl}</text>`; }
+    if (st.judge) g += `<rect class="${st.verdict ? 'okf' : 'badf'}" x="85" y="140" width="290" height="80" rx="10"/><text x="230" y="172" text-anchor="middle" font-size="20" font-weight="800">⚖ Hakim</text><text x="230" y="203" text-anchor="middle" font-size="19" font-weight="700">${st.verdict ? '✔ sangkalan ditolak' : '✘ tidak dapat memutuskan'}</text>`;
+    $('#schSvg', root).innerHTML = g;
+    $('#schSvg', root).setAttribute('aria-label', st.apa.replace(/<[^>]+>/g, ''));
+    $('#schX', root).innerHTML = explainHTML(st.apa, st.kenapa, st.tolak);
+  }
+  function load() {
+    if (sim) sim.destroy();
+    Sims.list = Sims.list.filter((x) => x !== sim); if (Sims.active === sim) Sims.active = null;
+    const s = SCH[cur];
+    $('#schT', root).innerHTML = `${s.nama} ${tagSlide(s.slide)}`;
+    sim = SimStepper($('#simC', root), { count: s.steps.length, title: s.nama, label: (k) => s.steps[k].apa.replace(/<[^>]+>/g, '').slice(0, 48), render: draw });
+  }
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; cur = b.dataset.s; $$('[data-s]', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); Sfx.play('click'); load(); });
+  load();
+  return { destroy: () => sim && sim.destroy() };
+};
+
+/* ============================ C3 — KUNCI PUBLIK DIBALIK ============================ */
+Pages['c-balik'] = (root) => {
+  const flow = (k1, k2, e1, e2, mid) => `<svg viewBox="0 0 470 130" role="img" aria-label="${e1} lalu ${e2}"><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink-2)"/></marker></defs>
+    <text x="10" y="80" font-size="14">M</text><path class="ln" d="M28 75 H78" marker-end="url(#ah3)"/>
+    <rect class="acc" x="80" y="50" width="120" height="50" rx="6"/><text x="140" y="80" text-anchor="middle" font-size="14" font-weight="700">${e1}</text><text x="140" y="35" text-anchor="middle" font-size="13">${k1} ↓</text>
+    <path class="ln" d="M200 75 H268" marker-end="url(#ah3)"/><text x="234" y="66" text-anchor="middle" font-size="13">${mid}</text>
+    <rect class="acc" x="270" y="50" width="120" height="50" rx="6"/><text x="330" y="80" text-anchor="middle" font-size="14" font-weight="700">${e2}</text><text x="330" y="35" text-anchor="middle" font-size="13">${k2} ↓</text>
+    <path class="ln" d="M390 75 H440" marker-end="url(#ah3)"/><text x="447" y="80" font-size="14">M</text></svg>`;
+  root.innerHTML = `<div class="grid g2">
+    <div class="card"><h3>Enkripsi biasa ${tagSlide(14)}</h3><div class="diagram">${flow('PK penerima', 'SK penerima', 'E_PK(M) = C', 'D_SK(C) = M', 'C')}</div>
+      <p>Normal untuk <b>kerahasiaan</b>. Namun tidak mengotentikasi pengirim, karena kunci publik penerima diketahui siapa saja.</p></div>
+    <div class="card"><h3>Tanda tangan: proses dibalik ${tagSlide('15–17')}</h3><div class="diagram">${flow('SK pengirim', 'PK pengirim', 'E_SK(M) = S', 'D_PK(S) = M', 'S')}</div>
+      <p>Pesan “dienkripsi” dengan kunci <b>privat pengirim</b> dan diverifikasi dengan kunci <b>publik pengirim</b>. Ide ini diusulkan Diffie dan Hellman ${tagSlide(15)}; RSA (1977) adalah realisasi pertamanya ${tagLuar('Rivest–Shamir–Adleman 1978')}.</p></div></div>
+  <div class="card"><h3>Syarat algoritma ${tagSlide(18)}</h3>
+    <div class="formula">D<sub>SK</sub>(E<sub>PK</sub>(M)) = M &nbsp; dan &nbsp; D<sub>PK</sub>(E<sub>SK</sub>(M)) = M</div>
+    <div class="grid g2"><div class="note"><b>Enkripsi/dekripsi RSA</b>c = m<sup>e</sup> mod n &nbsp;·&nbsp; m = c<sup>d</sup> mod n</div>
+      <div class="note ok"><b>Tanda tangan RSA</b>s = m<sup>d</sup> mod n &nbsp;·&nbsp; m = s<sup>e</sup> mod n</div></div>
+    <p>Pada RSA kedua persamaan berbentuk sama (perpangkatan modulo), sehingga urutan kunci dapat dipertukarkan. Uji sendiri dengan kunci slide 26 (n = ${grp(SR.n)}, e = ${SR.e}, d = ${grp(SR.d)}):</p>
+    <div class="row"><label class="fld">Pesan berupa angka m (0 ≤ m &lt; n)<input type="number" id="bm" value="2025" min="0" style="width:12rem"></label><button class="btn sm" id="bAcak">🎲 Acak m</button></div>
+    <div id="bOut" class="calc"></div></div>
+  <div class="card case"><h3>⚠ Jebakan: apakah tanda tangan ini juga merahasiakan pesan?</h3>
+    <p>Slide 15 dan 19 menyebut cara ini memberi kerahasiaan <i>sekaligus</i> otentikasi. Mari uji. Alice menandatangani pesan rahasia m dan mengirim S. <b>Charlie</b> menyadap S dan, seperti semua orang, mengetahui kunci publik Alice.</p>
+    <button class="btn primary" id="bCharlie">🕵 Jalankan percobaan Charlie</button><div id="bCh" class="stage"></div></div>`;
+  const out = () => {
+    const v = $('#bm', root).value.trim();
+    if (!/^\d+$/.test(v) || BigInt(v) >= SR.n) { $('#bOut', root).innerHTML = `<span class="err">m harus bilangan bulat 0 sampai ${grp(SR.n - 1n)}.</span>`; return null; }
+    const m = BigInt(v), c = Kripto.modpow(m, SR.e, SR.n), s = Kripto.modpow(m, SR.d, SR.n);
+    const a = Kripto.modpow(c, SR.d, SR.n), b = Kripto.modpow(s, SR.e, SR.n);
+    $('#bOut', root).innerHTML = `Enkripsi: c = ${grp(m)}^${SR.e} mod n = ${grp(c)}   →  dekripsi c^d mod n = ${grp(a)} ${a === m ? '✔ = m' : '✘'}\nTanda tangan: s = ${grp(m)}^d mod n = ${grp(s)}   →  verifikasi s^e mod n = ${grp(b)} ${b === m ? '✔ = m' : '✘'}`;
+    return { m, s };
+  };
+  $('#bm', root).addEventListener('input', out);
+  $('#bAcak', root).onclick = () => { $('#bm', root).value = String(Math.floor(Math.random() * Number(SR.n))); Sfx.play('click'); out(); };
+  $('#bCharlie', root).onclick = () => {
+    const r = out(); if (!r) return;
+    const read = Kripto.modpow(r.s, SR.e, SR.n);
+    Sfx.play('bad');
+    $('#bCh', root).innerHTML = `<div class="calc">Charlie menyadap S = ${grp(r.s)}\nCharlie memakai kunci publik Alice: S^e mod n = ${grp(r.s)}^${SR.e} mod ${grp(SR.n)} = ${grp(read)}</div>
+      <p class="badmsg">Charlie membaca pesan rahasia: m = ${grp(read)}.</p>
+      ${explainHTML('Siapa pun yang memegang kunci publik Alice dapat membalik S menjadi m.', 'Kunci publik memang dibagikan ke semua orang agar siapa saja bisa memverifikasi. Akibatnya, “enkripsi dengan kunci privat” <b>tidak memberi kerahasiaan</b>. Slide perlu diluruskan.',
+        `Bila pesan juga harus rahasia, tandatangani dulu dengan kunci privat Alice, lalu enkripsi (M, S) dengan kunci <b>publik Bob</b>. Hanya Bob yang bisa membuka, dan Bob tetap bisa memverifikasi tanda tangan Alice. ${tagLuar('praktik umum, mis. CMS/S-MIME')}`)}`;
+  };
+  out();
+};
+
+/* ============================ C4 — ALUR HASH + KUNCI PUBLIK ============================ */
+Pages['c-hash'] = (root) => {
+  let tamper = false;
+  const M0 = 'Nilai akhir Kriptografi Nadia: A';
+  const M1 = 'Nilai akhir Kriptografi Nadia: E';
+  const short = (h) => h.slice(0, 16).toUpperCase() + '…';
+  const hA = Kripto.sha256(M0), hB = Kripto.sha256(M1);
+  // [id, x, y, w, label]
+  const N = {
+    m: [20, 20, 120, 'Message M'], hf: [20, 90, 120, 'Fungsi Hash'], md: [20, 160, 120, 'MD = H(M)'], enc: [20, 230, 120, 'Encrypt (SK Alice)'], sg: [20, 300, 120, 'Signature S'],
+    pk: [180, 160, 110, 'M ‖ S dikirim'],
+    rm: [330, 20, 120, 'Message M′'], rs: [480, 20, 120, 'Signature S'], rhf: [330, 90, 120, 'Fungsi Hash'], rmd: [330, 160, 120, 'MD′ = H(M′)'], dec: [480, 90, 120, 'Decrypt (PK Alice)'], dmd: [480, 160, 120, 'MD'], cmp: [400, 250, 140, 'MD′ = MD ?']
+  };
+  const steps = [
+    { on: ['m'], apa: 'Alice menyiapkan pesan M yang akan ditandatangani. Pesan ini <b>tidak</b> perlu rahasia.', kenapa: 'Slide 19: sering yang dibutuhkan hanya keotentikan pesan dan pengirim, bukan kerahasiaan.' },
+    { on: ['m', 'hf', 'md'], apa: () => `Alice menghitung message digest: MD = H(M) = <span class="hex">${short(hA)}</span> (SHA-256, 256 bit).`, kenapa: 'Hash mengubah pesan sepanjang apa pun menjadi ringkasan pendek berukuran tetap. Yang ditandatangani cukup ringkasan ini.', tolak: 'Menandatangani seluruh M dengan RSA memerlukan M dipotong per blok &lt; n dan setiap blok dipangkatkan → lambat, dan tiap blok bisa ditukar/dibuang.' },
+    { on: ['md', 'enc', 'sg'], apa: 'Alice “mengenkripsi” MD dengan kunci privatnya, hasilnya tanda tangan S.', kenapa: 'Hanya Alice yang memegang kunci privat, sehingga hanya Alice yang dapat membuat S ini.', tolak: 'Memakai kunci publik tidak membuktikan apa pun, karena kunci publik dimiliki siapa saja.' },
+    { on: ['m', 'sg', 'pk'], apa: 'Alice mengirim pesan M bersama S (M ‖ S). M tetap terbaca.', kenapa: 'Tanda tangan ditempelkan ke pesan, seperti “-- BEGIN SIGNATURE --” pada surat Bob di slide 6.' },
+    { on: ['pk', 'rm', 'rs'], apa: () => tamper ? `<b>Di perjalanan kurir mengubah M</b> menjadi M′ = “${esc(M1)}”. Bob memisahkan M′ dan S.` : 'Bob menerima dan memisahkan pesan M′ (= M bila tidak diubah) dan tanda tangan S.', kenapa: 'Bob belum tahu apakah pesan diubah. Itulah yang akan diperiksa.' },
+    { on: ['rm', 'rhf', 'rmd'], apa: () => `Bob menghitung sendiri MD′ = H(M′) = <span class="hex">${short(tamper ? hB : hA)}</span>.`, kenapa: 'Fungsi hash bersifat publik; siapa pun mendapat hasil yang sama untuk pesan yang sama.' },
+    { on: ['rs', 'dec', 'dmd'], apa: () => `Bob “mendekripsi” S dengan kunci publik Alice dan mendapat MD = <span class="hex">${short(hA)}</span> — ringkasan yang ditandatangani Alice.`, kenapa: 'Kunci publik pasangan kunci privat Alice “membuka” S kembali menjadi MD.', tolak: 'Bob tidak memakai kunci privat apa pun; ia tidak memilikinya dan tidak perlu.' },
+    { on: ['rmd', 'dmd', 'cmp'], verdict: true, apa: () => tamper ? 'MD′ ≠ MD → tanda tangan <b>TIDAK VALID</b>: pesan telah berubah, atau S bukan dari Alice.' : 'MD′ = MD → tanda tangan <b>VALID</b>: pesan utuh dan berasal dari pemilik kunci privat Alice.', kenapa: 'Perubahan satu huruf saja membuat hash berubah total (efek longsoran), sehingga perbandingan langsung gagal.', tolak: 'Membandingkan pesan secara langsung tidak mungkin, karena S hanya memuat ringkasan, bukan pesan.' }
+  ];
+  const val = (x) => (typeof x === 'function' ? x() : x);
+  root.innerHTML = `<div class="card case"><h3>Alur penandatanganan dan verifikasi ${tagSlide('19–22')}</h3>
+    <div class="row"><button class="btn" id="hT" aria-pressed="false">🕵 Kurir mengubah pesan: TIDAK</button><span class="small muted">Pesan contoh: “${esc(M0)}”.</span></div>
+    <div id="simH"></div><div class="diagram" style="max-width:900px;margin:0 auto"><svg id="hSvg" viewBox="0 0 620 365"></svg></div><div id="hX"></div></div>
+  <div class="card"><h3>Mengapa memakai hash? ${tagSlide(19)}</h3><ul>
+    <li><b>Pesan tidak perlu dirahasiakan</b>: M dikirim terbuka, yang ditandatangani hanya ringkasannya.</li>
+    <li><b>Cepat</b>: perpangkatan RSA dilakukan sekali untuk 256 bit, bukan untuk seluruh pesan.</li>
+    <li><b>Integritas</b>: perubahan satu bit pada M mengubah MD′, sehingga terdeteksi.</li>
+    <li><b>Syarat</b>: fungsi hash harus tahan kolisi. Bila penyerang menemukan M* dengan H(M*) = H(M), tanda tangan M juga sah untuk M*. Inilah sebabnya MD5 dan SHA-1 tidak lagi dipakai untuk tanda tangan ${tagLuar('NIST SP 800-131A')}.</li></ul></div>`;
+  function draw(i) {
+    const st = steps[i];
+    let g = '<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink-2)"/></marker></defs>';
+    g += '<line x1="305" y1="5" x2="305" y2="345" stroke="var(--ink-3)" stroke-dasharray="6 5"/><text x="140" y="358" text-anchor="middle" font-size="14" font-weight="800">Alice (penanda tangan)</text><text x="465" y="358" text-anchor="middle" font-size="14" font-weight="800">Bob (pemeriksa)</text>';
+    const L = (a, b) => g += `<path class="ln" d="${a}" marker-end="url(#ah4)"/>`;
+    L('M80 52 V88'); L('M80 122 V158'); L('M80 192 V228'); L('M80 262 V298'); L('M140 316 H235 V194'); L('M140 36 H235 V158'); L('M290 176 H310 V37 H328'); L('M290 176 H310 V8 H540 V18');
+    L('M390 52 V88'); L('M390 122 V158'); L('M540 52 V88'); L('M540 122 V158'); L('M390 192 V222 H420 V248'); L('M540 192 V222 H520 V248');
+    Object.entries(N).forEach(([id, [x, y, w, lb]]) => {
+      const on = st.on.includes(id);
+      let label = lb; if (id === 'rm' && tamper && i >= 4) label = 'M′ (DIUBAH)';
+      let cls = on ? 'box-on' : 'box';
+      if (id === 'cmp' && st.verdict) cls = tamper ? 'badf' : 'okf';
+      g += `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="34" rx="${id.includes('hf') || id === 'enc' || id === 'dec' ? 17 : 4}"/><text x="${x + w / 2}" y="${y + 22}" text-anchor="middle" font-size="12.5" font-weight="${on ? 800 : 600}" class="${on && cls === 'box-on' ? 'on' : ''}">${label}${id === 'cmp' && st.verdict ? (tamper ? ' ✘' : ' ✔') : ''}</text>`;
+    });
+    $('#hSvg', root).innerHTML = g;
+    $('#hX', root).innerHTML = explainHTML(val(st.apa), val(st.kenapa), val(st.tolak)) + (st.verdict ? `<div class="verdict ${tamper ? 'bad' : 'ok'}"></div>` : '');
+    if (st.verdict) Sfx.play(tamper ? 'bad' : 'ok');
+  }
+  const sim = SimStepper($('#simH', root), { count: steps.length, title: 'Alur hash + kunci publik', label: (k) => ['Pesan M', 'Hitung MD', 'Tandatangani MD', 'Kirim M‖S', 'Bob menerima', 'Bob hitung MD′', 'Bob buka S', 'Bandingkan'][k], render: draw });
+  $('#hT', root).onclick = () => { tamper = !tamper; $('#hT', root).setAttribute('aria-pressed', tamper); $('#hT', root).textContent = `🕵 Kurir mengubah pesan: ${tamper ? 'YA' : 'TIDAK'}`; Sfx.play('click'); sim.show(sim.i, true); };
+  return { destroy: () => sim.destroy() };
+};
+
+/* ============================ C5 — SIMULASI RSA ============================ */
+Pages['c-rsa'] = (root) => {
+  const S = { mode: 'slide', tamperM: false, tamperS: false, msg: 'Guys, apakah kalian sudah membuat proposal Tugas Akhir?', p: 373, q: 599, e: 731 };
+  let sim = null, C = null;
+  root.innerHTML = `<div class="card soft"><div class="row" role="group" aria-label="Pilih data">
+      <button class="btn" data-mode="slide" aria-pressed="true">📄 Data slide 26–27</button>
+      <button class="btn" data-mode="own" aria-pressed="false">✏ Pesan & kunci sendiri</button></div>
+    <div id="ownBox" hidden class="grid g2" style="margin-top:.6rem">
+      <label class="fld">Pesan M<textarea id="rM" rows="2"></textarea></label>
+      <div class="row"><label class="fld">p (prima)<input type="number" id="rp" style="width:7rem"></label><label class="fld">q (prima)<input type="number" id="rq" style="width:7rem"></label><label class="fld">e<input type="number" id="re" style="width:7rem"></label>
+        <button class="btn sm" id="rAcak">🎲 Acak kunci</button><button class="btn sm primary" id="rGo">Terapkan</button></div>
+      <p id="rErr" class="err" hidden></p></div>
+    <div class="row" style="margin-top:.6rem"><span class="small"><b>Gangguan di perjalanan:</b></span>
+      <button class="btn sm" id="tM" aria-pressed="false">Kurir mengubah pesan: TIDAK</button>
+      <button class="btn sm" id="tS" aria-pressed="false">Kurir mengubah S (+1): TIDAK</button></div></div>
+  <div class="card case"><div id="simR"></div><div id="rStage" class="stage"></div></div>`;
+  function compute() {
+    const slide = S.mode === 'slide';
+    const p = BigInt(slide ? SR.p : S.p), q = BigInt(slide ? SR.q : S.q), e = BigInt(slide ? SR.e : S.e);
+    const n = p * q, phi = (p - 1n) * (q - 1n), eg = Kripto.egcdTrace(e, phi), d = eg.d;
+    const msg = slide ? SR.pesan : S.msg;
+    const hHex = slide ? SR.hHex : Kripto.sha256(msg).toUpperCase();
+    const h = Kripto.hexToBig(hHex), hm = h % n;
+    const sTr = Kripto.modpowTrace(hm, d, n), Sg = sTr.result;
+    const msgR = S.tamperM && !slide ? tamperText(msg) : msg;
+    const SR2 = S.tamperS ? (Sg + 1n) % n : Sg;
+    const hR = slide ? h : Kripto.hexToBig(Kripto.sha256(msgR)), hRm = hR % n;
+    const vTr = Kripto.modpowTrace(SR2, e, n), hv = vTr.result;
+    const alt = Kripto.modpow(SR2, e, n), altS = Kripto.modpow(hm, d, n);
+    return { slide, p, q, n, phi, e, eg, d, msg, hHex, h, hm, sTr, Sg, msgR, SR2, hR, hRHex: slide ? hHex : Kripto.sha256(msgR).toUpperCase(), hRm, vTr, hv, alt, altS, ok: hv === hRm };
+  }
+  const tamperText = (m) => (m.length ? (m[0] === '*' ? '#' : '*') + m.slice(1) : '*');
+  const labels = ['Kunci: p, q, n, φ(n), e', 'Kunci privat d (Euclid diperluas)', 'Hash pesan h = H(M)', 'Reduksi h mod n', 'Signing S = h^d mod n', 'Kirim M + S', 'Penerima: hash ulang', 'Verifikasi h′ = S^e mod n', 'Bandingkan & cek silang'];
+  function render(i) {
+    const c = C; let body = '';
+    if (i === 0) body = `<div class="kv"><b>p</b><span>${grp(c.p)}</span><b>q</b><span>${grp(c.q)}</span><b>n = p·q</b><span>${grp(c.n)}</span><b>φ(n) = (p−1)(q−1)</b><span>${grp(c.phi)}</span><b>e (kunci publik)</b><span>${grp(c.e)}</span></div>
+      ${c.slide ? '<p class="small muted">Slide 26–27 hanya memberi n, PrivK, PubK. Nilai p = 373 dan q = 599 diperoleh dengan memfaktorkan n = 223427 (dicek: 373 × 599 = 223427).</p>' : ''}` +
+      explainHTML('Penanda tangan menyiapkan pasangan kunci RSA. (e, n) diumumkan sebagai kunci publik.', 'Keamanan RSA bersandar pada sulitnya memfaktorkan n. φ(n) hanya bisa dihitung oleh orang yang tahu p dan q.', 'n sekecil ini dapat difaktorkan dalam sekejap. Di praktik, n minimal 2048 bit (±617 digit desimal).');
+    if (i === 1) body = `<div class="tbl-wrap"><table class="num small"><tr><th>q (hasil bagi)</th><th>sisa r</th><th>koefisien t</th></tr>${c.eg.rows.map((r) => `<tr><td>${r.q === null ? '—' : grp(r.q)}</td><td>${grp(r.r)}</td><td>${grp(r.t)}</td></tr>`).join('')}</table></div>
+      <div class="calc">FPB(e, φ) = ${grp(c.eg.g)}  →  d = t terakhir sebelum sisa 0 (mod φ) = ${grp(c.d)}\nCek: e·d mod φ = ${grp(c.e)} × ${grp(c.d)} mod ${grp(c.phi)} = ${grp((c.e * c.d) % c.phi)} ${((c.e * c.d) % c.phi) === 1n ? '✔' : '✘'}${c.slide ? `\nSlide 26: PrivK = 171635 → ${c.d === SR.d ? 'COCOK ✔' : 'BEDA ✘'}` : ''}</div>` +
+      explainHTML('Kunci privat d adalah balikan e modulo φ(n): e·d ≡ 1 (mod φ(n)).', 'Syarat ini menjamin (h<sup>d</sup>)<sup>e</sup> ≡ h (mod n), sehingga verifikasi mengembalikan nilai yang ditandatangani.', 'Mencoba semua d satu per satu tidak mungkin untuk kunci besar; Euclid diperluas menemukan d dalam beberapa langkah.');
+    if (i === 2) body = `<div class="kv"><b>M</b><span>${esc(c.msg.length > 160 ? c.msg.slice(0, 160) + '…' : c.msg)}</span><b>h (heksadesimal)</b><span>${c.hHex}</span><b>h (desimal)</b><span>${grp(c.h)}</span></div>
+      ${c.slide ? `<p class="small muted">Nilai h diambil dari slide 26 (128 bit; fungsi hash tidak disebutkan, kemungkinan MD5). Konversi heksadesimal → desimal dicek: ${c.h.toString() === SR.hDec ? 'COCOK ✔' : 'BEDA ✘'}.</p>` : '<p class="small muted">Fungsi hash: SHA-256 (256 bit), dihitung langsung di aplikasi.</p>'}` +
+      explainHTML('Pesan diringkas menjadi message digest h = H(M).', 'Yang ditandatangani cukup ringkasannya: pendek dan berukuran tetap.', 'Menandatangani M langsung tidak praktis untuk pesan panjang (lihat halaman Alur Hash).');
+    if (i === 3) body = `<div class="calc">h mod n = ${grp(c.h)} mod ${grp(c.n)} = ${grp(c.hm)}</div>` +
+      `<div class="note warn"><b>Penyederhanaan — perhatikan!</b>Rumus RSA mensyaratkan nilai yang dipangkatkan lebih kecil dari n. Di sini h (${c.h.toString(2).length} bit) jauh lebih besar dari n (${c.n.toString(2).length} bit), sehingga secara efektif yang ditandatangani adalah h mod n. Ini sesuai hasil slide 27 (≡ 125468), tetapi berarti pesan lain yang hash-nya ≡ ${grp(c.hm)} (mod n) memiliki tanda tangan sama. Di praktik n &gt; h dan dipakai padding PKCS#1.</div>` +
+      explainHTML('h direduksi ke rentang 0..n−1.', 'Perpangkatan modulo n hanya “melihat” sisa bagi n.', 'Menganggap h utuh ikut ditandatangani adalah miskonsepsi pada contoh slide.');
+    if (i === 4) body = `<div class="formula">S = h<sup>d</sup> mod n = ${grp(c.hm)}<sup>${grp(c.d)}</sup> mod ${grp(c.n)}</div>
+      <p>d dalam biner: <span class="pill">${c.sTr.bits}</span> (${c.sTr.bits.length} bit). Square-and-multiply: untuk setiap bit, kuadratkan; jika bit = 1, kalikan dengan h.</p>${sqmTable(c.sTr, c.sTr.rows.length - 1, { sym: ['r', 'h'] })}
+      <div class="calc">S = ${grp(c.Sg)}${c.slide ? `   (slide 26: 46489 → ${c.Sg === SR.S ? 'COCOK ✔' : 'BEDA ✘'})` : ''}</div>` +
+      explainHTML('Penanda tangan memangkatkan h dengan kunci PRIVAT d, modulo n. Hasilnya tanda tangan S.', 'Hanya pemilik d yang dapat menghitung S; tanpa d, mencari S yang memenuhi S<sup>e</sup> ≡ h sama sulitnya dengan memecahkan RSA.', 'Memangkatkan dengan e (kunci publik) bukan tanda tangan, karena siapa saja dapat melakukannya. Menghitung h<sup>d</sup> lalu mod n juga mustahil: h<sup>d</sup> memiliki jutaan digit; karena itu setiap langkah langsung direduksi mod n.');
+    if (i === 5) body = `<div class="card soft" style="margin:0"><div class="kv"><b>M ${c.slide ? '' : (S.tamperM ? '(diterima, DIUBAH)' : '(diterima)')}</b><span>${esc((c.slide ? c.msg : c.msgR).slice(0, 160))}</span><b>S (diterima)</b><span>${grp(c.SR2)} ${S.tamperS ? '← DIUBAH kurir (asli ' + grp(c.Sg) + ')' : ''}</span></div></div>` +
+      (c.slide && S.tamperM ? '<p class="small muted">Pada data slide, pesan tidak dapat diubah karena fungsi hash-nya tidak diketahui. Gunakan “Pesan & kunci sendiri”, atau ubah S.</p>' : '') +
+      explainHTML('Pengirim mentransmisikan M + S ke penerima (slide 24, langkah 3).', 'Pesan dikirim terbuka; S “menempel” padanya.', 'Kunci privat d tidak pernah ikut dikirim.');
+    if (i === 6) body = `<div class="kv"><b>h₁ = H(M yang diterima)</b><span>${c.hRHex}</span><b>h₁ mod n</b><span>${grp(c.hRm)}</span></div>` +
+      explainHTML('Penerima menghitung sendiri hash dari pesan yang ia terima.', 'Fungsi hash publik dan deterministik: pesan sama → hash sama.', 'Penerima tidak memakai nilai hash kiriman pengirim, karena nilai itu bisa ikut dipalsukan.');
+    if (i === 7) body = `<div class="formula">h′ = S<sup>e</sup> mod n = ${grp(c.SR2)}<sup>${grp(c.e)}</sup> mod ${grp(c.n)}</div>
+      <p>e dalam biner: <span class="pill">${c.vTr.bits}</span>.</p>${sqmTable(c.vTr, c.vTr.rows.length - 1, { sym: ['r', 'S'] })}<div class="calc">h′ = ${grp(c.hv)}${c.slide && !S.tamperS ? `   (slide 27: 125468 → ${c.hv === SR.hModN ? 'COCOK ✔' : 'BEDA ✘'})` : ''}</div>` +
+      explainHTML('Penerima memangkatkan S dengan kunci PUBLIK e. Inilah “rekonstruksi”: S dikembalikan menjadi nilai hash yang dulu ditandatangani.', 'Karena e·d ≡ 1 (mod φ(n)), (h<sup>d</sup>)<sup>e</sup> ≡ h (mod n).', 'Memakai d tidak mungkin bagi penerima (rahasia) dan tidak diperlukan.');
+    if (i === 8) body = `<div class="kv"><b>h₁ (dari pesan)</b><span>${grp(c.hRm)}</span><b>h′ (dari tanda tangan)</b><span>${grp(c.hv)}</span></div>
+      <p><span class="verdict ${c.ok ? 'ok' : 'bad'}"><span>${c.ok ? 'h₁ = h′' : 'h₁ ≠ h′'}</span></span></p>
+      <div class="note ok"><b>Cek silang dengan cara lain</b>Signing dan verifikasi dihitung ulang dengan pangkat modulo kanan-ke-kiri (algoritma berbeda dari tabel di atas): S = ${grp(c.altS)} ${c.altS === c.Sg ? '✔ sama' : '✘ beda'}, h′ = ${grp(c.alt)} ${c.alt === c.hv ? '✔ sama' : '✘ beda'}.</div>` +
+      explainHTML(c.ok ? 'Kedua nilai sama: tanda tangan <b>otentik</b>. Pesan utuh dan dibuat oleh pemilik kunci privat.' : 'Kedua nilai berbeda: tanda tangan <b>tidak otentik</b>. Pesan telah diubah, tanda tangan dirusak, atau penanda tangan bukan pemilik kunci privat pasangan (e, n).',
+        'Slide 25 langkah 3: jika h = h′ maka tanda tangan otentik.', 'Tidak cukup hanya “berhasil dihitung”: setiap S menghasilkan suatu h′; yang menentukan adalah kecocokan dengan hash pesan.');
+    $('#rStage', root).innerHTML = `<h3>${i + 1}. ${labels[i]}</h3>${body}`;
+    if (i === 8) Sfx.play(c.ok ? 'ok' : 'bad');
+  }
+  function rebuild(keep) {
+    C = compute();
+    const at = keep && sim ? sim.i : 0;
+    if (sim) { sim.destroy(); Sims.list = Sims.list.filter((x) => x !== sim); if (Sims.active === sim) Sims.active = null; }
+    sim = SimStepper($('#simR', root), { count: labels.length, title: 'Simulasi RSA', label: (k) => labels[k], render, start: at });
+  }
+  function fillOwn() { $('#rM', root).value = S.msg; $('#rp', root).value = S.p; $('#rq', root).value = S.q; $('#re', root).value = S.e; }
+  function applyOwn() {
+    const p = +$('#rp', root).value, q = +$('#rq', root).value, e = +$('#re', root).value, er = $('#rErr', root);
+    const fail = (m) => { er.hidden = false; er.textContent = m; Sfx.play('bad'); };
+    if (!Kripto.isPrimeSmall(p) || !Kripto.isPrimeSmall(q)) return fail('p dan q harus bilangan prima.');
+    if (p === q) return fail('p dan q harus berbeda.');
+    if (p * q < 15 || p * q > 1e12) return fail('Pilih p dan q sehingga 15 ≤ n ≤ 10¹².');
+    const phi = BigInt((p - 1) * (q - 1));
+    if (!(e > 1 && BigInt(e) < phi) || Kripto.gcd(e, phi) !== 1n) return fail(`e harus 1 < e < φ(n) = ${phi} dan FPB(e, φ(n)) = 1.`);
+    er.hidden = true; Object.assign(S, { p, q, e, msg: $('#rM', root).value }); rebuild(true); toast('Data diterapkan');
+  }
+  root.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-mode]');
+    if (m) { S.mode = m.dataset.mode; $$('[data-mode]', root).forEach((x) => x.setAttribute('aria-pressed', x === m)); $('#ownBox', root).hidden = S.mode !== 'own'; if (S.mode === 'own') fillOwn(); Sfx.play('click'); rebuild(true); }
+  });
+  $('#rAcak', root).onclick = () => { const k = Kripto.genSmallKey(); $('#rp', root).value = k.p; $('#rq', root).value = k.q; $('#re', root).value = String(k.e); applyOwn(); };
+  $('#rGo', root).onclick = applyOwn;
+  $('#tM', root).onclick = () => { S.tamperM = !S.tamperM; $('#tM', root).setAttribute('aria-pressed', S.tamperM); $('#tM', root).textContent = `Kurir mengubah pesan: ${S.tamperM ? 'YA' : 'TIDAK'}`; rebuild(true); };
+  $('#tS', root).onclick = () => { S.tamperS = !S.tamperS; $('#tS', root).setAttribute('aria-pressed', S.tamperS); $('#tS', root).textContent = `Kurir mengubah S (+1): ${S.tamperS ? 'YA' : 'TIDAK'}`; rebuild(true); };
+  rebuild(false);
+  return { destroy: () => sim && sim.destroy() };
+};
+
+/* ============================ C6 — LANJUTAN ============================ */
+Pages['c-lanjut'] = (root) => {
+  const code = [
+    ['from Crypto.PublicKey import RSA', 0], ['from Crypto.Signature import pkcs1_15', 1], ['from Crypto.Hash import SHA256', 0], ['', 0],
+    ['def PembangkitanKunciRSA(filekuncipublik, filekunciprivat):', 0], ['    key = RSA.generate(1024)', 2], ['    kunci_publik = key.publickey()', 0],
+    ['    with open(filekunciprivat, "wb") as file:', 0], ['        file.write(key.exportKey(\'PEM\',\'passwordku\'))', 3], ['        file.close()', 4], ['', 0],
+    ['def menandatangani(pesan, file_kunci):', 0], ['    nilai_hash = SHA256.new(pesan.encode(\'utf-8\'))', 5], ['    ...', 0], ['    tanda_tangan = pkcs1_15.new(kunci_privat).sign(nilai_hash)', 6], ['', 0],
+    ['def memverifikasi(tandatangan, pesan, file_kunci):', 0], ['    try:', 0], ['        pkcs1_15.new(kunci_publik).verify(nilai_hash, tandatangan)', 7], ['        return 1', 0], ['    except (ValueError, TypeError):', 0], ['        return 0', 0], ['', 0],
+    ["hasil = memverifikasi(tandatangandigital, pesan, 'kunci_publik_Alice.pem’)", 8]];
+  const notes = {
+    1: '<b>pkcs1_15</b> = skema RSASSA-PKCS1-v1_5 (RFC 8017). Hash tidak langsung dipangkatkan; dibungkus padding dulu (lihat di atas).',
+    2: '<b>1024 bit</b> cukup untuk demo, tetapi untuk tanda tangan baru minimal 2048 bit ' + tagLuar('NIST SP 800-131A') + '.',
+    3: 'Kunci privat disimpan terenkripsi dengan kata sandi. Jangan menuliskan kata sandi asli di kode program.',
+    4: '<b>file.close()</b> tidak perlu: blok <code>with</code> otomatis menutup berkas.',
+    5: 'Langkah 1: hitung hash SHA-256 dari pesan (bentuk byte UTF-8).',
+    6: 'Langkah 2–3: bangun EM = 00 01 FF…FF 00 ‖ DigestInfo ‖ h, lalu S = EM<sup>d</sup> mod n.',
+    7: 'Verifikasi: hitung S<sup>e</sup> mod n, lalu bandingkan dengan EM yang dibangun dari hash pesan. Gagal → <code>ValueError</code>.',
+    8: '<b>Galat (slide 37):</b> kutip penutup ’ (miring) menyebabkan <i>SyntaxError</i>. Ganti dengan kutip lurus \'.'
+  };
+  root.innerHTML = `<div class="card"><h3>Algoritma tanda tangan ${tagSlide(23)} ${tagLuar('FIPS 186-5; RFC 8017; RFC 8032')}</h3><div class="tbl-wrap"><table>
+    <tr><th>Algoritma</th><th>Signing vs verifikasi</th><th>Catatan</th></tr>
+    <tr><td>RSA</td><td>Persamaan sama bentuk (perpangkatan modulo)</td><td>Di praktik memakai padding PKCS#1 v1.5 atau PSS. Masih sangat luas dipakai.</td></tr>
+    <tr><td>ElGamal signature</td><td>Algoritma enkripsi dan signature berbeda</td><td>Penting secara sejarah; dasar DSA. Jarang dipakai langsung.</td></tr>
+    <tr><td>DSA (bakuan DSS)</td><td>Algoritma signature dan verifikasi berbeda</td><td>Sejak FIPS 186-5 (2023) tidak lagi disetujui untuk membuat tanda tangan baru.</td></tr>
+    <tr><td>ECDSA ${tagLuar()}</td><td>Berbeda; berbasis kurva eliptik</td><td>Kunci jauh lebih pendek untuk keamanan setara.</td></tr>
+    <tr><td>EdDSA (Ed25519) ${tagLuar()}</td><td>Berbeda; berbasis kurva Edwards</td><td>Deterministik, cepat; masuk FIPS 186-5.</td></tr></table></div></div>
+
+  <div class="card case"><h3>Padding PKCS#1 v1.5: apa yang sebenarnya dipangkatkan ${tagLuar('RFC 8017 §9.2')}</h3>
+    <p>Pada kode slide 34, <code>pkcs1_15.sign()</code> tidak memangkatkan hash secara langsung. Ketik pesan dan lihat susunan EM untuk kunci 2048 bit (256 byte):</p>
+    <label class="fld">Pesan<input type="text" id="pdM" value="Guys, apakah kalian sudah membuat proposal Tugas Akhir?" class="wide" style="width:100%"></label>
+    <div id="pdOut"></div></div>
+
+  <div class="card"><h3>Mengapa padding diperlukan? Sifat perkalian RSA “polos” ${tagLuar('RFC 8017; Boneh 1999')}</h3>
+    <p>Pada RSA tanpa padding berlaku S(m₁)·S(m₂) ≡ S(m₁·m₂) (mod n). Penyerang yang sudah melihat dua tanda tangan dapat membuat tanda tangan ketiga <b>tanpa kunci privat</b>. Uji dengan kunci slide (n = ${grp(SR.n)}):</p>
+    <div class="row"><label class="fld">m₁<input type="number" id="mu1" value="12" style="width:8rem"></label><label class="fld">m₂<input type="number" id="mu2" value="1000" style="width:8rem"></label></div>
+    <div id="muOut" class="calc"></div></div>
+
+  <div class="card"><h3>Kode Python dari slide (ringkas, beranotasi) ${tagSlide('33–37')}</h3>
+    <p class="small muted">Baris bertanda angka dijelaskan di bawah. Bagian “...” disingkat.</p>
+    <div class="code">${code.map(([l, k]) => (k ? `<span class="mk">${esc(l)}</span>  <b>[${k}]</b>` : esc(l))).join('\n')}</div>
+    <ol class="ann">${Object.entries(notes).map(([k, v]) => `<li value="${k}">${v}</li>`).join('')}</ol>
+    <p>Hasil jalan program pada slide 38 memperlihatkan e = 65537, tanda tangan 256 digit heksadesimal (= 1024 bit), dan kegagalan verifikasi setelah huruf pertama pesan diganti “*”.</p></div>
+
+  <div class="card"><h3>Dari mana kita tahu kunci publik itu milik Alice? ${tagLuar('RFC 5280; PP 71/2019')}</h3>
+    <p>Verifikasi hanya membuktikan bahwa S dibuat dengan kunci privat pasangan kunci publik yang dipakai. Bila penipu mengganti kunci publik Alice dengan kunci publiknya sendiri, tanda tangan palsunya akan “valid”. Karena itu kunci publik dibungkus <b>sertifikat digital</b> (format X.509) yang ditandatangani <b>Certificate Authority (CA)</b>. Di Indonesia, sertifikat elektronik diterbitkan oleh Penyelenggara Sertifikasi Elektronik (PSrE). Panel tanda tangan PDF pada cerita bagian S memeriksa rantai sertifikat ini.</p></div>`;
+  const pd = () => {
+    const h = Kripto.sha256($('#pdM', root).value);
+    const em = Kripto.emsaPkcs1(h, 256);
+    const nFF = (em.length - 4 - 2 - Kripto.DIGESTINFO_SHA256.length - 64) / 2;
+    $('#pdOut', root).innerHTML = `<div class="tbl-wrap"><table><tr><th>Bagian</th><th>Isi (heksadesimal)</th><th>Panjang</th><th>Gunanya</th></tr>
+      <tr><td>Penanda awal</td><td class="hex">00 01</td><td>2 byte</td><td>Membuat EM &lt; n dan menandai tipe “tanda tangan”.</td></tr>
+      <tr><td>PS</td><td class="hex">FF FF … FF</td><td>${nFF} byte</td><td>Pengisi agar EM sepanjang n; membuat nilai yang dipangkatkan besar dan berstruktur.</td></tr>
+      <tr><td>Pemisah</td><td class="hex">00</td><td>1 byte</td><td>Batas akhir pengisi.</td></tr>
+      <tr><td>DigestInfo</td><td class="hex">${Kripto.DIGESTINFO_SHA256}</td><td>19 byte</td><td>Kode ASN.1 yang menyatakan “berikut hash SHA-256”.</td></tr>
+      <tr><td>H(M)</td><td class="hex">${h}</td><td>32 byte</td><td>Hash pesan.</td></tr></table></div>
+      <p class="small">Total ${em.length / 2} byte = 2048 bit. Tanda tangan: S = EM<sup>d</sup> mod n. Verifikasi: hitung S<sup>e</sup> mod n lalu periksa bahwa hasilnya persis EM ini.</p>`;
+  };
+  const mu = () => {
+    const a = $('#mu1', root).value.trim(), b = $('#mu2', root).value.trim();
+    if (!/^\d+$/.test(a) || !/^\d+$/.test(b) || BigInt(a) >= SR.n || BigInt(b) >= SR.n) { $('#muOut', root).innerHTML = `<span class="err">m₁ dan m₂ harus bilangan bulat 0 … ${grp(SR.n - 1n)}.</span>`; return; }
+    const m1 = BigInt(a), m2 = BigInt(b), s1 = Kripto.modpow(m1, SR.d, SR.n), s2 = Kripto.modpow(m2, SR.d, SR.n);
+    const forged = (s1 * s2) % SR.n, m3 = (m1 * m2) % SR.n, v = Kripto.modpow(forged, SR.e, SR.n);
+    $('#muOut', root).innerHTML = `Tanda tangan sah yang terlihat: S(m₁) = ${grp(s1)}, S(m₂) = ${grp(s2)}\nPenyerang menghitung: S* = S(m₁)·S(m₂) mod n = ${grp(forged)}   (tanpa d!)\nPesan baru: m₃ = m₁·m₂ mod n = ${grp(m3)}\nVerifikasi: S*^e mod n = ${grp(v)}  →  ${v === m3 ? '✔ VALID untuk m₃ — pemalsuan berhasil' : '✘'}\nDengan hash + padding, m₃ tidak lagi berbentuk EM yang sah, sehingga serangan ini gagal.`;
+  };
+  $('#pdM', root).addEventListener('input', pd); $('#mu1', root).addEventListener('input', mu); $('#mu2', root).addEventListener('input', mu);
+  pd(); mu();
+};
+
+/* ============================ C7 — CATATAN ATAS SLIDE ============================ */
+Pages['c-koreksi'] = (root) => {
+  root.innerHTML = `<div class="card"><p>Isi aplikasi mengikuti slide, kecuali hal-hal berikut yang diluruskan atau diberi catatan. Semua hitungan contoh slide 26–27 sudah dihitung ulang dan <b>benar</b> (n = 373 × 599, e·d ≡ 1 mod φ(n), S = 46489, h′ = 125468).</p>
+    <div class="tbl-wrap"><table><tr><th>Slide</th><th>Jenis</th><th>Isi slide</th><th>Koreksi / catatan</th></tr>
+    ${DATA.koreksi.map((k) => `<tr><td>${k.slide}</td><td>${k.jenis}</td><td>${k.isi}</td><td>${k.benar}${k.luar ? ' ' + tagLuar(k.luar) : ''}</td></tr>`).join('')}</table></div></div>
+    <div class="card soft"><h4>Yang tidak dapat diverifikasi</h4><ul>
+      <li>Nilai hash h pada slide 26 (format teks persis tidak diketahui; fungsi hash tidak disebutkan).</li>
+      <li>Angka kunci 1024 bit dan tanda tangan pada slide 38 (kunci dibangkitkan acak; angka sepanjang itu tidak dapat disalin dari gambar dengan andal).</li></ul></div>`;
+};
+
+/* =====================================================================
+   O — ORDINARY → THEORETICAL → PRACTICAL
+   ===================================================================== */
+
+/* ============================ O1 — ORDINARY ============================ */
+Pages['o-ordinary'] = (root) => {
+  const SC = {
+    asli: { nm: '1. Dokumen asli', docOk: true, capOk: true, ket: 'Sidik jari dokumen cocok dengan yang tercetak di bawah cap, dan cap cocok dengan spesimen di papan pengumuman.' },
+    ubah: { nm: '2. Isi diubah sesudah dicap', docOk: false, capOk: true, ket: 'Cap asli, tetapi sidik jari dokumen yang sekarang berbeda dengan sidik jari yang dulu dicap. Perubahan ketahuan.' },
+    palsu: { nm: '3. Cap buatan penipu', docOk: true, capOk: false, ket: 'Penipu tidak memegang stempel asli. Cetakannya tidak cocok dengan spesimen pemilik.' },
+    pindah: { nm: '4. Cap dipindah ke surat lain', docOk: false, capOk: true, ket: 'Cap asli “dipotong” dari surat lama dan ditempel. Sidik jari surat baru tidak sama dengan sidik jari di bawah cap.' }
+  };
+  let cur = 'asli';
+  root.innerHTML = `<div class="card case"><h3>Analogi: cap pribadi yang ditekan di atas “sidik jari” dokumen</h3>
+    <p>Bayangkan setiap dokumen punya <b>sidik jari</b>: ringkasan unik isi dokumen (mis. hitungan khusus dari semua hurufnya). Pak Hendra memiliki <b>stempel pribadi</b> yang selalu dikunci di lacinya. Contoh cetakan stempel itu (<b>spesimen</b>) ditempel di papan pengumuman, seperti spesimen tanda tangan yang disimpan bank. Untuk menyetujui surat, ia menulis sidik jari surat itu lalu menekan stempel tepat di atasnya.</p>
+    <div class="row" role="group" aria-label="Pilih kejadian">${Object.entries(SC).map(([k, s]) => `<button class="btn sm" data-sc="${k}" aria-pressed="${k === cur}">${s.nm}</button>`).join('')}</div>
+    <div class="grid g2" style="margin-top:.6rem"><div class="diagram"><svg id="oSvg" viewBox="0 0 460 250"></svg></div><div id="oTxt"></div></div></div>
+  <div class="card"><h3>Pemetaan: keseharian → istilah konsep</h3><div class="tbl-wrap"><table><tr><th>Keseharian</th><th>Istilah konsep</th><th>Simbol</th></tr>
+    <tr><td>Isi surat</td><td>Pesan</td><td>M</td></tr>
+    <tr><td>Sidik jari dokumen</td><td>Message digest / nilai hash</td><td>h = H(M)</td></tr>
+    <tr><td>Stempel pribadi di laci terkunci</td><td>Kunci privat</td><td>SK, d</td></tr>
+    <tr><td>Spesimen stempel di papan pengumuman</td><td>Kunci publik</td><td>PK, (e, n)</td></tr>
+    <tr><td>Menekan stempel di atas sidik jari</td><td>Signing</td><td>S = h<sup>d</sup> mod n</td></tr>
+    <tr><td>Petugas mencocokkan cap dengan spesimen dan menghitung ulang sidik jari</td><td>Verifikasi</td><td>S<sup>e</sup> mod n ≟ H(M)</td></tr>
+    <tr><td>Pemilik tidak bisa berkata “itu bukan cap saya”</td><td>Nirpenyangkalan</td><td>—</td></tr>
+    <tr><td>Notaris yang menyaksikan setiap penandatanganan</td><td>Arbiter (BB)</td><td>—</td></tr>
+    <tr><td>Kantor resmi yang menjamin spesimen di papan memang milik Pak Hendra</td><td>Certificate Authority (CA) ${tagLuar()}</td><td>sertifikat</td></tr></table></div></div>
+  <div class="card soft"><h3>Di mana analogi ini “bocor”?</h3><ul>
+    <li>Stempel fisik dapat ditiru dari fotonya. Kunci privat tidak dapat “ditiru” dari kunci publik bila kuncinya cukup besar.</li>
+    <li>Cap fisik selalu sama bentuknya. Tanda tangan digital S berbeda untuk setiap sidik jari, karena S dihitung <i>dari</i> h; cap dan sidik jari benar-benar menyatu.</li>
+    <li>Mencocokkan cap dengan spesimen dilakukan dengan mata. Verifikasi digital adalah perhitungan pasti: hasilnya hanya cocok atau tidak.</li></ul></div>`;
+  function draw() {
+    const s = SC[cur];
+    const fpDoc = cur === 'asli' || cur === 'palsu' ? '7F3A' : (cur === 'ubah' ? 'C219' : '05BE');
+    const capVal = cur === 'palsu' ? '??' : '7F3A';
+    $('#oSvg', root).innerHTML = `${Art.doc(20, 20, cur === 'pindah' ? 'SURAT LAIN' : 'SURAT', null, 150, 200)}
+      ${cur === 'ubah' ? '<rect x="35" y="72" width="120" height="14" fill="#ffe27a"/><text class="dark" x="95" y="83" text-anchor="middle" font-size="10" font-weight="700">isi diubah</text>' : ''}
+      <circle cx="95" cy="175" r="30" fill="none" stroke="${s.capOk ? '#a3231a' : '#555'}" stroke-width="4" stroke-dasharray="${s.capOk ? '' : '5 4'}"/>
+      <text class="dark" x="95" y="172" text-anchor="middle" font-size="11" font-weight="800">${s.capOk ? 'HENDRA' : 'PALSU'}</text><text class="dark" x="95" y="188" text-anchor="middle" font-size="11">${capVal}</text>
+      <rect x="250" y="20" width="190" height="80" rx="8" class="box-soft"/><text x="345" y="44" text-anchor="middle" font-size="13" font-weight="800">Papan: spesimen</text>
+      <circle cx="345" cy="72" r="20" fill="none" stroke="#a3231a" stroke-width="3"/><text x="345" y="77" text-anchor="middle" font-size="9" font-weight="800">HENDRA</text>
+      <rect x="250" y="115" width="190" height="56" rx="8" class="${s.capOk ? 'okf' : 'badf'}"/><text x="262" y="138" font-size="13" font-weight="700">Cap = spesimen?</text><text x="262" y="160" font-size="14" font-weight="800">${s.capOk ? '✔ cocok' : '✘ tidak cocok'}</text>
+      <rect x="250" y="180" width="190" height="56" rx="8" class="${s.docOk ? 'okf' : 'badf'}"/><text x="262" y="203" font-size="13" font-weight="700">Sidik jari: ${fpDoc} vs ${capVal}</text><text x="262" y="225" font-size="14" font-weight="800">${s.docOk ? '✔ sama' : '✘ beda'}</text>`;
+    const ok = s.docOk && s.capOk;
+    $('#oTxt', root).innerHTML = `<h4>${s.nm}</h4><p>${s.ket}</p><p><span class="verdict ${ok ? 'ok' : 'bad'}"><span>${ok ? 'surat diterima' : 'surat ditolak'}</span></span></p>
+      <p class="small">Konsep: ${cur === 'asli' ? 'verifikasi berhasil — otentikasi + integritas.' : cur === 'ubah' ? 'integritas data — h berubah sehingga S tidak cocok.' : cur === 'palsu' ? 'otentikasi — tanpa kunci privat, S yang cocok dengan kunci publik tidak dapat dibuat.' : 'tanda tangan digital tidak dapat dipindah ke pesan lain karena bergantung pada isi pesan (slide 5).'}</p>`;
+    Sfx.play(ok ? 'ok' : 'bad');
+  }
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-sc]'); if (!b) return; cur = b.dataset.sc; $$('[data-sc]', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); });
+  draw();
+};
+
+/* ============================ O2 — THEORETICAL ============================ */
+/** pembangkit soal; setiap fungsi menerima rnd (true = variasi acak) dan mengembalikan {soal, petunjuk, jawaban, bahas, cek?} */
+const SOAL = [
+  { lvl: 'Mudah', judul: 'Layanan keamanan', gen: () => ({
+    soal: 'Sebutkan tiga layanan keamanan yang diberikan tanda tangan digital dan satu layanan yang <b>tidak</b> diberikannya. Mengapa MAC tidak dapat memberikan nirpenyangkalan?',
+    petunjuk: 'Lihat slide 2 dan tabel di halaman Gambaran Umum. Pikirkan siapa saja yang memegang kunci MAC.',
+    jawaban: 'Diberikan: integritas data, otentikasi, nirpenyangkalan. Tidak diberikan: kerahasiaan. MAC memakai kunci rahasia bersama, sehingga penerima juga mampu membuat MAC yang sama.',
+    bahas: 'Nirpenyangkalan memerlukan sesuatu yang <i>hanya</i> dimiliki pengirim. Pada MAC (dan enkripsi simetri), pengirim dan penerima memegang kunci yang sama, sehingga pengirim selalu dapat berdalih “penerima yang membuatnya” (slide 10). Pada tanda tangan digital hanya pengirim yang memegang kunci privat. Kerahasiaan tidak diberikan karena siapa pun dengan kunci publik dapat memverifikasi; pesan juga dikirim terbuka (slide 19–20).' }) },
+  { lvl: 'Mudah', judul: 'Menandatangani dengan kunci kecil', gen: (r) => {
+    let p = 5, q = 11, e = 3, h = 8;
+    if (r) { const ps = Kripto.primesIn(5, 31); for (;;) { p = ps[Math.floor(Math.random() * ps.length)]; q = ps[Math.floor(Math.random() * ps.length)]; if (p === q) continue; const phi = BigInt((p - 1) * (q - 1)); const es = [3, 5, 7, 11, 13].filter((x) => BigInt(x) < phi && Kripto.gcd(x, phi) === 1n); if (!es.length) continue; e = es[Math.floor(Math.random() * es.length)]; break; } h = 2 + Math.floor(Math.random() * (p * q - 3)); }
+    const n = BigInt(p * q), phi = BigInt((p - 1) * (q - 1)), d = Kripto.egcdTrace(e, phi).d, tr = Kripto.modpowTrace(h, d, n);
+    return { soal: `Kunci RSA Alice: p = ${p}, q = ${q}, e = ${e}. Hash pesan (sudah direduksi) h = ${h}. Hitung n, d, lalu tanda tangan S = h<sup>d</sup> mod n.`,
+      petunjuk: `n = p·q, φ(n) = (p−1)(q−1). Cari d sehingga ${e}·d ≡ 1 (mod φ). Untuk h<sup>d</sup>, pakai square-and-multiply.`,
+      jawaban: `n = ${n}, φ(n) = ${phi}, d = ${d}, <b>S = ${tr.result}</b>`, cek: tr.result,
+      bahas: `<p>${e} × ${d} = ${BigInt(e) * d} = ${(BigInt(e) * d) / phi}·${phi} + 1, jadi d = ${d} benar. d dalam biner = ${tr.bits}.</p>${sqmTable(tr, tr.rows.length - 1, { sym: ['r', 'h'] })}
+        <p>Cek dengan cara lain (verifikasi): S<sup>e</sup> mod n = ${tr.result}<sup>${e}</sup> mod ${n} = ${Kripto.modpow(tr.result, e, n)} ${Kripto.modpow(tr.result, e, n) === BigInt(h) % n ? '= h ✔' : '✘'}.</p>` };
+  } },
+  { lvl: 'Sedang', judul: 'Mencari kunci privat dengan Euclid diperluas', gen: (r) => {
+    let p = 61, q = 53, e = 17;
+    if (r) { const k = Kripto.genSmallKey(11, 97); p = k.p; q = k.q; e = Number(k.e); }
+    const phi = BigInt((p - 1) * (q - 1)), eg = Kripto.egcdTrace(e, phi);
+    return { soal: `Diketahui p = ${p}, q = ${q}, dan kunci publik e = ${e}. Tentukan kunci privat d.`,
+      petunjuk: 'Hitung φ(n), lalu jalankan algoritma Euclid diperluas pada (φ(n), e). Lacak koefisien t: t_baru = t_lama − q·t_sekarang.',
+      jawaban: `φ(n) = ${phi}, <b>d = ${eg.d}</b>`, cek: eg.d,
+      bahas: `<div class="tbl-wrap"><table class="num small"><tr><th>hasil bagi</th><th>sisa</th><th>t</th></tr>${eg.rows.map((x) => `<tr><td>${x.q === null ? '—' : x.q}</td><td>${x.r}</td><td>${x.t}</td></tr>`).join('')}</table></div>
+        <p>t terakhir sebelum sisa 0 dibawa ke rentang 0..φ−1 → d = ${eg.d}. Cek: ${e} × ${eg.d} mod ${phi} = ${(BigInt(e) * eg.d) % phi} ✔.</p>` };
+  } },
+  { lvl: 'Sedang', judul: 'Valid atau tidak?', gen: (r) => {
+    let k = { p: 61, q: 53, e: 17n }, h = 123, mode = 1;
+    if (r) { k = Kripto.genSmallKey(11, 97); mode = Math.floor(Math.random() * 3); }
+    const n = BigInt(k.p * k.q), phi = BigInt((k.p - 1) * (k.q - 1)), d = Kripto.egcdTrace(k.e, phi).d;
+    if (r) h = 2 + Math.floor(Math.random() * (Number(n) - 3));
+    const S = Kripto.modpow(h, d, n);
+    let hTerima = BigInt(h), Skirim = S;
+    if (mode === 1) Skirim = (S + 1n) % n; else if (mode === 2) hTerima = (BigInt(h) + 1n) % n;
+    const v = Kripto.modpow(Skirim, k.e, n), ok = v === hTerima;
+    return { soal: `Kunci publik Alice: (e, n) = (${k.e}, ${n}). Bob menerima pesan yang hash-nya (sudah direduksi) h = ${hTerima} dan tanda tangan S = ${Skirim}. Apakah tanda tangan valid?`,
+      petunjuk: 'Hitung h′ = S<sup>e</sup> mod n lalu bandingkan dengan h. Bob tidak perlu (dan tidak tahu) d.',
+      jawaban: `h′ = ${v} → <b>${ok ? 'VALID' : 'TIDAK VALID'}</b>`,
+      bahas: `${sqmTable(Kripto.modpowTrace(Skirim, k.e, n), -1, { sym: ['r', 'S'] })}<p>h′ = ${v} ${ok ? '=' : '≠'} h = ${hTerima}. ${ok ? 'Pesan utuh dan ditandatangani pemilik kunci privat.' : 'Pesan atau tanda tangan telah berubah (atau bukan dari Alice).'}</p>` };
+  } },
+  { lvl: 'Sedang', judul: 'Memeriksa ulang contoh slide 27', gen: () => {
+    const tr = Kripto.modpowTrace(SR.S, SR.e, SR.n);
+    return { soal: `Pada slide 27, Bob menghitung h′ = 46489<sup>731</sup> mod 223427. Tunjukkan langkah square-and-multiply-nya dan pastikan hasilnya 125468.`,
+      petunjuk: '731 dalam biner = 1011011011 (10 bit). Mulai dari r = 1; untuk tiap bit: r ← r² mod n, lalu bila bit = 1: r ← r·46489 mod n.',
+      jawaban: `<b>h′ = ${tr.result}</b> — sama dengan h mod n = 125468, tanda tangan valid.`, cek: tr.result,
+      bahas: `${sqmTable(tr, tr.rows.length - 1, { sym: ['r', 'S'] })}<p>Hanya 10 kuadrat dan 7 perkalian modulo, bukan 730 perkalian.</p>` };
+  } },
+  { lvl: 'Sulit', judul: 'Akibat h > n pada contoh slide', gen: (r) => {
+    const k = r ? 1n + BigInt(Math.floor(Math.random() * 9)) : 1n;
+    const hstar = SR.hModN + k * SR.n;
+    return { soal: `Pada slide 26, h ≈ 2,19 × 10<sup>38</sup> ditandatangani dengan n = 223427 dan menghasilkan S = 46489. Penyerang menemukan pesan lain M* dengan H(M*) = ${grp(hstar)}. Berapakah tanda tangan yang sah untuk M*, dan apa artinya?`,
+      petunjuk: 'Hitung H(M*) mod n. Bandingkan dengan h mod n = 125468.',
+      jawaban: `${grp(hstar)} mod 223427 = ${hstar % SR.n} → tanda tangan sah untuk M* adalah <b>46489</b>, sama dengan tanda tangan M.`, cek: 46489n,
+      bahas: `Karena perhitungan dilakukan mod n, semua hash yang kongruen dengan 125468 (mod 223427) menghasilkan tanda tangan yang sama. Dengan n sekecil ini, peluang hash acak “bertabrakan” adalah 1 : 223427, sehingga pemalsuan mudah. Solusinya: n jauh lebih besar dari nilai yang ditandatangani (≥ 2048 bit) dan hash dibungkus padding PKCS#1. Inilah alasan koreksi pada slide 24 dan 26.` };
+  } },
+  { lvl: 'Sulit', judul: 'Pemalsuan dengan sifat perkalian', gen: (r) => {
+    let k = { p: 61, q: 53, e: 17n }, m1 = 5, m2 = 7;
+    if (r) { k = Kripto.genSmallKey(11, 97); }
+    const n = BigInt(k.p * k.q), d = Kripto.egcdTrace(k.e, BigInt((k.p - 1) * (k.q - 1))).d;
+    if (r) { m1 = 2 + Math.floor(Math.random() * 20); m2 = 2 + Math.floor(Math.random() * 20); }
+    const s1 = Kripto.modpow(m1, d, n), s2 = Kripto.modpow(m2, d, n), f = (s1 * s2) % n, m3 = (BigInt(m1) * BigInt(m2)) % n;
+    return { soal: `RSA tanpa hash dan padding. Kunci publik (e, n) = (${k.e}, ${n}). Anda melihat dua tanda tangan sah: S(${m1}) = ${s1} dan S(${m2}) = ${s2}. Tanpa mengetahui d, buat tanda tangan sah untuk pesan m = ${m3}.`,
+      petunjuk: `${m3} = ${m1} × ${m2} mod n. Ingat (a·b)<sup>d</sup> = a<sup>d</sup>·b<sup>d</sup>.`,
+      jawaban: `<b>S* = ${s1} × ${s2} mod ${n} = ${f}</b>`, cek: f,
+      bahas: `Verifikasi: ${f}<sup>${k.e}</sup> mod ${n} = ${Kripto.modpow(f, k.e, n)} = m ✔. Serangan ini gagal pada praktik karena yang dipangkatkan adalah EM = padding ‖ H(M), dan hasil kali dua EM hampir pasti bukan EM yang sah ${tagLuar('RFC 8017')}.` };
+  } },
+  { lvl: 'Sulit', judul: 'Tanda tangan sekaligus rahasia', gen: () => ({
+    soal: 'Alice ingin mengirim nilai ujian ke Bob: harus <b>rahasia</b> dan <b>terbukti dari Alice</b>. Seorang rekan mengusulkan: “Cukup enkripsi pesan dengan kunci privat Alice, itu sudah rahasia sekaligus ditandatangani.” Analisis usulan itu dan berikan skema yang benar.',
+    petunjuk: 'Siapa saja yang dapat membuka sesuatu yang dienkripsi dengan kunci privat Alice? Kunci siapa yang hanya dapat dibuka oleh Bob?',
+    jawaban: 'Usulan salah: siapa pun dengan kunci publik Alice dapat membukanya. Skema benar: S = Sign<sub>SK Alice</sub>(H(M)), lalu C = Enc<sub>PK Bob</sub>(M ‖ S). Bob mendekripsi C dengan SK Bob, lalu memverifikasi S dengan PK Alice.',
+    bahas: `Tanda tangan dan kerahasiaan memakai pasangan kunci yang berbeda: tanda tangan memakai kunci <b>privat pengirim</b>, kerahasiaan memakai kunci <b>publik penerima</b>. Klaim slide 15 dan 19 perlu diluruskan (lihat Catatan atas Slide). Tanda tangan sebaiknya dibuat atas pesan asli (bukan atas cipherteks) agar pihak lain tidak dapat menghapus S lalu menandatangani ulang cipherteks atas namanya sendiri ${tagLuar('praktik umum')}.` }) },
+  { lvl: 'Sulit', judul: 'Arbiter yang tidak jujur', gen: () => ({
+    soal: 'Pada skema arbiter (slide 11–13), apa yang terjadi bila BB tidak jujur atau sedang tidak tersedia? Bandingkan dengan skema kunci publik.',
+    petunjuk: 'Siapa yang memegang K<sub>A</sub> selain Alice? Apakah skema kunci publik memerlukan pihak ketiga untuk setiap pesan?',
+    jawaban: 'BB yang tidak jujur dapat membuat pernyataan palsu “pesan dari Alice” karena ia juga tahu K<sub>A</sub>; bila BB tidak tersedia, tidak ada pesan yang dapat ditandatangani. Pada kunci publik, hanya Alice yang memegang SK dan verifikasi dapat dilakukan siapa saja tanpa pihak ketiga.',
+    bahas: 'Skema arbiter memindahkan kepercayaan sepenuhnya ke BB dan menjadikannya titik kegagalan tunggal (rumit, tidak praktis — slide 13). Skema kunci publik tetap memerlukan kepercayaan bahwa kunci publik itu benar milik Alice, tetapi kepercayaan ini cukup dibangun sekali lewat sertifikat, bukan pada setiap pesan.' }) }
+];
+Pages['o-teori'] = (root) => {
+  const inst = SOAL.map((s) => s.gen(false));
+  root.innerHTML = `<p>Soal disusun dari mudah ke sulit. Buka <b>Petunjuk</b>, <b>Jawaban</b>, dan <b>Pembahasan</b> secara terpisah. Soal hitungan memiliki tombol <b>🎲 Variasi soal</b> dan kotak <b>Periksa</b> (tanpa nilai atau skor).</p><div id="soalList"></div>`;
+  const draw = (k) => {
+    const s = SOAL[k], x = inst[k];
+    return `<div class="card" data-k="${k}"><div class="row"><span class="tag ${s.lvl === 'Mudah' ? 'fakta' : s.lvl === 'Sedang' ? 'slide' : 'luar'}">${s.lvl}</span><h3 style="margin:0">Soal ${k + 1}. ${s.judul}</h3>
+      ${s.gen.length ? '<button class="btn sm" data-var>🎲 Variasi soal</button><button class="btn sm" data-ori>↺ Soal awal</button>' : ''}</div>
+      <p class="big">${x.soal}</p>
+      ${x.cek !== undefined ? `<div class="row"><label class="fld">Jawaban akhir Anda (angka)<input type="text" inputmode="numeric" data-in style="width:12rem"></label><button class="btn sm primary" data-cek>Periksa</button><span data-fb aria-live="polite"></span></div>` : ''}
+      <details class="reveal hint"><summary>Petunjuk</summary><div>${x.petunjuk}</div></details>
+      <details class="reveal ans"><summary>Jawaban</summary><div>${x.jawaban}</div></details>
+      <details class="reveal pem"><summary>Pembahasan lengkap</summary><div>${x.bahas}</div></details></div>`;
+  };
+  const list = $('#soalList', root);
+  list.innerHTML = SOAL.map((_, k) => draw(k)).join('');
+  root.addEventListener('click', (e) => {
+    const card = e.target.closest('[data-k]'); if (!card) return; const k = +card.dataset.k;
+    if (e.target.closest('[data-var]') || e.target.closest('[data-ori]')) {
+      inst[k] = SOAL[k].gen(!!e.target.closest('[data-var]')); card.outerHTML = draw(k); Sfx.play('click');
+      const nc = $(`[data-k="${k}"]`, root); nc.classList.add('fade-in'); return;
+    }
+    if (e.target.closest('[data-cek]')) {
+      const v = $('[data-in]', card).value.trim().replace(/\./g, ''), fb = $('[data-fb]', card);
+      if (!/^-?\d+$/.test(v)) { fb.innerHTML = '<span class="err">Masukkan sebuah bilangan bulat.</span>'; return; }
+      const ok = BigInt(v) === BigInt(inst[k].cek);
+      fb.innerHTML = ok ? '<span class="okmsg">Tepat.</span>' : '<span class="badmsg">Belum tepat — buka Petunjuk atau periksa langkah square-and-multiply.</span>';
+      Sfx.play(ok ? 'ok' : 'bad');
+    }
+  });
+};
+
+/* ============================ O3 — PRACTICAL ============================ */
+Pages['o-praktik'] = (root) => {
+  const KEY = { n: Kripto.hexToBig(JWTDEMO.n), e: BigInt(JWTDEMO.e), d: Kripto.hexToBig(JWTDEMO.d) };
+  const T = JWTDEMO.tokens;
+  const res = {}; T.forEach((t) => { res[t.id] = Kripto.jwtVerify(t.token, KEY); });
+  const wib = (ts) => new Date((ts + 7 * 3600) * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' WIB';
+  let sel = 'A', sim = null, custom = null;
+  root.innerHTML = `<div class="card case"><div class="row"><span class="chip">🎫 BE-142</span><span class="chip">Prioritas: tinggi</span><span class="chip">${tagRekaan}</span></div>
+    <h3>“Ada akun mahasiswa yang bisa membuka halaman admin nilai”</h3>
+    <div class="grid g2"><div><p><b>Peran Anda:</b> backend developer junior di tim aplikasi akademik kampus fiktif <i>SIAKAD-Lite</i>.</p>
+      <p><b>Masalah:</b> petugas keamanan melaporkan permintaan ke <code>/admin/nilai</code> dari IP 10.8.9.77 yang membawa token login berklaim <code>"role":"admin"</code>, padahal pemilik akun adalah mahasiswa. Tugas Anda: periksa token-token di log, tentukan mana yang harus ditolak dan mengapa, lalu tulis laporan tiket.</p></div>
+      <div><p><b>Latar:</b> setelah login, server memberi token <b>JWT</b> (JSON Web Token) yang ditandatangani dengan <b>RS256</b> = RSA PKCS#1 v1.5 + SHA-256 ${tagLuar('RFC 7519, RFC 7518')}, skema yang sama dengan <code>pkcs1_15</code> pada kode slide 34. Server lain hanya memegang <b>kunci publik</b> untuk memverifikasi.</p>
+      <p><b>Alat di dunia kerja:</b> pustaka JWT yang sudah teruji (mis. PyJWT, jose), debugger token, dan log server. Di sini dipakai purwarupa verifikasi buatan aplikasi agar setiap langkahnya terlihat.</p></div></div></div>
+  <div class="card"><h3>Log server</h3><div class="tbl-wrap"><table><tr><th>Token</th><th>Jam</th><th>IP</th><th>Isi token (dipotong)</th><th></th></tr>
+    ${T.map((t) => `<tr><td><b>${t.id}</b></td><td>${t.jam}</td><td>${t.ip}</td><td class="hex small">${t.token.slice(0, 46)}…</td><td><button class="btn sm" data-t="${t.id}">Periksa</button></td></tr>`).join('')}</table></div>
+    <details class="reveal"><summary>Tempel token sendiri</summary><div><textarea id="jIn" rows="3" placeholder="header.payload.signature"></textarea><button class="btn sm primary" id="jGo">Periksa token ini</button></div></details></div>
+  <div class="card case"><h3 id="jT"></h3><div id="simJ"></div><div id="jSt" class="stage"></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Keluaran: laporan tiket</h3><textarea id="jRep" rows="12" readonly></textarea><button class="btn sm" id="jCopy">📋 Salin laporan</button></div>
+    <div class="card"><h3>Eksperimen: buat token sendiri</h3><p class="small">Ubah payload lalu tandatangani dengan kunci privat demo (hanya ada di aplikasi ini). Token baru dapat diperiksa di atas.</p>
+      <textarea id="jPay" rows="5"></textarea><div class="row"><button class="btn sm primary" id="jSign">🔏 Tandatangani</button><span id="jSErr"></span></div><textarea id="jOut" rows="3" readonly></textarea></div></div>
+  <div class="card soft"><h3>Keterbatasan purwarupa dibanding praktik sebenarnya</h3><ul>
+    <li>Di dunia kerja kita <b>tidak</b> menulis sendiri RSA/PKCS#1; selalu pakai pustaka yang sudah teruji. Purwarupa ini dibuat hanya agar langkahnya terlihat.</li>
+    <li>Kunci privat demo sengaja disertakan di aplikasi. Di produksi, kunci privat hanya ada di server penerbit token (sering di HSM), dan kunci publik dibagikan lewat JWKS ${tagLuar('RFC 7517')}.</li>
+    <li>Selain tanda tangan, server juga wajib memeriksa klaim <code>exp</code>, <code>nbf</code>, <code>iss</code>, <code>aud</code>, serta menetapkan algoritma yang diterima, bukan mengikuti header token ${tagLuar('RFC 8725')}.</li>
+    <li>Perbandingan nilai sebaiknya waktu-konstan; rotasi kunci dan pencabutan token tidak dibahas di sini.</li></ul></div>`;
+  const labels = ['Pisahkan 3 bagian', 'Decode header & payload', 'Periksa algoritma', 'Hitung hash SHA-256', 'S^e mod n', 'Bandingkan dengan EM harapan', 'Putusan'];
+  function render(i) {
+    const r = custom || res[sel]; let b = '';
+    const p = r.parts || String(custom ? custom.raw : T.find((t) => t.id === sel).token).split('.');
+    if (i === 0) b = `<div class="kv"><b>header</b><span>${esc(p[0] || '')}</span><b>payload</b><span>${esc(p[1] || '')}</span><b>signature</b><span>${esc((p[2] || '(kosong)').slice(0, 120))}${(p[2] || '').length > 120 ? '…' : ''}</span></div>` +
+      explainHTML('Token JWT terdiri atas tiga bagian base64url yang dipisah titik.', 'Bagian yang ditandatangani adalah teks “header.payload” persis seperti terkirim.', 'Mendekode lalu meng-encode ulang JSON tidak boleh dipakai untuk verifikasi, karena spasi/urutan kunci bisa berbeda.');
+    if (i === 1) b = r.header ? `<div class="grid g2"><div><b>Header</b><pre class="code">${esc(JSON.stringify(r.header, null, 2))}</pre></div><div><b>Payload</b><pre class="code">${esc(JSON.stringify(r.payload, null, 2))}</pre>${r.payload.iat ? `<p class="small">iat = ${wib(r.payload.iat)}, exp = ${wib(r.payload.exp)}</p>` : ''}</div></div>` + explainHTML('Header dan payload hanya di-encode base64url, <b>bukan dienkripsi</b>: siapa pun dapat membacanya.', 'Inilah contoh tanda tangan tanpa kerahasiaan: isi terbuka, keaslian dijaga oleh tanda tangan.', 'Jangan menaruh data rahasia (kata sandi, NIK) di payload JWT.') : `<p class="err">${esc(r.reason)}</p>`;
+    if (i === 2) b = r.header ? (r.header.alg === 'RS256' ? '<p class="okmsg">alg = RS256 — sesuai yang diterima server.</p>' : `<p class="badmsg">alg = "${esc(r.header.alg)}" — DITOLAK.</p>`) + explainHTML('Server memeriksa bahwa algoritma adalah RS256.', 'Server menetapkan sendiri algoritma yang diterima. Token dengan <code>"alg":"none"</code> (tanpa tanda tangan) adalah serangan yang dikenal luas.', 'Mengikuti nilai alg dari token berarti membiarkan penyerang memilih “tanpa tanda tangan”.') : '<p class="muted">Tahap tidak dijalankan.</p>';
+    if (i === 3) b = r.hash ? `<div class="kv"><b>input</b><span>${esc((p[0] + '.' + p[1]).slice(0, 90))}…</span><b>SHA-256</b><span>${r.hash}</span></div>` + explainHTML('Hitung h = SHA-256(header.payload).', 'Sama seperti langkah 1 verifikasi pada slide 25: penerima menghitung sendiri hash pesan.', '') : `<p class="muted">Tahap tidak dijalankan: ${esc(r.reason)}</p>`;
+    if (i === 4) b = r.emGot ? `<p>S (256 byte) dipangkatkan dengan e = ${KEY.e} modulo n (2048 bit):</p><div class="calc">EM′ = S^e mod n =\n${r.emGot}</div>` + explainHTML('“Dekripsi” tanda tangan dengan kunci publik (slide 25 langkah 2).', 'Pada RS256 hasilnya harus berbentuk padding PKCS#1: 00 01 FF…FF 00 ‖ DigestInfo ‖ hash.', 'e = 65537 sengaja kecil agar verifikasi cepat (17 perkalian modulo).') : `<p class="muted">Tahap tidak dijalankan.</p>`;
+    if (i === 5) b = r.emGot ? `<div class="calc">EM harapan (dari hash pesan):\n${r.emExp.slice(0, 14)}…${r.emExp.slice(-110)}\nEM′ dari tanda tangan:\n${r.emGot.slice(0, 14)}…${r.emGot.slice(-110)}</div><p>${r.ok ? '<span class="okmsg">Sama persis.</span>' : '<span class="badmsg">Berbeda.</span> ' + esc(r.reason)}</p>` + explainHTML('Bandingkan EM′ dengan EM yang dibangun dari hash pesan.', 'Hanya pemilik kunci privat yang mampu membuat S sehingga S<sup>e</sup> mod n tepat sama dengan EM ini.', '') : `<p class="muted">Tahap tidak dijalankan.</p>`;
+    if (i === 6) {
+      b = `<p><span class="verdict ${r.ok ? 'ok' : 'bad'}"><span>${r.ok ? 'token diterima' : 'token ditolak'}</span></span></p><p>${r.ok ? 'Tanda tangan sah. Klaim di payload dapat dipercaya berasal dari server penerbit.' : esc(r.reason)}</p>`;
+      Sfx.play(r.ok ? 'ok' : 'bad');
+    }
+    $('#jSt', root).innerHTML = `<h3>${i + 1}. ${labels[i]}</h3>${b}`;
+  }
+  function load(id) {
+    if (id !== '*') { sel = id; custom = null; }
+    $('#jT', root).textContent = id === '*' ? 'Pemeriksaan token tempelan' : `Pemeriksaan token ${sel}`;
+    if (sim) { sim.destroy(); Sims.list = Sims.list.filter((x) => x !== sim); if (Sims.active === sim) Sims.active = null; }
+    sim = SimStepper($('#simJ', root), { count: labels.length, title: 'Verifikasi JWT', label: (k) => labels[k], render });
+  }
+  const report = () => [
+    'Tiket BE-142 — Hasil pemeriksaan token pada log /admin/nilai', '',
+    ...T.map((t) => { const r = res[t.id]; return `Token ${t.id} (${t.jam}, ${t.ip}, role=${r.payload ? r.payload.role : '?'}): ${r.ok ? 'VALID' : 'DITOLAK'} — ${r.ok ? 'tanda tangan RS256 sah.' : r.reason}`; }), '',
+    'Kesimpulan: hanya token A yang sah (role mahasiswa). Token B, C, D adalah upaya pemalsuan dari IP 10.8.9.77:',
+    '- B: payload diubah (role admin) tetapi tanda tangan lama dipakai ulang → hash tidak cocok.',
+    '- C: memakai alg "none" tanpa tanda tangan → ditolak karena server hanya menerima RS256.',
+    '- D: ditandatangani dengan kunci privat lain → padding tidak sah dengan kunci publik kita.',
+    'Rekomendasi: pastikan middleware memverifikasi tanda tangan di SEMUA endpoint admin, menetapkan algoritma RS256 secara eksplisit, memeriksa exp/iss/aud, dan blokir sementara IP 10.8.9.77.'].join('\n');
+  $('#jRep', root).value = report();
+  $('#jPay', root).value = JSON.stringify({ sub: 'u-1042', name: 'Dimas', role: 'mahasiswa', iat: 1796173800, exp: 1796177400 }, null, 1);
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { load(b.dataset.t); Sfx.play('click'); $('#jT', root).scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+  $('#jGo', root).onclick = () => { const raw = $('#jIn', root).value.trim(); if (!raw) return toast('Tempel token terlebih dahulu'); custom = Kripto.jwtVerify(raw, KEY); custom.raw = raw; load('*'); };
+  $('#jSign', root).onclick = () => {
+    let pay; try { pay = JSON.parse($('#jPay', root).value); } catch (err) { $('#jSErr', root).innerHTML = '<span class="err">Payload bukan JSON yang sah.</span>'; Sfx.play('bad'); return; }
+    $('#jSErr', root).textContent = '';
+    const tok = Kripto.jwtSign({ alg: 'RS256', typ: 'JWT', kid: 'kampus-demo-1' }, pay, KEY);
+    $('#jOut', root).value = tok; $('#jIn', root).value = tok; $('#jIn', root).closest('details').open = true; toast('Token dibuat — klik “Periksa token ini”');
+  };
+  $('#jCopy', root).onclick = () => { const t = $('#jRep', root); t.select(); try { navigator.clipboard.writeText(t.value).then(() => toast('Laporan disalin'), () => { document.execCommand('copy'); toast('Laporan disalin'); }); } catch (err) { document.execCommand('copy'); toast('Laporan disalin'); } };
+  load('A');
+  return { destroy: () => sim && sim.destroy() };
+};
+
+/* =====================================================================
+   P — PHYSICAL GAMES: "Kurir Curang"
+   ===================================================================== */
+const GAME = {
+  /* dipilih agar hash berbeda satu sama lain dan tidak jatuh di titik tetap (S = h) untuk ketiga kunci */
+  pesan: ['TEMU JAM DUA', 'NILAI A', 'PINJAM BUKU', 'RAPAT JAM TIGA', 'TUGAS DUA', 'BAWA LAPTOP', 'KIRIM TUGAS', 'SIDANG JUMAT'],
+  misi: [
+    { b: '2', t: 'Jujur: antarkan pesan dan S apa adanya.' },
+    { b: '2', t: 'Ubah SATU huruf pada pesan (mis. DUA → DUO). Biarkan S.' },
+    { b: '2', t: 'Ganti satu kata dengan kata lain yang masuk akal. Biarkan S.' },
+    { b: '2', t: 'Biarkan pesan, tetapi ubah S: tambah atau kurangi 1.' },
+    { b: '2', t: 'Tukar urutan dua huruf yang bersebelahan. Biarkan S.' },
+    { b: '2', t: 'Tulis pesan baru buatanmu dan karang sendiri nilai S.' },
+    { b: '3', t: 'Kamu memegang TABEL PUBLIK. Buat pesan palsu, hitung h-nya, lalu cari di tabel nilai S yang menghasilkan h itu.' },
+    { b: '3', t: 'Cari pesan LAIN yang hash-nya sama dengan pesan asli (kolisi). Tukar pesannya, biarkan S.' }],
+  peran: [
+    { ico: '✍', nm: 'Pengirim (Alice)', t: 'Menulis pesan, menghitung h dengan hash mainan, lalu menandatangani: cari h di Tabel Cap Rahasia untuk mendapatkan S. Tabel itu = kunci privatmu; jangan diperlihatkan.' },
+    { ico: '🏃', nm: 'Kurir (Mallory)', t: 'Membawa kartu dari meja Pengirim ke meja Penerima. Ambil satu Kartu Misi secara rahasia dan jalankan. Jangan bocorkan misimu.' },
+    { ico: '🔍', nm: 'Penerima (Bob)', t: 'Menghitung h dari pesan yang diterima, lalu menghitung S^e mod n dengan Tabel Publik. Putuskan: VALID atau TIDAK VALID.' },
+    { ico: '⚖', nm: 'Hakim', t: 'Mencatat pesan asli dan S di meja Pengirim. Di akhir babak memeriksa dengan Papan Pemeriksa dan mengumumkan apa yang terjadi.' },
+    { ico: '📝', nm: 'Auditor (pilihan)', t: 'Untuk anggota ke-5 dan seterusnya: mengamati satu kelompok, mencatat langkah, dan mengajukan satu pertanyaan saat diskusi.' }]
+};
+const keyBy = (id) => Kripto.KUNCI_GAME.find((k) => k.id === id) || Kripto.KUNCI_GAME[0];
+const gSign = (msg, k) => { const h = Kripto.hashMainan(msg, k.n); return { ...h, S: Number(Kripto.modpow(h.h, k.d, k.n)) }; };
+const hashTermsHTML = (hm, n) => `${hm.terms.map((t) => `${t.w}·${t.v}<sub>${t.ch}</sub>`).join(' + ') || '0'} = ${hm.sum}; &nbsp; ${hm.sum} mod ${n} = <b>${hm.h}</b>`;
+
+/* ============================ P1 — PANDUAN ============================ */
+Pages['p-panduan'] = (root) => {
+  const k = Kripto.KUNCI_GAME[0], ex = gSign('TEMU', k), v = Number(Kripto.modpow(ex.S, k.e, k.n));
+  const exU = Kripto.hashMainan('TEMO', k.n), vU = v;
+  root.innerHTML = `<div class="big-instr">🎯 <b>Tujuan:</b> merasakan sendiri mengapa tanda tangan digital dapat mendeteksi pesan yang diubah, membuktikan siapa penandatangannya, dan mengapa kunci serta hash harus besar.</div>
+  <div class="grid g2">
+    <div class="card"><h3>👥 Peran (kelompok 4 orang)</h3><ul>${GAME.peran.map((p) => `<li><b>${p.ico} ${p.nm}</b> — ${p.t}</li>`).join('')}</ul>
+      <p class="small">Peran bergiliran setiap babak, sehingga semua orang pernah menjadi Pengirim, Kurir, dan Penerima.</p></div>
+    <div class="card"><h3>🧰 Alat & persiapan</h3><ul>
+      <li>Cetak dari halaman <a href="#p-kartu" data-go="p-kartu">Kartu & Lembar Cetak</a>: kartu peran, kartu misi Kurir, kartu pesan kosong, tabel huruf, Tabel Cap Rahasia, dan Tabel Publik (satu set warna kunci per kelompok).</li>
+      <li>Pena, amplop untuk menyimpan Tabel Cap Rahasia, kalkulator/ponsel.</li>
+      <li>Susun meja Pengirim dan meja Penerima di sisi ruangan yang berbeda, sehingga Kurir berjalan membawa kartu.</li>
+      <li>Kelompok yang berdekatan memakai warna kunci berbeda (Merah n = 55, Biru n = 77, Hijau n = 91).</li></ul></div></div>
+  <div class="card"><h3>🔢 Hash mainan dan kunci mainan</h3>
+    <p><b>Hash mainan:</b> huruf A = 1, B = 2, …, Z = 26 (spasi diabaikan). Kalikan nilai tiap huruf dengan posisinya, jumlahkan, lalu ambil sisa bagi n: &nbsp; h = (1·x₁ + 2·x₂ + 3·x₃ + …) mod n.</p>
+    <p><b>Kunci mainan:</b> ${Kripto.KUNCI_GAME.map((x) => `${x.id}: n = ${x.n}, e = ${x.e} (publik), d = ${x.d} (rahasia)`).join(' · ')}. Pemangkatan diganti dengan <b>mencari di tabel</b>, jadi tidak ada hitungan berat.</p>
+    <div class="note warn"><b>Penyederhanaan</b>Hash dan kunci ini sengaja sangat kecil agar bisa dikerjakan dengan tangan. Kelemahannya justru menjadi bahan Babak 3. Pada kunci sekecil ini, beberapa nilai h (misalnya 0 dan 1) menghasilkan S = h. Itu kebetulan matematis (“titik tetap”), bukan berarti S sama dengan hash.</div></div>
+  <div class="card case"><h3>📜 Aturan tiap babak</h3>
+    <h4>Babak 1 — Tanpa tanda tangan</h4><ol><li>Pengirim menulis pesan pada kartu pesan (pilih dari kartu contoh atau buat sendiri, maksimal 12 huruf).</li><li>Hakim mencatat pesan asli. Kurir mengambil kartu misi secara rahasia, membawa kartu ke Penerima, dan menjalankan misi (abaikan misi yang menyangkut S).</li><li>Penerima memutuskan: pesan ini asli atau diubah? Apa dasarnya?</li><li>Hakim membuka pesan asli. Diskusikan: bisakah Penerima tahu dengan pasti?</li></ol>
+    <h4>Babak 2 — Dengan tanda tangan</h4><ol><li>Pengirim menghitung h dengan hash mainan, lalu mencari h di <b>Tabel Cap Rahasia</b> untuk mendapat S. Tulis M dan S di kartu.</li><li>Hakim mencatat M dan S. Kurir menjalankan misi rahasia (misi babak 2).</li><li>Penerima menghitung h₁ dari pesan yang diterima, lalu mencari S di <b>Tabel Publik</b> untuk mendapat h′ = S^e mod n. Jika h₁ = h′ → VALID; jika tidak → TIDAK VALID.</li><li>Hakim memeriksa dengan <a href="#p-papan" data-go="p-papan">Papan Pemeriksa</a> dan mengumumkan apa yang dilakukan Kurir.</li></ol>
+    <h4>Babak 3 — Sengketa dan serangan</h4><ol><li><b>Sengketa:</b> Hakim memilih satu kartu yang VALID dari babak 2, lalu Pengirim berpura-pura menyangkal: “Bukan saya yang menulis!” Kelompok lain memutuskan dengan Tabel Publik: siapa yang mampu membuat S itu?</li><li><b>Serangan:</b> Kurir kini juga memegang Tabel Publik dan mengambil misi babak 3 (memalsukan dengan mencari di tabel, atau mencari kolisi hash). Ulangi langkah Babak 2.</li><li>Diskusikan mengapa serangan berhasil dan apa yang membuatnya mustahil pada RSA 2048 bit dengan SHA-256.</li></ol></div>
+  <div class="card"><h3>🔁 Contoh satu giliran (kunci Merah, n = ${k.n})</h3><ol>
+    <li>Pengirim menulis <b>TEMU</b>. Hash: ${hashTermsHTML(ex, k.n)}.</li>
+    <li>Tabel Cap Rahasia baris h = ${ex.h} → <b>S = ${ex.S}</b> (karena ${ex.h}<sup>${k.d}</sup> mod ${k.n} = ${ex.S}). Kartu berisi “TEMU · ${ex.S}”.</li>
+    <li>Kurir menjalankan misi “ubah satu huruf”: TEMU → <b>TEMO</b>.</li>
+    <li>Penerima menghitung h₁ = ${hashTermsHTML(exU, k.n)}. Tabel Publik baris S = ${ex.S} → h′ = ${vU}. Karena ${exU.h} ≠ ${vU} → <b>TIDAK VALID</b>.</li>
+    <li>Jika Kurir jujur, Penerima mendapat h₁ = ${ex.h} = h′ → <b>VALID</b>.</li></ol></div>
+  <div class="grid g2">
+    <div class="card"><h3>♿ Aman & inklusif</h3><ul>
+      <li>Jalur Kurir lewat lorong kosong; tidak ada lari atau rebutan.</li>
+      <li>Peran Pengirim, Penerima, Hakim, dan Auditor dapat dilakukan sambil duduk. Mahasiswa yang kesulitan bergerak dapat menjadi Kurir dengan meminta “estafet” kartu dari teman, atau memilih peran duduk.</li>
+      <li>Kartu dan tabel memakai huruf besar dan simbol ✔/✘, tidak hanya warna. Warna kunci juga ditulis sebagai kata (Merah/Biru/Hijau).</li></ul></div>
+    <div class="card"><h3>📏 Menyesuaikan jumlah mahasiswa</h3><ul>
+      <li>Kelompok inti 4 orang; sisa 1–3 orang menjadi Auditor di kelompok yang ada.</li>
+      <li>Kelas besar: banyak kelompok bermain bersamaan; dosen berkeliling sebagai Hakim utama dan memakai Papan Pemeriksa di proyektor.</li>
+      <li>Kelas kecil (kurang dari 8): satu kelompok bermain di depan kelas, sisanya menjadi Penerima bersama-sama.</li>
+      <li>Bila tidak dapat bergerak (mis. kelas daring): Kurir mengirim kartu lewat obrolan pribadi dan Penerima memeriksa dengan Papan Pemeriksa.</li></ul></div></div>`;
+  goLinks(root);
+};
+
+/* ============================ P2 — KARTU CETAK ============================ */
+Pages['p-kartu'] = (root) => {
+  let kid = 'Merah';
+  root.innerHTML = `<div class="card soft no-print"><div class="row"><span>Warna kunci untuk tabel:</span>${Kripto.KUNCI_GAME.map((k) => `<button class="btn sm" data-key="${k.id}" aria-pressed="${k.id === kid}">${k.id} (n = ${k.n})</button>`).join('')}
+    <button class="btn primary" id="pPrint">🖨 Cetak lembar di bawah</button></div>
+    <p class="small muted">Yang tercetak hanya isi di bawah garis ini. Cetak satu set per kelompok; gunting kartu di garis putus-putus.</p></div><div class="print-area" id="pa"></div>`;
+  function draw() {
+    const k = keyBy(kid);
+    const tbl = (title, f, note) => { let s = `<div class="print-card"><h4>${title}</h4><p class="small">${note}</p><div class="tbl-wrap"><table class="ptable"><tr>`; for (let x = 0; x < k.n; x++) { if (x && x % 8 === 0) s += '</tr><tr>'; s += `<td><b>${x}</b>→${f(x)}</td>`; } return s + '</tr></table></div></div>'; };
+    $('#pa', root).innerHTML = `<h3>Kartu peran</h3><div class="grid g2">${GAME.peran.map((p) => `<div class="role-card"><span class="ico" aria-hidden="true">${p.ico}</span><h4>${p.nm}</h4><p>${p.t}</p></div>`).join('')}</div>
+      <h3>Kartu misi Kurir (rahasia)</h3><div class="grid g2">${GAME.misi.map((m, i) => `<div class="role-card"><h4>Misi ${i + 1} · Babak ${m.b}</h4><p>${m.t}</p></div>`).join('')}</div>
+      <h3>Kartu pesan</h3><div class="grid g2">${GAME.pesan.slice(0, 4).map((m) => `<div class="print-card"><p class="small">Pesan (M):</p><p class="msg">${m}</p><p>Tanda tangan S: ______ &nbsp; Kunci: ${k.id}</p></div>`).join('')}
+        <div class="print-card"><p class="small">Pesan (M):</p><p class="msg">______________</p><p>Tanda tangan S: ______ &nbsp; Kunci: ${k.id}</p></div></div>
+      <h3>Tabel huruf</h3><div class="print-card"><div class="letters">${Array.from({ length: 26 }, (_, i) => `<div><b>${String.fromCharCode(65 + i)}</b>${i + 1}</div>`).join('')}</div><p class="small">h = (1·x₁ + 2·x₂ + 3·x₃ + …) mod ${k.n}; spasi diabaikan.</p></div>
+      <h3>Tabel kunci — ${k.id}</h3><div class="grid g2">
+        ${tbl(`🔒 Tabel Cap Rahasia (kunci privat) · ${k.id}`, (x) => Kripto.modpow(x, k.d, k.n), `Hanya untuk Pengirim. Baris h → S = h<sup>${k.d}</sup> mod ${k.n}.`)}
+        ${tbl(`🔓 Tabel Publik (kunci publik) · ${k.id}`, (x) => Kripto.modpow(x, k.e, k.n), `Untuk Penerima dan Hakim. Baris S → h′ = S<sup>${k.e}</sup> mod ${k.n}.`)}</div>
+      <h3>Lembar kerja Penerima</h3><div class="print-card"><div class="tbl-wrap"><table><tr><th>Babak</th><th>Pesan diterima</th><th>h₁ dari pesan</th><th>S diterima</th><th>h′ dari Tabel Publik</th><th>VALID / TIDAK</th></tr>
+        ${[1, 2, 3].map((b) => `<tr><td>${b}</td><td style="height:2.2rem"></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table></div></div>`;
+  }
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-key]'); if (b) { kid = b.dataset.key; $$('[data-key]', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); Sfx.play('click'); } });
+  $('#pPrint', root).onclick = () => printCards();
+  draw();
+};
+
+/* ============================ P3 — PAPAN PEMERIKSA ============================ */
+Pages['p-papan'] = (root) => {
+  let kid = 'Merah';
+  root.innerHTML = `<div class="card case"><div class="row">Kunci kelompok: ${Kripto.KUNCI_GAME.map((k) => `<button class="btn sm" data-key="${k.id}" aria-pressed="${k.id === kid}">${k.id} (n = ${k.n})</button>`).join('')}</div>
+    <div class="grid g2" style="margin-top:.6rem"><label class="fld">Pesan yang diterima (M)<input type="text" id="gM" value="TEMU JAM DUA" style="font-size:1.3rem"></label>
+      <label class="fld">Tanda tangan yang diterima (S)<input type="number" id="gS" value="" min="0" style="font-size:1.3rem"></label></div>
+    <div class="row" style="margin-top:.5rem"><button class="btn primary" id="gCek">⚖ Periksa</button><button class="btn" id="gSah">Isi S yang sah untuk M ini (Hakim)</button></div>
+    <div id="gOut" class="stage" aria-live="polite"></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Pencari tanda tangan dari Tabel Publik (Babak 3)</h3><p>Masukkan h palsu yang diinginkan; aplikasi menelusuri Tabel Publik seperti yang dilakukan Kurir.</p>
+      <div class="row"><label class="fld">h yang diinginkan<input type="number" id="gH" value="10" style="width:8rem"></label><button class="btn sm" id="gCari">Telusuri tabel</button></div><div id="gCO"></div></div>
+    <div class="card"><h3>Pencari kolisi hash (Babak 3)</h3><p>Cari kata dari daftar kata Indonesia sederhana yang hash mainannya sama dengan pesan tertentu.</p>
+      <div class="row"><label class="fld">Pesan asli<input type="text" id="gK" value="NILAI A" style="width:12rem"></label><button class="btn sm" id="gKol">Cari kolisi</button></div><div id="gKO"></div></div></div>
+  <div class="card"><details class="reveal ans"><summary>Kunci jawaban kartu pesan contoh (untuk Hakim)</summary><div id="gKey"></div></details></div>`;
+  const W = ['NILAI', 'A', 'B', 'C', 'D', 'E', 'LULUS', 'GAGAL', 'TEMU', 'JAM', 'SATU', 'DUA', 'TIGA', 'EMPAT', 'LIMA', 'ENAM', 'KUIS', 'BATAL', 'JADI', 'RAPAT', 'DI', 'LAB', 'KELAS', 'BAYAR', 'KIRIM', 'DATA', 'LIBUR', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'PINJAM', 'BUKU', 'PENA', 'UANG', 'TUGAS', 'UJIAN', 'MULAI', 'SELESAI', 'BESOK', 'HARI', 'INI', 'PAGI', 'SIANG', 'SORE', 'MALAM'];
+  const k = () => keyBy(kid);
+  function cek() {
+    const K = k(), M = $('#gM', root).value, sv = $('#gS', root).value.trim();
+    const hm = Kripto.hashMainan(M, K.n);
+    if (!hm.clean) { $('#gOut', root).innerHTML = '<p class="err">Pesan harus memuat huruf A–Z.</p>'; return; }
+    if (!/^\d+$/.test(sv) || +sv >= K.n) { $('#gOut', root).innerHTML = `<p class="err">S harus bilangan bulat 0–${K.n - 1}.</p>`; return; }
+    const hv = Number(Kripto.modpow(BigInt(sv), K.e, K.n)), ok = hv === hm.h;
+    $('#gOut', root).innerHTML = `<div class="calc">h₁ = H(M) = ${hashTermsHTML(hm, K.n).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')}\nh′ = S^e mod n = ${sv}^${K.e} mod ${K.n} = ${hv}</div>
+      <p><span class="verdict ${ok ? 'ok' : 'bad'}"><span>${ok ? `h₁ = h′ = ${hv}` : `h₁ = ${hm.h} ≠ h′ = ${hv}`}</span></span></p>
+      <p>${ok ? 'Pesan cocok dengan tanda tangan. (Ingat: pada Babak 3, hasil VALID belum tentu berarti dari Pengirim — kunci dan hash mainan terlalu kecil.)' : 'Pesan atau tanda tangan telah diubah, atau S tidak dibuat dengan kunci privat kelompok ini.'}</p>`;
+    Sfx.play(ok ? 'ok' : 'bad');
+  }
+  $('#gCek', root).onclick = cek;
+  $('#gSah', root).onclick = () => { const s = gSign($('#gM', root).value, k()); $('#gS', root).value = s.S; cek(); };
+  $('#gCari', root).onclick = () => {
+    const K = k(), h = +$('#gH', root).value;
+    if (!Number.isInteger(h) || h < 0 || h >= K.n) { $('#gCO', root).innerHTML = `<p class="err">h harus 0–${K.n - 1}.</p>`; return; }
+    let found = -1; for (let s = 0; s < K.n; s++) if (Number(Kripto.modpow(s, K.e, K.n)) === h) { found = s; break; }
+    $('#gCO', root).innerHTML = `<p>Menelusuri ${K.n} baris Tabel Publik… ditemukan S = <b>${found}</b> sehingga ${found}<sup>${K.e}</sup> mod ${K.n} = ${h}.</p><p class="small">Tanpa kunci privat, Kurir berhasil membuat tanda tangan “sah”, karena tabel hanya ${K.n} baris. Untuk RSA 2048 bit, tabelnya memiliki ±10<sup>616</sup> baris — mustahil ditelusuri.</p>`;
+    Sfx.play('bad');
+  };
+  $('#gKol', root).onclick = () => {
+    const K = k(), tgt = Kripto.hashMainan($('#gK', root).value, K.n);
+    if (!tgt.clean) { $('#gKO', root).innerHTML = '<p class="err">Isi pesan dengan huruf.</p>'; return; }
+    const hits = [];
+    for (const a of W) { if (Kripto.hashMainan(a, K.n).h === tgt.h && a !== tgt.clean) hits.push(a); for (const b of W) { const m = a + ' ' + b; if (Kripto.hashMainan(m, K.n).h === tgt.h && m.replace(/ /g, '') !== tgt.clean) hits.push(m); if (hits.length >= 6) break; } if (hits.length >= 6) break; }
+    $('#gKO', root).innerHTML = `<p>Hash “${esc(tgt.clean)}” = ${tgt.h}. Pesan lain dengan hash sama: ${hits.length ? hits.map((h) => `<span class="pill">${h}</span>`).join(' ') : '(tidak ditemukan di daftar kata)'}</p><p class="small">Tanda tangan untuk “${esc(tgt.clean)}” juga sah untuk semua pesan ini. Karena itu fungsi hash nyata harus tahan kolisi (SHA-256: 2<sup>256</sup> kemungkinan nilai).</p>`;
+    Sfx.play(hits.length ? 'bad' : 'click');
+  };
+  function keyTable() { const K = k(); $('#gKey', root).innerHTML = `<table class="num"><tr><th>Pesan</th><th>h (kunci ${K.id})</th><th>S sah</th></tr>${GAME.pesan.map((m) => { const s = gSign(m, K); return `<tr><td>${m}</td><td>${s.h}</td><td>${s.S}</td></tr>`; }).join('')}</table>`; }
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-key]'); if (b) { kid = b.dataset.key; $$('[data-key]', root).forEach((x) => x.setAttribute('aria-pressed', x === b)); keyTable(); $('#gOut', root).innerHTML = ''; Sfx.play('click'); } });
+  $('#gM', root).addEventListener('keydown', (e) => { if (e.key === 'Enter') cek(); });
+  $('#gS', root).addEventListener('keydown', (e) => { if (e.key === 'Enter') cek(); });
+  keyTable();
+};
+
+/* ============================ P4 — DISKUSI & PEMETAAN ============================ */
+Pages['p-refleksi'] = (root) => {
+  root.innerHTML = `<div class="card"><h3>💬 Pertanyaan diskusi</h3><ol class="pemantik">
+    <li>Pada Babak 1, dasar apa yang dipakai Penerima untuk memutuskan? Seberapa yakin ia?</li>
+    <li>Pada Babak 2, misi Kurir mana yang selalu tertangkap? Adakah yang lolos? Mengapa?</li>
+    <li>Saat Pengirim menyangkal di Babak 3, mengapa kelas dapat menolak sangkalannya padahal tidak ada yang melihat Pengirim menandatangani?</li>
+    <li>Mengapa Penerima boleh memegang Tabel Publik, tetapi Tabel Cap Rahasia harus disimpan dalam amplop?</li>
+    <li>Serangan “telusuri Tabel Publik” berhasil. Apa yang berubah bila n sebesar 2048 bit?</li>
+    <li>Serangan kolisi berhasil. Sifat apa yang harus dimiliki fungsi hash nyata?</li>
+    <li>Apakah pesan di kartu bersifat rahasia? Apa yang perlu ditambahkan bila pesan harus rahasia?</li></ol></div>
+  <div class="card case"><h3>🗺 Yang dialami dalam permainan → konsepnya</h3><div class="tbl-wrap"><table><tr><th>Yang dialami</th><th>Konsep</th></tr>
+    <tr><td>Babak 1: Penerima hanya bisa menebak apakah pesan diubah.</td><td>Tanpa mekanisme kriptografis tidak ada <b>integritas</b> maupun <b>otentikasi</b>.</td></tr>
+    <tr><td>Menghitung h dari huruf-huruf pesan.</td><td>Fungsi hash, message digest h = H(M).</td></tr>
+    <tr><td>Tabel Cap Rahasia di dalam amplop.</td><td>Kunci privat SK (d) — hanya penanda tangan yang memilikinya.</td></tr>
+    <tr><td>Tabel Publik boleh dipegang siapa saja.</td><td>Kunci publik PK (e, n).</td></tr>
+    <tr><td>Mencari h di Tabel Cap Rahasia untuk mendapat S.</td><td>Signing: S = h<sup>d</sup> mod n.</td></tr>
+    <tr><td>Mencari S di Tabel Publik lalu membandingkan dengan h₁.</td><td>Verifikasi: S<sup>e</sup> mod n ≟ H(M).</td></tr>
+    <tr><td>Satu huruf diubah → h₁ berubah → TIDAK VALID.</td><td>Integritas data; tanda tangan bergantung pada isi pesan.</td></tr>
+    <tr><td>S diubah atau dikarang Kurir → TIDAK VALID.</td><td>Otentikasi; tanda tangan tidak dapat dibuat tanpa kunci privat.</td></tr>
+    <tr><td>Sangkalan Pengirim ditolak kelas.</td><td>Nirpenyangkalan.</td></tr>
+    <tr><td>Hakim yang mencatat pesan asli.</td><td>Arbiter (BB) — skema yang ternyata tidak diperlukan bila memakai kunci publik.</td></tr>
+    <tr><td>Kurir menelusuri Tabel Publik dan berhasil memalsukan.</td><td>Ukuran kunci harus besar (RSA ≥ 2048 bit).</td></tr>
+    <tr><td>Kurir menemukan pesan lain dengan h sama.</td><td>Fungsi hash harus tahan kolisi (MD5/SHA-1 tidak lagi dipakai).</td></tr>
+    <tr><td>Semua orang dapat membaca kartu pesan.</td><td>Tanda tangan digital tidak memberi kerahasiaan.</td></tr></table></div></div>`;
+};
+
+/* =====================================================================
+   INISIALISASI
+   ===================================================================== */
+(function init() {
+  Pref.load();
+  applyTheme();
+  setPresent(!!Pref.d.present);
+  setSound(Pref.d.sound !== false);
+  $('#vol').value = Pref.d.vol;
+  $('#vol').addEventListener('input', () => { Pref.d.vol = +$('#vol').value; Pref.save(); });
+  $('#vol').addEventListener('change', () => Sfx.play('step'));
+  $('#btnMode').onclick = () => setPresent(!Pref.d.present);
+  $('#btnTheme').onclick = () => { Pref.d.theme = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; Pref.save(); applyTheme(); };
+  $('#btnSound').onclick = () => setSound(!Pref.d.sound);
+  $('#btnSide').onclick = () => { const on = !document.body.classList.contains('side-open'); document.body.classList.toggle('side-open', on); $('#btnSide').setAttribute('aria-expanded', on); };
+  $('#btnPrev').onclick = () => goRel(-1);
+  $('#btnNext').onclick = () => goRel(1);
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('resize', syncTop);
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (FLAT[curIdx].p.id !== id) go(id); });
+  renderSide();
+  syncTop();
+  go(location.hash.slice(1) || 'beranda', { silent: true });
+})();
+
+</script>
+</body>
+</html>
