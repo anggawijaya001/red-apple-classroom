@@ -782,6 +782,11 @@ body.raa .a-cari input,body.raa .a-cari input:focus{border:0!important;backgroun
 .a-cari:focus-within{border-color:var(--a-red);box-shadow:0 0 0 2px rgba(200,16,46,.15)}
 .mat-urow{cursor:grab}.mat-urow.drag{opacity:.45}.mat-urow.drop-a{box-shadow:0 -3px 0 var(--a-red,#c33)}.mat-urow.drop-b{box-shadow:0 3px 0 var(--a-red,#c33)}
 .mat-urow.moved{animation:matMoved .8s}@keyframes matMoved{from{background:rgba(200,16,46,.18)}}
+.mt-lb{display:inline-block;font:700 12px "Segoe UI",sans-serif;border:1px solid currentColor;border-radius:99px;padding:1px 9px;margin-right:7px;opacity:.8;vertical-align:middle;white-space:nowrap}
+.setcol .dpick label{flex-direction:row;align-items:center}#mat-label{width:100%;box-sizing:border-box}
+.mt-alat{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.mt-row{flex-wrap:wrap}.mt-row .t{flex:1 1 220px}.mt-row.priv{border-style:dashed}
+.mt-usul{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}.mt-usul button{font:600 13px "Segoe UI",sans-serif;border:1px solid currentColor;border-radius:99px;padding:3px 11px;background:none;color:inherit;cursor:pointer;opacity:.75}.mt-usul button.on{background:#c8102e;border-color:#c8102e;color:#fff;opacity:1}
+.mt-grp{margin:10px 0 0}.mt-grp>label{display:flex;gap:8px;align-items:center;font-weight:700;margin:0 0 6px;cursor:pointer}.mt-grp>label input{width:auto;margin:0}
 .mat-grip{cursor:grab;font-size:20px;padding:0 6px;color:var(--a-mut,#888);user-select:none}
 #mat-urutbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .a-tunggu{text-align:center;padding:34px 22px}.a-tunggu .ic{font-size:46px;animation:bob 2.4s ease-in-out infinite}.a-tunggu p{max-width:520px;margin:8px auto}
@@ -1169,31 +1174,40 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   <p class="hint">Kode kelas harus <b>sama persis</b> dengan kolom <b>Kode Kelas</b> di tab <i>Database</i> spreadsheet mata kuliah tersebut.</p>
   <div class="hint" style="margin:6px 0">Dosen pengajar (boleh dikosongkan):</div><div class="dpick" id="kb-dsn"></div>
   <div class="modal-foot"><button class="btn alt" id="kb-no">Batal</button><button class="btn" id="kb-ok">➕ Buat kelas</button></div></div></div>
-<div class="modal hidden" id="modal-mat"><div class="box wide"><h2>📚 Materi mata kuliah</h2>
-  <p class="hint" style="margin:0">Materi bertag mata kuliah (boleh lebih dari satu) otomatis tampil di semua kelas mata kuliah tersebut. <b>🌐 Terbuka</b> juga tampil untuk tamu di Beranda; <b>🔒 Khusus kelas</b> hanya untuk mahasiswa &amp; dosen yang login di kelas mata kuliah itu. 📋 menyalin materi ke satu kelas saja.</p>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 6px"><label class="a-cari" style="max-width:none;flex:1 1 240px" title="Cari judul, mata kuliah, atau alamat link">🔎<input type="search" id="mat-q" placeholder="Cari materi…" autocomplete="off"></label><button class="btn alt sm" id="mat-urut" title="Aktifkan untuk mengatur urutan dengan seret-lepas">↕️ Atur urutan</button></div>
+<div class="modal hidden" id="modal-mat"><div class="box wide"><h2>📚 Perpustakaan materi</h2>
+  <p class="hint" style="margin:0"><b>🌐 Publik</b> tampil untuk semua orang di halaman Materi, dikelompokkan menurut label. <b>🔒 Tidak dipublikasikan</b> hanya terlihat di sini. Tekan <b>📋</b> untuk menambahkan materi ke kelas; nama, label, dan urutannya bisa berbeda di tiap kelas.</p>
+  <div id="mat-lama"></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 6px"><label class="a-cari" style="max-width:none;flex:1 1 240px" title="Cari judul, label, atau alamat link">🔎<input type="search" id="mat-q" placeholder="Cari materi…" autocomplete="off"></label><button class="btn alt sm" id="mat-urut" title="Aktifkan untuk mengatur urutan dengan seret-lepas">↕️ Atur urutan</button></div>
   <div id="mat-urutbar" class="hidden"></div>
   <div id="mat-list" class="adm-list"></div>
   <div class="row-in"><input id="mat-judul" maxlength="80" placeholder="Judul materi" autocomplete="off"></div>
-  <div style="margin:4px 0 8px"><div class="hint" style="margin:0 0 6px">📚 Mata kuliah — centang satu atau lebih (tidak dicentang = Umum, tampil di halaman Materi saja):</div><div class="dpick" id="mat-tag"></div></div>
-  <div style="margin:4px 0 8px" id="mat-tampilbox"><div class="hint" style="margin:0 0 6px">👁️ Siapa yang bisa melihat:</div><div class="dpick" id="mat-tampil"><label><input type="radio" name="mat-tampil" value="tamu" checked>🌐 Terbuka — tamu &amp; kelas</label><label><input type="radio" name="mat-tampil" value="kelas">🔒 Khusus kelas — hanya yang login di kelasnya</label></div></div>
+  <div style="margin:4px 0 8px" id="mat-tagbox"><div class="hint" style="margin:0 0 6px">🏷️ Label — bebas, pisahkan dengan koma (kosong = Umum):</div><input id="mat-label" maxlength="200" placeholder="mis. Kriptografi, Simulasi" autocomplete="off"><div class="mt-usul" id="mat-tag"></div></div>
+  <div style="margin:4px 0 8px" id="mat-tampilbox"><div class="hint" style="margin:0 0 6px">👁️ Siapa yang bisa melihat:</div><div class="dpick" id="mat-tampil"><label><input type="radio" name="mat-tampil" value="tamu" checked>🌐 Publik — siapa saja</label><label><input type="radio" name="mat-tampil" value="kelas">🔒 Tidak dipublikasikan — hanya lewat kelas yang dipilih</label></div></div>
   <div id="mat-jdwbox"></div>
   <div class="upl" id="mat-upl"><button type="button" class="btn sm" id="mat-up">📤 Unggah file ke Google Drive</button><p class="hint" id="mat-upst">Atau tempel link di bawah. Bisa juga seret file ke sini.</p><input type="file" id="mat-file" hidden></div>
   <div class="up-batas" id="mat-batas"><b>📦 Batas unggah: maksimal 20 MB per file.</b> Cocok untuk PDF, PowerPoint, Word, Excel, dan gambar. File yang lebih besar (mis. video kuliah) unggah sendiri ke Google Drive atau YouTube, lalu tempel link-nya di kolom Link.</div>
   <div class="row-in"><input id="mat-link" maxlength="1000" placeholder="https://… (Google Drive, situs, video)" spellcheck="false" autocomplete="off"></div>
   <div class="modal-foot"><button class="btn alt" id="mat-batal">Tutup</button><button class="btn" id="mat-ok">➕ Tambah materi</button></div></div></div>
-<div class="modal hidden" id="modal-matcp"><div class="box"><h2>📋 Salin ke materi kelas</h2><p class="hint" id="mcp-sub" style="margin:0"></p>
-  <div id="mcp-list" class="adm-list"></div><div class="modal-foot"><button class="btn alt" id="mcp-no">Tutup</button></div></div></div>
+<div class="modal hidden" id="modal-matcp"><div class="box wide"><h2>📋 Tambahkan ke kelas</h2><p class="hint" id="mcp-sub" style="margin:0 0 8px"></p>
+  <div class="setcol" style="border:none"><label>Nama di kelas<input id="mcp-judul" maxlength="80" autocomplete="off"></label><label>Label (opsional)<input id="mcp-label" maxlength="40" list="dl-label" placeholder="mis. Minggu ke-1" autocomplete="off"></label>
+    <div><div class="hint" style="margin:0 0 6px">👁️ Siapa yang bisa melihat:</div><div class="dpick" id="mcp-priv"><label><input type="radio" name="mcp-priv" value="0" checked>👥 Mahasiswa kelas</label><label><input type="radio" name="mcp-priv" value="1">🔒 Hanya dosen &amp; admin</label></div></div></div>
+  <div id="mcp-list"></div><div class="modal-foot"><button class="btn alt" id="mcp-no">Tutup</button><button class="btn" id="mcp-ok">➕ Tambahkan</button></div></div></div>
+<div class="modal hidden" id="modal-pus"><div class="box wide"><h2>📚 Ambil dari materi publik</h2>
+  <label class="a-cari" style="max-width:none;margin:0 0 8px" title="Cari judul atau label">🔎<input type="search" id="pus-q" placeholder="Cari materi…" autocomplete="off"></label><div class="mt-usul" id="pus-lb" style="margin-bottom:10px"></div>
+  <div id="pus-list" class="adm-list"></div><p class="hint">Nama, label, dan urutannya bisa diubah setelah ditambahkan, tanpa mengubah materi publiknya.</p>
+  <div class="modal-foot"><button class="btn alt" id="pus-no">Batal</button><button class="btn" id="pus-ok" disabled>➕ Tambahkan</button></div></div></div>
+<datalist id="dl-label"></datalist>
 <div class="modal hidden" id="modal-tambah"><div class="box"><h2>➕ Tambah ke ruang kelas</h2><p class="hint" style="margin:0 0 8px">Pilih yang ingin ditambahkan:</p>
   <div class="tb-pilih"><button type="button" class="tb-opt" id="tb-bhn"><span class="ic">📘</span><span><b>Materi kelas</b><br><small>Bahan ajar tambahan untuk kelas ini — unggah file atau tempel link</small></span></button><button type="button" class="tb-opt" id="tb-uj"><span class="ic">📜</span><span><b>Ujian</b><br><small id="tb-ujst">Pretest, kuis, atau posttest</small></span></button></div>
   <div class="modal-foot"><button class="btn alt" id="tb-no">Batal</button></div></div></div>
 <div class="modal hidden" id="modal-bhn"><div class="box wide"><h2 id="bh-ttl"></h2>
-  <div class="setcol" style="border:none"><label>Judul bahan ajar (opsional)<input id="bh-judul" maxlength="80" autocomplete="off"></label>
+  <div class="setcol" style="border:none"><label>Nama materi<input id="bh-judul" maxlength="80" autocomplete="off"></label><label>Label (opsional)<input id="bh-label" maxlength="40" list="dl-label" placeholder="mis. Minggu ke-1" autocomplete="off"></label>
+    <div id="bh-privbox"><div class="hint" style="margin:0 0 6px">👁️ Siapa yang bisa melihat:</div><div class="dpick" id="bh-priv"><label><input type="radio" name="bh-priv" value="0" checked>👥 Mahasiswa kelas</label><label><input type="radio" name="bh-priv" value="1">🔒 Hanya dosen &amp; admin</label></div><p class="hint" style="margin:6px 0 0">🔒 tidak pernah muncul di akun mahasiswa. File yang diunggah tetap bisa dibuka oleh siapa pun yang memegang link-nya, jadi jangan bagikan link itu.</p></div>
     <div id="bh-jenis"><div style="margin-bottom:4px">Jenis</div><div class="sexbar"><button type="button" class="sexbtn" data-j="publik"><i>🔗</i>Link internet</button><button type="button" class="sexbtn" data-j="lokal"><i>💻</i>Lokal</button></div></div>
-    <div class="upl" id="bh-upl"><button type="button" class="btn sm" id="bh-up">📤 Unggah file ke Google Drive</button><p class="hint" id="bh-upst">Bisa juga seret file ke sini. Link-nya terisi & tersimpan otomatis.</p><input type="file" id="bh-file" hidden></div>
+    <div class="upl" id="bh-upl"><button type="button" class="btn sm" id="bh-up">📤 Unggah file ke Google Drive</button><p class="hint" id="bh-upst">Bisa juga seret file ke sini. Setelah terunggah, tekan 💾 Simpan.</p><input type="file" id="bh-file" hidden></div>
     <div class="up-batas" id="bh-batas"><b>📦 Batas unggah: maksimal 20 MB per file.</b> Cocok untuk PDF, PowerPoint, Word, Excel, dan gambar. File yang lebih besar (mis. video kuliah) unggah sendiri ke Google Drive atau YouTube, lalu tempel link-nya di kolom Link.</div>
     <label>Link bahan ajar<input id="bh-link" maxlength="1000" autocomplete="off" spellcheck="false"></label>
-    <div id="bh-jdwbox"></div><p class="hint" id="bh-hint" style="margin:0"></p></div>
+    <label id="bh-kartubox" style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="bh-kartu" style="width:auto;margin:0">📌 Tampilkan juga sebagai kartu di Ruang Kelas</label><div id="bh-jdwbox"></div><p class="hint" id="bh-hint" style="margin:0"></p></div>
   <div class="modal-foot"><button class="btn alt sm" id="bh-del" style="margin-right:auto">🗑️ Hapus bahan ajar</button><button class="btn alt" id="bh-no">Batal</button><button class="btn" id="bh-ok">💾 Simpan</button></div></div></div>
 <div class="modal hidden" id="modal-add">
   <div class="box wide">
@@ -16074,6 +16088,10 @@ function api(action,p,...r){return muatJaga(p,q=>api0(action,q,...r))}
 function apiPost(action,p,...r){return muatJaga(p,q=>apiPost0(action,q,...r))}
 function pubCall(c,action,p){return muatJaga(p,q=>pubCall0(c,action,q))}
 function pubPost(c,action,p){return muatJaga(p,q=>pubPost0(c,action,q))}
+/* versi script tiap mata kuliah (dari setiap jawaban; kelasAmbil membalas versi DATA berupa angka → dilewati) */
+const MKVER={};function verCatat(c,j){if(j&&typeof j.versi==="string")MKVER[c.id]=j.versi}
+const verOk=(c,v)=>!!c&&parseFloat(MKVER[c.id]||"0")>=v;
+const VER_MAT=8.5,verPesan=c=>`Fitur ini butuh Script Google versi ${VER_MAT}${c?` untuk ${c.name}`:""}. Tempel RedAppleClassroom_Setup.gs terbaru, lalu Deploy → Kelola deployment → Versi baru.`;
 async function api0(action,p={},conn=curConn()){
   if(!conn)throw new Error("Kelas ini belum memilih koneksi — pilih di 🗂️ Kelola kelas pada Ruang Kelas");
   if(conn.demo)return demoApi(action,p);
@@ -16088,7 +16106,7 @@ async function api0(action,p={},conn=curConn()){
   }catch(e){setConn(conn.id,"err",e.message);throw e}
   if(conn.cloud&&j&&!j.ok&&/Sesi login/.test(j.error||"")&&!p._r){await reLogin();return api(action,Object.assign({},p,{_r:1}),conn)}
   if(!j||!j.ok){const m=(j&&j.error)||"Web App tidak memberi jawaban yang dikenal";setConn(conn.id,"err",m);throw new Error(m)}
-  if(conn.cloud)sesiAmbil(j);setConn(conn.id,"ok");return j;
+  if(conn.cloud){sesiAmbil(j);verCatat(conn,j)}setConn(conn.id,"ok");return j;
 }
 
 /* kiriman yang mengubah data Google (soal, set): POST; bila browser memblokir POST, kirim terpotong lewat GET */
@@ -16108,7 +16126,7 @@ async function apiPost0(action,p={},conn=curConn()){
   }
   if(conn.cloud&&j&&!j.ok&&/Sesi login/.test(j.error||"")&&!p._r){await reLogin();return apiPost(action,Object.assign({},p,{_r:1}),conn)}
   if(!j||!j.ok){const m=(j&&j.error)||"Web App tidak memberi jawaban yang dikenal";throw new Error(m)}
-  if(conn.cloud)sesiAmbil(j);setConn(conn.id,"ok");return j;
+  if(conn.cloud){sesiAmbil(j);verCatat(conn,j)}setConn(conn.id,"ok");return j;
 }
 
 /* ---------- Mode uji: server tiruan dengan mahasiswa contoh sebanyak 2 × jumlah jenis karakter (laki-laki & perempuan),
@@ -16292,7 +16310,7 @@ async function addSet(nama,quiet){
 let MOVE0=null;
 /* kartu bahan ajar & ujian dalam satu urutan. Urutan antarujian selalu mengikuti daftar dari Google; posisi bahan ajar mengikuti klass.urut */
 function items(){
-  if(!klass)return[];const S=setList(),B=klass.bahan||(klass.bahan=[]),ids=new Map([...S.map(x=>[x.id,"s"]),...B.map(x=>[x.id,"b"])]),o=[...new Set(klass.urut||[])].filter(id=>ids.has(id));
+  if(!klass)return[];const S=setList(),B=(klass.bahan||(klass.bahan=[])).filter(b=>!b.li),ids=new Map([...S.map(x=>[x.id,"s"]),...B.map(x=>[x.id,"b"])]),o=[...new Set(klass.urut||[])].filter(id=>ids.has(id));
   for(const id of ids.keys())if(!o.includes(id))o.push(id);
   let k=0;return o.map(id=>ids.get(id)==="s"?{t:"s",x:S[k++]}:{t:"b",x:B.find(y=>y.id===id)});
 }
@@ -16501,10 +16519,10 @@ function drawMap(){
   h+=node("reg","🏤","Pendaftaran Karakter",`${klass.students.length}/${(klass.roster||[]).length} berkarakter${CL?"<br>📱 QR ke Classroom":formOpen("reg")?"<br>🟢 form terbuka":""}`,!CL&&formOpen("reg")?"live":"");
   {const tm=timOf(),T=teamsNow();h+=node("team","🤝","Pendaftaran Tim",tm.open?"🟢 form terbuka":T.length>=2?`${T.length} tim${tm.teams?"":" (masing-masing sendiri)"}`:T.length?"⚠️ hanya 1 tim":"Belum ada karakter",tm.open?"live":"")}
   h+=node("chal","🎯","Tantangan Kelas","Undian & catat poin","");
-  if(CL){const P=klass.pubBahan||[];h+=node("matk","📚","Materi Kuliah",P.length?`${P.length} materi dari admin`:"belum ada materi","")+node("lat","📝","Latihan Terstruktur","latihan mingguan mahasiswa","")}
+  if(CL){const n=(klass.pubBahan||[]).length+(klass.bahan||[]).length;h+=node("matk","📚","Materi Kuliah",n?`${n} materi`:"belum ada materi","")+node("lat","📝","Latihan Terstruktur","latihan mingguan mahasiswa","")}
   const L=items(),mv=(x,i)=>MOVE?`<div class="mv"><button class="btn alt sm" data-mv="-1" data-id="${x.id}" ${i?"":"disabled"} title="Geser ke kiri">◀</button><button class="btn alt sm" data-mv="1" data-id="${x.id}" ${i<L.length-1?"":"disabled"} title="Geser ke kanan">▶</button></div>`:"";
   L.forEach(({t,x},i)=>{let c;
-    if(t==="b")c=node(x.id,"📘",esc(x.judul),"materi kelas"+(jdwNanti(x.jadwal)?"<br>"+jdwPendek(x.jadwal):""),"");
+    if(t==="b")c=node(x.id,"📘",esc(x.judul),(x.priv?"🔒 khusus dosen":"materi kelas")+(jdwNanti(x.jadwal)?"<br>"+jdwPendek(x.jadwal):""),"");
     else{const st=klass.sets[x.id]||{},w=st.winner&&stu(st.winner);
       let txt=st.phase==="done"?st.mode==="tim"&&st.tw?`🏆 Tim ${st.tw.win} (⭐ ${w?esc(w.name):"MVP"})`:`🏆 ${w?esc(w.name):"selesai"}`:st.phase==="live"?"🔴 sedang dikerjakan":st.phase==="closed"?"⏸ siap bertarung":!x.n?"📭 belum ada soal":x.status!=="siap"?"⚠️ form belum selesai":x.ambil&&x.ambil<x.n?`🎲 ${x.ambil} dari ${x.n} soal`:`📝 ${x.n} soal`;
       c=node(x.id,st.phase==="done"?"📜":"📃",`<span class="sn">${setNo(x.id)}</span> ${esc(x.nama)}`,txt,(st.phase==="done"?"done ":"")+(st.phase==="live"?"live ":""))}
@@ -16540,14 +16558,50 @@ async function dropMove(a,b){if(SETBUSY||!klass)return;const k=klass,L=items(),i
   if(ids.join()!==old.list.map(x=>x.id).join()){try{await apiPost("setUrut",{kelas:k.code,ids});toast("↔️ Urutan tersimpan")}
     catch(e){k.list=old.list;k.urut=old.urut;saveClass();if(klass===k&&SCR==="scr-map")drawMap();sfx("neq");toast("⚠️ Gagal menyimpan urutan: "+e.message)}}
   else toast("↔️ Urutan tersimpan")}
-async function hapusBhn(b,modal){if(!b)return;if(!await askYes("🗑️ Hapus materi kelas","Ya, hapus",1,`Hapus kartu "${b.judul}"?\n${isCloudK()&&idMateri(b.link)?"File yang diunggah lewat aplikasi ikut dipindah ke Sampah Google Drive (bisa dipulihkan 30 hari), kecuali masih dipakai kelas/soal lain.":"File atau halaman yang ditautkan tidak ikut terhapus."}`))return;
-  klass.bahan=(klass.bahan||[]).filter(x=>x.id!==b.id);klass.urut=(klass.urut||[]).filter(x=>x!==b.id);saveClass();if(modal)hideM("#modal-bhn");toast("🗑️ Materi kelas dihapus");goMap()}
-/* Materi Kuliah: materi publik bertag mata kuliah kelas ini (diatur admin) */
-function goMatk(){if(!klass)return;const P=klass.pubBahan||[];show("scr-bhn");
-  $("#scr-bhn").innerHTML=`<div class="loc-head"><h1>📚 Materi Kuliah</h1><span class="sub">— ${esc((curConn()||{}).name||"")} • diatur admin</span></div>
-    <div class="box">${P.length?`<div class="adm-list" style="max-height:none">${P.map(b=>`<div class="adm-row"><span class="t"><b>${esc(b.judul)}</b><small>${b.kunci?"🔒 Khusus kelas • ":"🌐 Terbuka • "}${esc(shortUrl(b.link))}</small></span><button class="btn sm mk-qr" data-id="${esc(b.id)}">📱 Tampilkan QR</button><a class="btn alt sm" href="${esc(b.link)}" data-mv="${esc(b.judul)}" target="_blank" rel="noopener noreferrer">🔗 Buka</a></div>`).join("")}</div>`:`<p class="hint">Belum ada materi kuliah dari admin untuk mata kuliah ini.</p>`}
-    <p class="hint" style="margin-top:10px">Materi ini juga tampil di Ruang Kelas setiap mahasiswa. ${P.some(b=>b.kunci)?"🔒 = khusus kelas, tidak tampil untuk tamu. ":""}${CLD.admin?"Kelola lewat 📚 Materi mata kuliah di daftar kelas.":"Hanya admin yang bisa mengubahnya; materi tambahan kelas ini ada di bahan ajar kelas."}</p></div>`;
-  $$("#scr-bhn .mk-qr").forEach(b=>b.onclick=()=>{sfx("click");goBhn(b.dataset.id)})}
+async function hapusBhn(b,modal){if(!b)return;if(!await askYes("🗑️ Hapus materi kelas","Ya, hapus",1,`Hapus "${b.judul}" dari kelas ini?${b.pid?"\nMateri di perpustakaan dan di kelas lain tidak ikut terhapus.":""}\n${isCloudK()&&idMateri(b.link)?"File yang diunggah lewat aplikasi ikut dipindah ke Sampah Google Drive (bisa dipulihkan 30 hari), kecuali masih dipakai kelas/soal lain.":"File atau halaman yang ditautkan tidak ikut terhapus."}`))return;
+  klass.bahan=(klass.bahan||[]).filter(x=>x.id!==b.id);klass.urut=(klass.urut||[]).filter(x=>x!==b.id);saveClass();if(modal)hideM("#modal-bhn");toast("🗑️ Materi kelas dihapus");if(SCR==="scr-bhn"&&!CURB)drawMatk();else goMap()}
+/* versi 8.5 — MATERI KULIAH kelas ini: satu daftar (klass.bahan, urutan = urutan tampil di akun mahasiswa). Diisi dari materi publik
+   (perpustakaan) atau materi baru; tiap materi punya nama, label, dan status terlihat sendiri. priv = khusus dosen & admin,
+   li = tidak ditampilkan sebagai kartu di Ruang Kelas. klass.pubBahan = materi cara lama (lewat mata kuliah) sampai dipindahkan admin. */
+const lbHTML=l=>l?`<span class="mt-lb">${esc(l)}</span>`:"";
+const bhnId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function labelUsul(){const S=new Set();((klass&&klass.bahan)||[]).forEach(b=>b.label&&S.add(b.label));(CLD.mat||[]).forEach(m=>tagsOf(m.tag).forEach(t=>S.add(t)));for(let i=1;i<=16;i++)S.add("Minggu ke-"+i);$("#dl-label").innerHTML=[...S].map(x=>`<option value="${esc(x)}">`).join("")}
+function goMatk(){if(!klass)return;CURB="";show("scr-bhn");drawMatk();playMusic("map")}
+function bhnGeser(id,ke){const B=klass.bahan,i=B.findIndex(b=>b.id===id);if(i<0||ke<0||ke>=B.length||i===ke)return;const[b]=B.splice(i,1);B.splice(ke,0,b);saveClass();drawMatk();const r=$(`#scr-bhn [data-uid="${CSS.escape(id)}"]`);if(r)r.classList.add("moved")}
+let BHDRAG=null;
+function drawMatk(){const P=klass.pubBahan||[],B=klass.bahan||(klass.bahan=[]),np=B.filter(b=>b.priv).length;
+  $("#scr-bhn").innerHTML=`<div class="loc-head"><h1>📚 Materi Kuliah</h1><span class="sub">— ${esc(klass.title||klass.code)}${np?` • ${np} khusus dosen`:""}</span></div>
+    <div class="box"><div class="mt-alat"><button class="btn" id="mk-pus">📚 Ambil dari materi publik</button><button class="btn alt" id="mk-new">➕ Materi baru</button></div>
+    ${B.length?`<div class="adm-list" style="max-height:none">${B.map((b,i)=>`<div class="adm-row mat-urow mt-row${b.priv?" priv":""}" draggable="true" data-uid="${esc(b.id)}"><span class="mat-grip" title="Seret untuk memindahkan">⠿</span><span class="t"><b>${i+1}. ${lbHTML(b.label)}${esc(b.judul)}</b><small>${b.priv?"🔒 Hanya dosen & admin":b.jenis==="lokal"?"💻 Lokal":"👥 Terlihat mahasiswa"}${jdwNanti(b.jadwal)?" • "+jdwPendek(b.jadwal):""}${b.li?"":" • 📌 kartu"} • ${esc(shortUrl(b.link))}</small></span><button class="btn alt sm" data-up="${i}" ${i?"":"disabled"} title="Naik">▲</button><button class="btn alt sm" data-dn="${i}" ${i<B.length-1?"":"disabled"} title="Turun">▼</button><button class="btn alt sm" data-bk="${i}" title="Buka">🔗 Buka</button><button class="btn alt sm" data-pv="${i}" title="${b.priv?"Perlihatkan ke mahasiswa":"Sembunyikan dari mahasiswa"}">${b.priv?"🔒":"👁️"}</button><button class="btn alt sm" data-ed="${i}" title="Ubah nama, label, link">✏️</button><button class="btn alt sm" data-cp="${i}" title="Tambahkan ke kelas lain">📋</button><button class="btn alt sm" data-hp="${i}" title="Hapus dari kelas ini">🗑️</button></div>`).join("")}</div>`:`<p class="hint">Belum ada materi di kelas ini. Ambil dari materi publik, atau tambahkan modul, buku, dan link sendiri.</p>`}
+    ${P.length?`<div class="ttl" style="margin-top:18px">Materi mata kuliah dari admin</div><div class="adm-list" style="max-height:none">${P.map(b=>`<div class="adm-row"><span class="t"><b>${esc(b.judul)}</b><small>${esc(shortUrl(b.link))}</small></span><button class="btn alt sm mk-qr" data-id="${esc(b.id)}">🔗 Buka</button></div>`).join("")}</div>`:""}
+    <p class="hint" style="margin-top:10px">Urutan ini sama dengan yang dilihat mahasiswa di Ruang Kelas mereka. Perubahan tersimpan otomatis.</p></div>`;
+  const R=$("#scr-bhn"),on=(q,f)=>$$(q,R).forEach(b=>b.onclick=()=>{sfx("click");f(b)});
+  $("#mk-pus").onclick=()=>openPus();$("#mk-new").onclick=()=>editBhn(null);
+  on("[data-up]",b=>bhnGeser(B[b.dataset.up].id,+b.dataset.up-1));on("[data-dn]",b=>bhnGeser(B[b.dataset.dn].id,+b.dataset.dn+1));
+  on("[data-bk]",b=>goBhn(B[b.dataset.bk].id));on(".mk-qr",b=>goBhn(b.dataset.id));on("[data-ed]",b=>editBhn(B[b.dataset.ed]));on("[data-hp]",b=>hapusBhn(B[b.dataset.hp]));
+  on("[data-cp]",b=>{const x=B[b.dataset.cp];if(x.jenis==="lokal"){toast("⚠️ File lokal tidak bisa dibagikan ke kelas lain");return}openMatCp({j:x.judul,u:x.link,l:x.label||"",pid:x.pid||"",priv:x.priv,kls:klass.code,conn:klass.conn})});
+  on("[data-pv]",b=>{const x=(klass.bahan||[]).find(y=>y.id===B[b.dataset.pv].id);if(!x){drawMatk();return}   /* data kelas bisa sudah diganti sinkronisasi latar sejak daftar digambar */
+    if(!x.priv&&!verOk(curConn(),VER_MAT)){tell("⚠️ Script Google masih versi lama",verPesan(curConn()));return}if(x.priv)delete x.priv;else x.priv=1;saveClass();drawMatk();toast(x.priv?"🔒 Disembunyikan dari mahasiswa":"👁️ Terlihat oleh mahasiswa")});
+  $$(".mat-urow",R).forEach(r=>{const bersih=()=>$$(".drop-a,.drop-b",R).forEach(x=>x.classList.remove("drop-a","drop-b"));
+    r.ondragstart=e=>{BHDRAG=r.dataset.uid;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",BHDRAG)}catch(x){}r.classList.add("drag")};
+    r.ondragend=()=>{BHDRAG=null;r.classList.remove("drag");bersih()};
+    r.ondragover=e=>{if(!BHDRAG||BHDRAG===r.dataset.uid)return;e.preventDefault();bersih();const q=r.getBoundingClientRect();r.classList.add(e.clientY>q.top+q.height/2?"drop-b":"drop-a")};
+    r.ondrop=e=>{e.preventDefault();const id=BHDRAG,bw=r.classList.contains("drop-b");BHDRAG=null;bersih();if(!id||id===r.dataset.uid)return;const L=klass.bahan.map(b=>b.id),i=L.indexOf(id);let j=L.indexOf(r.dataset.uid)+(bw?1:0);if(i<j)j--;sfx("click");bhnGeser(id,j)}})}
+/* ambil beberapa materi publik sekaligus ke kelas yang sedang dibuka */
+let PUS=null;
+async function openPus(){if(!klass)return;const k=klass;PUS={q:"",lb:"",pilih:new Set()};$("#pus-q").value="";drawPus();showM("#modal-pus");sfx("open");
+  const L=await matLogin().catch(()=>null);if(L){CLD.mat=L;if(PUS&&klass===k&&!$("#modal-pus").classList.contains("hidden"))drawPus()}}
+function drawPus(){const ada=new Set((klass.bahan||[]).map(b=>b.link)),L=(CLD.mat||[]).filter(m=>CLD.admin||!m.k),T=[...new Set(L.flatMap(m=>tagsOf(m.tag)))].sort((a,b)=>a.localeCompare(b,"id"));
+  $("#pus-lb").innerHTML=T.length?[""].concat(T).map(t=>`<button type="button" data-t="${esc(t)}" class="${PUS.lb===t?"on":""}">${esc(t||"Semua")}</button>`).join(""):"";
+  const I=L.filter(m=>(!PUS.lb||tagHas(m.tag,PUS.lb))&&cariCocok(PUS.q,m.j,m.tag));
+  $("#pus-list").innerHTML=I.length?I.map(m=>`<label class="adm-row" style="cursor:pointer;margin:0"><input type="checkbox" value="${esc(m.id)}" style="width:auto;margin:0" ${ada.has(m.u)?"disabled":PUS.pilih.has(m.id)?"checked":""}><span class="t"><b>${esc(m.j)}</b><small>${ada.has(m.u)?"✔ sudah ada di kelas ini • ":""}${m.k?"🔒 tidak dipublikasikan • ":""}${esc(tagsOf(m.tag).join(", ")||"Umum")}</small></span></label>`).join(""):`<i class="hint">${L.length?"Tidak ada materi yang cocok.":"Belum ada materi publik. Admin menambahkannya lewat 📚 Perpustakaan materi."}</i>`;
+  const up=()=>{const n=PUS.pilih.size;$("#pus-ok").disabled=!n;$("#pus-ok").textContent=n?`➕ Tambahkan ${n} materi`:"➕ Tambahkan"};up();
+  $$("#pus-lb button").forEach(b=>b.onclick=()=>{sfx("click");PUS.lb=b.dataset.t;drawPus()});
+  $$("#pus-list input").forEach(i=>i.onchange=()=>{if(i.checked)PUS.pilih.add(i.value);else PUS.pilih.delete(i.value);up()})}
+$("#pus-q").oninput=e=>{if(PUS){PUS.q=e.target.value;drawPus()}};
+$("#pus-no").onclick=()=>{sfx("click");hideM("#modal-pus")};
+$("#pus-ok").onclick=()=>{if(!klass||!PUS)return;const B=klass.bahan||(klass.bahan=[]),ada=new Set(B.map(b=>b.link)),L=(CLD.mat||[]).filter(m=>PUS.pilih.has(m.id)&&!ada.has(m.u));
+  L.forEach(m=>{const n={id:bhnId(),judul:m.j,link:m.u,jenis:"publik",li:1,pid:m.id};if(jdwNanti(m.t))n.jadwal=+m.t;B.push(n)});saveClass();hideM("#modal-pus");sfx("quest");toast(`📚 ${L.length} materi ditambahkan ke kelas`,"gold");if(SCR==="scr-bhn"&&!CURB)drawMatk()};
 /* ---------- Latihan Terstruktur (dosen: lihat & rekap; admin: buat, ubah, hapus soal) ---------- */
 const LT={data:null,err:"",prev:null,kunci:false,code:""};
 async function goLat(){if(!klass)return;show("scr-lat");LT.prev=null;if(LT.code!==klass.code){LT.data=null;LT.code=klass.code}drawLat();await latMuat()}
@@ -16635,12 +16689,13 @@ function bhnHref(link,jenis){
 }
 function goBhn(id){if(!bhnOf(id)){goMap();return}CURB=id;show("scr-bhn");drawBhn();playMusic("map")}
 function drawBhn(){
+  if(!CURB){drawMatk();return}
   const b=bhnOf(CURB);if(!b){goMap();return}const L=bhnHref(b.link,b.jenis),lok=b.jenis==="lokal",isFile=/^file:/i.test(L.href||"")||!!L.file;
   const btn=L.href?`<a class="btn big" id="bh-open" href="${esc(L.href)}" data-mv="${esc(b.judul)}" target="_blank" rel="noopener noreferrer">🔗 Buka bahan ajar</a>`:`<div class="warnbox">⚠️ ${esc(L.err)}</div>`,
     salin=`<button class="btn alt sm" id="bh-copy">📋 Salin ${isFile?"lokasi":"link"}</button>`;
   $("#scr-bhn").innerHTML=`<div class="loc-head mng-head"><h1>📘 ${esc(b.judul)}</h1><span class="sub">— ${esc(klass.title||klass.code)}</span><button class="btn alt sm mng-btn" id="bh-mng" title="Kelola bahan ajar">🗂️</button></div>`+
     (lok?`<div class="box bhn-box"><div class="ready-ic">💻</div><div class="ttl" style="justify-content:center">Bahan ajar lokal</div><div class="bhn-link">${esc(b.link)}</div><div class="row-in" style="justify-content:center;margin-top:16px">${btn}${salin}</div>${isFile&&location.protocol!=="file:"?`<div class="warnbox">⚠️ Dokumen di komputer hanya bisa dibuka bila aplikasi dibuka langsung dari filenya, bukan lewat alamat web. Gunakan 📋 Salin lokasi.</div>`:""}</div>`
-      :`<div class="box bhn-box"><div class="ready-ic">🌐</div><div class="ttl" style="justify-content:center">Bahan ajar online</div>${jdwNanti(b.jadwal)?`<div class="jdw-b" style="text-align:center;margin-bottom:8px">${jdwPendek(b.jadwal)} — belum terlihat oleh mahasiswa sampai jadwal ini</div>`:""}<p class="hint" style="text-align:center;margin-top:0">Mahasiswa membukanya dari HP masing-masing: Red Apple Classroom → Ruang Kelas → kelas ini.</p><div class="bhn-link">${esc(shortUrl(b.link))}</div><div class="row-in" style="justify-content:center;margin-top:16px">${btn}${salin}</div></div>`);
+      :`<div class="box bhn-box"><div class="ready-ic">🌐</div><div class="ttl" style="justify-content:center">Bahan ajar online</div>${jdwNanti(b.jadwal)?`<div class="jdw-b" style="text-align:center;margin-bottom:8px">${jdwPendek(b.jadwal)} — belum terlihat oleh mahasiswa sampai jadwal ini</div>`:""}<p class="hint" style="text-align:center;margin-top:0">${b.priv?"🔒 Hanya terlihat oleh dosen &amp; admin. Mahasiswa tidak melihat materi ini.":"Mahasiswa membukanya dari HP masing-masing: Red Apple Classroom → Ruang Kelas → kelas ini."}</p><div class="bhn-link">${esc(shortUrl(b.link))}</div><div class="row-in" style="justify-content:center;margin-top:16px">${btn}${salin}</div></div>`);
   $("#bh-mng").onclick=()=>editBhn(b);
   const o=$("#bh-open");if(o)o.addEventListener("click",()=>sfx("click"));
   $("#bh-copy").onclick=async()=>{sfx("click");const t=String(b.link).trim();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(x){}a.remove()}toast(ok?"📋 Tersalin":"⚠️ Gagal menyalin")};
@@ -16662,27 +16717,30 @@ function upWire(box,btn,inp,go){btn.onclick=()=>{sfx("click");inp.value="";inp.c
 const tanpaEkst=n=>String(n||"").replace(/\.[A-Za-z0-9]{1,6}$/,"").replace(/[_]+/g," ").replace(/\s+/g," ").trim().slice(0,80);
 upWire($("#bh-upl"),$("#bh-up"),$("#bh-file"),async f=>{if(!isCloudK())return;const b=$("#bh-up");b.disabled=true;$("#bh-ok").disabled=true;
   try{const r=await unggahDrive(f,klass.code,curConn(),$("#bh-upst"));if(!r||$("#modal-bhn").classList.contains("hidden"))return;
-    bhnJenis("publik");$("#bh-link").value=r.url;if(!$("#bh-judul").value.trim())$("#bh-judul").value=tanpaEkst(f.name);$("#bh-ok").disabled=false;$("#bh-ok").click()}
+    bhnJenis("publik");$("#bh-link").value=r.url;if(!$("#bh-judul").value.trim())$("#bh-judul").value=tanpaEkst(f.name);$("#bh-upst").innerHTML+=" Tekan <b>💾 Simpan</b> untuk menambahkannya ke kelas."}
   finally{b.disabled=false;$("#bh-ok").disabled=false}});
 upWire($("#mat-upl"),$("#mat-up"),$("#mat-file"),async f=>{const b=$("#mat-up");b.disabled=true;$("#mat-ok").disabled=true;
   try{const r=await unggahDrive(f,"",CLOUD_CONNS()[0],$("#mat-upst"));if(!r)return;
-    $("#mat-link").value=r.url;if(!$("#mat-judul").value.trim())$("#mat-judul").value=tanpaEkst(f.name);$("#mat-ok").disabled=false;$("#mat-ok").click()}
+    $("#mat-link").value=r.url;if(!$("#mat-judul").value.trim())$("#mat-judul").value=tanpaEkst(f.name);$("#mat-upst").innerHTML+=" Periksa pilihan di atas, lalu simpan."}
   finally{b.disabled=false;$("#mat-ok").disabled=false}});
 function bhnJenis(j){BHJ=j;$$("#modal-bhn .sexbtn").forEach(b=>b.classList.toggle("on",b.dataset.j===j));
   $("#bh-link").placeholder=j==="lokal"?"D:\\Materi\\bab1.pdf":"https://drive.google.com/…";
   $("#bh-hint").innerHTML=j==="lokal"?"Lokasi file di komputer ini, misalnya <b>D:\\Materi\\bab1.pdf</b>. Hanya bisa dibuka dari komputer ini, mahasiswa tidak bisa membukanya. Cara cepat: di File Explorer, tahan Shift + klik kanan file → <i>Salin sebagai jalur</i>.":"Link internet, misalnya Google Drive atau situs web. Mahasiswa membukanya dari Ruang Kelas di HP masing-masing. Untuk Google Drive, atur aksesnya menjadi <b>Siapa saja yang memiliki link</b>."}
-function editBhn(b){if(!klass)return;if(b&&b.pub){toast("ℹ️ Materi mata kuliah diatur admin (📚 Materi mata kuliah di Ruang Kelas)");return}
-  $("#bh-upl").classList.toggle("hidden",!isCloudK());$("#bh-batas").classList.toggle("hidden",!isCloudK());$("#bh-upst").innerHTML="Bisa juga seret file ke sini. Link-nya terisi &amp; tersimpan otomatis.";
-  $('#modal-bhn .sexbtn[data-j="lokal"]').classList.toggle("hidden",isCloudK()&&!(b&&b.jenis==="lokal"));$("#bh-jenis").classList.toggle("hidden",isCloudK()&&!(b&&b.jenis==="lokal"));BHE=b;$("#bh-ttl").textContent=b?"🗂️ Kelola bahan ajar":"➕ Tambah bahan ajar";$("#bh-judul").value=b?b.judul:"";$("#bh-judul").placeholder=defBhnName();$("#bh-link").value=b?b.link:"";$("#bh-del").classList.toggle("hidden",!b);bhnJenis(b?b.jenis:"publik");$("#bh-jdwbox").innerHTML=jdwHTML("bhn",b?b.jadwal:0,"mahasiswa");showM("#modal-bhn");sfx("open");setTimeout(()=>$(b?"#bh-judul":"#bh-link").focus(),60)}
+function editBhn(b){if(!klass)return;if(b&&b.pub){toast("ℹ️ Materi ini diatur admin lewat 📚 Perpustakaan materi");return}
+  $("#bh-upl").classList.toggle("hidden",!isCloudK());$("#bh-batas").classList.toggle("hidden",!isCloudK());$("#bh-upst").innerHTML="Bisa juga seret file ke sini. Setelah terunggah, tekan 💾 Simpan.";
+  $('#modal-bhn .sexbtn[data-j="lokal"]').classList.toggle("hidden",isCloudK()&&!(b&&b.jenis==="lokal"));$("#bh-jenis").classList.toggle("hidden",isCloudK()&&!(b&&b.jenis==="lokal"));BHE=b;$("#bh-ttl").textContent=b?"🗂️ Kelola bahan ajar":"➕ Tambah bahan ajar";$("#bh-judul").value=b?b.judul:"";$("#bh-judul").placeholder=defBhnName();labelUsul();$("#bh-label").value=b&&b.label||"";$$("#bh-priv input").forEach(i=>i.checked=i.value===(b&&b.priv?"1":"0"));$("#bh-privbox").classList.toggle("hidden",!isCloudK());$("#bh-kartubox").style.display=isCloudK()?"flex":"none";$("#bh-kartu").checked=b?!b.li:false;$("#bh-link").value=b?b.link:"";$("#bh-del").classList.toggle("hidden",!b);bhnJenis(b?b.jenis:"publik");$("#bh-jdwbox").innerHTML=jdwHTML("bhn",b?b.jadwal:0,"mahasiswa");showM("#modal-bhn");sfx("open");setTimeout(()=>$(b?"#bh-judul":"#bh-link").focus(),60)}
 $$("#modal-bhn .sexbtn").forEach(b=>b.onclick=()=>{sfx("click");bhnJenis(b.dataset.j)});
 $("#bh-no").onclick=()=>{hideM("#modal-bhn");sfx("click")};
 $("#bh-link").onkeydown=$("#bh-judul").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$("#bh-ok").click()};
 $("#bh-ok").onclick=()=>{
   const link=$("#bh-link").value.trim().replace(/^["']+|["']+$/g,"").trim(),c=bhnHref(link,BHJ);if(c.err){sfx("neq");toast("⚠️ "+c.err);$("#bh-link").focus();return}
   const judul=$("#bh-judul").value.replace(/\s+/g," ").trim().slice(0,80),b=BHE,simpan=BHJ==="lokal"?link:c.href;const jd=jdwAmbil("bhn");if(jd===null)return;
-  if(b){if(!bhnOf(b.id)){hideM("#modal-bhn");return}b.judul=judul||(b.judul==="Contoh Bahan Ajar"?b.judul:defBhnName());b.link=simpan;b.jenis=BHJ;if(jd)b.jadwal=jd;else delete b.jadwal}
-  else{const n={id:"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),judul:judul||defBhnName(),link:simpan,jenis:BHJ};if(jd)n.jadwal=jd;(klass.bahan||(klass.bahan=[])).push(n);urutTambah(n.id)}
-  saveClass();hideM("#modal-bhn");sfx("quest");toast(b?"💾 Bahan ajar diperbarui":"📘 Bahan ajar ditambahkan","gold");if(SCR==="scr-bhn")drawBhn();else if(SCR==="scr-map")drawMap();
+  const CL=isCloudK(),priv=CL&&(($("#bh-priv input:checked")||{}).value==="1"),label=$("#bh-label").value.replace(/\s+/g," ").trim().slice(0,40),li=CL&&!$("#bh-kartu").checked;
+  if(priv&&!verOk(curConn(),VER_MAT)){tell("⚠️ Script Google masih versi lama",verPesan(curConn()));return}
+  const isi=o=>{if(label)o.label=label;else delete o.label;if(priv)o.priv=1;else delete o.priv;if(li)o.li=1;else delete o.li;if(jd)o.jadwal=jd;else delete o.jadwal};
+  if(b){const o=(klass.bahan||[]).find(x=>x.id===b.id);if(!o){hideM("#modal-bhn");return}o.judul=judul||(o.judul==="Contoh Bahan Ajar"?o.judul:defBhnName());if(o.link!==simpan)delete o.pid;o.link=simpan;o.jenis=BHJ;isi(o);if(li)klass.urut=(klass.urut||[]).filter(x=>x!==o.id)}
+  else{const n={id:bhnId(),judul:judul||defBhnName(),link:simpan,jenis:BHJ};isi(n);(klass.bahan||(klass.bahan=[])).push(n);if(!n.li)urutTambah(n.id)}
+  saveClass();hideM("#modal-bhn");sfx("quest");toast(b?"💾 Materi diperbarui":li?"📘 Materi ditambahkan ke 📚 Materi Kuliah":"📘 Materi ditambahkan","gold");if(SCR==="scr-bhn")drawBhn();else if(SCR==="scr-map")drawMap();
 };
 $("#bh-del").onclick=()=>hapusBhn(BHE,true);
 /* Daftar mahasiswa: seluruh mahasiswa kelas (tab Database) + tanda sudah/belum mendaftar karakter. Hanya untuk dilihat */
@@ -18104,8 +18162,8 @@ const tagEq=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toL
 const tagsOf=t=>String(t||"").split(",").map(x=>x.trim()).filter(Boolean);
 const tagHas=(t,n)=>tagsOf(t).some(x=>tagEq(x,n));
 /* materi kelas untuk mahasiswa = materi kelas + materi publik bertag mata kuliah kelas itu */
-const acBahan=k=>{const mk=(AC.mat||[]).filter(m=>tagHas(m.tag,k.mk)).map(m=>({j:m.j,u:m.u,k:m.k})),u=new Set(mk.map(m=>m.u));return{mk,kls:k.bahan.filter(b=>!u.has(b.u))}};
-const acMatLink=b=>`<p style="margin:6px 0"><a href="${esc(b.u)}" data-mv="${esc(b.j||"")}" target="_blank" rel="noopener noreferrer" style="color:var(--a-red);text-decoration:underline">${esc(b.j||b.u)}</a></p>`;
+const acBahan=k=>{const mk=(AC.mat||[]).filter(m=>m.v!==2&&tagHas(m.tag,k.mk)).map(m=>({j:m.j,u:m.u,k:m.k})),u=new Set(mk.map(m=>m.u));return{mk,kls:k.bahan.filter(b=>!u.has(b.u))}};
+const acMatLink=b=>`<p style="margin:6px 0">${lbHTML(b.l)}<a href="${esc(b.u)}" data-mv="${esc(b.j||"")}" target="_blank" rel="noopener noreferrer" style="color:var(--a-red);text-decoration:underline">${esc(b.j||b.u)}</a></p>`;
 const A_COL=["#c8102e","#b8892f","#3f7d4e","#5b4b8a","#1f6f8b","#a4502a","#7a3b69","#44624a"];
 document.body.classList.add("raa"); /* versi 7.1: gaya Red Apple Classroom di semua layar kecuali layar pertarungan */
 try{if(localStorage.getItem("raa-aca-dark")==="1")document.body.classList.add("aca-dark")}catch(e){}themeIcons();
@@ -18116,12 +18174,12 @@ function goPortal(){show("scr-portal");$("#hud").classList.add("hidden");
    Tiap mata kuliah hanya memberi materi khusus kelas yang bertag mata kuliahnya (atau umum); digabung & diurutkan menurut baris tab Materi. */
 async function matLogin(){const C=CLOUD_CONNS();if(!AUTH.tok||!LOGIN_OK||!C.length)return null;
   const R=await Promise.all(C.map(c=>api("materiSaya",{mk:c.name},c).then(j=>j.materi||[]).catch(()=>null)));if(!R.some(Boolean))return null;
-  const by=new Map();R.forEach(L=>(L||[]).forEach(m=>{if(m&&m.id&&!by.has(m.id))by.set(m.id,{id:m.id,j:m.j||m.u,u:m.u,tag:String(m.tag||""),k:m.k?1:0,i:+m.i||0})}));
+  const by=new Map();R.forEach(L=>(L||[]).forEach(m=>{if(m&&m.id&&!by.has(m.id))by.set(m.id,{id:m.id,j:m.j||m.u,u:m.u,tag:String(m.tag||""),k:m.k?1:0,i:+m.i||0,t:+m.t||0,v:m.v===2?2:0})}));
   return[...by.values()].filter(m=>/^https?:\/\//i.test(m.u||"")).sort((a,b)=>a.i-b.i)}
 async function acLoadPub(){const L=portalMKs();AC.mat=null;
   const R=await Promise.all(L.map(async m=>{const o={m,mat:[],err:""};try{const j=await pubCall(m,"pubMateri");o.mat=j.materi||[];if(j.logo!=null)AC.mkLogo[m.nama]=j.logo}catch(e){o.err=e.message}return o}));
   /* semua mata kuliah membaca pustaka materi yang sama (Spreadsheet Pusat) → disatukan; tag = mata kuliah ("" = umum) */
-  const seen=new Set();AC.mat=R.flatMap(o=>o.mat.filter(x=>/^https?:\/\//i.test(x.u||"")).map(x=>({id:x.id||"",j:x.j||x.u,u:x.u,tag:x.tag!=null?String(x.tag):o.m.nama})))
+  const seen=new Set();AC.mat=R.flatMap(o=>o.mat.filter(x=>/^https?:\/\//i.test(x.u||"")).map(x=>({id:x.id||"",j:x.j||x.u,u:x.u,tag:x.tag!=null?String(x.tag):o.m.nama,v:x.v===2?2:0})))
     .filter(x=>{const k=x.id||x.u;if(seen.has(k))return false;seen.add(k);return true});
   AC.errs=R.filter(o=>o.err).map(o=>o.m.nama+": "+o.err);
   if(AUTH.tok&&LOGIN_OK){const tok=AUTH.tok,LL=await matLogin().catch(()=>null);if(LL&&AUTH.tok===tok)AC.mat=LL}acDraw()}
@@ -18258,9 +18316,9 @@ function acMatGrid(L,tags){const nm=t=>tagsOf(t).join(" • ")||"Umum",ti=Object
   return info+(M.length?`<div class="a-grid">${M.map(m=>{let host="";try{host=new URL(m.u).hostname.replace(/^www\./,"")}catch(e){}const c=A_COL[(ti[tagsOf(m.tag)[0]||""]||0)%A_COL.length],lg=mkLogo(tagsOf(m.tag)[0]||"");
     return `<a class="a-card" href="${esc(m.u)}" data-mv="${esc(m.j)}" target="_blank" rel="noopener noreferrer"><div class="a-thumb" style="background:linear-gradient(135deg,${c},${c}bb)"><span class="tag"${m.kls?' title="Khusus kelas Anda"':""}>${esc(nm(m.tag))}${m.kls?'<i class="ks" aria-label="Khusus kelas Anda"></i>':""}</span><span class="lg">${esc(lg||DEF_LOGO)}</span></div><div class="bd"><h3>${esc(m.j)}</h3><p>🔗 ${esc(host)}</p></div></a>`}).join("")}</div>`
     :L.length?`<p class="a-mut">Tidak ada materi yang cocok. Coba kata lain atau pilih "Semua".</p>`:`<p class="a-mut">Belum ada materi yang dibagikan.</p>`)}
-function acMatHTML(full){const L=acMatSemua(),nm=t=>tagsOf(t).join(" • ")||"Umum";let h=`<section class="a-sec"><div class="a-head"><div><span class="a-eye">Perpustakaan</span><h2>Materi Pembelajaran</h2><p>${acRole()==="mhs"||(L||[]).some(m=>m.k)?"Materi untuk kelas Anda, dikelompokkan per mata kuliah.":"Materi terbuka untuk umum, dikelompokkan per mata kuliah."}</p></div>`;
+function acMatHTML(full){const L=acMatSemua(),nm=t=>tagsOf(t).join(" • ")||"Umum";let h=`<section class="a-sec"><div class="a-head"><div><span class="a-eye">Perpustakaan</span><h2>Materi Pembelajaran</h2><p>${acRole()==="mhs"||(L||[]).some(m=>m.k)?"Materi publik dan materi kelas Anda, dikelompokkan per label.":"Materi terbuka untuk umum, dikelompokkan per label."}</p></div>`;
   const tags=[...new Set((L||[]).flatMap(m=>tagsOf(m.tag).length?tagsOf(m.tag):[""]))].sort((a,b)=>(!a)-(!b)||a.localeCompare(b,"id"));
-  h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${full?`<label class="a-cari" title="Cari judul, mata kuliah, atau alamat link">🔎<input type="search" id="a-mq" placeholder="Cari materi…" value="${esc(AC.mq||"")}" autocomplete="off"></label>`:""}${full&&tags.length>1?`<div class="a-chips"><button data-mk="" class="${AC.mk?"":"on"}">Semua</button>${tags.map(t=>`<button data-mk="${esc(t||"~")}" class="${AC.mk===(t||"~")?"on":""}">${esc(t||"Umum")}</button>`).join("")}</div>`:""}${acRole()==="admin"?`<button class="a-btn sm" data-go="@mat">⚙️ Kelola materi</button>`:""}</div></div>`;
+  h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${full?`<label class="a-cari" title="Cari judul, label, atau alamat link">🔎<input type="search" id="a-mq" placeholder="Cari materi…" value="${esc(AC.mq||"")}" autocomplete="off"></label>`:""}${full&&tags.length>1?`<div class="a-chips"><button data-mk="" class="${AC.mk?"":"on"}">Semua</button>${tags.map(t=>`<button data-mk="${esc(t||"~")}" class="${AC.mk===(t||"~")?"on":""}">${esc(t||"Umum")}</button>`).join("")}</div>`:""}${acRole()==="admin"?`<button class="a-btn sm" data-go="@mat">⚙️ Kelola materi</button>`:""}</div></div>`;
   if(!L)return h+acLoading("Memuat materi…")+`</section>`;
   if(!full){const mk=AC.mk,mq=AC.mq;AC.mk="";AC.mq="";h+=acMatGrid(L,tags);AC.mk=mk;AC.mq=mq}
   else h+=`<div id="a-mgrid">${acMatGrid(L,tags)}</div>`;
@@ -18286,7 +18344,7 @@ function acRuangHTML(){const M=AC.me,w=x=>`<section class="a-sec">${x}</section>
   if(!M.staff)return acGuard()||w(acLoading());
   const adm=CLD.admin,dnm=e=>{const d=(CLD.dosen||[]).find(x=>x.email===e);return d&&d.nama?d.nama:e};
   let h=`<div class="a-head"><div><span class="a-eye">Ruang kelas • ${adm?"Admin":"Dosen pengajar"}</span><h2>${adm?"Semua kelas":"Kelas yang Anda ajar"}</h2><p>Pilih kelas untuk membuka aktivitas kelas.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${adm?`<button class="a-btn" id="r-dsn">👩‍🏫 Kelola dosen (${(CLD.dosen||[]).length})</button><button class="a-btn" id="r-mat">📚 Materi mata kuliah (${(CLD.mat||[]).length})</button><button class="a-btn" id="r-logo">🎨 Logo mata kuliah</button><button class="a-btn pri" id="r-new">➕ Kelas baru</button>`:""}<button class="a-btn" id="r-ref" title="Muat ulang daftar kelas">🔄</button></div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${adm?`<button class="a-btn" id="r-dsn">👩‍🏫 Kelola dosen (${(CLD.dosen||[]).length})</button><button class="a-btn" id="r-mat">📚 Perpustakaan materi (${(CLD.mat||[]).length})</button><button class="a-btn" id="r-logo">🎨 Logo mata kuliah</button><button class="a-btn pri" id="r-new">➕ Kelas baru</button>`:""}<button class="a-btn" id="r-ref" title="Muat ulang daftar kelas">🔄</button></div></div>`;
   if(!CLD.done||CLD.loading)return w(h+acLoading("Memuat daftar kelas…"));
   if(CLD.errs.length)h+=`<div class="a-err">⚠️ ${CLD.errs.map(esc).join("<br>⚠️ ")}</div>`;
   const card=([k,i])=>`<div class="a-rk${k.arsip?" arc":""}"><button class="a-rk-go" data-rk="${i}"><span class="a-eye">${esc(k.mk)}${k.arsip?" • arsip":""}</span><b>${esc(k.title)}</b><small>Kode ${esc(k.code)}${adm?" • dosen: "+(k.dosen.length?esc(k.dosen.map(dnm).join(", ")):"<i>belum ada</i>"):""}</small></button>
@@ -18353,7 +18411,7 @@ function acKlsDetail(k){const L=AC.lat[acKey(k)];
   return `<div class="a-panel">
       <div class="a-stat" style="margin-top:0"><div><b>${k.total}</b><span>Poin keaktifan</span></div><div><b>${my||"–"}<small style="font-size:16px">/${nP}</small></b><span>Peringkat kelas</span></div><div><b>${lulus}<small style="font-size:16px">/${LL?LL.length:"–"}</small></b><span>Latihan lulus</span></div></div></div>${k.arsip?"":acLiveHTML(k)}
     <div class="a-panel">${acLipat("lat","📝 Latihan terstruktur",`<p class="a-mut" style="margin:0 0 12px">Kerjakan kapan saja, boleh berulang sesuai kesempatan tiap latihan (🔁). Yang disimpan nilai tertinggi dari semua percobaan. Nilai minimal ${min} = lulus dan mendapat 1 poin keaktifan di kelas ini (sekali per latihan).</p>${lat}`,LL&&LL.length?`${LL.length} latihan • ${lulus} lulus`:"",LL?LL.length:0)}</div>
-    <div class="a-panel">${acLipat("mat","📘 Materi kuliah",!B.mk.length&&!B.kls.length?`<p class="a-mut">Belum ada materi.</p>`:(B.mk.length?`<div class="a-msub">📚 Materi mata kuliah</div>${B.mk.map(acMatLink).join("")}`:"")+(B.kls.length?`<div class="a-msub">🧑‍🏫 Materi tambahan kelas ini</div>${B.kls.map(acMatLink).join("")}`:""),B.mk.length+B.kls.length?`${B.mk.length+B.kls.length} materi`:"",B.mk.length+B.kls.length)}</div>
+    <div class="a-panel">${acLipat("mat","📘 Materi kuliah",!B.mk.length&&!B.kls.length?`<p class="a-mut">Belum ada materi.</p>`:(B.mk.length?`<div class="a-msub">📚 Materi mata kuliah</div>${B.mk.map(acMatLink).join("")}`:"")+(B.kls.length?`${B.mk.length?`<div class="a-msub">🧑‍🏫 Materi tambahan kelas ini</div>`:""}${B.kls.map(acMatLink).join("")}`:""),B.mk.length+B.kls.length?`${B.mk.length+B.kls.length} materi`:"",B.mk.length+B.kls.length)}</div>
     <div class="a-panel"><div class="a-cls"><div><h3 class="a-h3">🏆 Peringkat kelas <small class="a-mut" style="font-size:13px">— 10 besar</small></h3><ol class="a-rank">${rows}</ol>${k.arsip?"":`<div style="text-align:center;margin-top:14px"><span class="cinfo-w"><button class="a-btn pri" data-arena="${esc(k.cid)}|${esc(k.kode)}">⚔️ Pertandingan bebas</button><button class="a-info" data-cinfo title="Apa itu pertandingan bebas?" aria-label="Info pertandingan bebas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.6" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.4" fill="currentColor"/></svg></button></span></div>`}</div>
       <div>${acLipat("nilai","📊 Nilai kuis & ujian",k.nilai.length?`<table class="a-tab"><tr><th>Ujian</th><th class="num">Nilai</th></tr>${k.nilai.map(x=>`<tr><td>${esc(x.nama)}</td><td class="num">${x.skor==null?`<span class="a-mut">tidak ikut</span>`:`<b>${x.skor}</b>${x.max?` / ${x.max}`:""}`}</td></tr>`).join("")}</table>`:`<p class="a-mut">Belum ada ujian.</p>`,k.nilai.length?`${k.nilai.length} ujian`:"",k.nilai.length)}
         ${acLipat("poin","⭐ Riwayat poin",k.riwayat.length?`<table class="a-tab">${k.riwayat.map(x=>`<tr><td>${esc(x.r||"Keaktifan")}<br><small class="a-mut">${x.t?new Date(x.t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}):""}</small></td><td class="num"><b>${x.pts>0?"+":""}${x.pts}</b></td></tr>`).join("")}</table>`:`<p class="a-mut">Belum ada poin.</p>`,k.riwayat.length?`${k.riwayat.length} catatan`:"",k.riwayat.length)}</div></div></div>`}
@@ -18668,7 +18726,7 @@ function cloudTitle(){if(SCR==="scr-portal"&&AC.view==="ruang")acDraw();
     gisLoad().then(()=>gisButton($("#lg-main"))).catch(e=>{box.querySelector("#lg-main").textContent="⚠️ "+e.message});return}
   const dnm=e=>{const d=(CLD.dosen||[]).find(x=>x.email===e);return d&&d.nama?d.nama:e};
   const who=`<div class="cl-who">👤 <b>${esc(AUTH.email)}</b> <span class="hint" style="margin:0">${CLD.loading?"memuat…":CLD.admin?"• Admin":CLD.mhs?"• Mahasiswa":"• Dosen pengajar"}</span><span style="flex:1"></span><button class="btn alt sm" id="cl-ref" title="Muat ulang daftar kelas">🔄</button><button class="btn alt sm" id="cl-out">🚪 Keluar</button></div>`+
-    (CLD.admin?`<div class="cl-tools"><button class="btn alt sm" id="cl-dsn">👩‍🏫 Kelola dosen (${(CLD.dosen||[]).length})</button><button class="btn alt sm" id="cl-mat">📚 Materi mata kuliah (${(CLD.mat||[]).length})</button></div>`:"");
+    (CLD.admin?`<div class="cl-tools"><button class="btn alt sm" id="cl-dsn">👩‍🏫 Kelola dosen (${(CLD.dosen||[]).length})</button><button class="btn alt sm" id="cl-mat">📚 Perpustakaan materi (${(CLD.mat||[]).length})</button></div>`:"");
   let h="";
   /* kelas dikelompokkan per semester (terbaru di atas), lalu per mata kuliah; kelas arsip hanya untuk admin, dalam bagian tertutup */
   const row=([k,i])=>`<div class="cls"><button class="btn alt cl-go" data-i="${i}">▶ ${esc(k.title)}<small>${esc(k.mk)} • Kode ${esc(k.code)}${CLD.admin?" • dosen: "+(k.dosen.length?esc(k.dosen.map(dnm).join(", ")):"<i>belum ada</i>"):""}</small></button>${CLD.admin?(k.arsip?`<button class="btn alt sm cl-unarc" data-i="${i}" title="Aktifkan lagi kelas ini">♻️</button>`:`<button class="btn alt sm cl-ed" data-i="${i}" title="Nama, semester & dosen pengajar">✏️</button>`)+`<button class="btn alt sm cl-del" data-i="${i}" title="Hapus kelas">🗑️</button>`:""}</div>`;
@@ -18740,10 +18798,27 @@ async function dsnDel(d){const n=CLD.list.filter(k=>k.dosen.includes(d.email)).l
 /* ---------- materi publik (admin): tab Materi di Spreadsheet Pusat, bertag mata kuliah ---------- */
 let MTE=null,MCP=null;
 function matForm(m){MTE=m;$("#mat-judul").value=m?m.j:"";$("#mat-link").value=m?m.u:"";
-  const tags=[...new Set(CLOUD_CONNS().map(c=>c.name).concat(m?tagsOf(m.tag).filter(t=>!CLOUD_CONNS().some(c=>tagEq(c.name,t))):[]))];
-  $("#mat-tag").innerHTML=tags.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${m&&tagHas(m.tag,t)?"checked":""}>${esc(t)}</label>`).join("");
+  $("#mat-label").value=m?tagsOf(m.tag).join(", "):"";matUsul();
   const tp=m&&m.k?"kelas":"tamu";$$('#mat-tampil input').forEach(i=>i.checked=i.value===tp);
   $("#mat-jdwbox").innerHTML=jdwHTML("mat",m?m.t:0,"mahasiswa &amp; tamu");$("#mat-ok").textContent=m?"💾 Simpan perubahan":"➕ Tambah materi";$("#mat-batal").textContent=m?"Batal ubah":"Tutup"}
+/* usulan label = label yang sudah dipakai di perpustakaan + nama mata kuliah; klik untuk menambah/melepas */
+function matUsul(){const S=new Map();(CLD.mat||[]).forEach(m=>tagsOf(m.tag).forEach(t=>S.has(t.toLowerCase())||S.set(t.toLowerCase(),t)));CLOUD_CONNS().forEach(c=>S.has(c.name.toLowerCase())||S.set(c.name.toLowerCase(),c.name));
+  const v=$("#mat-label").value;$("#mat-tag").innerHTML=[...S.values()].sort((a,b)=>a.localeCompare(b,"id")).map(t=>`<button type="button" data-t="${esc(t)}" class="${tagHas(v,t)?"on":""}">${esc(t)}</button>`).join("");
+  $$("#mat-tag button").forEach(b=>b.onclick=()=>{sfx("click");const L=tagsOf($("#mat-label").value),t=b.dataset.t;$("#mat-label").value=(L.some(x=>tagEq(x,t))?L.filter(x=>!tagEq(x,t)):L.concat(t)).join(", ");matUsul()})}
+$("#mat-label").oninput=()=>matUsul();
+/* pindahan sekali: materi cara lama (menempel ke kelas lewat nama mata kuliah) → daftar materi tiap kelas. Sampai ditekan, materi lama tetap tampil.
+   Materi 🔒 lama yang labelnya bukan nama mata kuliah dibiarkan memakai cara lama supaya tidak hilang dari mahasiswa. */
+const matLama=()=>(CLD.mat||[]).filter(m=>m.v!==2&&(!m.k||CLOUD_CONNS().some(c=>tagHas(m.tag,c.name))));
+function drawMatLama(){const L=matLama(),el=$("#mat-lama"),C=CLOUD_CONNS();el.innerHTML="";if(!L.length||!verOk(C[0],VER_MAT))return;
+  el.innerHTML=`<div class="warnbox" style="margin:10px 0"><b>${L.length} materi masih memakai cara lama</b> (tampil di kelas lewat nama mata kuliah). Pindahkan ke daftar materi tiap kelas supaya nama, label, dan urutannya bisa diatur.<br><button class="btn sm" id="mat-pindah" style="margin-top:8px">➡️ Pindahkan ke kelas</button></div>`;
+  $("#mat-pindah").onclick=matPindahKelas}
+async function matPindahKelas(){const L=matLama(),C=CLOUD_CONNS(),ids=L.map(m=>m.id);if(!L.length)return;
+  const tua=C.find(c=>!verOk(c,VER_MAT));if(tua){tell("⚠️ Script Google masih versi lama",verPesan(tua));return}
+  if(!await askYes("➡️ Pindahkan materi lama","Ya, pindahkan",0,`Salin ${L.length} materi ke daftar materi kelas sesuai mata kuliahnya?\nMateri tetap terlihat oleh mahasiswa, dan materi publik tetap publik. Nama mata kuliahnya menjadi label biasa.`))return;
+  const b=$("#mat-pindah");if(b){b.disabled=true;b.textContent="⏳ Memindahkan…"}
+  try{let k=0;for(const c of C){const r=await apiPost("materiPindah",{mk:c.name,ids},c);k+=r.kelas||0}
+    const r=await apiPost("materiTandai",{ids},C[0]);CLD.mat=r.materi||[];sfx("quest");toast(`✅ Materi dipindahkan ke ${k} kelas`,"gold")}
+  catch(e){toast("⚠️ Pemindahan belum selesai: "+e.message+" — aman diulang")}drawMat();cloudTitle();acRefreshMat()}
 /* ---------- urutan materi publik (versi 7.2): aktifkan "↕️ Atur urutan" dulu, lalu seret ⠿ atau ▲▼; disimpan dengan 💾 ---------- */
 let MTU=null,MTDRAG=null;
 function matUrutMulai(){if(!(CLD.mat||[]).length)return;sfx("click");MTU=(CLD.mat||[]).map(m=>m.id);$("#mat-q").value="";drawMat()}
@@ -18755,7 +18830,7 @@ function matPindah(id,ke){const i=MTU.indexOf(id);if(i<0||ke<0||ke>=MTU.length||
   const r=$(`#mat-list [data-uid="${CSS.escape(id)}"]`);if(r)r.classList.add("moved")}
 function drawMatUrut(){const by=Object.fromEntries((CLD.mat||[]).map(m=>[m.id,m])),ubah=MTU.join()!==(CLD.mat||[]).map(m=>m.id).join();
   $("#mat-urutbar").innerHTML=`<span class="hint" style="margin:0;flex:1">↕️ <b>Mode atur urutan</b> — seret ⠿ untuk memindahkan, atau pakai ▲▼. Urutan ini dipakai di halaman Materi.</span><button class="btn alt sm" id="mat-ubatal">Batal</button><button class="btn sm" id="mat-usave" ${ubah?"":"disabled"}>💾 Simpan urutan</button>`;
-  $("#mat-list").innerHTML=MTU.map((id,i)=>{const m=by[id];return `<div class="adm-row mat-urow" draggable="true" data-uid="${esc(id)}"><span class="mat-grip" title="Seret untuk memindahkan">⠿</span><span class="t"><b>${i+1}. ${esc(m.j)}</b><small>${m.tag?"📚 "+esc(tagsOf(m.tag).join(", ")):"🌐 Umum"}</small></span><button class="btn alt sm" data-up="${esc(id)}" ${i?"":"disabled"} title="Naik">▲</button><button class="btn alt sm" data-dn="${esc(id)}" ${i<MTU.length-1?"":"disabled"} title="Turun">▼</button></div>`}).join("");
+  $("#mat-list").innerHTML=MTU.map((id,i)=>{const m=by[id];return `<div class="adm-row mat-urow" draggable="true" data-uid="${esc(id)}"><span class="mat-grip" title="Seret untuk memindahkan">⠿</span><span class="t"><b>${i+1}. ${esc(m.j)}</b><small>🏷️ ${esc(tagsOf(m.tag).join(", ")||"Umum")}</small></span><button class="btn alt sm" data-up="${esc(id)}" ${i?"":"disabled"} title="Naik">▲</button><button class="btn alt sm" data-dn="${esc(id)}" ${i<MTU.length-1?"":"disabled"} title="Turun">▼</button></div>`}).join("");
   $("#mat-ubatal").onclick=matUrutBatal;$("#mat-usave").onclick=matUrutSimpan;
   $$("#mat-list [data-up]").forEach(b=>b.onclick=()=>{sfx("click");matPindah(b.dataset.up,MTU.indexOf(b.dataset.up)-1)});
   $$("#mat-list [data-dn]").forEach(b=>b.onclick=()=>{sfx("click");matPindah(b.dataset.dn,MTU.indexOf(b.dataset.dn)+1)});
@@ -18770,34 +18845,47 @@ $("#mat-urut").onclick=matUrutMulai;
 $("#mat-q").oninput=()=>drawMat();$("#mat-q").onkeydown=e=>{if(e.key==="Escape"&&e.target.value){e.stopPropagation();e.target.value="";drawMat()}};
 function openMat(){$("#mat-q").value="";MTU=null;$("#mat-upst").textContent="Atau tempel link di bawah. Bisa juga seret file ke sini.";matForm(null);drawMat();showM("#modal-mat");sfx("open")}
 function drawMat(){const on=!!MTU;$("#mat-urutbar").classList.toggle("hidden",!on);$("#mat-q").disabled=on;$("#mat-urut").classList.toggle("hidden",on);$("#mat-urut").disabled=!(CLD.mat||[]).length;
-  $$("#modal-mat .row-in, #modal-mat #mat-upl, #modal-mat #mat-batas, #modal-mat #mat-tag, #modal-mat #mat-tampilbox, #modal-mat #mat-jdwbox, #modal-mat #mat-ok").forEach(x=>x.classList.toggle("hidden",on));const tg=$("#mat-tag");if(tg&&tg.parentElement)tg.parentElement.classList.toggle("hidden",on);
+  $$("#modal-mat .row-in, #modal-mat #mat-upl, #modal-mat #mat-batas, #modal-mat #mat-tagbox, #modal-mat #mat-tampilbox, #modal-mat #mat-jdwbox, #modal-mat #mat-ok").forEach(x=>x.classList.toggle("hidden",on));if(on)$("#mat-lama").innerHTML="";else drawMatLama();
   if(on)return drawMatUrut();
   const L=CLD.mat||[],q=$("#mat-q").value,I=L.map((m,i)=>[m,i]).filter(([m])=>cariCocok(q,m.j,tagsOf(m.tag).join(" ")||"umum",m.u));
-  $("#mat-list").innerHTML=(q?`<p class="hint" style="margin:0 0 6px">${I.length} dari ${L.length} materi cocok</p>`:"")+(!L.length?`<i class="hint">Belum ada materi mata kuliah.</i>`:!I.length?`<i class="hint">Tidak ada materi yang cocok dengan "${esc(q)}".</i>`:I.map(([m,i])=>`<div class="adm-row"><span class="t"><b>${esc(m.j)}</b><small>${jdwNanti(m.t)?`<b class="jdw-b">${jdwPendek(m.t)}</b> • `:""}${m.k?"🔒 Khusus kelas":"🌐 Terbuka"} • ${m.tag?"📚 "+esc(tagsOf(m.tag).join(", ")):"Umum"} • ${esc(shortUrl(m.u))}</small></span><button class="btn alt sm mat-cp" data-i="${i}" title="Salin ke materi kelas tertentu">📋</button><button class="btn alt sm mat-ed" data-i="${i}" title="Ubah">✏️</button><button class="btn alt sm mat-del" data-i="${i}" title="Hapus">🗑️</button></div>`).join(""));
+  $("#mat-list").innerHTML=(q?`<p class="hint" style="margin:0 0 6px">${I.length} dari ${L.length} materi cocok</p>`:"")+(!L.length?`<i class="hint">Belum ada materi di perpustakaan.</i>`:!I.length?`<i class="hint">Tidak ada materi yang cocok dengan "${esc(q)}".</i>`:I.map(([m,i])=>`<div class="adm-row"><span class="t"><b>${esc(m.j)}</b><small>${jdwNanti(m.t)?`<b class="jdw-b">${jdwPendek(m.t)}</b> • `:""}${m.k?"🔒 Tidak dipublikasikan":"🌐 Publik"} • 🏷️ ${esc(tagsOf(m.tag).join(", ")||"Umum")} • ${esc(shortUrl(m.u))}</small></span><button class="btn alt sm mat-cp" data-i="${i}" title="Tambahkan ke kelas">📋 Ke kelas</button><button class="btn alt sm mat-ed" data-i="${i}" title="Ubah">✏️</button><button class="btn alt sm mat-del" data-i="${i}" title="Hapus">🗑️</button></div>`).join(""));
   $$("#mat-list .mat-ed").forEach(b=>b.onclick=()=>{sfx("click");matForm(L[b.dataset.i]);$("#mat-judul").focus()});
   $$("#mat-list .mat-del").forEach(b=>b.onclick=()=>matDel(L[b.dataset.i]));
-  $$("#mat-list .mat-cp").forEach(b=>b.onclick=()=>openMatCp(L[b.dataset.i]))}
-$("#mat-ok").onclick=async()=>{const judul=$("#mat-judul").value.replace(/\s+/g," ").trim(),c=bhnHref($("#mat-link").value,"publik"),tag=$$("#mat-tag input:checked").map(i=>i.value).join(", ");
+  $$("#mat-list .mat-cp").forEach(b=>b.onclick=()=>{const m=L[b.dataset.i];openMatCp({j:m.j,u:m.u,l:"",pid:m.id,t:m.t})})}
+$("#mat-ok").onclick=async()=>{const judul=$("#mat-judul").value.replace(/\s+/g," ").trim(),c=bhnHref($("#mat-link").value,"publik"),tag=[...new Set(tagsOf($("#mat-label").value))].join(", ");
   if(!judul){toast("⚠️ Judul materi belum diisi");$("#mat-judul").focus();return}
   if(c.err){toast("⚠️ "+c.err);$("#mat-link").focus();return}
   const jd=jdwAmbil("mat");if(jd===null)return;const b=$("#mat-ok");b.disabled=true;
-  try{const jaga=MTE&&MTE.u!==c.href?await jagaFile(MTE.u):0,r=await apiPost("materiSimpan",{id:MTE?MTE.id:"",judul,link:c.href,tag,jaga,tampil:(($('#mat-tampil input:checked')||{}).value)||"tamu",jadwal:jd},CLOUD_CONNS()[0]);CLD.mat=r.materi||[];sfx("quest");toast(MTE?"💾 Materi diperbarui":"📚 Materi ditambahkan","gold");kabarBuang(r);matForm(null);drawMat();cloudTitle();acRefreshMat()}
+  try{const jaga=MTE&&MTE.u!==c.href?await jagaFile(MTE.u):0,r=await apiPost("materiSimpan",{id:MTE?MTE.id:"",judul,link:c.href,tag,jaga,tampil:(($('#mat-tampil input:checked')||{}).value)||"tamu",jadwal:jd,v:2},CLOUD_CONNS()[0]),lm=MTE;CLD.mat=r.materi||[];sfx("quest");toast(lm?"💾 Materi diperbarui":"📚 Materi ditambahkan","gold");kabarBuang(r);
+    if(lm&&lm.u!==c.href)for(const k of CLOUD_CONNS())if(verOk(k,VER_MAT))await apiPost("bahanLink",{pid:lm.id,lama:lm.u,baru:c.href},k).catch(e=>toast(`⚠️ Link di kelas ${k.name} belum ikut diganti: ${e.message}`));
+    matForm(null);drawMat();cloudTitle();acRefreshMat();
+    if(!lm){const n=(CLD.mat||[]).find(m=>m.id===r.id);if(n&&n.k)openMatCp({j:n.j,u:n.u,l:"",pid:n.id,t:n.t})}}
   catch(e){toast("⚠️ "+e.message)}finally{b.disabled=false}};
 $("#mat-batal").onclick=async()=>{sfx("click");if(MTE){matForm(null);return}
   if(MTU&&MTU.join()!==(CLD.mat||[]).map(m=>m.id).join()&&!await askYes("↕️ Urutan belum disimpan","Tutup & buang",1,"Urutan materi yang baru belum disimpan. Tutup tanpa menyimpan?"))return;MTU=null;hideM("#modal-mat")};
-async function matDel(m){if(!await askYes("🗑️ Hapus materi mata kuliah","Ya, hapus",1,`Hapus "${m.j}"?\nMateri ini hilang dari halaman Materi dan dari kelas ${m.tag?"mata kuliah "+m.tag:"yang memakainya lewat tag"}. Salinan yang sudah ditempel ke kelas (📋) tetap ada.${idMateri(m.u)?"\nFile yang diunggah lewat aplikasi ikut dipindah ke Sampah Google Drive (bisa dipulihkan 30 hari), kecuali masih dipakai salinan di kelas.":""}`))return;
+async function matDel(m){if(!await askYes("🗑️ Hapus materi","Ya, hapus",1,`Hapus "${m.j}" dari perpustakaan?\n${m.v!==2&&m.tag?"Materi ini juga hilang dari kelas "+m.tag+".":"Materi yang sudah ditambahkan ke kelas tetap ada di kelas itu."}${idMateri(m.u)?"\nFile yang diunggah lewat aplikasi ikut dipindah ke Sampah Google Drive (bisa dipulihkan 30 hari), kecuali masih dipakai salinan di kelas.":""}`))return;
   try{const r=await apiPost("materiHapus",{id:m.id,jaga:await jagaFile(m.u)},CLOUD_CONNS()[0]);CLD.mat=r.materi||[];toast("🗑️ Materi dihapus");kabarBuang(r);if(MTE&&MTE.id===m.id)matForm(null);drawMat();cloudTitle();acRefreshMat()}catch(e){toast("⚠️ "+e.message)}}
-function openMatCp(m){MCP=m;const L=CLD.list.filter(k=>!k.arsip);
-  $("#mcp-sub").innerHTML=`<b>${esc(m.j)}</b> — pilih kelas tujuan. Materi disalin sebagai materi kelas (hanya untuk mahasiswa kelas itu).`;
-  $("#mcp-list").innerHTML=L.length?L.map(k=>{const auto=tagHas(m.tag,k.mk);return `<div class="adm-row"><span class="t"><b>${esc(k.title)}</b><small>${esc(k.mk)} • ${esc(k.code)}${auto?" • sudah tampil otomatis (tag)":""}</small></span><button class="btn alt sm mcp-go" data-i="${CLD.list.indexOf(k)}">📋 Salin</button></div>`}).join(""):`<i class="hint">Belum ada kelas aktif.</i>`;
-  $$("#mcp-list .mcp-go").forEach(b=>b.onclick=()=>matCopy(MCP,CLD.list[b.dataset.i],b));showM("#modal-matcp");sfx("open")}
+/* versi 8.5: tambahkan satu materi ke beberapa kelas sekaligus. Admin: semua kelas aktif di semua mata kuliah; dosen: kelas yang dipegangnya.
+   m = {j nama, u link, l label, pid, priv, t jadwal, kls/conn kelas asal (tidak ditawarkan)} */
+function openMatCp(m){MCP=m;const L=CLD.list.map((k,i)=>[k,i]).filter(([k])=>!k.arsip&&!(m.kls&&k.code===m.kls&&k.conn===m.conn)),G=new Map();
+  L.forEach(x=>{const q=x[0].mk+(x[0].semester?" • "+x[0].semester:"");G.has(q)||G.set(q,[]);G.get(q).push(x)});labelUsul();
+  $("#mcp-sub").textContent=shortUrl(m.u);$("#mcp-judul").value=m.j;$("#mcp-label").value=m.l||"";$$("#mcp-priv input").forEach(i=>i.checked=i.value===(m.priv?"1":"0"));
+  $("#mcp-list").innerHTML=G.size?`<div class="hint" style="margin:8px 0 0">🏫 ${CLD.admin?"Pilih kelas (semua kelas aktif):":"Pilih kelas yang Anda ajar:"}</div>`+[...G].sort((a,b)=>a[0].localeCompare(b[0],"id")).map(([q,A])=>`<div class="mt-grp"><label><input type="checkbox" class="mcp-semua">${esc(q)} <small class="hint" style="margin:0">— semua kelas</small></label><div class="dpick">${A.map(([k,i])=>`<label><input type="checkbox" class="mcp-k" value="${i}">${esc(k.title)}</label>`).join("")}</div></div>`).join(""):`<i class="hint">Tidak ada kelas aktif lain.</i>`;
+  const up=()=>{const n=$$("#mcp-list .mcp-k:checked").length;$("#mcp-ok").disabled=!n;$("#mcp-ok").textContent=n?`➕ Tambahkan ke ${n} kelas`:"➕ Tambahkan";$$("#mcp-list .mt-grp").forEach(g=>{const a=$$(".mcp-k",g),c=a.filter(x=>x.checked).length,s=$(".mcp-semua",g);s.checked=c===a.length;s.indeterminate=c>0&&c<a.length})};up();
+  $$("#mcp-list .mcp-k").forEach(i=>i.onchange=up);$$("#mcp-list .mcp-semua").forEach(i=>i.onchange=()=>{$$(".mcp-k",i.closest(".mt-grp")).forEach(x=>x.checked=i.checked);up()});
+  showM("#modal-matcp");sfx("open")}
 $("#mcp-no").onclick=()=>{sfx("click");hideM("#modal-matcp")};
-async function matCopy(m,k,btn){if(!m||!k)return;const c=connById(k.conn);if(btn)btn.disabled=true;
-  try{const j=await api("kelasAmbil",{kelas:k.code},c),d=j.data||{},B=(d.bahan||[]).slice(),U=(d.urut||[]).slice();
-    if(B.some(x=>x.link===m.u)){toast("ℹ️ Materi ini sudah ada di kelas "+k.title);return}
-    const id="b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);B.push({id,judul:m.j,link:m.u,jenis:"publik"});if(U.length)U.push(id);
-    await apiPost("kelasSimpan",{kelas:k.code,ubah:U.length?{bahan:B,urut:U}:{bahan:B}},c);sfx("quest");toast(`📋 "${m.j}" disalin ke ${k.title}`,"gold");if(btn)btn.textContent="✔ Disalin"}
-  catch(e){toast("⚠️ "+e.message);if(btn)btn.disabled=false}}
+$("#mcp-ok").onclick=async()=>{const m=MCP,K=$$("#mcp-list .mcp-k:checked").map(i=>CLD.list[i.value]).filter(Boolean),judul=$("#mcp-judul").value.replace(/\s+/g," ").trim();if(!m||!K.length)return;
+  if(!judul){toast("⚠️ Nama materi belum diisi");$("#mcp-judul").focus();return}
+  const cs=[...new Set(K.map(k=>k.conn))],tua=cs.map(connById).find(c=>!verOk(c,VER_MAT));if(tua){tell("⚠️ Script Google masih versi lama",verPesan(tua));return}
+  const item=[{judul,link:m.u,label:$("#mcp-label").value.replace(/\s+/g," ").trim(),priv:($("#mcp-priv input:checked")||{}).value==="1"?1:0,jadwal:m.t||0,pid:m.pid||""}],b=$("#mcp-ok");b.disabled=true;
+  const kini=klass&&isCloudK()&&K.some(k=>k.code===klass.code&&k.conn===klass.conn);   /* kelas yang sedang dibuka: kirim perubahan dulu, lalu ambil hasilnya */
+  let n=0,lewat=0;const gagal=[];
+  if(kini&&!await cloudFlush()){b.disabled=false;return}
+  await Promise.all(cs.map(async id=>{const c=connById(id);try{const r=await apiPost("bahanTambah",{kelas:K.filter(k=>k.conn===id).map(k=>k.code),item},c);(r.hasil||[]).forEach(x=>x.n?n++:lewat++)}catch(e){gagal.push(c.name+": "+e.message)}}));
+  if(kini){await cloudPull(true);if(SCR==="scr-bhn")drawBhn()}
+  b.disabled=false;if(gagal.length){sfx("neq");tell("⚠️ Sebagian belum ditambahkan",gagal.join("\n"));return}
+  sfx("quest");toast(`📋 Ditambahkan ke ${n} kelas${lewat?` • ${lewat} kelas sudah punya materi ini`:""}`,"gold");hideM("#modal-matcp")};
 /* arsip semester: semua kelas semester itu di setiap mata kuliah yang memilikinya */
 async function cloudArsip(sem){const L=CLD.list.filter(k=>!k.arsip&&(k.semester||"")===sem);if(!L.length)return;
   if(!await askYes("🗄️ Arsipkan semester","Ya, arsipkan",0,`Arsipkan ${L.length} kelas semester ${sem||"(tanpa semester)"}?\nDosen pengajar tidak lagi melihat kelas ini; poin & nilai tidak bisa diubah kecuali oleh admin.\nMahasiswa tetap bisa melihat riwayatnya di Akun Saya.`))return;
@@ -18821,7 +18909,7 @@ const CKEYS=["round","ov","sets","ptsSet","ptsTim","tieOrd","dosen","bahan","uru
 const cval=(k,x)=>JSON.stringify(k[x]===undefined?null:k[x]);
 function snapOf(k){const s={aw:{}};CKEYS.forEach(x=>s[x]=cval(k,x));(k.awards||[]).forEach(a=>{if(a.id)s.aw[a.id]=JSON.stringify(a)});return s}
 function applyCloud(j){const k=klass;CKEYS.forEach(x=>{const v=(j.data||{})[x];if(v!==undefined&&v!==null)k[x]=v;else k[x]=blankClass("","")[x]});
-  const cn=connById(k.conn);k.pubBahan=(CLD.mat||[]).filter(m=>cn&&tagHas(m.tag,cn.name)).map(m=>({id:"pm-"+m.id,judul:m.j,link:m.u,jenis:"publik",pub:true,kunci:!!m.k}));
+  const cn=connById(k.conn);k.pubBahan=(CLD.mat||[]).filter(m=>cn&&m.v!==2&&tagHas(m.tag,cn.name)).map(m=>({id:"pm-"+m.id,judul:m.j,link:m.u,jenis:"publik",pub:true,kunci:!!m.k}));
   k.title=j.nama||k.title;k.logo=j.logo||"";if(cn&&j.logo!=null)AC.mkLogo[cn.name]=j.logo;k.awards=(j.poin||[]).slice().sort((a,b)=>(a.t||0)-(b.t||0));CLD.snap=snapOf(k);CLD.admin=!!j.admin;
   document.body.classList.toggle("role-dosen",!j.admin)}
 async function cloudEnter(e){
