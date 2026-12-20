@@ -933,7 +933,7 @@ body.mv-on{overflow:hidden}
 #mv .mv-sw.on{border-color:#fff!important;box-shadow:0 0 0 2px #c62828}
 #mv .mv-wd{display:inline-flex;align-items:center;justify-content:center;width:34px}
 #mv .mv-wd i{display:block;background:#fff;border-radius:9px;width:18px}
-#mv-pdf{position:absolute;inset:0;overflow:auto;background:#3a3f4a;outline:none;overscroll-behavior:contain}
+#mv-pdf{position:absolute;inset:0;overflow:auto;background:#3a3f4a;outline:none;overscroll-behavior:contain;touch-action:pan-x pan-y}#mv-pdf.lebar{cursor:grab}#mv-pdf.geser{cursor:grabbing;user-select:none}#mv #mv-zp{min-width:58px;text-align:center}#mv .mv-zg{flex-wrap:nowrap;gap:4px}
 #mv-pdf .mv-pgs{display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px;min-width:max-content}
 #mv-pdf.single .mv-pg:not(.cur){display:none}
 .mv-pg{position:relative;flex:none;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.45)}
@@ -955,6 +955,24 @@ body.mv-on{overflow:hidden}
 #mv-ov{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none}
 #mv.ovon #mv-ov{pointer-events:auto;touch-action:none;cursor:crosshair}#mv.laser #mv-ov{cursor:none}#mv.erase #mv-ov{cursor:cell}
 #mv-black{cursor:pointer}
+/* 2026-12-20: putar layar (HP). .putar = diputar sendiri 90° (iPhone / kunci layar ditolak); --pw/--ph = ukuran jendela yang masih tegak */
+:is(#battle,#mv).putar{inset:auto;top:0;left:var(--pw);width:var(--ph);height:var(--pw);box-sizing:border-box;transform-origin:0 0;transform:rotate(90deg)}
+#bt-putar,#mv #mv-putar{display:none}
+@media (pointer:coarse){#mv #mv-putar{display:inline-block}}
+@media (pointer:coarse) and (orientation:portrait){#bt-putar{display:inline-block}}
+#battle.diputar #bt-putar{display:inline-block}
+#mv.putar #mv-t{order:0;flex-basis:auto}
+/* arena mendatar di HP: kanvas setinggi layar, tombol & teks di kolom kanan */
+#battle.mendatar .bt-wrap{--bw:100vw;--bh:100vh;--cw:min(calc(var(--bw) - 146px),calc((var(--bh) - 10px)*1100/600));width:auto;display:grid;grid-template-columns:var(--cw) 128px;grid-template-rows:auto 1fr;gap:6px;align-items:start}
+#battle.putar .bt-wrap{--bw:var(--ph);--bh:var(--pw)}
+#battle.mendatar #bt-cv{grid-column:1;grid-row:1/3;border-width:2px;box-sizing:border-box}
+#battle.mendatar .bt-top{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;gap:6px;font-size:12px;min-height:0}#battle.mendatar .bt-top>span:first-child{display:none}#battle.mendatar .bt-sub{order:2;font-size:12px;line-height:1.3;max-height:63px;overflow:hidden}
+#battle.mendatar .btns{flex-direction:column}#battle.mendatar .btn{font-size:12px;padding:7px 6px;min-height:0;width:100%}
+#battle.mendatar .bt-bottom{grid-column:2;grid-row:2;align-self:end;min-height:0;font-size:13px;line-height:1.35;gap:8px;max-height:210px;overflow:auto}
+@media (max-width:700px) and (orientation:portrait){#battle:not(.mendatar) .bt-top{flex-wrap:wrap;justify-content:center}#battle:not(.mendatar) .bt-sub{order:3;flex:1 1 100%}#battle:not(.mendatar) .btns{flex-wrap:wrap;justify-content:center}}
+/* 2026-12-20: menu bisa disembunyikan (H) supaya materi memenuhi layar */
+#mv.polos .mv-bar{display:none!important}#mv-show{display:none;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:7;font:600 13px/1.2 system-ui,sans-serif;color:#fff;background:#1f2229;border:1px solid #555c68;border-top:0;border-radius:0 0 12px 12px;padding:7px 18px 8px;cursor:pointer;opacity:.5;transition:opacity .15s}
+#mv.polos #mv-show{display:block}#mv.polos.black #mv-show{display:none}#mv-show:hover,#mv-show:focus-visible{opacity:1}#mv.polos #mv-note{top:48px}
 @media (max-width:600px){#mv #mv-q{width:110px}#mv .mv-tools button{padding:6px 8px}#mv .mv-hint{display:none}}
 body.cloud #btn-title-set{display:none!important}
 body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
@@ -1302,7 +1320,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
 </div>
 <div id="battle" class="hidden">
   <div class="bt-wrap">
-    <div class="bt-top"><span>⚔️ PERTARUNGAN</span><span class="bt-sub" id="bt-sub"></span><span class="btns"><button class="btn alt sm" id="bt-full" title="Tampilkan layar penuh (cocok untuk proyektor)">⛶ Layar penuh</button><button class="btn alt sm" id="bt-skip" title="Langsung ke pemenang (Esc)">⏭ Lewati</button></span></div>
+    <div class="bt-top"><span>⚔️ PERTARUNGAN</span><span class="bt-sub" id="bt-sub"></span><span class="btns"><button class="btn alt sm" id="bt-putar" title="Putar arena supaya memenuhi layar HP">🔄 Putar layar</button><button class="btn alt sm" id="bt-full" title="Tampilkan layar penuh (cocok untuk proyektor)">⛶ Layar penuh</button><button class="btn alt sm" id="bt-skip" title="Langsung ke pemenang (Esc)">⏭ Lewati</button></span></div>
     <canvas id="bt-cv"></canvas>
     <div class="bt-bottom" id="bt-bottom"></div>
   </div>
@@ -17901,7 +17919,7 @@ function fsUI(){
   $("#bt-full").textContent=on?"🗗 Keluar layar penuh":"⛶ Layar penuh";
   $("#set-fs").checked=on;
 }
-document.addEventListener("fullscreenchange",()=>{fsUI();[120,450].forEach(d=>setTimeout(()=>$$(".av-wrap").forEach(fitPicker),d)); /* hitung ulang ukuran kotak karakter setelah masuk/keluar layar penuh */if(BT)setTimeout(()=>btRes(BT),80)});
+document.addEventListener("fullscreenchange",()=>{fsUI();[120,450].forEach(d=>setTimeout(()=>$$(".av-wrap").forEach(fitPicker),d)); /* hitung ulang ukuran kotak karakter setelah masuk/keluar layar penuh */if(BT)setTimeout(()=>{if(BT)btRes(BT)},80)});
 /* versi 8.3: tombol layar penuh di setiap halaman (portal, layar judul, kelas) — disembunyikan di HP/tablet sentuh lewat CSS */
 $$(".fs-btn").forEach(b=>b.onclick=()=>{sfx("click");toggleFS()});
 $("#set-fs").onchange=e=>{toggleFS(e.target.checked)};
@@ -17966,23 +17984,50 @@ function mvSrc(u){let x;try{x=new URL(u,location.href)}catch(e){return null}cons
   if(/\.pdf$/i.test(pth)&&!touch)return x.href; /* PDF langsung dari situs lain: tampil di laptop/PC */
   return null}
 let MV=null;
+/* ---------- PUTAR LAYAR (2026-12-20, untuk HP) ----------
+   Android: layar penuh + kunci arah layar. iPhone / kunci ditolak: #battle atau #mv diputar sendiri 90° (kelas .putar), hanya selama arah HP belum
+   sesuai; begitu HP dimiringkan dan layarnya ikut berputar, putaran dilepas. PUT.mau = arah yang diminta ("l" mendatar | "p" tegak), PUT.kunci = dikunci browser. */
+const PUT={el:null,mau:"",kunci:0,fs:0,no:0},putTegak=()=>innerHeight>=innerWidth;
+function putTerap(){const d=PUT.el,bt=$("#battle"),bl=d===bt&&PUT.mau==="l";bt.classList.toggle("diputar",d===bt&&!!PUT.mau);
+  bt.classList.toggle("mendatar",bl||(!putTegak()&&innerHeight<=500&&matchMedia("(pointer:coarse)").matches));   /* HP yang dimiringkan sendiri juga memakai susunan samping */
+  if(!d){if(BT)btRes(BT);return}const r=!!PUT.mau&&!PUT.kunci&&!PUT.tunggu&&(putTegak()?"p":"l")!==PUT.mau;
+  d.style.setProperty("--pw",innerWidth+"px");d.style.setProperty("--ph",innerHeight+"px");d.classList.toggle("putar",r);
+  if(d===bt){$("#bt-putar").textContent=PUT.mau?"🔄 Tegak":"🔄 Putar layar";if(BT)btRes(BT)}else $("#mv-putar").classList.toggle("on",!!PUT.mau)}
+async function putar(id,mau){const d=$("#"+id);if(!d)return;if(PUT.el===d&&PUT.mau){putLepas();return}putLepas();
+  const no=++PUT.no;PUT.el=d;PUT.mau=mau||(putTegak()?"l":"p");PUT.tunggu=1;const fe=id==="mv"?d:document.documentElement,so=screen.orientation;let ok=0;
+  try{if(fe.requestFullscreen&&so&&so.lock){if(!document.fullscreenElement){await fe.requestFullscreen();if(PUT.no!==no){document.exitFullscreen().catch(()=>{});return}PUT.fs=1}await so.lock(PUT.mau==="l"?"landscape":"portrait");ok=1}}catch(e){}
+  if(PUT.no!==no){if(ok&&!PUT.el)try{so.unlock()}catch(e){}return}PUT.kunci=ok;PUT.tunggu=0;putTerap()}
+function putLepas(){const d=PUT.el;PUT.no++;if(!d)return;const f=PUT.fs;if(PUT.kunci)try{screen.orientation.unlock()}catch(e){}PUT.mau="";PUT.kunci=PUT.fs=PUT.tunggu=0;putTerap();PUT.el=null;putTerap();if(f&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+addEventListener("resize",putTerap);
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&PUT.fs){PUT.fs=0;putLepas()}});   /* keluar layar penuh = arah layar ikut dilepas */
+$("#bt-putar").onclick=()=>{sfx("click");settings.arenaL=!(PUT.el&&PUT.mau);save();putar("battle","l")};
+/* pilihan "mendatar" diingat di HP ini: dipakai lagi saat pertarungan berikutnya dibuka; dilepas saat arena ditutup */
+new MutationObserver(()=>{const d=$("#battle"),buka=!d.classList.contains("hidden");if(buka===!!PUT.buka)return;PUT.buka=buka;putTerap();if(!buka){if(PUT.el===d)putLepas()}else if(settings.arenaL&&putTegak()&&matchMedia("(pointer:coarse)").matches)putar("battle","l")}).observe($("#battle"),{attributes:true,attributeFilter:["class"]});
+/* posisi menurut penampil materi sendiri (bukan layar) supaya sentuhan tetap tepat saat tampilan diputar 90° */
+const mvPutar=()=>{const d=$("#mv");return!!d&&d.classList.contains("putar")};
+const mvPt=e=>mvPutar()?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
+function mvKotak(el){const r=el.getBoundingClientRect();return mvPutar()?{left:r.top,right:r.bottom,top:innerWidth-r.right,bottom:innerWidth-r.left,width:r.height,height:r.width}:r}
 function mvOpen(href,src,title){
   let d=$("#mv");if(!d){d=document.createElement("div");d.id="mv";d.className="hidden";
-    d.innerHTML=`<div class="mv-bar"><button type="button" id="mv-back">← Kembali</button><b id="mv-t"></b><button type="button" id="mv-fs">⛶ Layar penuh</button><a id="mv-tab" target="_blank" rel="noopener noreferrer">↗ Tab baru</a></div>`+PV_TOOLS+FT_TOOLS+`<div class="mv-wrap"><div id="mv-load">⏳ Memuat materi…</div><canvas id="mv-ov"></canvas><div id="mv-black" title="Klik untuk kembali"></div><div id="mv-note"></div></div>`;
+    d.innerHTML=`<div class="mv-bar"><button type="button" id="mv-back">← Kembali</button><b id="mv-t"></b><button type="button" id="mv-hide" title="Sembunyikan menu supaya materi lebih penuh (H)">🔼 Sembunyikan menu</button><button type="button" id="mv-putar" title="Putar tampilan tegak / mendatar">🔄 Putar</button><button type="button" id="mv-fs">⛶ Layar penuh</button><a id="mv-tab" target="_blank" rel="noopener noreferrer">↗ Tab baru</a></div>`+PV_TOOLS+FT_TOOLS+`<div class="mv-wrap"><button type="button" id="mv-show" title="Tampilkan menu (H atau Esc)">▾ Menu</button><div id="mv-load">⏳ Memuat materi…</div><canvas id="mv-ov"></canvas><div id="mv-black" title="Klik untuk kembali"></div><div id="mv-note"></div></div>`;
     document.body.appendChild(d);
     $("#mv-back").onclick=()=>{sfx("click");mvBack()};
+    $("#mv-hide").onclick=()=>{sfx("click");mvPolos(1)};$("#mv-show").onclick=()=>{sfx("click");mvPolos(0)};
+    $("#mv-putar").onclick=()=>{sfx("click");putar("mv")};
     $("#mv-fs").onclick=()=>{sfx("click");mvFS()};
     $("#mv-tab").onclick=()=>{sfx("click");setTimeout(mvBack,50)};pvBind();fsBind()}
   if(!d.requestFullscreen)$("#mv-fs").style.display="none";
-  pvEnd();const o=$("#mv-if");if(o)o.remove();const g=$("#mv-msg");if(g)g.remove();d.classList.remove("frame","black");FS.st=[];fsMode("");
+  pvEnd();const o=$("#mv-if");if(o)o.remove();const g=$("#mv-msg");if(g)g.remove();d.classList.remove("frame","black","polos");FS.st=[];fsMode("");
   $("#mv-t").textContent=title||"";$("#mv-tab").href=href;$("#mv-load").textContent="⏳ Memuat materi…";$("#mv-load").style.display="";
   d.classList.remove("hidden");document.body.classList.add("mv-on");
   if(!MV){try{history.pushState({mv:1},"")}catch(e){}}MV={href,tok:Math.random()};sfx("open");
   const pc=pvCand(href);if(pvUsable(pc))pvOpen(href,pc,src,MV.tok);else mvFrame(src)}
+function mvPolos(v){const d=$("#mv");if(!d||!MV)return;d.classList.toggle("polos",!!v);if(v)pvNote("Tekan ▾ Menu atau tombol H untuk menampilkan menu lagi");if(PV)PV.cont.focus({preventScroll:true})}
+addEventListener("keydown",e=>{if(!MV||e.ctrlKey||e.altKey||e.metaKey||!/^h$/i.test(e.key)||/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||""))return;const d=$("#mv");if(d.classList.contains("black"))return;e.preventDefault();e.stopImmediatePropagation();mvPolos(!d.classList.contains("polos"))},true);
 function mvFS(){const el=$("#mv");if(!el)return;if(document.fullscreenElement===el)document.exitFullscreen().catch(()=>{});else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}
 /* bingkai baru tiap kali dibuka (src diisi sebelum dipasang) agar tidak menambah riwayat browser → tombol kembali HP tetap menutup penampil */
 function mvFrame(src){const f=document.createElement("iframe");f.id="mv-if";f.title="Materi";f.allow="fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture";f.src=src;f.onload=()=>{const l=$("#mv-load");if(l)l.style.display="none"};$("#mv .mv-wrap").prepend(f);$("#mv").classList.add("frame");fsUI()}
-function mvClose(){const d=$("#mv");if(!d||!MV)return;MV=null;if(document.fullscreenElement===d)document.exitFullscreen().catch(()=>{});
+function mvClose(){const d=$("#mv");if(!d||!MV)return;MV=null;if(PUT.el===d)putLepas();if(document.fullscreenElement===d)document.exitFullscreen().catch(()=>{});
   pvEnd();FS.st=[];fsMode("");d.classList.remove("frame","black");d.classList.add("hidden");document.body.classList.remove("mv-on");const f=$("#mv-if");if(f)f.remove();const g=$("#mv-msg");if(g)g.remove()}
 function mvBack(){if(!MV)return;if(history.state&&history.state.mv)history.back();else mvClose()} /* tombol Kembali = tombol kembali browser/HP */
 addEventListener("popstate",()=>{if(MV)mvClose()});
@@ -17991,12 +18036,13 @@ addEventListener("keydown",e=>{if(e.key!=="Escape"||!MV||document.fullscreenElem
   if(PV&&PV.draw){PV.draw=0;pvUI();return}
   if(FS.mode){fsMode("");return}
   const d=$("#mv");if(d&&d.classList.contains("black")){d.classList.remove("black");fsUI();return}
+  if(d&&d.classList.contains("polos")){mvPolos(0);return}
   mvBack()},true);
 
 /* ---------- PEMBACA PDF MATERI (2026-12-17) ----------
    PDF dari GitHub Pages / situs yang mengizinkan (CORS) dan — bila ada API key Drive hanya-baca (DRIVE_KEY dari portal_mk.json,
    atau ⚙️ Pengaturan di file lokal) — PDF Google Drive & Google Slides/Docs (diekspor ke PDF) digambar sendiri dengan pdf.js:
-   pas lebar / pas tinggi, gulir nyala/mati, ◀ ▶ + pointer presenter (PageUp/PageDown/panah/spasi, B atau . = layar hitam),
+   pas lebar / pas tinggi, zoom, gulir nyala/mati, ◀ ▶ + pointer presenter (PageUp/PageDown/panah/spasi, B atau . = layar hitam),
    cari teks, coretan (warna, ketebalan, penghapus) yang disimpan di browser perangkat ini (localStorage raa-anot:<file>),
    TIDAK mengubah file. Bila gagal (tanpa internet, file tertutup, bukan PDF) → pratinjau biasa seperti sebelumnya. */
 const DRIVE_KEY="AIzaSyBxq73XfaJtgGE8Fwd-oZZHwkEYGThMFZ0";
@@ -18004,6 +18050,7 @@ const pvKey=()=>DRIVE_KEY||(typeof settings!=="undefined"&&settings.driveKey)||"
 const PV_COL=["#e53935","#fdd835","#43a047","#1e88e5","#111111","#ffffff"],PV_W=[2,4,8];
 const PV_TOOLS=`<div class="mv-bar mv-tools" id="mv-tools">
   <div class="mv-grp"><button type="button" data-a="prev" title="Halaman sebelumnya (PageUp / ←)">◀</button><span class="mv-pn"><input id="mv-pi" inputmode="numeric" autocomplete="off" title="Ketik nomor halaman lalu Enter"> / <b id="mv-pt">0</b></span><button type="button" data-a="next" title="Halaman berikutnya (PageDown / → / spasi)">▶</button></div>
+  <div class="mv-grp mv-zg"><button type="button" data-a="zout" title="Perkecil ( - )" aria-label="Perkecil">➖</button><button type="button" data-a="z100" id="mv-zp" title="Ukuran asli 100%">100%</button><button type="button" data-a="zin" title="Perbesar ( + ), atau Ctrl + roda mouse, atau cubit dua jari" aria-label="Perbesar">➕</button></div>
   <span class="mv-sep"></span>
   <div class="mv-grp"><button type="button" data-a="fitw" title="Pas lebar">↔ Pas lebar</button><button type="button" data-a="fith" title="Pas tinggi (satu halaman utuh)">↕ Pas tinggi</button><button type="button" data-a="scroll" title="Gulir nyala/mati (M). Mati = satu halaman per layar">📜 Gulir</button></div>
   <span class="mv-sep"></span>
@@ -18045,29 +18092,47 @@ function pvBuild(L,doc,pages,pc){const d=$("#mv"),w=$("#mv .mv-wrap");let pref={
   const key="raa-anot:"+(pc.id||pc.url.split("?")[0]);let ann={};try{ann=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){}
   const cont=document.createElement("div");cont.id="mv-pdf";cont.tabIndex=-1;const col=document.createElement("div");col.className="mv-pgs";cont.appendChild(col);
   w.append(cont);
-  PV={L,doc,n:pages.length,cur:1,fit:pref.fit==="h"?"h":"w",scroll:pref.scroll!==false,c:PV_COL.includes(pref.c)?pref.c:PV_COL[0],w:PV_W.includes(pref.w)?pref.w:4,draw:0,tool:"pen",
+  PV={L,doc,n:pages.length,cur:1,z:0,fit:pref.fit==="h"?"h":"w",scroll:pref.scroll!==false,c:PV_COL.includes(pref.c)?pref.c:PV_COL[0],w:PV_W.includes(pref.w)?pref.w:4,draw:0,tool:"pen",
     key,ann,cont,txt:[],hits:[],hi:-1,q:"",P:pages.map((page,i)=>{const vp=page.getViewport({scale:1}),el=document.createElement("div");el.className="mv-pg";el.dataset.i=i+1;
       el.innerHTML=`<canvas class="pc"></canvas><div class="hl"></div><canvas class="an"></canvas>`;col.appendChild(el);
       return{page,w:vp.width,h:vp.height,el,cv:el.querySelector(".pc"),an:el.querySelector(".an"),hl:el.querySelector(".hl"),s:0,done:0,task:null}})};
   $("#mv-pt").textContent=PV.n;d.classList.add("pdf");$("#mv-load").style.display="none";
   cont.addEventListener("scroll",()=>{if(!PV||!PV.scroll||pvScroll.r)return;pvScroll.r=requestAnimationFrame(pvScroll)},{passive:true});
-  cont.addEventListener("wheel",pvWheel,{passive:false});
+  cont.addEventListener("wheel",pvWheel,{passive:false});pvSentuh(cont,col);
   col.addEventListener("pointerdown",pvDown);col.addEventListener("pointermove",pvMove);col.addEventListener("pointerup",pvUp);col.addEventListener("pointercancel",pvUp);
-  PV.ro=new ResizeObserver(()=>{clearTimeout(PV.rt);PV.rt=setTimeout(()=>{if(PV){const c=PV.cur;pvLayout();pvGo(c)}},120)});PV.ro.observe(cont);
+  PV.ro=new ResizeObserver(()=>{clearTimeout(PV.rt);PV.rt=setTimeout(()=>{if(PV&&PV.z)pvVis();else if(PV){const c=PV.cur;pvLayout();pvGo(c)}},120)});PV.ro.observe(cont);
   pvLayout();pvGo(1);pvUI();cont.focus({preventScroll:true})}
 function pvEnd(){if(!PV)return;pvSaveNow();try{PV.ro.disconnect()}catch(e){}PV.P.forEach(P=>{try{P.task&&P.task.cancel()}catch(e){}});try{PV.doc.destroy()}catch(e){}
   {const e=$("#mv-pdf");if(e)e.remove()}const d=$("#mv");if(d)d.classList.remove("pdf","draw","erase","black");const q=$("#mv-q");if(q)q.value="";const n=$("#mv-qn");if(n)n.textContent="";PV=null}
 /* ukuran halaman: pas lebar = selebar area; pas tinggi = satu halaman utuh setinggi area */
 function pvLayout(){const c=PV.cont,W=Math.max(80,c.clientWidth-24),H=Math.max(80,c.clientHeight-24);c.classList.toggle("single",!PV.scroll);
-  PV.P.forEach((P,i)=>{const s=PV.fit==="w"?W/P.w:H/P.h;if(Math.abs(s-P.s)>1e-3){P.s=s;P.done=0;try{P.task&&P.task.cancel()}catch(e){}}
-    P.cw=Math.floor(P.w*s);P.ch=Math.floor(P.h*s);P.el.style.width=P.cw+"px";P.el.style.height=P.ch+"px";pvAn(i+1);pvHl(i+1)})}
+  PV.P.forEach((P,i)=>{const s=PV.z||(PV.fit==="w"?W/P.w:H/P.h);if(Math.abs(s-P.s)>1e-3){P.s=s;P.done=0;try{P.task&&P.task.cancel()}catch(e){}}
+    P.cw=Math.floor(P.w*s);P.ch=Math.floor(P.h*s);P.el.style.width=P.cw+"px";P.el.style.height=P.ch+"px";pvAn(i+1);pvHl(i+1)});
+  c.classList.toggle("lebar",c.scrollWidth>c.clientWidth+1);const z=$("#mv-zp");if(z)z.textContent=Math.round(PV.P[PV.cur-1].s*75)+"%"}
+/* ---------- zoom (2026-12-20): PV.z = skala tetap semua halaman (0 = ikut pas lebar/tinggi). 100% = ukuran asli kertas (96/72 px per titik PDF) ----------
+   titik (x0,y0) di layar tetap menunjuk isi yang sama dan berada di (x1,y1) sesudah ukuran berubah */
+const PV_ZMIN=.25/.75,PV_ZMAX=4/.75,PV_ZS=[25,33,50,67,75,90,100,110,125,150,175,200,250,300,400],pvZs=()=>PV.P[PV.cur-1].s,pvJepit=s=>Math.max(PV_ZMIN,Math.min(PV_ZMAX,s));
+function pvZoom(s,x0,y0,x1,y1){if(!PV)return;s=pvJepit(s);const c=PV.cont,r=mvKotak(c);if(x0==null){x0=r.left+c.clientWidth/2;y0=r.top+c.clientHeight/2}if(x1==null){x1=x0;y1=y0}
+  let E=PV.P[PV.cur-1].el;if(PV.scroll){let d=1e9;PV.P.forEach(P=>{const q=mvKotak(P.el),j=y0<q.top?q.top-y0:y0>q.bottom?y0-q.bottom:0;if(j<d){d=j;E=P.el}})}
+  const a=mvKotak(E),fx=(x0-a.left)/a.width,fy=(y0-a.top)/a.height;PV.z=s;pvLayout();
+  const b=mvKotak(E);c.scrollLeft+=b.left+fx*b.width-x1;c.scrollTop+=b.top+fy*b.height-y1;if(PV.scroll)pvScroll();else pvVis();pvUI()}
+function pvZStep(k){const p=pvZs()*75,L=k>0?PV_ZS.find(x=>x>p+1):PV_ZS.filter(x=>x<p-1).pop();if(L)pvZoom(L/75);else pvNote(k>0?"Sudah paling besar":"Sudah paling kecil")}
+function pvPas(f){const c=PV.cur;PV.z=0;if(f)PV.fit=f;pvLayout();pvGo(c);PV.cont.scrollLeft=0;pvUI()}
+/* cubit dua jari (selama mencubit hanya transform CSS, digambar ulang saat dilepas) + geser dengan mouse saat halaman lebih lebar dari layar */
+function pvSentuh(c,col){let G=null,M=null;const dua=e=>{const a=mvPt(e.touches[0]),b=mvPt(e.touches[1]);return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+  const batalCoret=()=>{if(PV.st){const L=PV.ann[PV.st.i];if(L){L.splice(L.indexOf(PV.st.s),1);if(!L.length)delete PV.ann[PV.st.i]}const i=PV.st.i;PV.st=null;pvAn(i)}PV.er=0};
+  c.addEventListener("touchstart",e=>{if(!PV||e.touches.length!==2)return;e.preventDefault();batalCoret();const q=dua(e),r=mvKotak(col);G={q,n:q,s:pvZs(),k:1};col.style.transformOrigin=`${q.x-r.left}px ${q.y-r.top}px`},{passive:false});
+  c.addEventListener("touchmove",e=>{if(!G||!PV||e.touches.length<2)return;e.preventDefault();const n=dua(e);G.n=n;G.k=pvJepit(G.s*n.d/G.q.d)/G.s;col.style.transform=`translate(${n.x-G.q.x}px,${n.y-G.q.y}px) scale(${G.k})`;$("#mv-zp").textContent=Math.round(G.s*G.k*75)+"%"},{passive:false});
+  const usai=e=>{if(!G||e.touches.length>1)return;const g=G;G=null;col.style.transform="";if(PV&&(Math.abs(g.k-1)>.02||Math.hypot(g.n.x-g.q.x,g.n.y-g.q.y)>4))pvZoom(g.s*g.k,g.q.x,g.q.y,g.n.x,g.n.y)};c.addEventListener("touchend",usai);c.addEventListener("touchcancel",usai);
+  c.addEventListener("pointerdown",e=>{if(!PV||PV.draw||e.pointerType!=="mouse"||e.button||!c.classList.contains("lebar"))return;const r=mvKotak(c),q=mvPt(e);if(q.x-r.left>c.clientWidth||q.y-r.top>c.clientHeight)return;M={x:q.x,y:q.y,l:c.scrollLeft,t:c.scrollTop};c.setPointerCapture(e.pointerId);c.classList.add("geser")});
+  c.addEventListener("pointermove",e=>{if(M){const q=mvPt(e);c.scrollLeft=M.l-(q.x-M.x);c.scrollTop=M.t-(q.y-M.y)}});const l=()=>{M=null;c.classList.remove("geser")};c.addEventListener("pointerup",l);c.addEventListener("pointercancel",l)}
 function pvRender(i){const P=PV.P[i-1];if(!P||P.done===P.s||P.busy)return;P.busy=1;const s=P.s,dpr=Math.min(2,devicePixelRatio||1);let sc=s*dpr;
   if(P.w*P.h*sc*sc>5e6)sc=Math.sqrt(5e6/(P.w*P.h)); /* batas piksel: ringan untuk PC lemah */
   const vp=P.page.getViewport({scale:sc}),tmp=document.createElement("canvas");tmp.width=Math.ceil(vp.width);tmp.height=Math.ceil(vp.height);
   P.task=P.page.render({canvasContext:tmp.getContext("2d"),viewport:vp});
   P.task.promise.then(()=>{if(!PV||P.s!==s)return;P.cv.width=tmp.width;P.cv.height=tmp.height;P.cv.getContext("2d").drawImage(tmp,0,0);P.done=s}).catch(()=>{})
     .finally(()=>{P.busy=0;P.task=null;if(PV&&P.done!==P.s&&Math.abs(i-PV.cur)<=2)pvRender(i)})}
-function pvFree(i){const P=PV.P[i-1];if(!P||!P.done)return;P.cv.width=1;P.cv.height=1;P.done=0}
+function pvFree(i){const P=PV.P[i-1];if(!P||P.cv.width<2)return;P.cv.width=1;P.cv.height=1;P.done=0}
 /* halaman yang terlihat digambar (+1 tetangga), yang jauh dilepas agar memori PC lemah tidak penuh */
 function pvVis(){const c=PV.cont,top=c.scrollTop,bot=top+c.clientHeight,keep=new Set();
   if(!PV.scroll){keep.add(PV.cur);keep.add(PV.cur+1)}
@@ -18082,7 +18147,9 @@ function pvGo(i,end){if(!PV)return;i=Math.max(1,Math.min(PV.n,i|0||1));PV.cur=i;
   if(PV.scroll)c.scrollTop=PV.P[i-1].el.offsetTop-12;else c.scrollTop=end?c.scrollHeight:0;pvVis()}
 function pvStep(k){if(!PV)return;const i=PV.cur+k;if(i<1||i>PV.n){pvNote(i<1?"Halaman pertama":"Halaman terakhir");return}pvGo(i,k<0&&!PV.scroll&&pvStep.wheelUp)}
 /* gulir mati: roda mouse = 1 halaman per gerakan (halaman lebih tinggi dari layar digulir dulu sampai ujung) */
-function pvWheel(e){if(!PV||PV.scroll||e.ctrlKey)return;const c=PV.cont,dy=e.deltaY;if(!dy)return;
+function pvWheel(e){if(!PV)return;if(e.ctrlKey){e.preventDefault();pvWheel.s=pvJepit((pvWheel.s||pvZs())*Math.exp(-Math.max(-100,Math.min(100,e.deltaY*(e.deltaMode?33:1)))*.002));{const q=mvPt(e);pvWheel.x=q.x;pvWheel.y=q.y}
+    if(!pvWheel.r)pvWheel.r=requestAnimationFrame(()=>{const s=pvWheel.s;pvWheel.r=pvWheel.s=0;pvZoom(s,pvWheel.x,pvWheel.y)});return}
+  if(PV.scroll)return;const c=PV.cont,dy=e.deltaY;if(!dy)return;
   if(c.scrollHeight>c.clientHeight+2){if(dy>0&&c.scrollTop+c.clientHeight<c.scrollHeight-2)return;if(dy<0&&c.scrollTop>2)return}
   e.preventDefault();const now=performance.now();if(now-(pvWheel.t||0)<320)return;pvWheel.t=now;pvStep.wheelUp=dy<0;pvStep(dy>0?1:-1);pvStep.wheelUp=0}
 /* ---------- cari teks ---------- */
@@ -18094,16 +18161,18 @@ async function pvFind(q){if(!PV)return;q=(q||"").trim().toLowerCase();const n=$(
   const st=PV.hits.findIndex(h=>h.p>=PV.cur);PV.hi=(st<0?0:st)-1;pvHit(1)}
 function pvHit(k){if(!PV||!PV.hits.length)return;PV.hi=(PV.hi+k+PV.hits.length)%PV.hits.length;const h=PV.hits[PV.hi];$("#mv-qn").textContent=`${PV.hi+1}/${PV.hits.length}`;
   if(h.p!==PV.cur||!PV.scroll)pvGo(h.p);PV.P.forEach((_,j)=>pvHl(j+1));
-  const r=PV.P[h.p-1].hl.querySelector("i.on");if(r){const c=PV.cont,y=PV.P[h.p-1].el.offsetTop+r.offsetTop;if(y<c.scrollTop+20||y>c.scrollTop+c.clientHeight-40)c.scrollTop=y-c.clientHeight/3}}
+  const r=PV.P[h.p-1].hl.querySelector("i.on");if(r){const c=PV.cont,y=PV.P[h.p-1].el.offsetTop+r.offsetTop;if(y<c.scrollTop+20||y>c.scrollTop+c.clientHeight-40)c.scrollTop=y-c.clientHeight/3;
+    const x=PV.P[h.p-1].el.offsetLeft+r.offsetLeft;if(x<c.scrollLeft+10||x+r.offsetWidth>c.scrollLeft+c.clientWidth-10)c.scrollLeft=x-c.clientWidth/3}}
 function pvHl(i){const P=PV.P[i-1];if(!P)return;let h="";if(PV.hits.length){const vp=P.page.getViewport({scale:P.s});
   PV.hits.forEach((x,j)=>{if(x.p!==i)return;const t=PV.L.Util.transform(vp.transform,x.it.transform),fh=Math.hypot(t[2],t[3]),wd=x.it.width*P.s,len=x.it.str.length||1;
     h+=`<i class="${j===PV.hi?"on":""}" style="left:${(t[4]+wd*x.a/len).toFixed(1)}px;top:${(t[5]-fh*.95).toFixed(1)}px;width:${Math.max(3,wd*(x.b-x.a)/len).toFixed(1)}px;height:${(fh*1.2).toFixed(1)}px"></i>`})}
   P.hl.innerHTML=h}
 /* ---------- coretan (disimpan di browser perangkat ini, file tidak diubah) ---------- */
-function pvAn(i){const P=PV.P[i-1];if(!P)return;const dpr=Math.min(2,devicePixelRatio||1),a=P.an;a.width=Math.max(1,Math.round(P.cw*dpr));a.height=Math.max(1,Math.round(P.ch*dpr));
+function pvAn(i){const P=PV.P[i-1];if(!P)return;const a=P.an;if(!(PV.ann[i]||[]).length){if(a.width!==1||a.height!==1)a.width=a.height=1;return}
+  let dpr=Math.min(2,devicePixelRatio||1);if(P.cw*P.ch*dpr*dpr>5e6)dpr=Math.sqrt(5e6/(P.cw*P.ch));a.width=Math.max(1,Math.round(P.cw*dpr));a.height=Math.max(1,Math.round(P.ch*dpr));
   const g=a.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.lineCap="round";g.lineJoin="round";(PV.ann[i]||[]).forEach(s=>pvStroke(g,s,P.cw,P.ch))}
 function pvStroke(g,s,W,H){const p=s.pt;g.strokeStyle=s.c;g.lineWidth=Math.max(1,s.w*W);g.beginPath();g.moveTo(p[0]*W,p[1]*H);if(p.length<4)g.lineTo(p[0]*W+.1,p[1]*H);for(let k=2;k<p.length;k+=2)g.lineTo(p[k]*W,p[k+1]*H);g.stroke()}
-function pvPt(e){const el=e.target.closest(".mv-pg");if(!el)return null;const r=el.getBoundingClientRect();return{i:+el.dataset.i,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,r}}
+function pvPt(e){const el=e.target.closest(".mv-pg");if(!el)return null;const r=mvKotak(el),q=mvPt(e);return{i:+el.dataset.i,x:(q.x-r.left)/r.width,y:(q.y-r.top)/r.height,r}}
 function pvDown(e){if(!PV||!PV.draw||!e.target.classList.contains("an"))return;const q=pvPt(e);if(!q)return;e.preventDefault();e.target.setPointerCapture(e.pointerId);
   if(PV.tool==="erase"){PV.er=q.i;pvErase(q);return}const s={c:PV.c,w:PV.w/q.r.width,pt:[+q.x.toFixed(4),+q.y.toFixed(4)]};(PV.ann[q.i]=PV.ann[q.i]||[]).push(s);PV.st={i:q.i,s};pvAn(q.i)}
 function pvMove(e){if(!PV)return;if(PV.st){const q=pvPt(e);if(!q||q.i!==PV.st.i)return;const p=PV.st.s.pt;p.push(+q.x.toFixed(4),+q.y.toFixed(4));
@@ -18121,7 +18190,7 @@ function pvSave(){clearTimeout(pvSave.t);pvSave.t=setTimeout(pvSaveNow,400)}
 function pvSaveNow(){clearTimeout(pvSave.t);if(!PV)return;try{if(Object.keys(PV.ann).length)localStorage.setItem(PV.key,JSON.stringify(PV.ann));else localStorage.removeItem(PV.key)}catch(e){pvNote("⚠️ Penyimpanan browser penuh — coretan tidak tersimpan")}}
 /* ---------- tombol & keyboard ---------- */
 function pvUI(){if(!PV)return;if(PV.draw&&FS.mode)fsMode("");const T=$("#mv-tools"),on=(a,v)=>{const b=T.querySelector(`[data-a="${a}"]`);if(b)b.classList.toggle("on",!!v)};
-  on("fitw",PV.fit==="w");on("fith",PV.fit==="h");on("scroll",PV.scroll);on("pen",PV.draw&&PV.tool==="pen");on("erase",PV.draw&&PV.tool==="erase");
+  on("fitw",!PV.z&&PV.fit==="w");on("fith",!PV.z&&PV.fit==="h");on("scroll",PV.scroll);on("pen",PV.draw&&PV.tool==="pen");on("erase",PV.draw&&PV.tool==="erase");
   T.querySelectorAll(".mv-sw").forEach(b=>b.classList.toggle("on",b.dataset.c===PV.c));T.querySelectorAll(".mv-wd").forEach(b=>b.classList.toggle("on",+b.dataset.w===PV.w));
   T.querySelectorAll(".mv-wd i").forEach(i=>i.style.background=PV.c==="#ffffff"?"#ddd":PV.c);
   const d=$("#mv");d.classList.toggle("draw",!!PV.draw);d.classList.toggle("erase",!!PV.draw&&PV.tool==="erase");
@@ -18133,7 +18202,8 @@ function pvBind(){const T=$("#mv-tools");
     if(b.dataset.w){PV.w=+b.dataset.w;PV.draw=1;PV.tool="pen";return pvUI()}
     const a=b.dataset.a,c=PV.cur;
     if(a==="prev")pvStep(-1);else if(a==="next")pvStep(1);
-    else if(a==="fitw"||a==="fith"){PV.fit=a==="fitw"?"w":"h";pvLayout();pvGo(c)}
+    else if(a==="fitw"||a==="fith")pvPas(a==="fitw"?"w":"h");
+    else if(a==="zin")pvZStep(1);else if(a==="zout")pvZStep(-1);else if(a==="z100")pvZoom(1/.75);
     else if(a==="scroll"){PV.scroll=!PV.scroll;pvLayout();pvGo(c);pvNote(PV.scroll?"📜 Gulir menyala":"📜 Gulir mati — satu halaman per layar")}
     else if(a==="qnext"||a==="qprev"){if(PV.q!==($("#mv-q").value||"").trim().toLowerCase())await pvFind($("#mv-q").value);else pvHit(a==="qnext"?1:-1)}
     else if(a==="pen"){PV.draw=PV.draw&&PV.tool==="pen"?0:1;PV.tool="pen"}
@@ -18147,11 +18217,12 @@ function pvBind(){const T=$("#mv-tools");
   $("#mv-q").addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();const v=e.target.value;if(PV&&PV.q===v.trim().toLowerCase()&&PV.hits.length)pvHit(e.shiftKey?-1:1);else pvFind(v)});
   /* pointer presenter & keyboard: PageDown/→/spasi = berikutnya, PageUp/← = sebelumnya, B atau . = layar hitam, M = gulir, F = layar penuh */
   addEventListener("keydown",e=>{if(!MV||!PV||e.altKey||e.metaKey)return;const tg=e.target,ty=tg&&tg.tagName;
-    if(e.ctrlKey){if(e.key==="f"||e.key==="F"){e.preventDefault();e.stopImmediatePropagation();$("#mv-q").focus();$("#mv-q").select()}return}
+    if(e.ctrlKey){if(e.key==="f"||e.key==="F"){e.preventDefault();e.stopImmediatePropagation();mvPolos(0);$("#mv-q").focus();$("#mv-q").select()}else if(/^[-+=0]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();if(e.key==="0")pvPas();else pvZStep(e.key==="-"?-1:1)}return}
     if(/INPUT|TEXTAREA|SELECT/.test(ty||""))return;const k=e.key,d=$("#mv");let ok=1;
     if(d.classList.contains("black")&&k!=="F"&&k!=="f"){d.classList.remove("black");if(/^(b|B|\.)$/.test(k)){e.preventDefault();e.stopImmediatePropagation();return}}
     if(k==="PageDown"||k==="ArrowRight"||k===" "||(k==="ArrowDown"&&!PV.scroll))pvStep(1);
     else if(k==="PageUp"||k==="ArrowLeft"||(k==="ArrowUp"&&!PV.scroll))pvStep(-1);
+    else if(k==="+"||k==="=")pvZStep(1);else if(k==="-")pvZStep(-1);else if(k==="0")pvPas();
     else if(k==="Home")pvGo(1);else if(k==="End")pvGo(PV.n);
     else if(k==="b"||k==="B"||k===".")d.classList.add("black");
     else if(k==="m"||k==="M"){PV.scroll=!PV.scroll;const c=PV.cur;pvLayout();pvGo(c);pvUI();pvNote(PV.scroll?"📜 Gulir menyala":"📜 Gulir mati — satu halaman per layar")}
@@ -18181,7 +18252,7 @@ function fsDraw(){const c=$("#mv-ov");if(!c)return;const w=c.parentNode,dpr=Math
   const x=FS.lp.x*W,y=FS.lp.y*H;g.shadowColor="#ff1744";g.shadowBlur=16;g.fillStyle="#ff1744";g.beginPath();g.arc(x,y,7,0,7);g.fill();g.shadowBlur=0;g.fillStyle="#fff";g.beginPath();g.arc(x,y,2.5,0,7);g.fill();
   if(n)FS.raf=requestAnimationFrame(fsDraw)} /* jejak laser memudar; berhenti sendiri saat diam (hemat untuk PC lemah) */
 function fsErase(q){const n=FS.st.length;FS.st=FS.st.filter(s=>!pvHitS(s,q.x,q.y,FS.W,FS.H,14));if(FS.st.length!==n)fsDraw()}
-function fsBind(){const c=$("#mv-ov"),T=$("#mv-ft"),d=$("#mv"),pt=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}},
+function fsBind(){const c=$("#mv-ov"),T=$("#mv-ft"),d=$("#mv"),pt=e=>{const r=mvKotak(c),q=mvPt(e);return{x:(q.x-r.left)/r.width,y:(q.y-r.top)/r.height}},
     las=q=>{FS.lp=q;FS.trail.push({x:q.x,y:q.y,t:performance.now()});if(FS.trail.length>24)FS.trail.shift();if(!FS.raf)fsDraw()};
   c.addEventListener("pointerdown",e=>{if(!FS.mode)return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}const q=pt(e);
     if(FS.mode==="pen"){FS.cur={c:FS.c,w:FS.w/FS.W,pt:[+q.x.toFixed(4),+q.y.toFixed(4)]};FS.st.push(FS.cur);fsDraw()}
