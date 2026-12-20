@@ -971,8 +971,8 @@ body.mv-on{overflow:hidden}
 #battle.mendatar .bt-bottom{grid-column:2;grid-row:2;align-self:end;min-height:0;font-size:13px;line-height:1.35;gap:8px;max-height:210px;overflow:auto}
 @media (max-width:700px) and (orientation:portrait){#battle:not(.mendatar) .bt-top{flex-wrap:wrap;justify-content:center}#battle:not(.mendatar) .bt-sub{order:3;flex:1 1 100%}#battle:not(.mendatar) .btns{flex-wrap:wrap;justify-content:center}}
 /* 2026-12-20: menu bisa disembunyikan (H) supaya materi memenuhi layar */
-#mv.polos .mv-bar{display:none!important}#mv-show{display:none;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:7;font:600 13px/1.2 system-ui,sans-serif;color:#fff;background:#1f2229;border:1px solid #555c68;border-top:0;border-radius:0 0 12px 12px;padding:7px 18px 8px;cursor:pointer;opacity:.5;transition:opacity .15s}
-#mv.polos #mv-show{display:block}#mv.polos.black #mv-show{display:none}#mv-show:hover,#mv-show:focus-visible{opacity:1}#mv.polos #mv-note{top:48px}
+#mv.polos .mv-bar{display:none!important}#mv-show{display:none;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:7;width:260px;height:44px;padding:0;border:0;background:none;cursor:pointer;text-align:center;vertical-align:top}#mv-show span{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 13px/1.2 system-ui,sans-serif;color:#fff;background:#1f2229;border:1px solid #555c68;border-top:0;border-radius:0 0 12px 12px;padding:7px 18px 8px;opacity:.5;transition:opacity .15s}
+#mv.polos #mv-show{display:block}#mv.polos.black #mv-show{display:none}@media (hover:hover){#mv-show span{opacity:0}}@media (hover:none){#mv-show{width:100px;height:34px}}#mv-show:hover span,#mv-show:focus-visible span{opacity:1}#mv.polos #mv-note{top:48px}
 @media (max-width:600px){#mv #mv-q{width:110px}#mv .mv-tools button{padding:6px 8px}#mv .mv-hint{display:none}}
 body.cloud #btn-title-set{display:none!important}
 body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
@@ -18009,7 +18009,7 @@ const mvPt=e=>mvPutar()?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.cl
 function mvKotak(el){const r=el.getBoundingClientRect();return mvPutar()?{left:r.top,right:r.bottom,top:innerWidth-r.right,bottom:innerWidth-r.left,width:r.height,height:r.width}:r}
 function mvOpen(href,src,title){
   let d=$("#mv");if(!d){d=document.createElement("div");d.id="mv";d.className="hidden";
-    d.innerHTML=`<div class="mv-bar"><button type="button" id="mv-back">← Kembali</button><b id="mv-t"></b><button type="button" id="mv-hide" title="Sembunyikan menu supaya materi lebih penuh (H)">🔼 Sembunyikan menu</button><button type="button" id="mv-putar" title="Putar tampilan tegak / mendatar">🔄 Putar</button><button type="button" id="mv-fs">⛶ Layar penuh</button><a id="mv-tab" target="_blank" rel="noopener noreferrer">↗ Tab baru</a></div>`+PV_TOOLS+FT_TOOLS+`<div class="mv-wrap"><button type="button" id="mv-show" title="Tampilkan menu (H atau Esc)">▾ Menu</button><div id="mv-load">⏳ Memuat materi…</div><canvas id="mv-ov"></canvas><div id="mv-black" title="Klik untuk kembali"></div><div id="mv-note"></div></div>`;
+    d.innerHTML=`<div class="mv-bar"><button type="button" id="mv-back">← Kembali</button><b id="mv-t"></b><button type="button" id="mv-hide" title="Sembunyikan menu supaya materi lebih penuh (H)">🔼 Sembunyikan menu</button><button type="button" id="mv-putar" title="Putar tampilan tegak / mendatar">🔄 Putar</button><button type="button" id="mv-fs">⛶ Layar penuh</button><a id="mv-tab" target="_blank" rel="noopener noreferrer">↗ Tab baru</a></div>`+PV_TOOLS+FT_TOOLS+`<div class="mv-wrap"><button type="button" id="mv-show" aria-label="Tampilkan menu"><span>▾ Menu</span></button><div id="mv-load">⏳ Memuat materi…</div><canvas id="mv-ov"></canvas><div id="mv-black" title="Klik untuk kembali"></div><div id="mv-note"></div></div>`;
     document.body.appendChild(d);
     $("#mv-back").onclick=()=>{sfx("click");mvBack()};
     $("#mv-hide").onclick=()=>{sfx("click");mvPolos(1)};$("#mv-show").onclick=()=>{sfx("click");mvPolos(0)};
@@ -18022,7 +18022,7 @@ function mvOpen(href,src,title){
   d.classList.remove("hidden");document.body.classList.add("mv-on");
   if(!MV){try{history.pushState({mv:1},"")}catch(e){}}MV={href,tok:Math.random()};sfx("open");
   const pc=pvCand(href);if(pvUsable(pc))pvOpen(href,pc,src,MV.tok);else mvFrame(src)}
-function mvPolos(v){const d=$("#mv");if(!d||!MV)return;d.classList.toggle("polos",!!v);if(v)pvNote("Tekan ▾ Menu atau tombol H untuk menampilkan menu lagi");if(PV)PV.cont.focus({preventScroll:true})}
+function mvPolos(v){const d=$("#mv");if(!d||!MV)return;d.classList.toggle("polos",!!v);if(v)pvNote((matchMedia("(hover:hover)").matches?"Arahkan mouse ke tengah atas, atau tekan H, untuk menampilkan menu lagi":"Tekan ▾ Menu untuk menampilkan menu lagi"));if(PV)PV.cont.focus({preventScroll:true})}
 addEventListener("keydown",e=>{if(!MV||e.ctrlKey||e.altKey||e.metaKey||!/^h$/i.test(e.key)||/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||""))return;const d=$("#mv");if(d.classList.contains("black"))return;e.preventDefault();e.stopImmediatePropagation();mvPolos(!d.classList.contains("polos"))},true);
 function mvFS(){const el=$("#mv");if(!el)return;if(document.fullscreenElement===el)document.exitFullscreen().catch(()=>{});else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}
 /* bingkai baru tiap kali dibuka (src diisi sebelum dipasang) agar tidak menambah riwayat browser → tombol kembali HP tetap menutup penampil */
