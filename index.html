@@ -955,6 +955,9 @@ body.mv-on{overflow:hidden}
 #mv-ov{position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none}
 #mv.ovon #mv-ov{pointer-events:auto;touch-action:none;cursor:crosshair}#mv.laser #mv-ov{cursor:none}#mv.erase #mv-ov{cursor:cell}
 #mv-black{cursor:pointer}
+/* 2026-12-20: simbol suara 🔊/🔇 — layar judul berjajar; di HP nama aplikasi dua baris supaya tombol Masuk/Keluar tidak terpotong */
+#tt-snd{right:64px}#tt-fs{right:116px}
+@media (max-width:480px){.a-nav #a-home span{white-space:normal;width:86px;line-height:1.1}.a-nav #a-home small{display:none}.a-nav .a-tbtn{width:36px;height:36px}}
 /* 2026-12-20: putar layar (HP). .putar = diputar sendiri 90° (iPhone / kunci layar ditolak); --pw/--ph = ukuran jendela yang masih tegak */
 :is(#battle,#mv).putar{inset:auto;top:0;left:var(--pw);width:var(--ph);height:var(--pw);box-sizing:border-box;transform-origin:0 0;transform:rotate(90deg)}
 #bt-putar,#mv #mv-putar{display:none}
@@ -1000,6 +1003,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   </nav>
   <div class="hud-r">
     <button type="button" class="conn sync" id="hud-conn" title="Klik untuk sinkronkan data dengan Google">🔄 Sinkronisasi</button>
+    <button class="a-tbtn snd-btn" id="hud-snd">🔊</button>
     <button class="a-tbtn" id="hud-theme" title="Tema terang / gelap">☾</button>
     <button class="a-tbtn fs-btn" id="hud-fs" title="Layar penuh (F)">⛶</button>
   </div>
@@ -1008,6 +1012,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
 <main>
   <section id="scr-title" class="screen active">
     <button class="btn alt sm tt-theme fs-btn" id="tt-fs" title="Layar penuh (F)">⛶</button>
+    <button class="btn alt sm tt-theme snd-btn" id="tt-snd">🔊</button>
     <button class="btn alt sm tt-theme" id="tt-theme" title="Tema terang / gelap">☾</button>
     <div class="tt-apple">🍎</div>
     <h1 class="logo-main">Red Apple <em>Classroom</em></h1>
@@ -1099,6 +1104,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
       <a class="a-brand" id="a-home"><svg width="32" height="32" viewBox="0 0 64 64"><use href="#a-apple"/></svg><span>Red Apple Classroom<small>by Angga Wijaya</small></span></a>
       <nav class="a-menu" id="a-menu"><button data-v="home">Beranda</button><button data-v="mat">Materi</button><button data-v="char">Karakter</button><button data-v="saya" id="a-m-saya">Akun Saya</button></nav>
       <button class="a-tbtn fs-btn" id="a-fs" title="Layar penuh (F)">⛶</button>
+      <button class="a-tbtn snd-btn" id="a-snd">🔊</button>
       <button class="a-tbtn" id="a-theme" title="Tema terang/gelap">☾</button>
       <div class="a-user" id="a-user"></div>
     </div></header>
@@ -1325,7 +1331,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
 </div>
 <div id="battle" class="hidden">
   <div class="bt-wrap">
-    <div class="bt-top"><span>⚔️ PERTARUNGAN</span><span class="bt-sub" id="bt-sub"></span><span class="btns"><button class="btn alt sm" id="bt-putar" title="Putar arena supaya memenuhi layar HP">🔄 Putar layar</button><button class="btn alt sm" id="bt-full" title="Tampilkan layar penuh (cocok untuk proyektor)">⛶ Layar penuh</button><button class="btn alt sm" id="bt-skip" title="Langsung ke pemenang (Esc)">⏭ Lewati</button></span></div>
+    <div class="bt-top"><span>⚔️ PERTARUNGAN</span><span class="bt-sub" id="bt-sub"></span><span class="btns"><button class="btn alt sm" id="bt-putar" title="Putar arena supaya memenuhi layar HP">🔄 Putar layar</button><button class="btn alt sm" id="bt-full" title="Tampilkan layar penuh (cocok untuk proyektor)">⛶ Layar penuh</button><button class="btn alt sm snd-btn" id="bt-snd">🔊 Suara</button><button class="btn alt sm" id="bt-skip" title="Langsung ke pemenang (Esc)">⏭ Lewati</button></span></div>
     <canvas id="bt-cv"></canvas>
     <div class="bt-bottom" id="bt-bottom"></div>
   </div>
@@ -2932,10 +2938,14 @@ const AU={ctx:null,mg:null,sg:null};
 function auInit(){
   if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return}
   const C=window.AudioContext||window.webkitAudioContext; if(!C)return;
-  AU.ctx=new C(); AU.mg=AU.ctx.createGain(); AU.sg=AU.ctx.createGain(); AU.ab=AU.ctx.createGain(); AU.ab.connect(AU.ctx.destination);
-  AU.mg.connect(AU.ctx.destination); AU.sg.connect(AU.ctx.destination); auVol();
+  AU.ctx=new C(); AU.mg=AU.ctx.createGain(); AU.sg=AU.ctx.createGain(); AU.ab=AU.ctx.createGain();
+  AU.out=AU.ctx.createGain(); AU.out.gain.value=settings.mute?0:1; AU.out.connect(AU.ctx.destination);   /* pengatur utama: 🔊/🔇 di bilah atas */
+  AU.ab.connect(AU.out); AU.mg.connect(AU.out); AU.sg.connect(AU.out); auVol();
 }
 function auVol(){if(!AU.ctx)return;AU.mg.gain.cancelScheduledValues(0);AU.mg.gain.value=musVol(SEQ.want);AU.sg.gain.value=settings.sv;AU.ab.gain.value=settings.av}
+/* 🔊/🔇 semua suara aplikasi (musik, efek, suasana arena); pilihan diingat di perangkat, volume di ⚙️ Pengaturan tidak berubah */
+function sndIcons(){const m=!!settings.mute,t=m?"Suara mati — klik untuk menyalakan":"Suara menyala — klik untuk mematikan";$$(".snd-btn").forEach(b=>{b.textContent=(m?"🔇":"🔊")+(b.id==="bt-snd"?" Suara":"");b.title=t;b.setAttribute("aria-label",t);b.setAttribute("aria-pressed",m?"true":"false")})}
+function toggleSnd(){settings.mute=!settings.mute;save();auInit();if(AU.out){AU.out.gain.cancelScheduledValues(0);AU.out.gain.value=settings.mute?0:1}sndIcons();if(!settings.mute)sfx("click");toast(settings.mute?"🔇 Suara dimatikan":"🔊 Suara dinyalakan")}
 const mtof=n=>440*Math.pow(2,(n-69)/12);
 function tone(f,t,dur,type,vol,dest,f2){
   const c=AU.ctx,o=c.createOscillator(),g=c.createGain();
@@ -18982,6 +18992,7 @@ function acWire(B){
   if($("#a-sem",B))$("#a-sem").onchange=e=>{AC.sem=e.target.value;AC.kls="";acDraw()};
   acWireUj(B)}
 $("#a-home").onclick=()=>{sfx("click");acGo("home")};
+$$(".snd-btn").forEach(b=>b.onclick=toggleSnd);sndIcons();
 $("#a-theme").onclick=$("#hud-theme").onclick=$("#tt-theme").onclick=()=>{sfx("click");toggleTheme()};
 
 $("#btn-portal").onclick=()=>{auInit();sfx("click");goPortal()};
