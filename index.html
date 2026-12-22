@@ -986,6 +986,11 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
 /* versi 7.0: dosen mengelola ujian, materi, & mahasiswa kelasnya */
 .cl-who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px;font-size:14px}.cl-who b{color:var(--gold)}
 .cl-mk{margin:10px 0 4px;font-size:13px;opacity:.8}.cl-login{display:flex;justify-content:center;margin:12px 0;min-height:44px}
+/* ===== apple (2026-12-22) ===== */
+#pt-in.dua{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}#pt-in.dua label{gap:8px;font-size:16px;white-space:nowrap}#pt-in.dua input{width:64px;min-width:0;padding-left:6px;padding-right:6px}#pt-in.dua span{width:28px}@media (max-width:560px){#pt-in.dua{grid-template-columns:1fr}}
+.pg-b{font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--a-line);color:var(--a-mut);white-space:nowrap}.pg-b.ok{border-color:var(--a-leaf);color:var(--a-leaf)}
+#mv-ap{display:none;font:600 14px system-ui,sans-serif;color:#ffe3a8}#mv-ap.ada{display:inline}
+.ch .tag.no{left:7px;right:auto;font-weight:800;font-size:15px;color:var(--gold)}.ch .apl{display:block;font-size:13px;font-weight:700;margin-top:3px}.ch .apl i{font-style:normal;color:var(--gold)}
 </style>
 </head>
 <body class="pboot">
@@ -1030,9 +1035,9 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
       <span class="px" style="color:var(--gold);margin-top:6px">🧭 AKTIVITAS KELAS</span>
       <ol class="flow">
         <li><b>🏤 Pendaftaran</b> — tampilkan QR, mahasiswa login email kampus lalu mengisi nama & jenis karakter. Gender otomatis dari Database.</li>
-        <li><b>🎯 Tantangan Kelas</b> — menjawab, mengerjakan di papan tulis, presentasi, atau undian. Setiap yang berhasil mendapat <b>1 poin</b>.</li>
+        <li><b>🎯 Tantangan Kelas</b> — menjawab, mengerjakan di papan tulis, presentasi, atau undian. Setiap yang berhasil mendapat <b>1 poin</b> dan <b>1 apple</b>.</li>
         <li><b>📜 Ujian</b> — pretest, mini kuis, atau posttest: import soal dari Excel atau tulis di aplikasi, mahasiswa mengerjakan di HP masing-masing, timer berjalan, ujian tertutup otomatis saat waktu habis.</li>
-        <li><b>⚔️ Pertarungan</b> — 10 skor tertinggi (seri → pengirim tercepat) bertarung. Peringkat 1–5 mendapat <b>poin</b> sesuai yang ditentukan.</li>
+        <li><b>⚔️ Pertarungan</b> — 10 skor tertinggi (seri → pengirim tercepat) bertarung. Makin banyak <b>apple</b> dan makin tinggi peringkat ujian, makin besar peluang bertahan sampai akhir. Peringkat pertarungan 1–10 mendapat <b>poin</b> sesuai yang ditentukan.</li>
         <li><b>🏆 Klasemen</b> menggabungkan semua poin. Juara akhir diumumkan di <b>👑 Pengumuman Juara</b>.</li>
       </ol>
       <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="btn-portal" style="flex:1" title="Beranda Red Apple Classroom: materi, ruang kelas mahasiswa, karakter">🍎 Beranda Classroom</button><button class="btn alt" id="btn-title-set" style="flex:1">⚙️ Pengaturan</button></span>
@@ -1176,7 +1181,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   <div id="ls-body" style="max-height:58vh;overflow:auto;margin-top:10px"></div>
   <div class="modal-foot"><button class="btn alt" id="ls-db" title="Ubah NIM, nama asli, gender">🗂️ Ubah data mahasiswa</button><button class="btn alt" id="ls-close">✔ Tutup</button></div></div></div>
 <div class="modal hidden" id="modal-chal"><div class="box wide"><h2>🎯 Tantangan Kelas</h2>
-  <p class="hint">Pemenang undian atau mahasiswa yang dicatat mendapat <b>1 poin</b> di klasemen. Hanya untuk yang sudah punya karakter.</p>
+  <p class="hint">Pemenang undian atau mahasiswa yang dicatat mendapat <b>1 poin</b> di klasemen dan <b>1 apple</b>. Hanya untuk yang sudah punya karakter.</p>
   <div class="row-in" style="margin-top:12px"><input id="ar-label" maxlength="60" placeholder="Keterangan (opsional), mis. Menjawab pertanyaan, Papan tulis no. 3"></div>
   <div class="ar-actions" style="margin-top:12px"><button class="btn" id="ar-battle" style="min-width:240px">⚔️ Undian pertarungan bebas</button><button class="btn alt" id="ar-direct" style="min-width:240px">➕ Catat poin langsung</button></div>
   <div class="modal-foot"><button class="btn alt" id="ch-log" style="margin-right:auto">📋 Riwayat</button><button class="btn alt" id="ch-tutup">✔ Tutup</button></div></div></div>
@@ -1204,7 +1209,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   <div class="modal-foot"><button class="btn alt" id="mm-close">✔ Tutup</button></div></div></div>
 <div class="modal hidden" id="modal-mng"><div class="box wide"><h2>🗂️ Kelola ujian — <span id="mng-ttl"></span></h2><div id="mng-body"></div><div class="modal-foot"><button class="btn alt" id="mng-close">✔ Tutup</button></div></div></div>
 <div class="modal hidden" id="modal-pts"><div class="box"><h2>🏅 Poin <span id="pt-ttl"></span></h2>
-  <p class="hint">Poin untuk 5 peringkat teratas. Isi 0 bila sebuah peringkat tidak mendapat poin.</p><div id="pt-in"></div>
+  <p class="hint">Poin keaktifan menurut peringkat pertarungan. Isi 0 bila sebuah peringkat tidak mendapat poin.</p><div id="pt-in"></div>
   <div class="modal-foot"><button class="btn alt sm" id="pt-def" style="margin-right:auto">↺ Bawaan</button><button class="btn alt" id="pt-no">Batal</button><button class="btn" id="pt-ok">💾 Simpan</button></div></div></div>
 <div class="modal hidden" id="modal-login"><div class="box"><h2>🔐 Masuk lagi</h2><p class="hint">Sesi login Google berakhir (berlaku ±1 jam). Masuk lagi untuk melanjutkan — pekerjaan Anda tidak hilang.</p><div id="lg-btn" class="cl-login"></div></div></div>
 <div class="modal hidden" id="modal-cedit"><div class="box wide"><h2>✏️ Atur kelas <span id="ce-ttl"></span></h2>
@@ -1220,19 +1225,20 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   <div class="modal-foot"><button class="btn alt" id="dsn-batal">Tutup</button><button class="btn" id="dsn-ok">➕ Tambah dosen</button></div></div></div>
 <div class="modal hidden" id="modal-cinfo"><div class="box wide cinfo"><h2>⚔️ Pertandingan bebas</h2>
   <p><b>Apa itu?</b> Pertarungan hiburan antar karakter di kelas. Pilih minimal 2 karakter, boleh sampai semua karakter di kelas (termasuk karakter Anda), lalu tekan <b>🗺️ Pilih arena</b>, pilih arenanya, kemudian tekan <b>⚔️ Mulai pertarungan</b> untuk menonton siapa yang menang.</p>
-  <p><b>Bagaimana pemenangnya ditentukan?</b> Pemenang diundi oleh server. Setiap karakter mendapat peluang menurut <b>poin keaktifan + 1</b>:</p>
-  <div class="cinfo-rumus">Peluang menang = (poin + 1) ÷ jumlah (poin + 1) semua peserta</div>
+  <p><b>Bagaimana pemenangnya ditentukan?</b> Pemenang diundi oleh server. Makin banyak <b>apple</b> yang dimiliki sebuah karakter dibanding lawan-lawannya, makin besar peluangnya:</p>
+  <div class="cinfo-rumus">Nilai karakter = 10 × (apple ÷ apple terbanyak di antara peserta), paling sedikit 1<br>Peluang menang = nilai karakter ÷ jumlah nilai semua peserta</div>
   <p class="cinfo-h">Contoh, 3 karakter bertanding:</p>
-  <table class="a-tab cinfo-tab"><tr><th>Karakter</th><th class="num">Poin</th><th class="num">Poin + 1</th><th class="num">Peluang</th></tr>
-    <tr><td>A</td><td class="num">9</td><td class="num">10</td><td class="num"><b>62,5%</b></td></tr>
-    <tr><td>B</td><td class="num">4</td><td class="num">5</td><td class="num"><b>31,25%</b></td></tr>
+  <table class="a-tab cinfo-tab"><tr><th>Karakter</th><th class="num">Apple</th><th class="num">Nilai</th><th class="num">Peluang</th></tr>
+    <tr><td>A</td><td class="num">20</td><td class="num">10</td><td class="num"><b>62,5%</b></td></tr>
+    <tr><td>B</td><td class="num">10</td><td class="num">5</td><td class="num"><b>31,25%</b></td></tr>
     <tr><td>C</td><td class="num">0</td><td class="num">1</td><td class="num"><b>6,25%</b></td></tr>
     <tr><td colspan="2"><i>Jumlah</i></td><td class="num">16</td><td class="num">100%</td></tr></table>
-  <ul class="cinfo-ul"><li>Ditambah 1 agar karakter yang belum punya poin tetap berpeluang menang.</li>
-    <li>Poin besar memperbesar peluang, tetapi <b>tidak menjamin</b> menang — hasil diundi ulang setiap pertandingan.</li>
-    <li>Di <b>🏛️ Peringkat Paralel</b> (semua kelas di semua mata kuliah), poin mahasiswa yang ikut lebih dari satu kelas dijumlahkan; satu pertandingan paralel maksimal 60 karakter.</li>
-    <li>Hanya hiburan: <b>tidak menambah atau mengurangi poin</b>, dan hasilnya tidak disimpan.</li>
-    <li>Poin karakter di luar 10 besar tidak ditampilkan kepada siapa pun.</li></ul>
+  <ul class="cinfo-ul"><li>Nilai paling sedikit 1, jadi karakter yang belum punya apple tetap berpeluang menang.</li>
+    <li>Apple yang banyak memperbesar peluang, tetapi <b>tidak menjamin</b> menang — hasil diundi ulang setiap pertandingan.</li>
+    <li>Di <b>🏛️ Peringkat Paralel</b> (semua kelas di semua mata kuliah), apple mahasiswa yang ikut lebih dari satu kelas dijumlahkan; satu pertandingan paralel maksimal 60 karakter.</li>
+    <li>Hanya hiburan: <b>tidak menambah atau mengurangi poin maupun apple</b>, dan hasilnya tidak disimpan.</li>
+    <li>Tamu yang masuk dengan akun Google bisa ikut bertanding dengan karakternya sendiri. Apple-nya didapat dari materi interaktif.</li>
+    <li>Jumlah apple tiap karakter tidak ditampilkan di sini.</li></ul>
   <div class="modal-foot"><button class="btn" id="cinfo-ok">Mengerti</button></div></div></div>
 <div class="modal hidden" id="modal-logo"><div class="box wide"><h2>🎨 Logo mata kuliah</h2><p class="hint" style="margin:0 0 8px">Satu logo untuk semua kelas mata kuliah ini. Tampil di kartu materi dan di judul ruang kelas. Hanya admin yang dapat mengubahnya.</p>
   <select id="lg-mk" style="width:100%;margin-bottom:6px"></select><div id="lg-box"></div>
@@ -2882,14 +2888,15 @@ const findByName=n=>klass.students.find(s=>s.name.toLowerCase()===normName(n).to
 function addStudent(){toast("ℹ️ Mahasiswa diambil dari tab Database & form pendaftaran");return null}
 /* kode karakter = urutan tampil di daftar karakter (1 = Royal Knight pria, 2 = Royal Knight wanita, …) */
 const codeOf=a=>AVATARS.indexOf(a)+1;
-/* poin untuk peringkat 1–5 sebuah ujian: diatur di 🗂️ Kelola ujian (0–100, 0 = tidak dapat). Undian bebas & catat langsung selalu 1 poin */
+/* poin untuk peringkat pertarungan 1–10 sebuah ujian (bawaan sejak 2026-12-22: 3, 2, lalu 1; ujian lama yang sudah selesai tetap memakai poin tercatatnya): diatur di 🗂️ Kelola ujian (0–100, 0 = tidak dapat). Undian bebas & catat langsung selalu 1 poin */
 /* poin Battle Arena Tim: [MVP tim menang, anggota tim menang lainnya, MVP tim kalah]; custom per ujian di klass.ptsTim[id] */
 /* poin bawaan (dulu 5•2•2•1•1 dan 5•1•2). Ujian selesai yang belum diatur khusus memakai poin yang sudah tercatat, sehingga perubahan bawaan tidak mengubah ujian lama */
 const ptsTercatat=id=>(klass.awards||[]).filter(a=>a.rid==="set"+id);
 const PTT_DEF=[3,1,2],PTT_LBL=["MVP tim menang","Anggota tim menang","MVP tim kalah"],setPtsTim=id=>{const v=(klass.ptsTim||{})[id];if(Array.isArray(v))return PTT_DEF.map((_,i)=>+v[i]||0);
   const st=(klass.sets||{})[id],A=ptsTercatat(id);if(st&&st.phase==="done"&&st.mode==="tim"&&A.length)return PTT_DEF.map((d,i)=>{const a=A.find(x=>x.pk===i+1);return a?+a.pts||0:d});return PTT_DEF.slice()};
-const MAKS_POIN=100,PTS_DEF=[3,2,2,1,1],setPts=id=>{const v=(klass.ptsSet||{})[id];if(Array.isArray(v))return PTS_DEF.map((_,i)=>+v[i]||0);if(v>0)return PTS_DEF.map((d,i)=>i?Math.min(d,v):+v);
-  const st=(klass.sets||{})[id];if(st&&st.phase==="done"&&st.mode!=="tim"&&st.winner&&ptsTercatat(id).length){const R=rankIds(st);return PTS_DEF.map((d,i)=>R[i]?wonBy(id,R[i]):d)}return PTS_DEF.slice()};
+const MAKS_POIN=100,PTS_DEF=[3,2,1,1,1,1,1,1,1,1],setPts=id=>{const v=(klass.ptsSet||{})[id];if(Array.isArray(v)){const s0=(klass.sets||{})[id],lama=!!s0&&s0.phase==="done"&&!s0.rankB; /* pengaturan lama hanya 5 peringkat */
+    return PTS_DEF.map((d,i)=>i<v.length?+v[i]||0:lama?0:Math.min(d,+v[v.length-1]||0))}if(v>0)return PTS_DEF.map((d,i)=>i?Math.min(d,v):+v);
+  const st=(klass.sets||{})[id];if(st&&st.phase==="done"&&st.mode!=="tim"&&st.winner&&ptsTercatat(id).length){const R=rankIds(st);return PTS_DEF.map((d,i)=>R[i]?wonBy(id,R[i]):st.rankB?d:0)}return PTS_DEF.slice()};
 /* rincian poin satu mahasiswa menurut sumbernya */
 const ptsBy=(aw,m)=>ptsOf(aw.filter(a=>(a.m||"langsung")===m));
 const ptsOf=aw=>aw.reduce((s,a)=>s+(a.pts||1),0);
@@ -3795,7 +3802,7 @@ function openAward(mode){
   hideM("#modal-chal");AW.mode=mode||"award";AW.sel=new Set();AW.av=avRandM();AW.label=normName($("#ar-label").value)||nextLabel();
   const bt=AW.mode==="battle";
   $("#aw-title").textContent=bt?`⚔️ Peserta undian — ${AW.label}`:`🏅 Catat yang berhasil — ${AW.label}`;
-  $("#aw-hint").innerHTML=bt?"Pilih <b>2 mahasiswa atau lebih</b> yang berminat. Mereka akan bertarung; karakter yang tersisa menjadi pemenang dan langsung mendapat <b>1 poin</b>. Yang kalah mendapat 0 poin.":"Setiap mahasiswa yang dipilih mendapat <b>1 poin</b> untuk ronde ini.";
+  $("#aw-hint").innerHTML=bt?"Pilih <b>2 mahasiswa atau lebih</b> yang berminat. Mereka akan bertarung; karakter yang tersisa menjadi pemenang dan langsung mendapat <b>1 poin</b> dan <b>1 apple</b>. Yang kalah mendapat 0 poin.":"Setiap mahasiswa yang dipilih mendapat <b>1 poin</b> dan <b>1 apple</b> untuk ronde ini.";
   $("#aw-rand").classList.toggle("hidden",!bt);
   $(".ttl",$("#modal-award")).textContent=bt?"👥 Pilih peserta pertarungan":"👥 Pilih mahasiswa yang berhasil (bisa lebih dari satu)";
   $("#aw-search").value="";$("#aw-name").value="";fillTypeSel(true);
@@ -3909,7 +3916,7 @@ $("#aw-save").onclick=async()=>{
   if(!ids.length)return;
   recordRound(ids,"langsung",label);
   hideM("#modal-award");sfx("level");confetti(60);
-  ids.forEach((sid,i)=>setTimeout(()=>toast(`${avOf(stu(sid).avatar).face} ${stu(sid).name} +1 poin!`,"gold"),i*500));
+  ids.forEach((sid,i)=>setTimeout(()=>toast(`${avOf(stu(sid).avatar).face} ${stu(sid).name} +1 poin, +1 🍎`,"gold"),i*500));
 };
 
 /* ================= PERTARUNGAN UNDIAN ================= */
@@ -5789,12 +5796,23 @@ const atkDur=f=>f.st.t==="melee"?(f.st.fast?.26:.34):f.st.t==="gun"||f.st.t==="l
 /* revisi: IMMORTAL bisa aktif sampai IMM_MAX kali (3 kesempatan hidup). Vampir yang kalah dijadwalkan tumbang 3 kali (d1, d2, lalu jadwal asli d3),
    masing-masing berjarak ≥3,4 dtk; tiap kali bangkit HP 50% */
 const IMM_MAX=2,immLeft=f=>!!f.immortal&&(f.immN||0)<IMM_MAX;
-function planImmortal(S,F,losers,T0){F.forEach(f=>{if(f.a.id.startsWith("vampir-")){f.immortal=1;f.immN=0}}); /* pasif dimiliki semua vampir */
+const IMM_MID=60,IMM_WIN=50; /* 2026-12-21: peluang (%) IMMORTAL dipakai DI TENGAH pertarungan — vampir kalah: tumbang pertama dimajukan sehingga ≥1 lawan lain tumbang sungguhan
+   sebelum vampir tumbang sungguhan (setelah semua kesempatannya habis); vampir pemenang: sempat tumbang 1–2× di tengah, bangkit, lalu tetap menang */
+function planImmortal(S,F,losers,T0,opt){F.forEach(f=>{if(f.a.id.startsWith("vampir-")){f.immortal=1;f.immN=0}}); /* pasif dimiliki semua vampir */
+  const far=(t,arr,g)=>arr.every(d=>Math.abs(d-t)>=g),clr=(t,arr)=>arr.every(d=>d<t-1.6||d>t+3.8); /* tak ada K.O. lawan saat vampir terbaring & baru bangkit (lawan itu mungkin harus dijatuhkan olehnya) */
   for(const f of losers){if(!f.a.id.startsWith("vampir-"))continue;let d3=f.die;const s0=T0+1.3,span=d3-s0;let d1,d2;
     if(span>=10){d1=rand(Math.max(s0,d3-15),d3-9.2);d2=rand(d1+3.6,d3-4.4)}else{d1=Math.max(T0+.9,d3-6.8);d2=d1+3.4}
-    d3=Math.max(d3,d2+3.4);f.die=d1;f.dieQ=[d2,d3];f.die2=d2;f.immortal=1}}
+    const oth=losers.filter(o=>o!==f&&o.die<d3).map(o=>o.die);
+    if(oth.length&&!f.cbKill&&fairInt(100)<IMM_MID)for(let i=0;i<80;i++){const a=rand(s0+.6,d3-7.4),b=rand(a+3.8,d3-3.6);
+      if(b<=a+3.8-1e-9||!clr(a,oth)||!clr(b,oth))continue;if(!oth.some(d=>d>a))continue;d1=a;d2=b;f.immMid=1;break} /* ≥1 lawan tumbang setelah IMMORTAL pertama */
+    d3=Math.max(d3,d2+3.4);f.die=d1;f.dieQ=[d2,d3];f.die2=d2;f.immortal=1}
+  const W=F.find(f=>f.win&&f.keep&&f.a.id.startsWith("vampir-"));
+  if(W&&opt&&opt.full&&!W.hero&&!W.cb&&fairInt(100)<IMM_WIN){const ld=losers.map(o=>o.die),TE=Math.max(...ld),u=1+fairInt(2);
+    for(let i=0;i<80;i++){const ds=[];let ok=true;for(let j=0;j<u;j++){const t=rand(T0+4,TE-7);if(!clr(t,ld)||!far(t,ds,4.5)){ok=false;break}ds.push(t)}
+      if(!ok)continue;ds.sort((a,b)=>a-b);if(!ld.some(d=>d>ds[0]+2.4))continue;
+      W.keep=false;W.immWin=u;W.die=ds[0];W.dieQ=ds.slice(1);W.die2=ds[1]??null;break}}} /* pemenang vampir: tumbang u kali (bukan eliminasi), lalu kembali "keep" */
 function vampRevive(S,t,now){const fs=S.fs;t.immN=(t.immN||0)+1;t.immUsed=t.immN>=IMM_MAX?1:0;t.revPending=1;
-  {let nx=t.dieQ&&t.dieQ.length?t.dieQ.shift():null;if(nx==null||nx<now+3.2)nx=Math.max(now+3.2,Math.min(S.TW-.8,now+6));t.die2=nx}
+  {let nx=t.dieQ&&t.dieQ.length?t.dieQ.shift():null;if(t.immWin&&t.immN>=t.immWin)nx=S.TW+60;else if(nx==null||nx<now+3.2)nx=Math.max(now+3.2,Math.min(S.TW-.8,now+6));t.die2=nx}
   S.ev.push({t:now+1.05,fn:n=>{if(S.won)return;sfx("bat");sfx("shadow");const x=t.x,y=t.gy-fs*.4;UF(S,{t0:n,life:.75,draw(g,m,p){g.save();g.globalCompositeOperation="lighter";glow(g,x,y,fs*(.6+p*.8),"220,30,40",.7*(1-p*.3));g.restore()}});
     /* 10 siluet kelelawar (sama dengan serangan dasar) berkumpul berpusar ke tubuh vampir */
     UF(S,{t0:n,life:.6,draw(g,m,p){g.save();g.globalAlpha=p<.75?1:(1-p)/.25;for(let i=0;i<10;i++){const a=i/10*Math.PI*2+p*1.6,q=1-ease(p)*.85;g.save();g.translate(x+Math.cos(a)*fs*1.15*q,y-fs*.3+Math.sin(a)*fs*.55*q);drawBat(g,fs*.2,Math.sin(m*26+i*1.3));g.restore()}g.restore()}})}});
@@ -5807,10 +5825,12 @@ function vampRevive(S,t,now){const fs=S.fs;t.immN=(t.immN||0)+1;t.immUsed=t.immN
     S.feed.push({t:n,txt:`${t.s.name} rises again with IMMORTAL!`});
     UF(S,{t0:n,life:1.4,under:1,draw(g,m,p){g.save();g.globalAlpha=1-p;g.translate(t.x,t.gy);g.scale(1,.34);g.strokeStyle="#dc2626";g.lineWidth=5;g.beginPath();g.arc(0,0,fs*(.5+p*1.3),0,7);g.stroke();g.restore()}});
     for(let i=0;i<14;i++)S.parts.push({x:t.bx+rand(-30,30),y:t.by-rand(0,fs*1.2),vx:rand(-30,30),vy:rand(-120,-40),t0:n,life:rand(.6,1),col:i%2?"rgba(220,38,38,.9)":"rgba(80,0,20,.8)",size:rand(3,6),nograv:1});
+    if(t.immWin&&t.immN>=t.immWin){t.keep=true;t.die=null;t.dieQ=null} /* pemenang vampir: semua tumbang terencana sudah lewat — kembali tidak bisa tumbang */
     S.aliveN=S.F.filter(o=>o.alive).length;relayout(S)}})}
 /* KURVA HP rencana (tanpa acak). Turun pelan di awal lalu makin cepat menjelang jadwal K.O. (pangkat 1,5),
    sehingga HP tidak anjlok di awal pertarungan. Mode comeback: HP pemenang turun ke ±9% sampai S.cbT, lalu bertahan lewat tangkisan */
 function planCurve(f,t){const b=f.T0||2.7,k=Math.max(0,t-b); /* b = saat pertarungan mulai (bergeser setelah TIME RESET) */
+  if(f.rev&&f.immWin&&f.keep){const lo=Math.min(45,f.lo??22);return Math.max(lo,50-(50-lo)*Math.pow(Math.min(1,Math.max(0,t-f.rev)/Math.max(1,(BT?BT.TW-.8:f.rev+30)-f.rev)),1.4))} /* pemenang vampir setelah IMMORTAL terakhir */
   if(f.rev)return Math.max(6,50*(1-Math.pow(Math.min(1,Math.max(0,t-f.rev)/Math.max(.5,f.die-f.rev)),1.35))); /* vampir setelah IMMORTAL: dari 50% turun ke jadwal tumbang kedua */
   if(f.hero)return Math.max(9,100-91*Math.pow(Math.min(1,k/Math.max(1,f.heroT-b)),1.3)); /* "si sekarat" (pemenang comeback ATAU comeback palsu): HP kritis sampai heroT, lalu bertahan lewat tangkisan */
   if(f.cbKill)return Math.max(40,100-50*k/(f.die-b)); // korban si sekarat tetap "sehat" sampai dijatuhkan
@@ -5879,7 +5899,7 @@ function startBattle(ids,label,onWin,mapKey,opt={}){
     if(SC==="dominan"){W.lo=rand(50,70);later(losers);const c=losers.slice(0,-1);for(let n=fairInt(Math.max(1,c.length));n>0;n--)c.splice(fairInt(c.length),1)[0].killBy=W} /* pemenang meng-K.O. lawan terakhir + sebagian lainnya, tidak semuanya */
     else if(SC==="kudahitam"){W.lo=rand(25,50);later(losers)}
     else W.lo=SC==="sengit"?rand(6,12):rand(18,32)}
-  planImmortal(null,F,losers,T0);F.forEach(f=>f.T0=T0);return{F,cb,cbT,SC}};
+  planImmortal(null,F,losers,T0,{full:!TM&&!opt.demo&&!opt.safe});F.forEach(f=>f.T0=T0);return{F,cb,cbT,SC}};
   const T0=2.7,[R0,rzT]=opt.demo?[setup(wi,T0),null]:rzPlan(setup(wi,T0),()=>setup(wi,T0),TE+.8),{F,cb,cbT,SC}=R0;
   const S={seed:BG_PRE&&BG_PRE.k===bg.k?BG_PRE.seed:fairInt(1e9),start:performance.now()/1000,hold:{n:0},shift:0,atk:[],fx:[],parts:[],feed:[],next:T0+.3,won:false,cd:-2,raf:0,bg,bgc,F,fs,fs0:fs,fsT:fs,N,TW:TE+.8,label,onWin,opt,ranked:!!RK,teams:!!TM,tnames:TM?TM.names:null,mvp:opt.mvp||null,prevMusic:SEQ.want,cb,cbT,cbOn:false,scn:SC,ev:[],ufx:[],mins:[],now:0,T0,rzT,redo:T=>setup(RK||opt.winId!=null||opt.teams||opt.demo?wi:fairInt(N),T)};planUlts(S); /* redo: hasil yang sudah ditetapkan tetap; pertarungan acak diundi ulang */
   /* 2026-12-16: bila browser kehabisan memori grafis, isi kanvas latar dibuang (arena jadi hitam) — gambar ulang begitu dipulihkan */
@@ -6065,7 +6085,7 @@ function btUpdate(S,wall){S.wall=wall;const now=simT(S,wall);if(S.ts){S.now=now;
    Jadwal f.die hanya menentukan SEJAK KAPAN seseorang boleh tumbang. K.O.-nya sendiri selalu terjadi tepat saat serangan lawan yang masih
    bertahan mengenai tubuhnya: serangan biasa (btImpact) atau pukulan jurus/naga/makhluk panggilan/boneka (ultHit). Tidak ada K.O. otomatis. */
 const PHASE_CHANCE=.35;
-function rankOK(S,f){return !(S.ranked&&!(immLeft(f)&&f.dieQ&&f.dieQ.length)&&S.F.some(o=>o!==f&&(o.alive||o.revPending)&&!o.keep&&o.rk>f.rk))}
+function rankOK(S,f){return !(S.ranked&&!(immLeft(f)&&(f.dieQ&&f.dieQ.length||f.immWin&&f.immN<f.immWin))&&S.F.some(o=>o!==f&&(o.alive||o.revPending)&&!o.keep&&o.rk>f.rk))}
 const held=(o,now)=>!!(o.ov&&!o.ov.own&&now<o.ov.t1); /* stun, terjatuh, atau diikat/diangkat jurus lawan */
 const atkReady=(S,o,now)=>o.alive&&o.busy<=now&&!(o.soakUntil>now)&&!(o.chillUntil>now&&(now*1.25%1)<.6)&&!(o.honeyUntil>now&&o.st.t==="melee") /* STUCK madu (5 dtk): kaki terbenam — petarung jarak dekat tidak bisa menyerang, jarak jauh tetap bisa */&&!(o.ov&&now<o.ov.t1)&&!(o.pupOff>now)&&(o.st.t!=="puppet"||pupUp(o.pup,now))&&!S.atk.some(q=>q.att===o);
 /* sudah waktunya tumbang dan boleh di-K.O. oleh att lewat serangan yang sedang mengenainya */
@@ -10306,7 +10326,7 @@ const WZ_RA={n:"RUNE APOCALYPSE",cast(S,f,now,t){const fs=S.fs,fc=f.face||1,A0=.
     UF(S,{t0:n+.25,life:1.3,draw(g,m,p){if(Math.random()<.9)for(let j=0;j<2;j++){const an=rand(0,7),rr=R*Math.sqrt(Math.random())*1.05;S.parts.push({x:cx+Math.cos(an)*rr,y:cy+Math.sin(an)*rr*.34,vx:rand(-60,60),vy:rand(-300,-110),t0:m,life:rand(.5,.9),col:pickR(["rgba(255,251,235,.9)","rgba(251,191,36,.9)","rgba(239,68,68,.85)"]),size:rand(1,2.4)})}}});
     for(let i=0;i<30;i++)S.parts.push({x:cx+rand(-R*.6,R*.6),y:cy-fs*.3,vx:rand(-520,520),vy:rand(-780,-300),t0:n,life:rand(1,1.6),col:pickR(["#3f2a1d","#57534e","#292524","#7c2d12"]),size:rand(5,12)}); /* bongkahan batu */
     for(let i=0;i<40;i++){const an=rand(0,7),rr=rand(0,R);S.parts.push({x:cx+Math.cos(an)*rr,y:cy+Math.sin(an)*rr*.34,vx:rand(-30,30),vy:rand(-520,-220),t0:n,life:rand(.6,1.1),col:pickR(["rgba(255,251,235,.95)","rgba(251,191,36,.95)","rgba(239,68,68,.9)"]),size:rand(2.5,5.5),nograv:1})}
-    for(const o of enemiesOf(S,f).filter(o=>o.alive)) /* LEDAKAN SUPER: semua lawan */{const d=Math.hypot(o.x-cx,(o.gy-cy)*2.9)/R,dl=Math.min(.35,d*.25);S.ev.push({t:n+dl,fn:m=>{if(!o.alive)return;const pm=S.mega;S.mega=1;try{megaPrep(S,f,o,m,{cx,cy});pil(o.x,o.gy,fs*.42,.75,0);btBurst(S,o.x,o.y-fs*.6,"#fdba74",16,m);ultHit(S,f,o,rand(34,42),m,{big:1,slack:45,col:"#fdba74",fx:cx});raUp(o,m,o.x>=cx?1:-1)}finally{S.mega=pm}}})}},f);
+    for(const o of megaFoes(S,f)) /* LEDAKAN SUPER: semua lawan */{const d=Math.hypot(o.x-cx,(o.gy-cy)*2.9)/R,dl=Math.min(.35,d*.25);S.ev.push({t:n+dl,fn:m=>{if(!o.alive)return;const pm=S.mega;S.mega=1;try{megaPrep(S,f,o,m,{cx,cy});pil(o.x,o.gy,fs*.42,.75,0);btBurst(S,o.x,o.y-fs*.6,"#fdba74",16,m);ultHit(S,f,o,rand(34,42),m,{big:1,slack:45,col:"#fdba74",fx:cx});raUp(o,m,o.x>=cx?1:-1)}finally{S.mega=pm}}})}},f);
   /* revisi 2026-12-13: semua lawan TERLEMPAR KE ATAS (tinggi, miring/berbaring di udara), jatuh membentur tanah & memantul kecil, TERBARING 3,5 dtk (revisi 2026-12-14, semula 5 dtk), lalu bangun */
   function raUp(o,m,dir){if(!o||o.fortUntil>m||(o.zbBind>m&&!S.mega)||o.isPup||!o.alive||isBig(S,o,m)||castingUlt(o,m)||(o.ov&&m<o.ov.t1))return false;
     const x0=o.bx,y0=o.by,x1=Math.max(50,Math.min(BW-50,x0+dir*fs*rand(.8,1.4))),FL=rand(1.25,1.45),HH=fs*rand(2.6,3.4),RT=dir*rand(1.15,1.6),SP=rand(-.6,.6),BN=.3,LIE=3.5,GU=.45,DD=FL+BN+LIE+GU;
@@ -12495,7 +12515,7 @@ ultV2("pandaibesi",{n:"HAMMER OF THE GODS",hitT:1.6,cast(S,f,now,t){const fs=S.f
     burstFissures(S,IX,IY,n,{cnt:12,len:fs*3.4,w:fs*.2,life:4.2,grow:.4,hot:1,pal:FIS_GOLD});
     groundScatter(S,IX,IY,n,["#9ca3af","#78716c","#57534e","#92400e","#a16207"],300,44,2.6,1);btDust(S,IX,IY,n,18);
     for(let j=0;j<46;j++){const a=rand(Math.PI*1.02,Math.PI*1.98),v=rand(200,640);S.parts.push({x:IX+rand(-14,14),y:IY-fs*.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0:n,life:rand(.4,.9),col:pickR(["rgba(255,250,220,1)","rgba(255,190,60,1)","rgba(255,110,20,1)","rgba(186,230,253,1)"]),size:rand(2,4.2)})}
-    for(const o of enemiesOf(S,f).filter(o=>o.alive)){const d=Math.hypot(o.bx-IX,(o.by-IY)/.4),dl=Math.min(.5,d/BW*.5),dr=o.bx>=IX?1:-1; /* kena saat gelombang sampai */
+    for(const o of megaFoes(S,f)){const d=Math.hypot(o.bx-IX,(o.by-IY)/.4),dl=Math.min(.5,d/BW*.5),dr=o.bx>=IX?1:-1; /* kena saat gelombang sampai */
       S.ev.push({t:n+dl,fn:m=>{if(!o.alive)return;const pm=S.mega;S.mega=1;try{megaPrep(S,f,o,m,{cx:IX,cy:IY});explode(S,o.x,o.gy-fs*.25,m,"255,160,50",fs*1.1);
         ultHit(S,f,o,rand(34,42),m,{big:1,slack:45,col:"#fb923c",fx:IX});if(o.alive)launchFar(S,o,m,dr,fs*2.2,LIE)}finally{S.mega=pm}}})}},f);
   EV(S,RET,()=>sfx("whoosh"),f)}});
@@ -13068,7 +13088,7 @@ ultV2("hantu",{n:"POSSESSION",hitT:3.2,cast(S,f,now,t){const fs=S.fs,dir=t.bx>=f
   EV(S,EX,n=>{sfx("ghostWail");if(t.alive)poof(S,t.x,t.y-fs*.7,n,"rgba(134,239,172,.6)")},f);EV(S,BK,()=>sfx("ghostPhase"),f)}});
 /* PRAJURIT HANTU — ETHEREAL FORM (skill ke-3, 2026-12-19): hantu berputar & memudar menjadi TEMBUS PANDANG selama 10 dtk — mode KEBAL TOTAL:
    tidak bisa diserang, tidak bisa dijadikan sasaran, tidak terkena kerusakan, dan tidak terkena efek APA PUN yang baru diberikan setelah mode aktif
-   (stun, terjatuh, terbakar, madu, dll.). SATU-SATUNYA keadaan yang juga kebal terhadap jurus ledakan super (HAMMER OF THE GODS, SUPERNOVA, dll. — S.mega).
+   (stun, terjatuh, terbakar, madu, dll.). SATU-SATUNYA keadaan yang juga kebal terhadap jurus ledakan super (HAMMER OF THE GODS, SUPERNOVA, dll. — S.mega). Level tertinggi: hanya TIME RESET (Time Controller) yang bisa mengakhirinya.
    Efek yang sudah menempel sebelum mode aktif tetap berjalan. Selama mode aktif hantu tetap bergerak & menyerang seperti biasa.
    Penegakan: enemiesOf & ccOK melewati f.ghostInv; ultHit/btImpact/knockDown/launchFar/megaPrep & semua fungsi efek (…Fx) dibungkus ghostWrap;
    penetapan langsung t.ov / t.busy oleh jurus lawan ditolak oleh penjaga properti (ghostGuard) */
@@ -13514,7 +13534,7 @@ ultV2("penyembuh",{n:"SUPERNOVA BLESSING",cast(S,f,now){const fs=S.fs,fc=f.face|
       g.fillStyle=RG(g,x,y,R*.2,Math.max(1,R),[[0,`rgba(255,255,255,${.55*a})`],[.6,`rgba(254,240,138,${.3*a})`],[.92,`rgba(253,186,116,${.5*a})`],[1,"rgba(251,146,60,0)"]]);g.beginPath();g.arc(x,y,Math.max(1,R),0,7);g.fill();
       g.strokeStyle=`rgba(255,251,235,${.8*a})`;g.lineWidth=fs*.18*(1-q*.6);g.beginPath();g.arc(x,y,Math.max(1,R*.97),0,7);g.stroke();g.restore()}});
     for(let i=0;i<30;i++){const an=rand(0,7),v=rand(260,620);S.parts.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.7,t0:n,life:rand(.5,1),col:pickR(["rgba(255,255,255,.95)","rgba(254,240,138,.95)","rgba(253,186,116,.9)"]),size:rand(2.5,5.5),nograv:1})}
-    for(const o of enemiesOf(S,f).filter(o=>o.alive)) /* LEDAKAN SUPER: semua lawan */{const d=Math.hypot(o.x-x,(o.y-fs*.6)-y),dl=Math.min(WS,d/WR*WS),dir=o.x>=cx?1:-1; /* kena saat gelombang sampai */
+    for(const o of megaFoes(S,f)) /* LEDAKAN SUPER: semua lawan */{const d=Math.hypot(o.x-x,(o.y-fs*.6)-y),dl=Math.min(WS,d/WR*WS),dir=o.x>=cx?1:-1; /* kena saat gelombang sampai */
       S.ev.push({t:n+dl,fn:m=>{if(!o.alive)return;const pm=S.mega;S.mega=1;try{megaPrep(S,f,o,m,{cx:x,cy:y});btBurst(S,o.x,o.y-fs*.6,"#fef3c7",14,m);ultHit(S,f,o,rand(32,40),m,{big:1,slack:45,col:"#fde68a",fx:cx});launchFar(S,o,m,dir,fs*2.3,.5);blindFx(S,o,m,2,"none")}finally{S.mega=pm} /* revisi 2026-12-13: BLINDED tanpa gambar krim/kue di wajah */}})}},f);
   EV(S,CH+.35,n=>{healF(S,f,rand(20,26),n);sfx("heal");btBurst(S,f.x,f.y-fs*.6,"#bbf7d0",16,n)},f); /* pulih besar */
   /* revisi 2026-12-13: cincin cahaya berorbit ("elektron") di tubuh penyembuh setelah ledakan DIHAPUS atas permintaan pengguna */
@@ -14087,6 +14107,9 @@ PC_V.push({n:"GRAND HEIST",cast(S,f,now,t){const fs=S.fs,sx=f.bx,sy=f.by,dir0=t&
 
 /* PENGENDALI WAKTU — skill 1 TIME STOP, skill 2 TIME BOMB, skill 3 TIME RESET (2026-12-20; REWIND dihapus) */
 Object.assign(SFX,{
+  tbSuck:t=>{noise(t,.3,.35,400,"bandpass",AU.sg,1.5);tone(180,t,.3,"sawtooth",.08,AU.sg,1400);tone(1600,t,.3,"sine",.06,AU.sg,3200)}, /* TIME BOMB: tarikan energi naik sebelum meledak */
+  tbBoom:t=>{tone(72,t,1.1,"sine",.9,AU.sg,32);tone(144,t,.5,"square",.12,AU.sg,48);noise(t,.5,.6,1100,"lowpass");noise(t,.08,.5,5200,"highpass");metal(t,[880,1175,1568,2093],1.5,.12);
+    tone(2400,t+.02,.6,"sine",.07,AU.sg,600);for(let i=0;i<7;i++){const d=.08+i*.07+Math.random()*.04;tone(i%2?1900:2600,t+d,.04,"square",.06,AU.sg);noise(t+d,.03,.18,5000,"highpass")}tone(46,t+.05,1.4,"triangle",.45,AU.sg,24)}, /* dentuman "wuum" bergaung logam + detak jam berhamburan (beda dari tfBlast) */
   tbToss:t=>{noise(t,.28,.2,1500,"bandpass",AU.sg,1.2);tone(520,t,.25,"triangle",.07,AU.sg,980)},
   tbTick:t=>{tone(1900,t,.05,"square",.09,AU.sg);tone(950,t+.012,.07,"triangle",.12,AU.sg);noise(t,.03,.22,5200,"highpass")},
   tbTock:t=>{tone(1400,t,.05,"square",.07,AU.sg);noise(t,.03,.16,4200,"highpass")},
@@ -14114,7 +14137,7 @@ const rzImg=(g,im,x,y,r,rot,a=1)=>{if(a<=0||r<1)return;g.save();g.globalAlpha=Ma
 function rzHands(g,x,y,r,h,m){g.save();g.translate(x,y);g.lineJoin="round";for(const[a,L,w]of[[h,.5,.05],[m,.78,.034]]){g.save();g.rotate(a);g.beginPath();g.moveTo(-r*w,r*.1);g.lineTo(-r*w*1.4,-r*L*.62);g.lineTo(0,-r*L);g.lineTo(r*w*1.4,-r*L*.62);g.lineTo(r*w,r*.1);g.closePath();g.fillStyle="#fff3c4";g.strokeStyle="#6b430f";g.lineWidth=Math.max(1,r*.018);g.stroke();g.fill();g.restore()}g.fillStyle="#f5c451";g.beginPath();g.arc(0,0,r*.06,0,7);g.fill();g.restore()}
 const rzText=(g,s,x,y,px,col,a=1,k=1)=>{if(a<=0)return;g.save();g.globalAlpha=Math.min(1,a);g.translate(x,y);g.scale(k,k);g.textAlign="center";g.textBaseline="middle";g.font=`900 ${px}px Consolas,monospace`;g.lineJoin="round";g.lineWidth=px*.17;g.strokeStyle="#1e0f3c";g.strokeText(s,0,0);g.fillStyle=col;g.fillText(s,0,0);g.restore()};
 
-/* --- SKILL 2: TIME BOMB — tiga bom jam dilempar ke tanah di dekat tiga lawan, hitung mundur 3 detik, lalu meledak sekelas TERRAFORM --- */
+/* --- SKILL 2: TIME BOMB — tiga bom jam dilempar ke tanah di dekat tiga lawan, hitung mundur 3 detik, lalu meledak dengan energi waktu biru-ungu (sekuat TERRAFORM, tampilan & suara berbeda) --- */
 function drawTimeBomb(g,r,n,left,red){g.save();g.lineJoin="round";g.save();g.globalCompositeOperation="lighter";glow(g,0,-r,r*2.3,red>.5?"255,60,50":"253,200,90",.25+.5*red);g.restore();
   for(const s of[-1,1]){g.strokeStyle="#3b2207";g.lineWidth=r*.24;g.lineCap="round";g.beginPath();g.moveTo(s*r*.5,-r*.35);g.lineTo(s*r*.82,-r*.02);g.stroke();g.strokeStyle="#d9a03a";g.lineWidth=r*.13;g.stroke()}
   g.fillStyle=RG(g,-r*.38,-r*1.42,r*.1,r*1.25,[[0,"#a5b4fc"],[.3,"#4338ca"],[.7,"#1e1b4b"],[1,"#080617"]]);g.beginPath();g.arc(0,-r,r,0,7);g.fill();g.strokeStyle="#0b0820";g.lineWidth=Math.max(1.2,r*.07);g.stroke();
@@ -14125,17 +14148,29 @@ function drawTimeBomb(g,r,n,left,red){g.save();g.lineJoin="round";g.save();g.glo
   g.strokeStyle="#1e1b4b";g.lineWidth=r*.06;for(let i=0;i<12;i++){const a=i*Math.PI/6;g.beginPath();g.moveTo(Math.cos(a)*r*.57,-r+Math.sin(a)*r*.57);g.lineTo(Math.cos(a)*r*.47,-r+Math.sin(a)*r*.47);g.stroke()}
   g.lineWidth=r*.1;g.beginPath();g.moveTo(0,-r);g.lineTo(Math.sin(u*Math.PI*2)*r*.48,-r-Math.cos(u*Math.PI*2)*r*.48);g.stroke();g.fillStyle="#1e1b4b";g.beginPath();g.arc(0,-r,r*.08,0,7);g.fill();
   g.fillStyle="rgba(255,255,255,.45)";g.beginPath();g.ellipse(-r*.5,-r*1.58,r*.2,r*.1,-.75,0,7);g.fill();g.restore()}
-/* ledakan: kilatan layar, bola api, jamur api, gelombang kejut, puing, cincin jam yang pecah melebar di tanah, bekas hangus */
-function tbBlast(S,x,y,n,k,main){const fs=S.fs,R=fs*3.1*k,A=rzArt();sfx("tfBlast");sfx("thunder");S.flash={t:n,col:"#fde68a"};S.shake={t1:n+.8,a:main?22:17};
-  UF(S,{t0:n,life:.35,draw(g,m,p){g.fillStyle=`rgba(255,247,220,${(main?.55:.35)*(1-p)})`;g.fillRect(0,0,BW,BH)}});
-  UF(S,{t0:n,life:2.4,under:1,draw(g,m,p){g.save();g.translate(x,y+2);g.scale(1,.3);g.globalAlpha=.6*(1-p);g.fillStyle=RG(g,0,0,2,fs*1.1*k,[[0,"rgba(20,10,10,.9)"],[1,"rgba(20,10,10,0)"]]);g.beginPath();g.arc(0,0,fs*1.1*k,0,7);g.fill();g.restore()}});
-  UF(S,{t0:n,life:.9,under:1,draw(g,m,p){g.save();g.globalCompositeOperation="lighter";g.translate(x,y);g.scale(1,.34);rzImg(g,A.ring,0,0,R*(.25+1.05*ease(p)),-p*2.2,1-p);g.restore()}});
-  UF(S,{t0:n+.05,life:1.6,draw(g,m,p){g.save();g.globalCompositeOperation="lighter";const cy=y-fs*.5*k-R*.9*ease(Math.min(1,p*1.6));g.globalAlpha=.75*(1-p);g.fillStyle=RG(g,x,cy,0,R*.55,[[0,"rgba(255,237,180,.95)"],[.5,"rgba(251,146,60,.7)"],[1,"rgba(91,33,182,0)"]]);g.beginPath();g.arc(x,cy,R*.55*(.6+.4*p),0,7);g.fill();g.fillStyle=LG(g,0,cy,0,y,[[0,"rgba(251,146,60,.6)"],[1,"rgba(91,33,182,0)"]]);g.fillRect(x-R*.12,cy,R*.24,y-cy);g.restore()}});
-  explode(S,x,y-fs*.5*k,n,"253,186,116",R);explode(S,x,y-fs*.3*k,n,"196,181,253",R*.7);shock(S,x,y,n,"253,224,71",R*1.1,.55);shock(S,x,y,n,"167,139,250",R*.7,.4);btDust(S,x,y,n,18);
-  UF(S,{t0:n,life:.7,draw(g,m,p){g.save();g.globalCompositeOperation="lighter";const r=R*(.3+.9*ease(p));g.fillStyle=RG(g,x,y-fs*.5*k,0,r,[[0,`rgba(255,255,255,${.95*(1-p)})`],[.35,`rgba(253,224,71,${.8*(1-p)})`],[.7,`rgba(249,115,22,${.5*(1-p)})`],[1,"rgba(76,29,149,0)"]]);g.beginPath();g.arc(x,y-fs*.5*k,r,0,7);g.fill();g.restore()}});
-  const GR=Array.from({length:6},()=>({a:rand(Math.PI*1.1,Math.PI*1.9),v:rand(240,460),r:fs*rand(.1,.19)*k,w:rand(-14,14)}));
-  UF(S,{t0:n,life:1.1,draw(g,m,p){const q=p*1.1;for(const e of GR)rzImg(g,A.gear,x+Math.cos(e.a)*e.v*q,y-fs*.4*k+Math.sin(e.a)*e.v*q+420*q*q,e.r,e.w*q,1-p*p)}}); /* roda gigi bom berhamburan */
-  for(let i=0;i<50;i++){const a=rand(0,7),v=rand(180,600);S.parts.push({x,y:y-fs*.5*k,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,t0:n,life:rand(.45,.95),col:pickR(["#fde68a","#fb923c","#f5c451","#a78bfa","#ffffff","#78716c"]),size:rand(2.5,6)})}}
+/* ledakan TIME BOMB (revisi 2026-12-21, sengaja beda dari TERRAFORM): energi waktu biru-ungu — tersedot ke dalam dulu (0,3 dtk), lalu meledak keluar:
+   bola plasma sian, cincin angka romawi yang melebar (datar di tanah & tegak), pecahan kaca jam, roda gigi, kilat ungu, jejak jam bercahaya di tanah. Tanpa jamur api & tanpa kilatan putih */
+function tbImplode(S,x,y,n,k){const fs=S.fs,R=fs*1.6*k,cy=y-fs*.45*k;sfx("tbSuck");
+  const P=Array.from({length:26},()=>({a:rand(0,7),r:rand(.8,1.4),w:rand(1,2.4)}));
+  UF(S,{t0:n,life:.3,draw(g,m,p){g.save();g.globalCompositeOperation="lighter";const q=p*p;
+    for(const e of P){const r0=R*e.r*(1-q),r1=r0*.55;g.strokeStyle=`rgba(165,243,252,${.25+.6*p})`;g.lineWidth=e.w;g.beginPath();g.moveTo(x+Math.cos(e.a)*r0,cy+Math.sin(e.a)*r0*.7);g.lineTo(x+Math.cos(e.a)*r1,cy+Math.sin(e.a)*r1*.7);g.stroke()}
+    glow(g,x,cy,fs*(.9-.5*p)*k,"124,58,237",.5+.4*p);glow(g,x,cy,fs*.35*k*(1-p*.5),"207,250,254",.6+.4*p);g.restore()}})}
+function tbBlast(S,x,y,n,k,main){const fs=S.fs,R=fs*2.9*k,cy=y-fs*.45*k,A=rzArt();sfx("tbBoom");S.flash={t:n,col:"#a5f3fc"};S.shake={t1:n+.7,a:main?20:15};
+  UF(S,{t0:n,life:.4,draw(g,m,p){g.fillStyle=`rgba(46,16,101,${(main?.32:.2)*(1-p)})`;g.fillRect(0,0,BW,BH)}}); /* layar meredup ungu sekejap (bukan kilatan putih) */
+  UF(S,{t0:n,life:2.6,under:1,draw(g,m,p){const a=(1-p)*(1-p);g.save();g.translate(x,y+2);g.scale(1,.32);g.globalCompositeOperation="lighter";rzImg(g,A.ring,0,0,fs*1.2*k,p*.6,.75*a);glow(g,0,0,fs*1.3*k,"103,232,249",.35*a);g.restore()}}); /* jejak jam bercahaya di tanah */
+  UF(S,{t0:n,life:.75,draw(g,m,p){g.save();g.globalCompositeOperation="lighter";const r=R*(.25+.75*Math.sqrt(p)),a=1-p;
+    g.fillStyle=RG(g,x,cy,0,r,[[0,`rgba(255,255,255,${.95*a})`],[.25,`rgba(165,243,252,${.85*a})`],[.6,`rgba(124,58,237,${.55*a})`],[1,"rgba(46,16,101,0)"]]);g.beginPath();g.arc(x,cy,r,0,7);g.fill();g.restore()}}); /* bola plasma waktu */
+  UF(S,{t0:n,life:.9,under:1,draw(g,m,p){g.save();g.globalCompositeOperation="lighter";g.translate(x,y);g.scale(1,.34);rzImg(g,A.ring,0,0,R*(.3+1.1*ease(p)),p*2.6,1-p);rzImg(g,A.ring,0,0,R*(.15+.7*ease(p)),-p*3.4,.8*(1-p));g.restore()}}); /* cincin romawi datar */
+  UF(S,{t0:n,life:.7,draw(g,m,p){g.save();g.globalCompositeOperation="lighter";g.translate(x,cy);g.scale(.32,1);rzImg(g,A.ring,0,0,R*(.2+.8*ease(p)),-p*2,.85*(1-p));g.restore()}}); /* cincin romawi tegak */
+  const ARC=Array.from({length:8},(_,i)=>{const a=i/8*Math.PI*2+rand(-.3,.3),L=R*rand(.55,.9),pts=[[0,0]];for(let j=1;j<=6;j++){const d=L*j/6;pts.push([Math.cos(a)*d+rand(-1,1)*fs*.12,Math.sin(a)*d*.75+rand(-1,1)*fs*.12])}return pts});
+  UF(S,{t0:n,life:.35,draw(g,m,p){g.save();g.globalCompositeOperation="lighter";g.lineJoin="round";for(const P of ARC){for(const[w,c]of[[5,`rgba(167,139,250,${.5*(1-p)})`],[1.6,`rgba(240,253,255,${1-p})`]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();P.forEach(([a,b],i)=>i?g.lineTo(x+a,cy+b):g.moveTo(x+a,cy+b));g.stroke()}}g.restore()}}); /* kilat ungu */
+  const SH=Array.from({length:14},()=>({a:rand(0,Math.PI*2),v:rand(260,520),s:fs*rand(.07,.15)*k,w:rand(-16,16),r0:rand(0,7)}));
+  UF(S,{t0:n,life:1.1,draw(g,m,p){const q=p*1.1;g.save();for(const e of SH){const X=x+Math.cos(e.a)*e.v*q,Y=cy+Math.sin(e.a)*e.v*q*.7+380*q*q;g.save();g.translate(X,Y);g.rotate(e.r0+e.w*q);g.globalAlpha=1-p*p;
+    g.fillStyle="rgba(207,250,254,.55)";g.strokeStyle="#f5c451";g.lineWidth=1;g.beginPath();g.moveTo(0,-e.s);g.lineTo(e.s*.7,e.s*.6);g.lineTo(-e.s*.6,e.s*.4);g.closePath();g.fill();g.stroke();g.restore()}g.restore()}}); /* pecahan kaca jam */
+  const GR=Array.from({length:5},()=>({a:rand(Math.PI*1.1,Math.PI*1.9),v:rand(220,420),r:fs*rand(.1,.18)*k,w:rand(-14,14)}));
+  UF(S,{t0:n,life:1.1,draw(g,m,p){const q=p*1.1;for(const e of GR)rzImg(g,A.gear,x+Math.cos(e.a)*e.v*q,cy+Math.sin(e.a)*e.v*q+420*q*q,e.r,e.w*q,1-p*p)}}); /* roda gigi */
+  shock(S,x,y,n,"103,232,249",R*1.05,.5);shock(S,x,y,n,"167,139,250",R*.7,.38);
+  for(let i=0;i<44;i++){const a=rand(0,7),v=rand(200,560);S.parts.push({x,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.75-90,t0:n,life:rand(.4,.85),col:pickR(["#a5f3fc","#67e8f9","#c4b5fd","#a78bfa","#ffffff","#fde68a"]),size:rand(2,5),nograv:Math.random()<.5?1:0})}}
 ultV2("waktu",{n:"TIME BOMB",hitT:4.15,cast(S,f,now,t0){const fs=S.fs,HT=this.hitT,ft=t0&&t0.fin&&t0.finBy===f?t0:null,K=y=>V2ON?V2K(y):1;
   let E=enemiesOf(S,f).filter(o=>o.alive&&!awayNow(S,o,now));for(let i=E.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[E[i],E[j]]=[E[j],E[i]]}
   if(E.includes(t0)){E.splice(E.indexOf(t0),1);E.unshift(t0)}E=E.slice(0,3);if(!E.length)return; /* sasaran K.O. selalu bom pertama, meledak tepat di hitT */
@@ -14151,10 +14186,11 @@ ultV2("waktu",{n:"TIME BOMB",hitT:4.15,cast(S,f,now,t0){const fs=S.fs,HT=this.hi
       if(k>=c.ld){g.fillStyle="rgba(0,0,0,.35)";g.beginPath();g.ellipse(x,y+1,BR*1.1*c.k,BR*.3*c.k,0,0,7);g.fill()}
       g.save();g.translate(x+(left<.8?Math.sin(n*90)*1.6:0),y);if(fl<1){g.translate(0,-BR);g.rotate(fl*Math.PI*2*Math.sign(c.x-c.x0||1));g.translate(0,BR)}g.scale(c.k*(1+b),c.k*(1-b));drawTimeBomb(g,BR,n,left,red);g.restore()}});
     UF(S,{t0:now+c.ld,life:3,draw(g,n,p){if(c.x==null)return;const left=3*(1-p),d=Math.max(1,Math.ceil(left)),u=d-left;rzText(g,String(d),c.x,c.y-BR*3.9*c.k,fs*.5,d===1?"#ff5a4d":d===2?"#fb923c":"#fde047",u>.8?(1-u)/.2+.35:1,1+.7*(1-ease(Math.min(1,u*4))))}});
+    EV(S,c.te-.3,n=>{if(c.x!=null)tbImplode(S,c.x,c.y,n,c.k)},f);
     EV(S,c.te,n=>{const x=c.x??o.x,y=c.y??o.gy,k=c.k;tbBlast(S,x,y,n,k,c===Cs[0]);
       for(const q of new Set([o,...enemiesOf(S,f)])){if(HIT.has(q)||!q.alive||q.isPup||awayNow(S,q,n)||(q===ft&&c!==Cs[0]))continue;if(q!==ft&&Math.hypot(q.x-x,(q.gy-y)*2)>fs*1.35*k)continue; /* semua lawan di dalam lingkaran ikut kena, tiap lawan sekali */
         HIT.add(q);const[hx,hy]=chest(S,q);btBurst(S,hx,hy,"#fde68a",22,n);ultHit(S,f,q,q===ft?rand(14,18):rand(10,14),n,{big:1,col:"#fde68a",fx:x});if(q.alive){if(q.ov&&!q.ov.own&&q.ov.by===f)q.ov.t1=n;u14Launch(S,q,n,Math.sign(q.x-x)||1,1.6)}}},f)}
-  for(let i=0;i<3;i++){EV(S,HT-3+i,()=>sfx("tbTick"),f);EV(S,HT-2.5+i,()=>sfx("tbTock"),f)}for(const d of[.75,.375,.25,.125])EV(S,HT-d,()=>sfx("tfBeep"),f)}});
+  for(let i=0;i<3;i++){EV(S,HT-3+i,()=>sfx("tbTick"),f);EV(S,HT-2.5+i,()=>sfx("tbTock"),f)}for(const d of[.75,.5,.375])EV(S,HT-d,()=>sfx("tbTick"),f)}});
 
 /* --- SKILL 3: TIME RESET — seluruh pertarungan diulang dari awal ---
    Hanya RZ_CHANCE% (permintaan pengguna: 35%) pertarungan yang punya Pengendali Waktu, paling banyak SEKALI per pertarungan, dan hanya pada paruh pertama durasi minimal (now ≤ TW/2).
@@ -14164,7 +14200,7 @@ ultV2("waktu",{n:"TIME BOMB",hitT:4.15,cast(S,f,now,t0){const fs=S.fs,HT=this.hi
 const RZ_CHANCE=35,RZ_D=5.2,RZ_AP=3.95;
 function rzPlan(R,re,TW){const W=o=>ultKey(o)==="waktu";if(!R.F.some(W)||fairInt(100)>=RZ_CHANCE)return[R,null];const t=TW*rand(.22,.4);
   for(let i=0;i<40;i++){const c=R.F.filter(o=>W(o)&&(o.keep||o.win||o.die>t+3.5));if(c.length)return[R,{t,id:pickR(c).s.id}];R=re()} /* ia harus masih hidup saat jurusnya keluar: susunan tumbang diacak ulang (pemenang tetap) */
-  const c=R.F.filter(W).sort((a,b)=>b.die-a.die)[0],t2=c.die-4;return[R,t2>=9?{t:t2,id:c.s.id}:null]} /* mode peringkat: ia tumbang awal → jurus dikeluarkan sebelum itu, atau tidak sama sekali */
+  const c=R.F.filter(W).sort((a,b)=>b.die-a.die)[0],t2=c.die-4;return[R,t2>=5?{t:t2,id:c.s.id}:null]} /* mode peringkat: ia tumbang awal → jurus dikeluarkan sebelum itu, atau tidak sama sekali */
 function rzTry(S,now){const p=S.rzT;if(now<p.t)return;if(now>S.TW/2){S.rzT=null;S.film=null;return}const f=S.F.find(o=>o.s.id===p.id);if(!f||!f.alive){S.rzT=null;S.film=null;return}
   if(f.fin||S.ts||f.busy>now||(f.ov&&now<f.ov.t1)||S.atk.some(a=>a.att===f))return;const t=enemiesOf(S,f)[0];if(!t)return;S.rzT=null;S.rzGo=1;f.forceV=2;castUlt(S,f,now,t);f.forceV=null}
 ultV2("waktu",{n:"TIME RESET",cast(S,f,now){const fs=S.fs,A=rzArt();f.busy=now+1.5;if(f.die!=null)f.die=Math.max(f.die,now+3);sfx("ult");sfx("rzCharge");
@@ -14947,7 +14983,10 @@ function megaThrow(S,now,it,o){const fs=S.fs,su=o.tb!=null&&o.tb>now+.05,T0=su?o
     if(k<T0){const q=ease(Math.min(1,k/T0)),w=q*q;x=lerp(it.x,o.hx,w)+Math.cos(k*9)*fs*.3*(1-q);y=lerp(it.y,o.hy,w)+Math.sin(k*9)*fs*.15*(1-q);r=r0+SPN*.5*k*q;sc=lerp(1,sc0,q)}
     else{const q=Math.min(1,(k-T0)/T),e=1-Math.pow(1-q,2);x=lerp(sx,ex,e);y=lerp(sy,ey,e)-4*q*(1-q)*HH;r=r0+SPN*(k-T0)+(su?SPN*.5*T0:0);sc=sc0+(1-sc0)*Math.min(1,q*3);al=q>.8?(1-q)/.2:1}
     g.save();g.globalAlpha*=Math.max(0,al);g.translate(x,y);g.rotate(r);g.scale(sc,sc);try{it.draw(g,n)}catch(e){}g.restore()}})}
-function megaPrep(S,f,o,now,opt){if(!o||!o.alive||o===f||o.fin||hornLocked(o,now,f))return;const fs=S.fs,TH=it=>megaThrow(S,now,it,opt);
+const megaFoes=(S,f)=>S.F.filter(o=>foe(S,f,o)&&o.alive&&(!o.fin||o.finBy===f)&&!(o.ghostInv>S.now)); /* sasaran LEDAKAN SUPER: semua lawan, termasuk yang dikurung tanduk Capricorn (dibebaskan); hantu ETHEREAL FORM tetap kebal */
+function megaPrep(S,f,o,now,opt){if(!o||!o.alive||o===f||o.fin||o.ghostInv>now)return;const fs=S.fs,TH=it=>megaThrow(S,now,it,opt);
+  {const T=S.trex,U=T&&T.S===S&&!T.dead?S.ufx.find(u=>u.z===T.z&&u.ownF===o):null;if(U){S.ufx.splice(S.ufx.indexOf(U),1);T.dead=1;T.vanish=now;S.trex=null; /* T-Rex Archeologist ikut terlempar keluar arena */
+    TH({x:T.X,y:T.gy,draw:(g,n)=>{g.translate(-T.X,-T.gy);try{ufDraw(S,U,g,n)}catch(e){}}})}}
   if(o.dragon&&o.dragon.S===S&&now<o.dragon.end){o.dragon.end=now;poof(S,o.x,o.gy-fs*.8,now,"rgba(255,140,60,.6)");sfx("whoosh"); /* naga → wujud manusia */
     S.fx.push({k:"txt",txt:"HUMAN FORM!",x:o.x,y:o.gy-fs*2,t0:now,life:1.1,col:"#fdba74",size:22})}
   for(const u of S.ufx)if(u.ownF===o&&u.herd&&now>=u.t0){const H=u.herd,x=H.xOf(H.h,now);if(x>-fs*3&&x<BW+fs*3)TH({x,y:H.h.y,draw:megaDino(H.s,H.d)})} /* kawanan STAMPEDE */
@@ -14961,7 +15000,9 @@ function megaPrep(S,f,o,now,opt){if(!o||!o.alive||o===f||o.fin||hornLocked(o,now
     S.mins.splice(S.mins.indexOf(m),1);TH({x:m.x,y:m.gy,draw:(g,n)=>{const X=m.x,Y=m.y,G=m.gy;m.x=0;m.y=Y-G;m.gy=0;try{drawMinion(S,g,m,n)}finally{m.x=X;m.y=Y;m.gy=G}}})} /* summon/pendamping */
   if(o.giant>now&&!pupSuck)o.giant=now; /* boneka raksasa yang tersedot baru mengecil saat hancur */
   if(o.sfxBus){busStop(o.sfxBus);o.sfxBus=null}for(const e of S.ev)if(!e.done&&e.who===o)e.done=true;S.ufx=S.ufx.filter(u=>u.ownF!==o);S.atk=S.atk.filter(a=>a.att!==o); /* batalkan semua jurus & efeknya */
-  o.ov=null;o.busy=now;o.lockT=0;o.sy=1;o.sx=1;o.fortUntil=0;o.fortWall=0;o.zbBind=0;o.guardUntil=0;o.guardFullUntil=0;o.wolfRide=null}
+  o.ov=null;o.busy=opt&&opt.tb!=null?Math.max(now,opt.tb+.2):now;o.lockT=0;o.sy=1;o.sx=1;o.fortUntil=0;o.fortWall=0;o.zbBind=0;o.guardUntil=0;o.guardFullUntil=0;o.wolfRide=null;
+  /* 2026-12-21: SEMUA kondisi lawan dibatalkan — kebal/tak terlihat, bayangan, wujud, topeng, buruan, duel, dikurung tanduk, beku, tidur, joget, madu, basah, dingin, ditahan, terkunci jurus */
+  o.cloneUntil=0;o.formUntil=0;o.form=null;o.maskUntil=0;o.huntUntil=0;o.duelUntil=0;o.hornLock=0;o.frozenUntil=0;o.sleepUntil=0;o.danceUntil=0;o.honeyUntil=0;o.soakUntil=0;o.chillUntil=0;o.engUntil=0;o.atkUntil=0;o.ultUntil=0;o.skLock=false;o.claim=null}
 /* 2026-12-14: BLACK HOLE GRENADE — lawan TERPENTAL langsung ke POSISI AWALNYA masing-masing (melambung tinggi sambil berputar), jatuh membentur tanah & memantul kecil,
    TERBARING 3 dtk, lalu bangun di tempat. Lawan berbadan besar / FORTIFIED / sedang berjurus tidak terpental (hanya terkena damage) */
 function bhgFly(S,o,m){if(!o||!o.alive||o.isPup||o.fortUntil>m||isBig(S,o,m)||(castingUlt(o,m)&&o.ov&&o.ov.own))return false;if(o.zbBind>m&&!S.mega)return false;o.zbBind=0;const fs=S.fs;
@@ -14981,7 +15022,7 @@ function bhgRay(g,L,w,a,c0,c1){for(let j=0;j<5;j++){const ww=w*(1.9-j*.38),aa=a*
   g.beginPath();g.moveTo(0,-L*ww*.15);g.quadraticCurveTo(L*.5,-L*ww*.75,L,-L*ww*.2);g.quadraticCurveTo(L*1.06,0,L,L*ww*.2);g.quadraticCurveTo(L*.5,L*ww*.75,0,L*ww*.15);g.closePath();g.fill()}}
 /* SPACE RANGER — GRAVITY GRENADE: melempar granat ungu; granat membuka lubang hitam berpusaran galaksi (aura cahaya gelap, piringan akresi,
    lengan spiral bintang, cincin foton) yang menyedot semua lawan ke satu titik sambil bergemuruh, lalu meledak dahsyat — layar memutih sekejap (IMPLOSION!) */
-ultV2("ranger",{n:"BLACK HOLE GRENADE",cast(S,f,now,t){const fs=S.fs,dir=t.bx>=f.bx?1:-1,TH=.4,FL=.6,OP=TH+FL,PULL=1.5,D=TH+.6,hx=t.bx,gyH=t.by,hy=t.by-fs*.85,BX=OP+PULL+.35; /* 2026-12-14: lubang hitam diperbesar ±1,7× */f.busy=now+D;sfx("ult");
+ultV2("ranger",{n:"BLACK HOLE GRENADE",cast(S,f,now,t){const fs=S.fs,dir=t.bx>=f.bx?1:-1,TH=.4,FL=.6,OP=TH+FL,PULL=1.5,D=TH+.6,hx=t.bx,gyH=t.by,hy=t.by-fs*.85,BX=OP+PULL+.35; /* 2026-12-14: lubang hitam diperbesar ±1,7× */f.busy=now+D;sfx("ult");f.skLock=false; /* 2026-12-21: LEDAKAN SUPER mengenai semua lawan — tidak dibatalkan walau sasaran utama bergeser (mis. Elephant Rider menerjang) */
   const ST=[...Array(90)].map(()=>({a:rand(0,7),r:rand(.2,1),arm:Math.floor(rand(0,3)),s:rand(.8,2.2),c:pickR(["255,255,255","196,181,253","147,197,253","244,114,182","253,224,71"])}));
   ov(f,now,D,n=>{const k=n-now;if(k<TH){const q=ease(k/TH);return{face:dir,rot:-dir*.08*q,arms:{R:1.3*q,L:-.4,eR:-.3*q}}}const q=ease(Math.min(1,(k-TH)/.15));return{face:dir,rot:dir*.1*(1-q*.5),arms:{R:lerp(1.3,-2.3,q),L:-.4}}});
   EV(S,TH,n=>{sfx("whoosh");const [x,y]=handPt(S,f,"R");shoot(S,[x,y],()=>[hx,hy],0,FL,(g,x,y,an,m)=>{g.save();g.translate(x,y);g.rotate(m*12);u14Grenade(g,fs*.13,m);g.restore()},()=>{},fs*1.2)},f);
@@ -15006,10 +15047,10 @@ ultV2("ranger",{n:"BLACK HOLE GRENADE",cast(S,f,now,t){const fs=S.fs,dir=t.bx>=f
     g.globalCompositeOperation="lighter";g.strokeStyle=`rgba(216,180,254,${.5*gr})`;g.lineWidth=1.4;for(let i=0;i<4;i++){const a0=n*5+i*1.57;g.beginPath();g.arc(0,0,R*(1.15+.1*Math.sin(n*9+i)),a0,a0+.9);g.stroke()}g.restore();
     if(Math.random()<.5){g.save();g.globalCompositeOperation="lighter";const a=rand(0,7);bolt(g,hx+Math.cos(a)*R*3,hy+Math.sin(a)*R*1.6,hx,hy,"rgba(196,181,253,.7)",1.5);g.restore()}
     for(let i=0;i<4;i++){const a=rand(0,7),r=fs*rand(1.2,2.2);S.parts.push({x:hx+Math.cos(a)*r,y:hy+Math.sin(a)*r*.5,vx:-Math.cos(a)*r*1.6,vy:-Math.sin(a)*r*.8,t0:n,life:.55,col:pickR(["rgba(216,180,254,.9)","rgba(147,51,234,.85)","rgba(255,255,255,.85)"]),size:rand(1.5,3.5),nograv:1})}}});
-  EV(S,OP,n=>{sfx("arcaneCharge");sfx("blackHole");{const pm=S.mega;S.mega=1;try{enemiesOf(S,f).filter(o=>o.alive).forEach(o=>megaPrep(S,f,o,n,{hx,hy,gy:gyH,tb:n+PULL+.35}))}finally{S.mega=pm}} /* LEDAKAN SUPER */S.fx.push({k:"txt",txt:"BLACK HOLE!",x:hx,y:hy-fs*1.9,t0:n,life:1.3,col:"#d8b4fe",size:30});S.shake={t1:n+PULL,a:3};
+  EV(S,OP,n=>{sfx("arcaneCharge");sfx("blackHole");{const pm=S.mega;S.mega=1;try{megaFoes(S,f).forEach(o=>megaPrep(S,f,o,n,{hx,hy,gy:gyH,tb:n+PULL+.35}))}finally{S.mega=pm}} /* LEDAKAN SUPER */S.fx.push({k:"txt",txt:"BLACK HOLE!",x:hx,y:hy-fs*1.9,t0:n,life:1.3,col:"#d8b4fe",size:30});S.shake={t1:n+PULL,a:3};
     const PU=[],END=n+PULL+.35,grab=(o,i,m)=>{if(!ccOK(S,o,m))return 0; /* LEDAKAN SUPER: badan besar ikut tersedot */const x0=o.x!=null?o.x:o.bx,y0=o.gy!=null?o.gy:o.by,ang=Math.atan2(y0-gyH,x0-hx)||0,ex=hx+Math.cos(ang)*fs*.6,ey=gyH+Math.sin(ang)*fs*.18,DP=Math.max(.25,END-.35-m);
       if(!ccHold(S,o,m,END-m,mm=>{const q=ease(Math.min(1,(mm-m)/DP));return{x:lerp(x0,ex,q),gy:lerp(y0,ey,q),lift:q*fs*.35+Math.sin(mm*9+i)*3,rot:Math.sin(mm*14+i)*.25*q,tint:{rgb:"147,51,234",a:.18*q}}}))return 0;PU[i]=[o,1,ex,ey];return 1};
-    u14E(S,f,n).forEach((o,i)=>{PU[i]=[o,0];grab(o,i,n)});
+    megaFoes(S,f).filter(o=>!awayNow(S,o,n)).forEach((o,i)=>{PU[i]=[o,0];grab(o,i,n)});
     for(let r=.1;r<PULL-.3;r+=.1)EV(S,OP+r,m=>{PU.forEach((P,i)=>{if(!P[1]&&P[0].alive)grab(P[0],i,m)})},f); /* lawan yang tadinya sibuk ikut tersedot begitu bisa */
     EV(S,PULL-.07,()=>sfx("bigBangPre")); /* 2026-12-14: tarikan napas sebelum BIG BANG */
     EV(S,PULL+.35,m=>{sfx("bigBang");sfx("explode");S.shake={t1:m+.7,a:18};explode(S,hx,hy,m,"168,85,247",fs*2.2);explode(S,hx,hy,m,"255,255,255",fs*1.2);shock(S,hx,gyH,m,"216,180,254",fs*4,.7);shock(S,hx,gyH,m,"255,255,255",fs*2.6,.45);
@@ -15709,9 +15750,9 @@ function btWin(S,now){
   const cbTxt=(w.cb&&w.cbOn?` <b>COMEBACK!</b> Dengan HP tinggal ${Math.round(w.hp)}%, ia bangkit lewat tangkisan dan skill aktif${w.kills>1?`, menumbangkan ${w.kills} lawan`:""}.`:"")+
     (big?` Ia menghentikan <b>${esc(big.s.name)}</b> yang sebelumnya menumbangkan ${big.kills} lawan.`:"");
   const O=S.opt||{};
-  $("#bt-bottom").innerHTML=O.winHTML?O.winHTML(w):`<span>🏆 <b>${esc(w.s.name)}</b> memenangkan pertarungan dan langsung mendapat <b>1 poin</b>.${cbTxt} Selamat, silakan maju!</span><button class="btn big" id="bt-close">✔ Lanjut</button>`;
+  $("#bt-bottom").innerHTML=O.winHTML?O.winHTML(w):`<span>🏆 <b>${esc(w.s.name)}</b> memenangkan pertarungan dan langsung mendapat <b>1 poin</b> dan <b>1 apple</b>.${cbTxt} Selamat, silakan maju!</span><button class="btn big" id="bt-close">✔ Lanjut</button>`;
   $("#bt-close").onclick=btClose;
-  const tt=O.toast===undefined?`${w.a.face} ${w.s.name} +1 poin!`:O.toast&&O.toast(w);if(tt)toast(tt,"gold");
+  const tt=O.toast===undefined?`${w.a.face} ${w.s.name} +1 poin, +1 🍎`:O.toast&&O.toast(w);if(tt)toast(tt,"gold");
 }
 function btSkip(){const S=BT;if(!S||S.won)return;rzEnd(S);S.rzT=null;S.film=null;if(S.hold){S.hold=null;S.start=performance.now()/1000}if(S.ts){S.tsLost=(S.tsLost||0)+(S.wall-S.ts.w0);S.ts=null;tsDuck(false)}const now=performance.now()/1000-S.start+S.shift-(S.tsLost||0);S.shift+=Math.max(0,S.TW-now);
   S.F.forEach(f=>{f.revPending=0;if(!f.keep&&f.alive){f.alive=false;f.koT=-9;f.hp=0}f.drop=-9;f.ov=null;f.ovA=1});S.atk=[];S.ev=[];S.cd=0;sfx("click")}
@@ -15760,8 +15801,9 @@ function tsDraw(S,w,now){const z=S.ts,f=z.who,cv=$("#bt-cv"),g=cv.getContext("2d
   for(const o of S.F){if(o===f||!o.alive)continue;const yy=o.y-fs*1.5*(o.sy>1.1?o.sy:1)-(o.a.mt?fs*MT.rise:0)-48;g.save();g.globalAlpha=al;g.font="900 16px Consolas,monospace";g.textAlign="center";g.lineWidth=4;g.strokeStyle="#1e1b4b";g.strokeText("TIMELOCKED",o.x,yy);g.fillStyle="#ddd6fe";g.fillText("TIMELOCKED",o.x,yy);g.restore()}
   /* pengendali waktu: berwarna penuh, mengayunkan tongkat tiap menembak */
   const kc=w-z.cast,a0=f.arm,fl0=f.flip;f.flip=z.face;f.arm=kc<.12?{R:lerp(-1.5,-2.3,kc/.12),L:-1}:kc<.45?{R:lerp(-.75,-1.5,(kc-.12)/.33),L:-1.2}:{R:-1.5+Math.sin(w*4)*.06,L:-.9};
-  btFighter(S,g,f,now);f.arm=a0;f.flip=fl0;
-  for(const q of z.shots){if(!q.on||q.hit||!q.t)continue;const p=Math.max(0,(w-q.w-.1)/(q.fl-.1)),[x0,y0]=[f.x+z.face*fs*.5,f.y-fs*.9],x=lerp(x0,q.t.x,p),y=lerp(y0,q.t.y-fs*.5,p);g.save();g.globalCompositeOperation="lighter";g.strokeStyle="rgba(252,211,77,.45)";g.lineWidth=10;g.lineCap="round";g.beginPath();g.moveTo(lerp(x0,x,.7),lerp(y0,y,.7));g.lineTo(x,y);g.stroke();
+  btFighter(S,g,f,now);let TP;try{TP=tipPt(S,f,"R")}catch(e){TP=[f.x+z.face*fs*.5,f.y-fs*.9]}f.arm=a0;f.flip=fl0; /* 2026-12-21: bola cahaya keluar dari ujung tongkat (kepala jam), bukan dari depan badan */
+  for(const q of z.shots){if(!q.on||q.hit||!q.t)continue;if(w<q.w+.1){if(w>=q.w){g.save();g.globalCompositeOperation="lighter";glow(g,TP[0],TP[1],fs*Math.max(.04,.32*(w-q.w)/.1),"253,224,140",.9);g.restore()}continue} /* cahaya mengumpul di ujung tongkat */
+    if(!q.o)q.o=TP;const p=Math.max(0,(w-q.w-.1)/(q.fl-.1)),[x0,y0]=q.o,x=lerp(x0,q.t.x,p),y=lerp(y0,q.t.y-fs*.5,p);g.save();g.globalCompositeOperation="lighter";g.strokeStyle="rgba(252,211,77,.45)";g.lineWidth=10;g.lineCap="round";g.beginPath();g.moveTo(lerp(x0,x,.7),lerp(y0,y,.7));g.lineTo(x,y);g.stroke();
     const gr=g.createRadialGradient(x,y,1,x,y,29);gr.addColorStop(0,"#fff");gr.addColorStop(.35,"#fcd34d");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,29,0,7);g.fill();g.restore();g.fillStyle="#b45309";g.beginPath();g.arc(x,y,6,0,7);g.fill()}
   for(const q of z.shots)if(q.hit&&q.t&&w<q.w+q.fl+.3){const p=(w-q.w-q.fl)/.3;g.save();g.globalCompositeOperation="lighter";glow(g,q.t.x,q.t.y-fs*.5,fs*(.4+p*.6),"253,224,140",1-p);g.restore()}
   /* sisa waktu berhenti */
@@ -16537,6 +16579,8 @@ const DEMO_ROS=(()=>{const L=DEMO_P.filter(p=>p[1]==="L"),P=DEMO_P.filter(p=>p[1
 function demoRoster(){const d=DEMO.db&&klass&&DEMO.db[klass.code];return d?d.slice():DEMO_ROS.map(([n,g],i)=>({nim:String(123140061+i*3),nama:n,gender:g}))}
 /* jenis karakter unik per gender: laki-laki ke-j memakai jenis ke-j, perempuan ke-j memakai jenis ke-(j+22) — tiap jenis tepat 1 laki-laki & 1 perempuan.
    Untuk data kelas hasil import (jumlah bebas), urutan yang sama diulang bila mahasiswanya lebih banyak dari pasangan yang ada */
+/* apple contoh: 5–25 per mahasiswa (selalu sama untuk NIM yang sama) */
+function demoApel(){return Object.fromEntries(demoRoster().map((r,i)=>[r.nim,5+Math.floor(rng(977+i*31)()*21)]))}
 function demoReg(){const C=CLASSES.length,n={L:0,P:0},out=[];demoRoster().forEach((r,i)=>{const g=r.gender==="P"?"P":"L",j=n[g]++,c=g==="L"?j%C:(j+22)%C;
   if(i<DEMO.regN)out.push({nim:r.nim,nama:DEMO_C[i]||r.nama.split(" ")[0],jenis:CLASSES[c].name,t:(DEMO.openAt.reg||Date.now())+i*1500})});return out}
 function demoForms(){return[{k:"reg",title:"Red Apple Classroom – Pendaftaran Karakter",open:!!DEMO.open.reg,url:"https://forms.gle/RedAppleDemoDaftar",short:"https://forms.gle/RedAppleDemoDaftar"}]}
@@ -16590,7 +16634,7 @@ function demoTim(p){
 async function demoApi(action,p){
   await sleep(220);const now=Date.now(),k=String(p.form||"");let r;
   if(action==="ping"||action==="status")r={forms:demoForms()};
-  else if(action==="data"){if(DEMO.open.reg){DEMO.regN=Math.min(demoRoster().length,DEMO.regN+10);saveDemo()}r={forms:demoForms(),db:demoRoster(),reg:demoReg(),sets:demoList(p.kelas)}}
+  else if(action==="data"){if(DEMO.open.reg){DEMO.regN=Math.min(demoRoster().length,DEMO.regN+10);saveDemo()}r={forms:demoForms(),db:demoRoster(),reg:demoReg(),sets:demoList(p.kelas),apel:demoApel()}}
   else if(action==="open"){DEMO.open[k]=true;DEMO.openAt[k]=now;saveDemo();r={form:k,open:true,openAt:now}}
   else if(action==="close"){DEMO.open[k]=false;(DEMO.closeAt||(DEMO.closeAt={}))[k]=now;saveDemo();r={form:k,open:false,closeAt:now}}
   else if(action==="timSiapkan"){const tk="tim-"+String(p.kelas||"").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");if((p.pilihan||[]).length<2)throw new Error("Minimal 2 mahasiswa berkarakter untuk pendaftaran tim");
@@ -16633,7 +16677,7 @@ async function syncData(quiet){
     if(!c.demo){c.forms=j.forms||[];if(j.matkul)c.matkul=j.matkul;save()}
     klass.roster=(j.db||[]).map(r=>({nim:String(r.nim),nama:r.nama||String(r.nim),gender:r.gender||""}));
     klass.reg=Object.fromEntries((j.reg||[]).map(r=>[String(r.nim),{nama:r.nama,jenis:r.jenis,t:r.t,kunci:!!r.kunci}]));
-    klass.oldScript=!Array.isArray(j.sets);if(!klass.oldScript&&!MOVE)klass.list=j.sets;
+    klass.apel=j.apel||{};klass.oldScript=!Array.isArray(j.sets);if(!klass.oldScript&&!MOVE)klass.list=j.sets;
     klass.lastSync=Date.now();rebuildStudents();saveClass();
     if(!quiet)toast(`🔄 Tersinkron: ${klass.roster.length} mahasiswa, ${klass.students.length} berkarakter`);
     refreshAll();return true;
@@ -16723,9 +16767,9 @@ async function renameSet(id){
 /* poin peringkat 1–5 ujian ini; bila ujiannya sudah selesai, poin yang tercatat ikut disesuaikan */
 let PTE=null,PTM="ind"; /* PTM: "ind" = poin peringkat 1–5, "tim" = poin Battle Arena Tim */
 function editSetPts(id,mode){PTE=id;PTM=mode==="tim"?"tim":"ind";$("#pt-ttl").textContent=(PTM==="tim"?"Battle Arena Tim — ":"Battle Arena Individu — ")+setName(id);
-  $("#modal-pts .hint").textContent=PTM==="tim"?"Poin pertarungan tim. MVP = anggota terbaik di timnya (skor tertinggi, seri → pengirim tercepat). Anggota tim kalah selain MVP tidak mendapat poin.":"Poin untuk 5 peringkat teratas. Isi 0 bila sebuah peringkat tidak mendapat poin.";
+  $("#modal-pts .hint").textContent=PTM==="tim"?"Poin pertarungan tim. MVP = anggota dengan skor ujian terbaik di timnya (skor tertinggi, seri → pengirim tercepat). Anggota tim kalah selain MVP tidak mendapat poin.":"Poin keaktifan menurut peringkat pertarungan (1 = bertahan paling akhir). Isi 0 bila sebuah peringkat tidak mendapat poin.";
   fillPts(PTM==="tim"?setPtsTim(id):setPts(id));showM("#modal-pts");sfx("open");setTimeout(()=>$("#pt-in input").select(),60)}
-function fillPts(v){$("#pt-in").innerHTML=v.map((p,i)=>`<label><span>${PTM==="tim"?["⭐","👥","⭐"][i]:["🥇","🥈","🥉","4","5"][i]}</span>${PTM==="tim"?PTT_LBL[i]:"Peringkat "+(i+1)}<input inputmode="numeric" maxlength="3" autocomplete="off" value="${p}"></label>`).join("")}
+function fillPts(v){$("#pt-in").classList.toggle("dua",v.length>5);$("#pt-in").innerHTML=v.map((p,i)=>`<label><span>${PTM==="tim"?["⭐","👥","⭐"][i]:["🥇","🥈","🥉"][i]||i+1}</span>${PTM==="tim"?PTT_LBL[i]:"Peringkat "+(i+1)}<input inputmode="numeric" maxlength="3" autocomplete="off" value="${p}"></label>`).join("")}
 $("#pt-no").onclick=()=>{hideM("#modal-pts");sfx("click")};
 $("#pt-def").onclick=()=>{fillPts(PTM==="tim"?PTT_DEF:PTS_DEF);sfx("click")};
 $("#pt-in").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("#pt-ok").click()}};
@@ -16738,7 +16782,7 @@ $("#pt-ok").onclick=async()=>{
     if(ubah&&!await askYes("🏅 Poin Battle Arena Tim","Ya, sesuaikan",0,`Ujian ini sudah selesai. Poin yang sudah tercatat ikut disesuaikan:\n\n${PTT_LBL.map((l,i)=>`${l}: ${lama[i]} → ${v[i]} poin`).join("\n")}\n\nKlasemen ikut berubah.`))return;
     if(klass!==k)return;
     (k.ptsTim||(k.ptsTim={}))[id]=v;if(ubah)givePts(id);saveClass();hideM("#modal-pts");sfx("quest");toast(`🏅 Poin tim ${setName(id)}: ${v.join(" • ")}`,"gold");hud();refreshAll();return}
-  if(raw.some((x,i)=>!/^\d{1,3}$/.test(x)||v[i]>MAKS_POIN)||v[0]<1){toast(`⚠️ Isi bilangan bulat: peringkat 1 antara 1–${MAKS_POIN}, peringkat 2–5 antara 0–${MAKS_POIN}`);return}
+  if(raw.some((x,i)=>!/^\d{1,3}$/.test(x)||v[i]>MAKS_POIN)||v[0]<1){toast(`⚠️ Isi bilangan bulat: peringkat 1 antara 1–${MAKS_POIN}, peringkat 2–10 antara 0–${MAKS_POIN}`);return}
   const x=v.findIndex((p,i)=>i&&p>v[i-1]);if(x>0){toast(`⚠️ Poin peringkat ${x+1} tidak boleh lebih besar dari peringkat ${x}`);return}
   const st=setSt(id),ada=st.phase==="done"&&st.winner&&st.mode!=="tim",lama=ada?rankIds(st).map(s=>wonBy(id,s)):[],ubah=ada&&rankIds(st).some((s,i)=>lama[i]!==v[i]);
   if(ubah&&!await askYes("🏅 Poin Battle Arena Individu","Ya, sesuaikan",0,`Ujian ini sudah selesai. Poin yang sudah tercatat ikut disesuaikan:\n\n${rankIds(st).map((s,i)=>`${i+1}. ${(stu(s)||{}).name||s}: ${lama[i]} → ${v[i]} poin`).join("\n")}\n\nKlasemen ikut berubah.`))return;
@@ -16830,7 +16874,7 @@ function goMap(){
   show("scr-map");drawMap();
   npc($("#map-npc"),"Dosen Kelas",dsnFace(),[`Selamat datang di Red Apple Classroom, para mahasiswa${klass.title?` dari ${klass.title}`:""}!`,
     isCloudK()?"Mulailah dari 🏤 Pendaftaran Karakter: tampilkan QR agar mahasiswa membuka Red Apple Classroom, login email kampus, lalu memilih karakternya.":"Mulailah dari 🏤 Pendaftaran: tampilkan QR agar setiap mahasiswa mendaftarkan nama dan jenis karakternya.",
-    "Jawab pertanyaan, maju ke papan tulis, menangkan 🎯 Tantangan Kelas, atau raih 5 besar di 📜 Ujian: semuanya menjadi poin. Kumpulkan sampai Pengumuman Juara!"]);
+    "Jawab pertanyaan, maju ke papan tulis, menangkan 🎯 Tantangan Kelas, atau raih 10 besar di 📜 Ujian: semuanya menjadi poin. Kumpulkan sampai Pengumuman Juara!"]);
   bindDsn();playMusic("map");hud();
 }
 /* versi 8.0 — JADWAL TAMPIL konten (latihan, materi mata kuliah, bahan ajar kelas, ujian): ⚡ Langsung atau ⏰ Terjadwal.
@@ -17037,7 +17081,7 @@ async function latMuat(){const k=klass;LT.err="";try{LT.data=await api("latRekap
 function drawLat(){const R=$("#scr-lat"),D=LT.data,adm=CLD.admin,url=acSite()+"?kelas";
   let h=`<div class="loc-head"><h1>📝 Latihan Terstruktur</h1><span class="sub">— ${esc(klass.title||klass.code)} • ${esc((curConn()||{}).name||"")}</span></div>
     <div class="live"><div class="qr-col"><div class="qr-box" id="lt-qr"></div><div class="qr-link">${esc(shortUrl(url))}</div></div>
-    <div class="box"><div class="ttl">📱 Kerjakan di luar jam kelas</div><ol class="flow"><li>Scan QR atau buka <b>Red Apple Classroom</b>.</li><li>Masuk dengan email kampus → <b>Ruang Kelas</b> → pilih kelas.</li><li>Kerjakan latihan tiap minggu, boleh berulang. Yang disimpan nilai tertinggi.</li><li>Nilai ≥ ${D?D.lulusMin:70} = lulus dan <b>+1 poin keaktifan</b> (sekali per latihan).</li></ol>
+    <div class="box"><div class="ttl">📱 Kerjakan di luar jam kelas</div><ol class="flow"><li>Scan QR atau buka <b>Red Apple Classroom</b>.</li><li>Masuk dengan email kampus → <b>Ruang Kelas</b> → pilih kelas.</li><li>Kerjakan latihan tiap minggu, boleh berulang. Yang disimpan nilai tertinggi.</li><li>Nilai ≥ ${D?D.lulusMin:70} = lulus dan mendapat <b>+1 poin keaktifan</b> serta <b>+1 apple</b> (sekali per latihan).</li></ol>
       ${adm?`<button class="btn" id="lt-add" style="margin-top:10px">➕ Latihan baru</button>`:`<p class="hint" style="margin-top:8px">Soal latihan dibuat dan diubah admin. Dosen bisa melihat soal dan rekap nilai.</p>`}</div></div>`;
   if(LT.err)h+=`<div class="warnbox">⚠️ ${esc(LT.err)}</div>`;
   if(!D)h+=LT.err?"":`<div class="box" style="margin-top:14px"><p class="hint">⏳ Memuat latihan…</p></div>`;
@@ -17388,11 +17432,11 @@ $("#tm-refresh").onclick=async()=>{sfx("click");const tm=timOf();if(tm.open)timA
 /* ---------- ujian: siap → mengerjakan (QR + timer) → hasil → pertarungan → selesai ---------- */
 /* poin ujian yang tercatat untuk seorang mahasiswa (0 bila tidak ada) */
 const wonBy=(n,sid)=>{const a=klass.awards.find(x=>x.rid==="set"+n&&x.sid===sid);return a?a.pts||1:0};
-/* lima peringkat teratas ujian yang sudah selesai: juara, lalu petarung berikutnya */
-const rankIds=st=>[st.winner,...(st.fighters||[]).filter(x=>x!==st.winner)].filter(Boolean).slice(0,PTS_DEF.length);
+/* peringkat pertarungan ujian yang sudah selesai (st.rankB). Ujian sebelum 2026-12-22 tidak punya rankB: juara, lalu petarung berikutnya */
+const rankIds=st=>st.rankB?st.rankB.slice(0,PTS_DEF.length):[st.winner,...(st.fighters||[]).filter(x=>x!==st.winner)].filter(Boolean).slice(0,PTS_DEF.length);
 /* poin juara untuk teks pengumuman (pengaturan bila belum tercatat) */
 const ptsWon=n=>wonBy(n,setSt(n).winner)||setPts(n)[0];
-/* (ulang) catat poin peringkat 1–5; waktu pencatatan lama dipertahankan */
+/* (ulang) catat poin peringkat 1–10; waktu pencatatan lama dipertahankan */
 function givePts(n){
   const st=setSt(n),rid="set"+n,old=klass.awards.find(a=>a.rid===rid),t=old?old.t:Date.now(),v=setPts(n);klass.awards=klass.awards.filter(a=>a.rid!==rid);
   if(st.mode==="tim"){if(st.tw){const p=setPtsTim(n),add=(sid,x,k)=>{if(x>0)klass.awards.push({sid,rid,r:setName(n),m:"kuis",pts:x,pk:k,t,set:n})}; /* pk: 1 MVP menang, 2 anggota menang, 3 MVP kalah */
@@ -17402,10 +17446,10 @@ function givePts(n){
 const setSt=n=>klass.sets[n]||(klass.sets[n]={phase:"ready"});
 let CLOSING=false,FETCHING=false,LASTBEEP=0;
 function goSet(n){CURSET=n;show("scr-set");drawSet();playMusic(setSt(n).phase==="live"?"dungeon":"map")}
-/* urutan: skor tertinggi → waktu kirim paling awal → urutan respons. Hanya mahasiswa kelas ini. */
+/* urutan: skor tertinggi → waktu kirim paling awal → angka acak tetap (st.rnd). Hanya mahasiswa kelas ini. */
 function rankList(st){
-  const ids=new Set(klass.students.map(s=>s.id)),inR=new Set((klass.roster||[]).map(r=>r.nim));
-  const L=(st.results||[]).filter(r=>inR.has(r.nim)).slice().sort((a,b)=>b.score-a.score||a.t-b.t||a.idx-b.idx);
+  const U=st.rnd||{},ids=new Set(klass.students.map(s=>s.id)),inR=new Set((klass.roster||[]).map(r=>r.nim));
+  const L=(st.results||[]).filter(r=>inR.has(r.nim)).slice().sort((a,b)=>b.score-a.score||a.t-b.t||(U[a.nim]??a.idx)-(U[b.nim]??b.idx));
   let k=0;L.forEach(r=>{r.ok=ids.has(r.nim);r.rk=r.ok?++k:0});return L; /* peringkat hanya untuk yang berkarakter (sama dengan peringkat pertarungan) */
 }
 /* ===================== ARENA BERPERSPEKTIF (2026-12-16) =====================
@@ -17513,9 +17557,26 @@ function teamRank(st){
 function teamPlan(A,B,kw){const all=A.ids.slice(1).reverse(),w=all.slice(0,Math.max(0,Math.min(kw,all.length))),l=B.ids.slice(1).reverse(),q=[];
   w.forEach((id,j)=>q.push({id,k:(j+1)/(w.length+1),s:1}));l.forEach((id,j)=>q.push({id,k:(j+1)/(l.length+1),s:0}));
   q.sort((a,b)=>a.k-b.k||a.s-b.s);const D=[...q.map(x=>x.id),B.ids[0]],ranks={[A.ids[0]]:1};D.forEach((id,i)=>ranks[id]=D.length+1-i);return{ranks,safe:all.slice(w.length)}}
+/* ---------- urutan bertahan di pertarungan ujian (2026-12-22): apple + peringkat ujian ----------
+   nilai = 10 × (apple ÷ apple terbanyak di antara petarung) + (11 − peringkat ujian), paling sedikit 1.
+   Peringkat pertarungan diundi satu per satu dengan peluang sebanding nilai itu (juara dulu, lalu peringkat 2, …); yang tumbang duluan = peringkat terbawah.
+   Hasil undian disimpan (st.und) sampai ujian dibuka ulang, jadi memulai pertarungan lagi tidak mengundi ulang selama petarungnya sama. */
+const apelOf=id=>+(klass.apel||{})[id]||0,apelPas=()=>isCloudK()&&!verOk(curConn(),VER_APEL);
+function ujNilai(ids){const m=Math.max(0,...ids.map(apelOf));return ids.map((id,i)=>Math.max(1,(m?10*apelOf(id)/m:0)+Math.max(0,10-i)))}
+const undiBobot=w=>{let u=fairInt(1e9)/1e9*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&u>=w[i]){u-=w[i];i++}return i};
+function undiUrut(ids,w){ids=ids.slice();w=w.slice();const R=[];while(ids.length){const i=undiBobot(w);R.push(ids.splice(i,1)[0]);w.splice(i,1)}return R}
+function ujUndi(st,F){const k=F.join("|");if(!st.und||st.und.k!==k){st.und={k,r:undiUrut(F,ujNilai(F))};saveClass()}return st.und.r}
+/* tim: nilai tim = rata-rata nilai anggotanya (peringkat skor di antara semua petarung kedua tim) */
+function ujUndiTim(st,A,B){const all=[...A.ids,...B.ids],k=A.ids.join("|")+"#"+B.ids.join("|");if(!st.und||st.und.k!==k){
+    const ids=rankList(st).map(r=>r.nim).filter(x=>all.includes(x));all.forEach(x=>{if(!ids.includes(x))ids.push(x)});const w=ujNilai(ids),v=T=>T.ids.reduce((a,x)=>a+w[ids.indexOf(x)],0)/T.ids.length;
+    st.und={k,no:[A,B][undiBobot([v(A),v(B)])].no};saveClass()}return st.und.no===A.no}
+/* kartu petarung 2 × 5; no(i) = tanda di pojok kiri, ket(id,i) = baris bawah */
+const ujKartu=(ids,no,ket)=>ids.map((id,i)=>{const s=stu(id);return s?`<div class="ch"><span class="tag no">${no(i)}</span>${avHTML(avOf(s.avatar))}<b>${esc(s.name)}</b><small>${esc(realOf(id))}</small>${ket(id,i)}</div>`:""}).join("");
+const noMed=i=>["🥇","🥈","🥉"][i]||i+1,ketApel=id=>`<span class="apl">🍎 ${apelOf(id)}</span>`;
+const ujKet=()=>apelPas()?`<div class="warnbox">⚠️ Script server mata kuliah ini belum versi ${VER_APEL}.0, jadi apple belum terbaca. Urutan bertahan hanya memakai peringkat ujian.</div>`:"";
 const fmtAvg=v=>Number.isInteger(v)?String(v):v.toFixed(2).replace(/0$/,"");
 function awardTeam(n,A,B){const st=setSt(n);klass.awards=klass.awards.filter(a=>a.rid!=="set"+n);
-  Object.assign(st,{phase:"done",winner:A.ids[0],fighters:[...A.ids,...B.ids],tw:{win:A.no,lose:B.no,wids:A.ids.slice(),lids:B.ids.slice()}});givePts(n);saveClass();hud()}
+  Object.assign(st,{phase:"done",winner:A.ids[0],fighters:[...A.ids,...B.ids],tw:{a:(teamRank(st)[0]||A).no,win:A.no,lose:B.no,wids:A.ids.slice(),lids:B.ids.slice()}});givePts(n);saveClass();hud()}
 const whoHTML=nim=>{const s=stu(nim),ro=rosterOf(nim);return s?`${avHTML(avOf(s.avatar))}<b>${esc(s.name)}</b> <small>${esc(ro?ro.nama:s.real)} • ${esc(nim)}</small>`:`<b>${esc(ro?ro.nama:nim)}</b> <small>${esc(nim)}</small>`};
 /* Kelola ujian (dialog, tertutup secara bawaan): nama, soal, hasil, dan pengosongan — halaman ujian sendiri bersih dari tombol edit karena ditampilkan ke mahasiswa */
 function openMng(n){
@@ -17585,12 +17646,12 @@ function drawSet(){
     if(!st.results){
       h+=`<div class="box" style="text-align:center;max-width:760px;margin:0 auto"><div class="ready-ic">📥</div>${st.err?`<p style="color:var(--red)">⚠️ ${esc(st.err)}</p>`:'<p id="set-wait">Mengambil hasil jawaban…</p>'}
         <div class="row-in" style="justify-content:center"><button class="btn" id="set-fetch">🔄 Ambil hasil</button></div></div>`;
-    }else if(st.mode==="tim"){ /* Battle Arena Tim: tampilkan dua tim finalis di sisi kiri/kanan (acak), peringkat tetap dirahasiakan */
+    }else if(st.mode==="tim"){ /* Battle Arena Tim: tampilkan dua tim finalis di sisi kiri/kanan (acak) */
       const L=rankList(st),T=teamRank(st),nreg=L.filter(r=>!r.ok);if(T.length>=2&&st.side==null)st.side=fairInt(2);saveClass();
       const A=T[0],B=T[1],[Lt,Rt]=st.side?[B,A]:[A,B];st.fighters=T.length>=2?[...A.ids,...B.ids]:[];
-      const side=(t,c,ar)=>`<div class="vs-side" style="border-color:${c}"><div class="ttl" style="color:${c}">${ar} Tim ${t.no} <small>— ${t.n} anggota • ${t.sub} mengirim</small></div><div class="chars">${t.ids.slice().sort((a,b)=>stu(a).name.localeCompare(stu(b).name)).map(id=>{const s=stu(id);return `<div class="ch">${avHTML(avOf(s.avatar))}<b>${esc(s.name)}</b><small>${esc(realOf(id))}</small></div>`}).join("")}</div></div>`;
+      const side=(t,c,ar)=>`<div class="vs-side" style="border-color:${c}"><div class="ttl" style="color:${c}">${ar} Tim ${t.no} <small>— ${t.n} anggota • ${t.sub} mengirim</small></div><div class="chars">${ujKartu(t.ids,i=>i?i+1:"⭐",ketApel)}</div></div>`;
       h+=`<div class="box"><div class="ttl">📥 Hasil masuk: ${L.length} jawaban dari kelas ini${st.max?` • skor maks ${st.max}`:""} • 🤝 Battle Arena Tim (${T.length} tim)</div>
-        ${T.length>=2?`<p style="margin:4px 0">⚔️ Dua tim dengan <b>rata-rata skor</b> tertinggi diadu (seri → rata-rata waktu kirim tercepat → anggota lebih sedikit → acak). Hasilnya dirahasiakan sampai pertarungan selesai!</p><div class="vs-wrap">${side(Lt,TEAM_COL[0],"⬅️")}<div class="vs">VS</div>${side(Rt,TEAM_COL[1],"➡️")}</div>`
+        ${T.length>=2?`<p style="margin:4px 0">⚔️ Dua tim dengan <b>rata-rata skor</b> tertinggi diadu (seri → rata-rata waktu kirim tercepat → anggota lebih sedikit). Makin banyak 🍎 apple dan makin tinggi peringkat ujian anggotanya, makin besar peluang tim menang. ⭐ = MVP, skor ujian terbaik di tim.</p>${ujKet()}<div class="vs-wrap">${side(Lt,TEAM_COL[0],"⬅️")}<div class="vs">VS</div>${side(Rt,TEAM_COL[1],"➡️")}</div>`
           :`<div class="warnbox">⚠️ Kurang dari 2 tim yang anggotanya berkarakter, jadi tidak ada pertarungan tim.</div>`}
         ${nreg.length?`<div class="warnbox">⚠️ ${nreg.length} mahasiswa menjawab tetapi <b>belum punya karakter</b> (dilewati): ${nreg.map(r=>`<a href="#" class="give" data-nim="${esc(r.nim)}" style="color:#fde68a">${esc((rosterOf(r.nim)||{}).nama||r.nim)}</a>`).join(", ")}. Klik nama untuk memberi karakter; ia menjadi tim sendiri.</div>`:""}
         <div class="row-in" style="justify-content:center;margin-top:14px">
@@ -17598,9 +17659,8 @@ function drawSet(){
           <button class="btn alt sm" id="set-fetch">🔄 Ambil ulang hasil</button></div></div>`;
     }else{
       const L=rankList(st),F=L.filter(r=>r.ok).slice(0,TOPN),nreg=L.filter(r=>!r.ok);st.fighters=F.map(r=>r.nim);
-      const cards=F.slice().sort((a,b)=>stu(a.nim).name.localeCompare(stu(b.nim).name)).map(r=>{const s=stu(r.nim),a=avOf(s.avatar);return `<div class="ch"><span class="tag">⚔️</span>${avHTML(a)}<b>${esc(s.name)}</b><small>${esc(s.real)}</small></div>`}).join("");
       h+=`<div class="box"><div class="ttl">📥 Hasil masuk: ${L.length} jawaban dari kelas ini${st.max?` • skor maks ${st.max}`:""}</div>
-        ${F.length?`<p style="margin:4px 0">⚔️ <b>${F.length} petarung</b> terpilih (skor tertinggi, seri → pengirim tercepat). Peringkat dirahasiakan sampai pertarungan selesai!</p><div class="fighters">${cards}</div>`
+        ${F.length?`<p style="margin:4px 0">⚔️ <b>${F.length} petarung</b> diurutkan menurut peringkat ujian (skor tertinggi, seri → pengirim tercepat). Makin banyak 🍎 apple dan makin tinggi peringkat ujian, makin besar peluang bertahan sampai akhir.</p>${ujKet()}<div class="fighters">${ujKartu(F.map(r=>r.nim),noMed,ketApel)}</div>`
           :`<p>Belum ada peserta berkarakter yang menjawab.</p>`}
         ${nreg.length?`<div class="warnbox">⚠️ ${nreg.length} mahasiswa menjawab tetapi <b>belum punya karakter</b> (dilewati): ${nreg.map(r=>`<a href="#" class="give" data-nim="${esc(r.nim)}" style="color:#fde68a">${esc((rosterOf(r.nim)||{}).nama||r.nim)}</a>`).join(", ")}. Klik nama untuk memberi karakter, lalu daftar petarung dihitung ulang.</div>`:""}
         <div class="row-in" style="justify-content:center;margin-top:14px">
@@ -17618,10 +17678,11 @@ function drawSet(){
       <div class="box" style="margin-bottom:14px"><div class="ttl">🤝 Peringkat tim <small>— rata-rata skor (tidak mengirim = 0), seri → rata-rata waktu kirim → anggota lebih sedikit • ⭐ = MVP</small></div>
       <div style="max-height:440px;overflow:auto"><table class="rank"><tr><th>#</th><th>Tim</th><th>Anggota <small>(urut peringkat dalam tim)</small></th><th class="num">Rata-rata skor</th><th class="num">Rata-rata waktu</th><th>Keterangan</th></tr>
       ${TR.map(t=>{const f=t.no===TW.win||t.no===TW.lose;return `<tr class="${t.no===TW.win?"win ":""}${f?"fgt":""}"><td class="rk">${t.rk<=2?["🥇","🥈"][t.rk-1]:t.rk}</td><td><b>Tim ${t.no}</b><br><small>${t.n} anggota • ${t.sub} mengirim</small></td><td>${t.ids.map((id,i)=>`${i===0&&f?"⭐":""}${esc((stu(id)||{}).name||id)}`).join(", ")}</td><td class="sc" style="color:var(--gold);font-size:18px">${fmtAvg(t.sc)}</td><td class="sc">${fmtDur(t.tm*1000)}</td><td>${t.no===TW.win?"🏆 Menang":t.no===TW.lose?"⚔️ Kalah":"—"}</td></tr>`}).join("")}</table></div></div>`:"";
-    h+=(TW?TWH:w?`<div class="winbanner">${avHTML(avOf(w.avatar))} 🏆 ${esc(w.name)} <span style="font-size:16px">(${esc(w.real)})</span> — juara ${nm}, +${ptsWon(n)} poin!</div>`:`<div class="winbanner">✔ ${nm} selesai</div>`)+
-      `<div class="box"><div class="ttl">📊 Peringkat ${nm} <small>— skor tertinggi, seri → pengirim tercepat • garis emas = petarung</small></div>
+    const RB=!TW&&st.rankB&&st.rankB.length>1?`<div class="box" style="margin-bottom:14px"><div class="ttl">⚔️ Peringkat pertarungan</div><div class="fighters">${ujKartu(st.rankB,noMed,id=>{const p=wonBy(n,id);return`<span class="apl"><i>${p?"+"+p+" poin":"–"}</i></span>`})}</div></div>`:"";
+    h+=(TW?TWH:w?`<div class="winbanner">${avHTML(avOf(w.avatar))} 🏆 ${esc(w.name)} <span style="font-size:16px">(${esc(w.real)})</span> — juara ${nm}, +${ptsWon(n)} poin!</div>`:`<div class="winbanner">✔ ${nm} selesai</div>`)+RB+
+      `<div class="box"><div class="ttl">📊 Peringkat skor ${nm} <small>— skor tertinggi, seri → pengirim tercepat • garis emas = petarung</small></div>
       ${L.length?`<div style="max-height:440px;overflow:auto"><table class="rank"><tr><th>#</th><th>Mahasiswa</th>${TW?"<th>Tim</th>":""}<th class="num">Skor</th><th class="num">Waktu kirim</th><th class="num">Poin</th><th>Keterangan</th></tr>
-      ${L.map(r=>{const s=stu(r.nim);return `<tr class="${r.nim===st.winner?"win ":""}${fs.has(r.nim)?"fgt ":""}${s?"":"nreg"}"><td class="rk">${!r.rk?"–":TW?r.rk:r.rk<=3?["🥇","🥈","🥉"][r.rk-1]:r.rk<=5?`<span class="mdl m${r.rk}">${r.rk}</span>`:r.rk}</td><td>${whoHTML(r.nim)}</td>${TW?`<td style="white-space:nowrap">${tno[r.nim]?"Tim "+tno[r.nim]:"–"}</td>`:""}<td class="sc" style="color:var(--gold);font-size:18px">${r.score}${st.max?`<small style="color:var(--muted)"> / ${st.max}</small>`:""}</td><td class="sc">+${fmtDur(r.t-st.openAt)}</td><td class="sc" style="color:var(--gold)">${wonBy(n,r.nim)?"+"+wonBy(n,r.nim):"–"}</td><td>${TW?ketT(r.nim):r.nim===st.winner?"🏆 Juara":fs.has(r.nim)?"⚔️ Petarung":s?"—":"⚠️ belum daftar"}</td></tr>`}).join("")}</table></div>`:"<p>Tidak ada jawaban.</p>"}
+      ${L.map(r=>{const s=stu(r.nim);return `<tr class="${r.nim===st.winner?"win ":""}${fs.has(r.nim)?"fgt ":""}${s?"":"nreg"}"><td class="rk">${!r.rk?"–":TW?r.rk:r.rk<=3?["🥇","🥈","🥉"][r.rk-1]:r.rk<=5?`<span class="mdl m${r.rk}">${r.rk}</span>`:r.rk}</td><td>${whoHTML(r.nim)}</td>${TW?`<td style="white-space:nowrap">${tno[r.nim]?"Tim "+tno[r.nim]:"–"}</td>`:""}<td class="sc" style="color:var(--gold);font-size:18px">${r.score}${st.max?`<small style="color:var(--muted)"> / ${st.max}</small>`:""}</td><td class="sc">+${fmtDur(r.t-st.openAt)}</td><td class="sc" style="color:var(--gold)">${wonBy(n,r.nim)?"+"+wonBy(n,r.nim):"–"}</td><td>${TW?ketT(r.nim):r.nim===st.winner?"🏆 Juara":st.rankB&&st.rankB.includes(r.nim)?"⚔️ Peringkat pertarungan "+(st.rankB.indexOf(r.nim)+1):fs.has(r.nim)?"⚔️ Petarung":s?"—":"⚠️ belum daftar"}</td></tr>`}).join("")}</table></div>`:"<p>Tidak ada jawaban.</p>"}
       </div><div class="map-actions"><button class="btn go-map">🏫 Kembali ke Ruang Kelas</button>${(st.fighters||[]).length>=2?`<button class="btn alt" id="set-replay">🔁 Tayangkan ulang pertarungan</button>`:""}</div><div class="box" id="eval-box" style="margin-top:16px"></div>`;
   }
   sc.innerHTML=h;
@@ -17637,7 +17698,7 @@ function drawSet(){
   
   $$("#scr-set .give").forEach(a=>a.onclick=e=>{e.preventDefault();sfx("click");openStu(a.dataset.nim)});
   const md=$("#set-mode");if(md){const hint=()=>{const v=md.value==="tim",p=v?setPtsTim(n):setPts(n);
-      $("#set-modehint").innerHTML=v?`🤝 ${(teamsNow()||[]).length} tim terdaftar • 2 tim dengan rata-rata skor tertinggi diadu (yang tidak mengirim = 0). Poin: ⭐ MVP tim menang <b>${p[0]}</b> • anggota tim menang <b>${p[1]}</b> • ⭐ MVP tim kalah <b>${p[2]}</b>`:`👤 ${TOPN} skor tertinggi diadu. Poin Battle Arena Individu (peringkat 1 → 5): <b>${p.join(" • ")}</b>`};
+      $("#set-modehint").innerHTML=v?`🤝 ${(teamsNow()||[]).length} tim terdaftar • 2 tim dengan rata-rata skor tertinggi diadu (yang tidak mengirim = 0). Poin: ⭐ MVP tim menang <b>${p[0]}</b> • anggota tim menang <b>${p[1]}</b> • ⭐ MVP tim kalah <b>${p[2]}</b>`:`👤 ${TOPN} skor tertinggi diadu. Poin menurut peringkat pertarungan (1 → 10): <b>${p.join(" • ")}</b>`};
     md.value=st.modeSel==="tim"&&!md.querySelector('[value="tim"]').disabled?"tim":"ind";hint();md.onchange=()=>{sfx("click");st.modeSel=md.value;saveClass();hint()}}
   if(st.phase==="ready"&&$("#set-qrpre"))qrInto($("#set-qrpre"),url);
   if(st.phase==="live"){if($("#set-qrbox"))qrInto($("#set-qrbox"),url);tick();TIMERS.push(setInterval(tick,250));poll();TIMERS.push(setInterval(poll,7000))}
@@ -17677,7 +17738,7 @@ async function setOpen(n){
     catch(e){toast("⚠️ Gagal membuka form: "+e.message);if(btn)btn.disabled=false;return}
   /* jenis pertandingan dikunci saat form dibuka; mode tim menyimpan salinan pembagian tim saat itu */
   const tim=mode==="tim"&&timValid();
-  Object.assign(st,{phase:"live",openAt,off,dur:mins*60,deadline:(openAt-off)+mins*60000,results:null,err:null,closeAt:null,fighters:null,winner:null,mapK:null,mode:tim?"tim":"ind",teams:tim?teamsNow():null,tw:null,trand:null,side:null,tk:null});
+  Object.assign(st,{phase:"live",openAt,off,dur:mins*60,deadline:(openAt-off)+mins*60000,results:null,err:null,closeAt:null,fighters:null,winner:null,mapK:null,mode:tim?"tim":"ind",teams:tim?teamsNow():null,tw:null,trand:null,side:null,tk:null,rnd:null,und:null,rankB:null});
   saveClass();sfx("go");toast(`📜 ${setName(n)} dibuka — ${mins} menit!`,"gold");playMusic("dungeon");drawSet();
 }
 async function setClose(n,auto){
@@ -17696,7 +17757,7 @@ async function fetchResults(n){
     st=setSt(n);          /* kelas online: sinkronisasi mengganti objek progres ujian — pakai yang terbaru */
     if(setApp(n)){let w;while((w=(st.closeAt||0)+16000-(Date.now()+(st.off||0)))>0){const e=$("#set-wait");if(e)e.textContent=`⏳ Menunggu kiriman terakhir dari HP mahasiswa… ${Math.ceil(w/1000)} dtk`;await new Promise(r=>setTimeout(r,Math.min(w,500)))}}
     const j=await api("results",{set:n,since:st.openAt-2000,until:st.closeAt+16000,kelas:klass.code});
-    st.max=+j.max||0;st.results=(j.list||[]).map(r=>({nim:String(r.nim),score:+r.score||0,t:+r.t,idx:+r.idx||0}));st.err=null;saveClass();sfx("found");
+    st.max=+j.max||0;st.results=(j.list||[]).map(r=>({nim:String(r.nim),score:+r.score||0,t:+r.t,idx:+r.idx||0}));const U=st.rnd||(st.rnd={});st.results.forEach(r=>{if(U[r.nim]==null)U[r.nim]=fairInt(1e9)});st.err=null;saveClass();sfx("found");
   }catch(e){st.err=e.message;toast("⚠️ Gagal mengambil hasil: "+e.message)}
   FETCHING=false;if(SCR==="scr-set"&&CURSET===n)drawSet();
 }
@@ -17746,11 +17807,12 @@ function drawEval(n){
   $$("#eval-box .ev-b").forEach(b=>b.onclick=()=>{sfx("click");const q=Q.find(x=>String(x.id)===b.dataset.q);op.has(q.id)?op.delete(q.id):op.add(q.id);drawEval(n)});
   $$("#eval-box .ev-img").forEach(d=>{const q=Q[+d.dataset.q];evImage(n,d.dataset.o!=null?{id:q.opsi[+d.dataset.o].img,judul:"Pilihan "+String.fromCharCode(65+ +d.dataset.o)}:q.gambar[+d.dataset.g],d)});
 }
-function awardSet(n,sid,fighters){
+function awardSet(n,sid,fighters,rankB){
   const st=setSt(n);klass.awards=klass.awards.filter(a=>a.rid!=="set"+n);
-  Object.assign(st,{phase:"done",winner:sid,fighters});givePts(n);saveClass();hud();
+  Object.assign(st,{phase:"done",winner:sid,fighters,rankB:rankB||[sid]});givePts(n);saveClass();hud();
 }
-/* pertarungan set: hasil sudah pasti dari peringkat ujian — tumbang berurutan 10, 9, 8, … 2; peringkat 1 menang (dijaga S.ranked di btUpdate) */
+/* pertarungan set: urutan bertahan diundi lebih dulu (ujUndi / ujUndiTim), lalu tumbang berurutan 10, 9, 8, … 2; peringkat 1 menang (dijaga S.ranked di btUpdate).
+   Ujian sebelum 2026-12-22 tidak punya rankB: tayangan ulangnya memakai urutan peringkat ujian seperti aslinya */
 /* pilih arena dulu, lalu bertarung. Tayangan ulang memakai arena yang sama dengan aslinya */
 async function setFight(n,replay){let mk=replay&&setSt(n).mapK;
   if(!mk){mk=await pilihArena(`${setName(n)}${setSt(n).mode==="tim"?" • Battle Arena Tim":""}${replay?" (tayangan ulang)":""}`);if(mk==null||SCR!=="scr-set"||CURSET!==n)return}
@@ -17760,9 +17822,10 @@ function setBattle(n,replay,mapK){
   if(st.mode==="tim"){ /* Battle Arena Tim: MVP tim menang selalu bertahan, sebagian anggotanya (acak) ikut tumbang; tayangan ulang memakai susunan tim yang tercatat */
     let A,B;if(replay&&st.tw){A={no:st.tw.win,ids:st.tw.wids.filter(id=>stu(id))};B={no:st.tw.lose,ids:st.tw.lids.filter(id=>stu(id))}}else{const T=teamRank(st);A=T[0];B=T[1]}
     if(!A||!B||!A.ids.length||!B.ids.length){toast("⚠️ Minimal 2 tim berkarakter");return}
+    const kiri=A;if(!replay&&!ujUndiTim(st,A,B))[A,B]=[B,A]; /* A = tim yang menang */
     if(st.side==null){st.side=fairInt(2);saveClass()}
     if(!replay||st.tk==null){st.tk=fairInt(A.ids.length);saveClass()} /* jumlah anggota tim menang yang ikut tumbang: acak 0 … n−1; tayangan ulang memakai angka yang sama */
-    const [Lt,Rt]=st.side?[B,A]:[A,B],p=setPtsTim(n),nmA=s=>esc((stu(s)||{}).name||s),TP=teamPlan(A,B,st.tk);
+    const kn=replay&&st.tw&&st.tw.a!=null?A.no===st.tw.a:A===kiri,[Lt,Rt]=!!st.side===kn?[B,A]:[A,B],p=setPtsTim(n),nmA=s=>esc((stu(s)||{}).name||s),TP=teamPlan(A,B,st.tk);
     startBattle(shuffle([...A.ids,...B.ids]),`${setName(n)} • Battle Arena Tim${replay?" (tayangan ulang)":""}`,()=>{if(!replay)awardTeam(n,A,B)},mapK,{ranks:TP.ranks,safe:TP.safe,
       teams:{ids:[Lt.ids,Rt.ids],names:[`Team ${Lt.no}`,`Team ${Rt.no}`]},mvp:[A.ids[0],B.ids[0]],
       onClose:()=>{if(SCR==="scr-set"&&CURSET===n)drawSet()},
@@ -17772,11 +17835,11 @@ function setBattle(n,replay,mapK){
     return}
   const F=(st.fighters||[]).filter(id=>stu(id));
   if(F.length<2){toast("⚠️ Minimal 2 petarung berkarakter");return}
-  const ranks=Object.fromEntries(F.map((id,i)=>[id,i+1]));
-  startBattle(shuffle(F.slice()),`${setName(n)}${replay?" (tayangan ulang)":""}`,sid=>{if(!replay)awardSet(n,sid,F)},mapK,{ranks,
+  const R=replay?(st.rankB&&st.rankB.length>1?st.rankB.filter(id=>stu(id)):F):ujUndi(st,F),ranks=Object.fromEntries(R.map((id,i)=>[id,i+1]));
+  startBattle(shuffle(F.slice()),`${setName(n)}${replay?" (tayangan ulang)":""}`,sid=>{if(!replay)awardSet(n,sid,F,R)},mapK,{ranks,
     onClose:()=>{if(SCR==="scr-set"&&CURSET===n)drawSet()},
     toast:replay?null:w=>`${w.a.face} ${w.s.name} +${ptsWon(n)} poin!`,
-    winHTML:w=>`<span>🏆 <b>${esc(w.s.name)}</b> (${esc(w.s.real)}) — skor tertinggi ${esc(setName(n))} — memenangkan pertarungan${replay?"":` dan mendapat <b>${ptsWon(n)} poin</b>`}!</span><button class="btn big" id="bt-close">✔ Lihat peringkat</button>`});
+    winHTML:w=>`<span>🏆 <b>${esc(w.s.name)}</b> (${esc(w.s.real)}) bertahan sampai akhir${replay?"":` dan mendapat <b>${ptsWon(n)} poin</b>`}!${replay?"":` <small>${R.slice(1,3).map((id,i)=>`${["🥈","🥉"][i]} ${esc((stu(id)||{}).name||id)} +${wonBy(n,id)}`).join(" • ")}</small>`}</span><button class="btn big" id="bt-close">✔ Lihat peringkat</button>`});
   if(!replay&&BT){st.mapK=BT.bg.k;saveClass()} /* map dicatat agar tayangan ulang memakai map yang sama */
 }
 
@@ -18289,6 +18352,64 @@ $("#set-quiz").innerHTML=QUIZ_MINS.map(m=>`<option value="${m}">${m} menit</opti
 function openSetExtra(){$("#set-quiz").value=String(settings.quizMin||5)}
 $("#set-quiz").onchange=e=>{settings.quizMin=+e.target.value;save();sfx("click")};
 
+/* ================= APPLE (2026-12-22) =================
+   Apple dihitung server per kelas (script 11.0): latihan lulus, tantangan kelas, dan progress materi interaktif. Dipakai untuk urutan bertahan
+   di pertarungan ujian (ujNilai) dan pertandingan bebas (pubUndi). Satu karakter untuk semua kelas; akun tamu tercatat di Spreadsheet Pusat. */
+const VER_APEL=11,acTamu=()=>AC.me&&AC.me.bukan&&AC.me.tamu||null;
+const HARI_GANTI="Karakter sudah diganti hari ini. Bisa diganti lagi besok.";
+/* ---------- akun tamu (login Google selain mahasiswa, dosen, admin) ---------- */
+function tmSayaHTML(){const T=acTamu(),av0=avFromReg(T.jenis,T.g);if(!T.terdaftar||AC.edit){const av=avOf(AC.pick||(AC.pick=av0||pickR(AV_SORT).id)),bisa=!T.terdaftar||T.bolehGanti!==false;
+    return`<section class="a-sec"><div class="a-panel"><span class="a-eye">Akun tamu</span><h2 style="margin:8px 0 6px">${T.terdaftar?"Ganti karakter Anda":"Selamat datang! Pilih karakter Anda"}</h2>
+    <p class="a-mut">${T.terdaftar?"Karakter hanya bisa diganti sekali sehari. Apple tidak berubah.":"Kumpulkan apple dari materi interaktif bersama karakter Anda. Mahasiswa: untuk masuk ke kelas, keluar lalu masuk lagi dengan email kampus."}</p>
+    <input id="t-nama" maxlength="20" placeholder="Nama karakter" value="${esc(T.nama||"")}" style="display:block;width:100%;max-width:420px;margin-top:10px">
+    <p class="a-jenis" style="margin:10px 0 0">Jenis karakter dipilih : <b id="a-avname">${esc(av.name)}</b></p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><button class="a-btn pri" id="t-simpan">💾 Simpan karakter</button>${T.terdaftar?`<button class="a-btn" id="t-batal">Batal</button>`:""}</div>${bisa?`<div class="a-pick" id="t-pick"></div>`:`<p class="a-note">⏳ ${HARI_GANTI}</p>`}</div></section>`}
+  const av=avOf(av0||"ksatria-m");
+  return`<section class="a-sec"><div class="a-panel"><div class="a-head a-prof-hd" style="margin:0 0 18px"><div><span class="a-eye">Akun tamu</span><h2>Profil</h2></div><button class="a-btn a-ikon" id="t-edit" title="Ganti karakter & nama" aria-label="Ganti karakter dan nama">✏️</button></div>
+    <div class="a-dash a-prof-big"><div class="a-prof-av">${avHTML(av)}</div><div class="a-info">${[["Nama karakter",T.nama],["Jenis karakter",av.name],["Apple","🍎 "+T.apel.n]].map(([a,b])=>`<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join("")}</div></div>
+    <p class="a-mut" style="margin:18px 0 0">Dapatkan apple dari materi interaktif: 3 apple per materi, satu untuk tiap bagian yang selesai. Karakter Anda bisa ikut pertandingan bebas di Arena Kelas, dan makin banyak apple, makin besar peluangnya menang.</p><div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="a-btn pri" data-go="mat">📚 Materi</button><button class="a-btn" data-go="arena">🏟️ Arena Kelas</button></div></div></section>`}
+async function tmDaftar(){const T=acTamu(),baru=!T.terdaftar,i=$("#t-nama"),nama=normName(i.value),b=$("#t-simpan"),av=avOf(AC.pick);if(!nama){toast("⚠️ Nama karakter belum diisi");i.focus();return}
+  if(!baru&&av.name!==T.jenis&&!await gantiYa(T.jenis,av.name))return;b.disabled=true;
+  try{const r=await api("tamuSimpan",{nama,jenis:av.name,g:/-f$/.test(AC.pick)?"P":"L"},CLOUD_CONNS()[0]);AC.me.tamu=r.tamu;AC.edit=false;sfx("quest");toast(baru?`🎉 ${r.tamu.nama} siap bertualang!`:`🎉 ${r.tamu.nama} disimpan!`,"gold");acDraw();window.scrollTo(0,0);pgKirim()}
+  catch(e){toast("⚠️ "+e.message);b.disabled=false}}
+const gantiYa=(a,b)=>askYes("⚔️ Ganti karakter","Ya, ganti",0,`Ganti ${a} menjadi ${b}?\nKarakter hanya bisa diganti sekali sehari.`);
+function tmPasang(B){const on=(i,f)=>{const e=$("#"+i,B);if(e)e.onclick=()=>{sfx("click");f()}};on("t-simpan",tmDaftar);on("t-edit",()=>{AC.edit=true;AC.pick="";acDraw()});on("t-batal",()=>{AC.edit=false;AC.pick="";acDraw()});
+  if($("#t-pick",B))avPicker($("#t-pick"),()=>AC.pick,v=>{AC.pick=v;$("#a-avname").textContent=avOf(v).name})}
+
+/* ---------- progress materi interaktif → apple ----------
+   Halaman materi mengirim pesan {red_apple:"materi",siap:1} saat dibuka dan {red_apple:"materi",bagian:1|2|3} saat sebuah bagian selesai
+   (cuplikan apelMateri di STANDAR_ANTARMUKA.md). Laporan mengantre di perangkat (raa-prog-antre) sampai diterima server;
+   server memeriksa bahwa materinya memang diberikan ke kelas mahasiswa itu, dan tiap bagian hanya dihitung sekali. */
+const PG_K="raa-prog-antre",pgBit=m=>(m&1)+(m>>1&1)+(m>>2&1),
+  pgBaca=()=>{try{return JSON.parse(localStorage.getItem(PG_K))||[]}catch(e){return[]}},pgTulis=L=>{try{localStorage.setItem(PG_K,JSON.stringify(L.slice(-60)))}catch(e){}},
+  pgNorm=u=>{let x=String(u||"").trim();try{x=decodeURI(x)}catch(e){}return x.replace(/[?#].*$/,"").replace(/\/index\.html?$/i,"/").replace(/\/+$/,"").toLowerCase()},
+  pgSama=(a,b)=>!!a&&pgNorm(a)===pgNorm(b);
+/* kelas mahasiswa ini yang diberi materi u: [{k,p}] */
+function pgKelas(u){return AC.me&&AC.me.kelas?AC.me.kelas.filter(k=>!k.arsip&&k.apel).map(k=>{const B=acBahan(k),b=[...B.kls,...B.mk].find(x=>pgSama(x.u,u));return b?{k,p:b.p||""}:null}).filter(Boolean):[]}
+function pgBadge(k,b){if(!k||!k.apel||!b.p)return"";const m=(k.prog||{})[b.p]||0;return m||(k.adaProg||[]).includes(b.p)?` <span class="pg-b${m===7?" ok":""}" title="Bagian materi yang sudah selesai">🍎 ${pgBit(m)}/3</span>`:""}
+function pgChip(){const e=$("#mv-ap");if(!e)return;let x="";if(MV&&MV.siap){const T=acTamu(),r=acRole();
+    if(r==="mhs"){const L=pgKelas(MV.href);x=L.length?`🍎 ${Math.min(...L.map(({k,p})=>pgBit((k.prog||{})[p]||0)))}/3`:"Tidak ada apple: materi ini tidak diberikan ke kelas Anda"}
+    else if(T)x=T.terdaftar?(()=>{const m=(AC.mat||[]).find(m=>pgSama(m.u,MV.href));return m?`🍎 ${pgBit((T.prog||{})[m.id]||0)}/3`:""})():"Pilih karakter di Profil untuk mendapat apple";
+    else if(r==="tamu")x=AUTH.tok?"":LOGIN_OK?"Masuk untuk mengumpulkan apple":"";else x=`Pratinjau 🍎 ${pgBit(MV.pra||0)}/3`}
+  e.textContent=x;e.classList.toggle("ada",!!x)}
+addEventListener("message",e=>{const f=$("#mv-if"),d=e.data;if(!MV||!f||e.source!==f.contentWindow||!d||d.red_apple!=="materi")return;
+  if(!MV.siap){MV.siap=1;pgChip()}const b=Math.round(+d.bagian);if(!(b>=1&&b<=3))return;
+  if(!AUTH.tok||(AC.me&&AC.me.staff)||!LOGIN_OK){MV.pra=(MV.pra||0)|1<<(b-1);pgChip();return}
+  const u=MV.href,L=pgBaca();if(!L.some(x=>x.e===AUTH.email&&x.u===u&&x.b===b)){L.push({e:AUTH.email,u,b,n:0});pgTulis(L)}pgKirim()});
+let PG_RUN=0;
+async function pgKirim(){if(PG_RUN||!AUTH.tok||!AC.me)return;const T=acTamu();if(acRole()!=="mhs"&&!(T&&T.terdaftar))return;
+  if(!AC.mat){setTimeout(pgKirim,1500);return}   /* daftar materi masih dimuat */
+  PG_RUN=1;const em=AUTH.email;let q=null;
+  try{while(AUTH.email===em&&(q=pgBaca().find(x=>x.e===em))){await pgSatu(q);pgTulis(pgBaca().filter(x=>!(x.e===q.e&&x.u===q.u&&x.b===q.b)))}}
+  catch(e){const n=(q.n||0)+1,L=pgBaca();if(n>5)pgTulis(L.filter(x=>!(x.e===q.e&&x.u===q.u&&x.b===q.b)));else{L.forEach(x=>{if(x.e===q.e&&x.u===q.u&&x.b===q.b)x.n=n});pgTulis(L);setTimeout(pgKirim,8000*n)}
+    toast(n>5?"⚠️ Progress materi gagal dicatat: "+e.message:"⚠️ Progress materi belum tercatat, akan dikirim ulang otomatis")}
+  finally{PG_RUN=0;pgChip()}}
+async function pgSatu(q){const T=acTamu(),bit=1<<(q.b-1);
+  if(T){const m=(AC.mat||[]).find(x=>pgSama(x.u,q.u));if(!m||((T.prog||{})[m.id]||0)&bit)return;
+    const r=await api("tamuProgres",{u:q.u,bagian:q.b,_bg:1},CLOUD_CONNS()[0]);if(!acTamu())return;AC.me.tamu=r.tamu;if((r.hasil||[]).some(h=>h.baru)){sfx("quest");toast("🍎 +1 apple","gold")}AC.segar=1;return}
+  const L=pgKelas(q.u).filter(({k,p})=>!(((k.prog||{})[p]||0)&bit));
+  for(const cid of new Set(L.map(x=>x.k.cid))){const c=connById(cid),r=await api("materiProgres",{u:q.u,bagian:q.b,mk:c.name,_bg:1},c);
+    (r.hasil||[]).forEach(h=>{const k=acKls(cid+"|"+h.kelas);if(!k||!k.apel)return;(k.prog||(k.prog={}))[h.pid]=h.m;if(h.baru){k.apel.n++;if(k.apel.dari)k.apel.dari[2]++;AC.segar=1;sfx("quest");toast(`🍎 +1 apple • ${h.nama}`,"gold")}})}}
 /* ================= PENAMPIL MATERI BAWAAN (2026-12-17) =================
    Link materi bertanda data-mv dibuka di panel dalam aplikasi (tidak membuka tab baru).
    Bisa: simulasi HTML (GitHub Pages / situs sendiri), PDF & Docs/Slides/Sheets Google Drive (mode pratinjau), YouTube.
@@ -18338,7 +18459,7 @@ const mvPt=e=>mvPutar()?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.cl
 function mvKotak(el){const r=el.getBoundingClientRect();return mvPutar()?{left:r.top,right:r.bottom,top:innerWidth-r.right,bottom:innerWidth-r.left,width:r.height,height:r.width}:r}
 function mvOpen(href,src,title){
   let d=$("#mv");if(!d){d=document.createElement("div");d.id="mv";d.className="hidden";
-    d.innerHTML=`<div class="mv-bar"><button type="button" id="mv-back">← Kembali</button><b id="mv-t"></b><button type="button" id="mv-hide" title="Sembunyikan menu supaya materi lebih penuh (H)">🔼 Sembunyikan menu</button><button type="button" id="mv-putar" title="Putar tampilan tegak / mendatar">🔄 Putar</button><button type="button" id="mv-fs">⛶ Layar penuh</button><a id="mv-tab" target="_blank" rel="noopener noreferrer">↗ Tab baru</a></div>`+PV_TOOLS+FT_TOOLS+`<div class="mv-wrap"><button type="button" id="mv-show" aria-label="Tampilkan menu"><span>▾ Menu</span></button><div id="mv-load">⏳ Memuat materi…</div><canvas id="mv-ov"></canvas><div id="mv-black" title="Klik untuk kembali"></div><div id="mv-note"></div></div>`;
+    d.innerHTML=`<div class="mv-bar"><button type="button" id="mv-back">← Kembali</button><b id="mv-t"></b><span id="mv-ap"></span><button type="button" id="mv-hide" title="Sembunyikan menu supaya materi lebih penuh (H)">🔼 Sembunyikan menu</button><button type="button" id="mv-putar" title="Putar tampilan tegak / mendatar">🔄 Putar</button><button type="button" id="mv-fs">⛶ Layar penuh</button><a id="mv-tab" target="_blank" rel="noopener noreferrer">↗ Tab baru</a></div>`+PV_TOOLS+FT_TOOLS+`<div class="mv-wrap"><button type="button" id="mv-show" aria-label="Tampilkan menu"><span>▾ Menu</span></button><div id="mv-load">⏳ Memuat materi…</div><canvas id="mv-ov"></canvas><div id="mv-black" title="Klik untuk kembali"></div><div id="mv-note"></div></div>`;
     document.body.appendChild(d);
     $("#mv-back").onclick=()=>{sfx("click");mvBack()};
     $("#mv-hide").onclick=()=>{sfx("click");mvPolos(1)};$("#mv-show").onclick=()=>{sfx("click");mvPolos(0)};
@@ -18349,14 +18470,14 @@ function mvOpen(href,src,title){
   pvEnd();const o=$("#mv-if");if(o)o.remove();const g=$("#mv-msg");if(g)g.remove();d.classList.remove("frame","black","polos");d.classList.toggle("html",mvHtml(src));d.classList.toggle("baca",!perspStaff());FS.st=[];fsMode("");
   $("#mv-t").textContent=title||"";$("#mv-tab").href=href;$("#mv-load").textContent="⏳ Memuat materi…";$("#mv-load").style.display="";
   d.classList.remove("hidden");document.body.classList.add("mv-on");
-  if(!MV){try{history.pushState({mv:1},"")}catch(e){}}MV={href,tok:Math.random()};sfx("open");
+  if(!MV){try{history.pushState({mv:1},"")}catch(e){}}MV={href,tok:Math.random()};pgChip();sfx("open");
   const pc=pvCand(href);if(pvUsable(pc))pvOpen(href,pc,src,MV.tok);else mvFrame(src)}
 function mvPolos(v){const d=$("#mv");if(!d||!MV||(v&&d.classList.contains("html")))return;d.classList.toggle("polos",!!v);if(v)pvNote((matchMedia("(hover:hover)").matches?"Arahkan mouse ke tengah atas, atau tekan H, untuk menampilkan menu lagi":"Tekan ▾ Menu untuk menampilkan menu lagi"));if(PV)PV.cont.focus({preventScroll:true})}
 addEventListener("keydown",e=>{if(!MV||e.ctrlKey||e.altKey||e.metaKey||!/^h$/i.test(e.key)||/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||""))return;const d=$("#mv");if(d.classList.contains("black")||d.classList.contains("html"))return;e.preventDefault();e.stopImmediatePropagation();mvPolos(!d.classList.contains("polos"))},true);
 function mvFS(){const el=$("#mv");if(!el)return;if(document.fullscreenElement===el)document.exitFullscreen().catch(()=>{});else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}
 /* bingkai baru tiap kali dibuka (src diisi sebelum dipasang) agar tidak menambah riwayat browser → tombol kembali HP tetap menutup penampil */
 function mvFrame(src){const f=document.createElement("iframe");f.id="mv-if";f.title="Materi";f.allow="fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture";f.src=src;f.onload=()=>{const l=$("#mv-load");if(l)l.style.display="none"};$("#mv .mv-wrap").prepend(f);$("#mv").classList.add("frame");fsUI()}
-function mvClose(){const d=$("#mv");if(!d||!MV)return;MV=null;if(PUT.el===d)putLepas();if(document.fullscreenElement===d)document.exitFullscreen().catch(()=>{});
+function mvClose(){const d=$("#mv");if(!d||!MV)return;MV=null;if(AC.segar){AC.segar=0;acDraw()}if(PUT.el===d)putLepas();if(document.fullscreenElement===d)document.exitFullscreen().catch(()=>{});
   pvEnd();FS.st=[];fsMode("");d.classList.remove("frame","black");d.classList.add("hidden");document.body.classList.remove("mv-on");const f=$("#mv-if");if(f)f.remove();const g=$("#mv-msg");if(g)g.remove()}
 function mvBack(){if(!MV)return;if(history.state&&history.state.mv)history.back();else mvClose()} /* tombol Kembali = tombol kembali browser/HP */
 addEventListener("popstate",()=>{if(MV)mvClose()});
@@ -18803,12 +18924,12 @@ const tagEq=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toL
 const tagsOf=t=>String(t||"").split(",").map(x=>x.trim()).filter(Boolean);
 const tagHas=(t,n)=>tagsOf(t).some(x=>tagEq(x,n));
 /* materi kelas untuk mahasiswa = materi kelas + materi publik bertag mata kuliah kelas itu */
-const acBahan=k=>{const u=new Set(k.bahan.map(b=>b.u)),tt=new Set(k.tutup||[]);return{mk:(AC.mat||[]).filter(m=>!tt.has(m.id)&&m.v!==2&&tagHas(m.tag,k.mk)&&!u.has(m.u)).map(m=>({j:m.j,u:m.u,k:m.k})),kls:k.bahan}};
-const acMatLink=b=>`<p style="margin:6px 0">${lbHTML(b.l)}<a href="${esc(b.u)}" data-mv="${esc(b.j||"")}" target="_blank" rel="noopener noreferrer" style="color:var(--a-red);text-decoration:underline">${esc(b.j||b.u)}</a></p>`;
+const acBahan=k=>{const u=new Set(k.bahan.map(b=>b.u)),tt=new Set(k.tutup||[]);return{mk:(AC.mat||[]).filter(m=>!tt.has(m.id)&&m.v!==2&&tagHas(m.tag,k.mk)&&!u.has(m.u)).map(m=>({j:m.j,u:m.u,k:m.k,p:m.id})),kls:k.bahan}};
+const acMatLink=(b,k)=>`<p style="margin:6px 0">${lbHTML(b.l)}<a href="${esc(b.u)}" data-mv="${esc(b.j||"")}" target="_blank" rel="noopener noreferrer" style="color:var(--a-red);text-decoration:underline">${esc(b.j||b.u)}</a>${pgBadge(k,b)}</p>`;
 /* versi 8.6: folder materi kelas sama dengan yang diatur dosen */
-const acMatFolder=(k,B,t)=>{const g=matKelompok(B,k.folder||[]);return g.F.filter(x=>x.L.length).map(({f,L})=>{const q=k.kode+"|"+f.id+(t?"+":"");return`<details class="mf" data-mf="${esc(q)}"${MFT[q]?"":" open"}><summary>📁 ${esc(f.n)} <small>${L.length} materi</small></summary><div style="padding:0 0 8px 4px">${L.map(acMatLink).join("")}</div></details>`}).join("")+g.lepas.map(acMatLink).join("")};
+const acMatFolder=(k,B,t)=>{const g=matKelompok(B,k.folder||[]);return g.F.filter(x=>x.L.length).map(({f,L})=>{const q=k.kode+"|"+f.id+(t?"+":"");return`<details class="mf" data-mf="${esc(q)}"${MFT[q]?"":" open"}><summary>📁 ${esc(f.n)} <small>${L.length} materi</small></summary><div style="padding:0 0 8px 4px">${L.map(b=>acMatLink(b,k)).join("")}</div></details>`}).join("")+g.lepas.map(b=>acMatLink(b,k)).join("")};
 /* versi 9.0: materi utama (termasuk materi cara lama dari admin) lalu materi tambahan; judul bagian hanya bila keduanya ada. b.x dari server: 0 utama, 1 tambahan */
-function acMatIsi(k,B){const U=B.kls.filter(b=>b.x===0),T=B.kls.filter(b=>b.x!==0),u=B.mk.map(acMatLink).join("")+acMatFolder(k,U,0),t=acMatFolder(k,T,1);
+function acMatIsi(k,B){const U=B.kls.filter(b=>b.x===0),T=B.kls.filter(b=>b.x!==0),u=B.mk.map(b=>acMatLink(b,k)).join("")+acMatFolder(k,U,0),t=acMatFolder(k,T,1);
   if(!u&&!t)return`<p class="a-mut">Belum ada materi.</p>`;return u&&t?`<div class="a-msub">${BAG_NM[0]}</div>${u}<div class="a-msub">${BAG_NM[1]}</div>${t}`:u+t}
 const A_COL=["#c8102e","#b8892f","#3f7d4e","#5b4b8a","#1f6f8b","#a4502a","#7a3b69","#44624a"];
 document.body.classList.add("raa"); /* versi 7.1: gaya Red Apple Classroom di semua layar kecuali layar pertarungan */
@@ -18831,11 +18952,14 @@ async function acLoadPub(){const L=portalMKs();AC.mat=null;
   if(AUTH.tok&&LOGIN_OK){const tok=AUTH.tok,LL=await matLogin().catch(()=>null);if(LL&&AUTH.tok===tok)AC.mat=LL}acDraw()}
 /* ---------- versi 7.6: Ruang Kelas tamu / Arena Kelas — 10 besar tiap kelas & pertandingan bebas ----------
    Data dari aksi publik pubKelas / pubKelasInfo (tanpa NIM, nama asli, atau poin di luar 10 besar). Pemenang diundi server (pubUndi):
-   peluang = (poin + 1) / total peserta; aplikasi hanya memutar animasi dengan pemenang itu. Hasil tidak disimpan. */
+   peluang sebanding dengan apple peserta (sejak 11.0); aplikasi hanya memutar animasi dengan pemenang itu. Hasil tidak disimpan. */
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-cinfo]")){e.preventDefault();e.stopPropagation();showM("#modal-cinfo");sfx("open")}},true);
 $("#cinfo-ok").onclick=()=>{hideM("#modal-cinfo");sfx("click")};
 const UN_MIN=2;   /* versi 8.3: maksimal = semua karakter terdaftar di kelas (dulu 8) */AC.ar={L:null,P:{},err:[],sel:null,info:null,ierr:"",pick:[],q:"",busy:0};
 /* versi 8.3: batas peserta satu pertandingan — kelas: semua karakter; Peringkat Paralel: maksimal 60 (I.maks dari server) */
+/* tamu yang login ikut memilih karakternya sendiri (kode "tamu", script 11.1); hanya terlihat olehnya. Dipasang ulang tiap digambar: karakter bisa diganti, atau akun keluar */
+function arTamu(){const A=AC.ar,I=A.info,T=acTamu();if(!I)return;I.chars=I.chars.filter(x=>x.c!=="tamu");const c=A.sel&&CLOUD_CONNS().find(x=>x.id===A.sel.cid);
+  if(T&&T.terdaftar&&verOk(c,11.1))I.chars.unshift({c:"tamu",n:T.nama,j:T.jenis,g:T.g});else A.pick=A.pick.filter(x=>x!=="tamu")}
 const arMaks=()=>{const I=AC.ar.info;return I?Math.min(I.maks||I.chars.length,I.chars.length):0};
 async function acLoadArena(){const A=AC.ar;A.L=null;A.P={};A.err=[];if(AC.view==="arena")acDraw();
   const R=await Promise.all(CLOUD_CONNS().map(async c=>{try{const j=await pubCall(c,"pubKelas");if(j.paralel)A.P[c.id]=j.paralel;return(j.kelas||[]).map(k=>({cid:c.id,mk:c.name,kode:k.kode,nama:k.nama||k.kode,semester:k.semester||"",n:+k.n||0}))}catch(e){A.err.push(c.name+": "+e.message);return[]}}));
@@ -18845,7 +18969,7 @@ async function acArenaBuka(cid,kode){const A=AC.ar,c=CLOUD_CONNS().find(x=>x.id=
   try{const j=await pubCall(c,"pubKelasInfo",{kelas:kode});if(A.sel&&A.sel.kode===kode&&A.sel.cid===cid)A.info=j}catch(e){A.ierr=e.message}if(AC.view==="arena")acDraw()}
 const arAv=x=>avOf(avFromReg(x.j,x.g)||`ksatria-${sexOf(x.g)}`);
 function arChHTML(){const A=AC.ar,q=cariNorm(A.q),L=A.info.chars.filter(x=>!q||cariNorm(x.n+" "+arAv(x).name).includes(q));
-  return L.map(x=>{const a=arAv(x);return `<button type="button" class="ar-c${A.pick.includes(x.c)?" on":""}" data-c="${esc(x.c)}" title="${esc(x.n)} • ${esc(a.name)} • ${a.sex==="m"?"Pria":"Wanita"}${x.k?" • "+esc(x.k):""}">${avHTML(a)}<b>${esc(x.n)}</b><small>${esc(a.name)}</small></button>`}).join("")||`<p class="a-mut">Tidak ada karakter yang cocok.</p>`}
+  return L.map(x=>{const a=arAv(x);return `<button type="button" class="ar-c${A.pick.includes(x.c)?" on":""}" data-c="${esc(x.c)}" title="${esc(x.n)} • ${esc(a.name)} • ${a.sex==="m"?"Pria":"Wanita"}${x.k?" • "+esc(x.k):""}">${avHTML(a)}<b>${esc(x.n)}</b><small>${x.c==="tamu"?"🍎 Karakter Anda":esc(a.name)}</small></button>`}).join("")||`<p class="a-mut">Tidak ada karakter yang cocok.</p>`}
 /* versi 8.4: pilihan map pertandingan bebas ("" = acak), diingat di browser pengunjung */
 const AR_MAP_K="raa-ar-map",arMapGet=()=>{try{const v=localStorage.getItem(AR_MAP_K)||"";return BT_BG.some(b=>b.k===v)?v:""}catch(e){return""}};
 function acArenaHTML(){const A=AC.ar,tamu=acRole()==="tamu";let h=`<section class="a-sec">`;
@@ -18857,13 +18981,13 @@ function acArenaHTML(){const A=AC.ar,tamu=acRole()==="tamu";let h=`<section clas
     h+=A.L.length?mks.map(m=>`<h3 class="a-h3" style="margin-top:8px">📚 ${esc(m)}</h3><div class="a-tiles">${A.L.filter(k=>k.mk===m).map(k=>`<button class="a-tile" data-arena="${esc(k.cid)}|${esc(k.kode)}"><span class="ic">🏫</span><b>${esc(k.nama)}</b><small>${esc(k.kode)}${k.semester?" • "+esc(k.semester):""} • ${k.n} karakter</small></button>`).join("")}</div>`).join(""):`<p class="a-mut">Belum ada kelas yang ditampilkan.</p>`;
     if(A.err.length)h+=`<div class="a-err">⚠️ ${A.err.map(esc).join("<br>")}</div>`;
     return h+`</section>`}
-  const I=A.info,back=`<button class="a-btn sm" id="ar-back">← Semua kelas</button>`;
+  arTamu();const I=A.info,back=`<button class="a-btn sm" id="ar-back">← Semua kelas</button>`;
   if(A.ierr)return h+back+`<div class="a-err" style="margin-top:14px">⚠️ ${esc(A.ierr)}</div></section>`;
   if(!I)return h+back+`<div style="margin-top:14px">${acLoading("Memuat kelas…")}</div></section>`;
   const top=I.top.map(r=>{const a=arAv(r);return `<li><span class="no">${r.r<=3?["🥇","🥈","🥉"][r.r-1]:r.r}</span>${avHTML(a)}<span><b>${esc(r.n)}</b><br><small class="a-mut">${esc(a.name)}${r.k?` • ${esc(r.k)}`:""}</small></span><b>${r.p} <small class="a-mut">poin</small></b></li>`}).join(""),PAR=!!I.paralel;
   h+=`${back}<div class="a-head" style="margin-top:14px"><div><span class="a-eye">${PAR?"Semua mata kuliah • semua kelas":esc(A.sel.mk)+" • "+esc(I.kode)}</span><h2>${PAR?"🏛️ ":""}${esc(I.nama)}</h2><p>${I.nPeserta} mahasiswa berkarakter${PAR?` dari ${I.nKelas} kelas${I.nMk>1?` di ${I.nMk} mata kuliah`:""}`:""}${I.semester?" • "+esc(I.semester):""}</p></div></div>
     <div class="a-panel"><h3 class="a-h3">🏆 10 besar poin keaktifan</h3>${top?`<ol class="a-rank">${top}</ol>`:`<p class="a-mut">Belum ada mahasiswa berkarakter.</p>`}<p class="a-mut" style="font-size:13px;margin:10px 0 0">${PAR?"Mahasiswa yang ikut lebih dari satu kelas (termasuk di mata kuliah lain): poin keaktifan, skor ujian, dan waktu pengumpulan dijumlahkan dari semua kelasnya. Bila poin sama: total skor ujian, lalu total waktu pengumpulan tercepat.":"Bila poin sama: total skor ujian, lalu waktu pengumpulan tercepat."}</p></div>
-    <div class="a-panel"><h3 class="a-h3">⚔️ Pertandingan bebas <button class="a-info" data-cinfo title="Apa itu pertandingan bebas?" aria-label="Info pertandingan bebas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.6" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.4" fill="currentColor"/></svg></button></h3><p class="a-mut" style="margin:0 0 12px">Pilih ${UN_MIN}–${arMaks()} karakter${PAR?" dari semua kelas":""} (atau acak sejumlah yang Anda tentukan), lalu tekan 🗺️ Pilih arena, pilih arenanya, kemudian tekan ⚔️ Mulai pertarungan. Pemenang diundi: makin banyak poin keaktifan, makin besar peluangnya. Hanya hiburan — tidak menambah atau mengurangi poin.</p>
+    <div class="a-panel"><h3 class="a-h3">⚔️ Pertandingan bebas <button class="a-info" data-cinfo title="Apa itu pertandingan bebas?" aria-label="Info pertandingan bebas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.6" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.4" fill="currentColor"/></svg></button></h3><p class="a-mut" style="margin:0 0 12px">Pilih ${UN_MIN}–${arMaks()} karakter${PAR?" dari semua kelas":""} (atau acak sejumlah yang Anda tentukan), lalu tekan 🗺️ Pilih arena, pilih arenanya, kemudian tekan ⚔️ Mulai pertarungan. Pemenang diundi: makin banyak apple, makin besar peluangnya. Hanya hiburan — tidak menambah atau mengurangi poin dan apple.</p>
       ${I.chars.length<UN_MIN?`<p class="a-mut">Kelas ini belum punya cukup karakter.</p>`:`<div class="ar-bar"><label class="a-cari" title="Cari nama atau jenis karakter">🔎<input type="search" id="ar-q" placeholder="Cari karakter…" value="${esc(A.q)}" autocomplete="off"></label><span class="ar-n" id="ar-n"></span><button class="a-btn sm" id="ar-clear">Kosongkan</button><button class="a-btn pri" id="ar-go">🗺️ Pilih arena</button></div><div class="ar-rand"><b>🎲 Pilih acak</b><input type="number" id="ar-nacak" min="${UN_MIN}" max="${arMaks()}" value="${Math.min(Math.max(UN_MIN,A.nA||2),arMaks())}" inputmode="numeric" title="Jumlah peserta yang dipilih acak"><span>orang dari <b>${I.chars.length}</b> karakter terdaftar${arMaks()<I.chars.length?` (maks. ${arMaks()} per pertandingan)`:""}</span><button type="button" class="a-btn sm" id="ar-acak">🎲 Acak peserta</button><span class="a-mut ar-rh">Hanya memilih peserta secara acak. Periksa pilihannya, lalu tekan 🗺️ Pilih arena, pilih arenanya, kemudian tekan ⚔️ Mulai pertarungan.</span></div>
       <div class="ar-ch" id="ar-ch">${arChHTML()}</div>`}</div>`;
   return h+`</section>`}
@@ -18890,15 +19014,16 @@ function acWireAr(B){const A=AC.ar;
 async function acArenaMulai(B,upd){const A=AC.ar,I=A.info;if(!I||A.pick.length<UN_MIN||A.busy)return;sfx("click");
   const mk=await pilihArena(`Pertandingan bebas • ${I.nama} • ${A.pick.length} petarung`,{get:arMapGet,set:k=>{try{localStorage.setItem(AR_MAP_K,k)}catch(e){}}});if(mk==null||AC.ar.info!==I||A.busy)return;A.busy=1;upd();
   const c=CLOUD_CONNS().find(x=>x.id===A.sel.cid),pick=A.pick.slice(),by=Object.fromEntries(I.chars.map(x=>[x.c,x]));
-  try{const j=await pubPost(c,"pubUndi",{kelas:I.kode,c:pick.join(","),peserta:pick.join(",")});
+  try{const j=pick.includes("tamu")?await api("tamuUndi",{kelas:I.kode,peserta:pick.join(",")},c):await pubPost(c,"pubUndi",{kelas:I.kode,c:pick.join(","),peserta:pick.join(",")});
     const studs=pick.map(k=>{const x=by[k];return{id:k,name:x.n,real:x.n,avatar:avFromReg(x.j,x.g)||`ksatria-${sexOf(x.g)}`}});
-    startBattle([],"Pertandingan bebas • "+I.nama,()=>{},mk,{studs,winId:j.menang,winHTML:w=>`<span>🏆 <b>${esc(w.s.name)}</b> memenangkan pertandingan bebas ini. <small style="opacity:.8">Hanya hiburan — poin tidak berubah.</small></span><button class="btn big" id="bt-close">✔ Tutup</button>`})}
+    startBattle([],"Pertandingan bebas • "+I.nama,()=>{},mk,{studs,winId:j.menang,toast:null,winHTML:w=>`<span>🏆 <b>${esc(w.s.name)}</b> memenangkan pertandingan bebas ini. <small style="opacity:.8">Hanya hiburan — poin dan apple tidak berubah.</small></span><button class="btn big" id="bt-close">✔ Tutup</button>`})}
   catch(e){toast("⚠️ "+e.message)}finally{A.busy=0;if($("#ar-go",B))upd()}}
 /* versi 7.1: menu beranda mengikuti peran — tamu: materi; mahasiswa: materi, ruang kelas, karakter; dosen & admin: materi, ruang kelas, daftar karakter (+ kelola dosen untuk admin) */
 function acRole(){const M=AC.me;if(!AUTH.tok||!M||M.loading||M.err||M.bukan)return"tamu";return M.staff?(M.admin?"admin":"dosen"):"mhs"}
 function acNav(){const r=acRole(),N=[["home","Beranda"],["mat","Materi"]];
   if(r==="mhs")N.push(["kelas","Ruang Kelas"],["saya","Profil"]);else if(r!=="tamu")N.push(["ruang","Ruang Kelas"],["@char","Karakter"]);
   else if(!CLOUD&&!IS_GUEST)N.push(["@lokal","Ruang Kelas"]);
+  if(r==="tamu"&&acTamu())N.push(["saya","Profil"]);   /* versi 11.0: akun tamu punya karakter & apple sendiri */
   if(r==="tamu"&&CLOUD_CONNS().length)N.push(["arena","Arena Kelas"]);   /* versi 7.6: tamu melihat 10 besar tiap kelas & pertandingan bebas */   /* mode lokal (tanpa login): kembali ke daftar kelas di laptop ini */
   return N}
 function acGo(v){if(v[0]==="@")return acAct(v.slice(1));
@@ -18938,13 +19063,14 @@ async function keRuang(){sfx("click");
 $("#ke-beranda-b").onclick=()=>{if(SCR!=="scr-map"&&klass)return keRuang();const h=$("#hud-home");if(h)h.click()};
 const acLoading=t=>`<p class="a-mut">⏳ ${t||"Memuat…"}</p>`;
 function acHomeHTML(){const r=acRole(),M=AC.me,T=[["mat","📘","Materi","Materi pembelajaran tiap mata kuliah"]];
-  if(r==="mhs")T.push(["kelas","🏫","Ruang Kelas","Pilih kelas, latihan terstruktur & nilai"],["saya",M.d.terdaftar?"🎓":"⚔️",M.d.terdaftar?"Profil":"Pilih Karakter",M.d.terdaftar?"Karakter, poin & data diri":"Pilih karakter Anda dulu"]);
+  if(r==="mhs")T.push(["kelas","🏫","Ruang Kelas","Pilih kelas, latihan terstruktur & nilai"],["saya",M.d.terdaftar?"🎓":"⚔️",M.d.terdaftar?"Profil":"Pilih Karakter",M.d.terdaftar?"Karakter, poin & apple":"Pilih karakter Anda dulu"]);
+  if(r==="tamu"&&acTamu())T.push(["saya",acTamu().terdaftar?"🍎":"⚔️",acTamu().terdaftar?"Profil":"Pilih Karakter",acTamu().terdaftar?"Karakter & apple Anda":"Pilih karakter Anda dulu"]);
   if(r==="admin")T.push(["@dsn","👩‍🏫","Kelola Dosen","Tambah, ubah, hapus akun dosen"]);
   if(r==="admin"||r==="dosen")T.push(["ruang","🏫","Ruang Kelas",r==="admin"?"Kelola kelas & mata kuliah":"Kelas yang Anda ajar"],["@char","⚔️","Daftar Karakter","Pratinjau semua karakter arena"]);
   if(CLOUD_CONNS().length)T.push(["arena","🏟️","Arena Kelas","10 besar tiap kelas & pertandingan bebas"]);
   const lead=r==="mhs"?`Halo, <b>${esc(M.d.terdaftar?M.d.nama:AUTH.email)}</b>! Pilih menu untuk mulai belajar.`:r!=="tamu"?`Anda masuk sebagai <b>${r==="admin"?"Admin":"Dosen"}</b>.`
-    :AUTH.tok&&M&&M.loading?"⏳ Memuat akun Anda…":AUTH.tok&&M&&M.bukan?`${esc(AUTH.email)} bukan akun kampus yang terdaftar. Keluar, lalu masuk dengan email kampus.`:AUTH.tok&&M&&M.err?"⚠️ "+esc(M.err)
-    :LOGIN_OK?"Mahasiswa dan dosen: tekan <b>Masuk</b> di kanan atas.":"Pilih menu untuk mulai belajar.";
+    :AUTH.tok&&M&&M.loading?"⏳ Memuat akun Anda…":AUTH.tok&&M&&M.tamu?`Halo, <b>${esc(M.tamu.nama||AUTH.email)}</b>! Anda masuk sebagai tamu. Apple Anda: 🍎 ${M.tamu.apel?M.tamu.apel.n:0}. Kumpulkan dari materi interaktif, lalu bertanding di Arena Kelas.`:AUTH.tok&&M&&M.bukan?`${esc(AUTH.email)} bukan akun kampus yang terdaftar. Keluar, lalu masuk dengan email kampus.`:AUTH.tok&&M&&M.err?"⚠️ "+esc(M.err)
+    :LOGIN_OK?"Mahasiswa dan dosen: tekan <b>Masuk</b> di kanan atas. Tamu juga bisa masuk dengan akun Google untuk punya karakter dan mengumpulkan apple.":"Pilih menu untuk mulai belajar.";
   return `<section class="a-hero simple"><div class="a-art"><div class="ring"></div><svg viewBox="0 0 64 64"><use href="#a-apple"/></svg></div>
     <div><span class="a-eye">Platform belajar interaktif</span><h1>Red Apple <em>Classroom</em></h1><p class="a-lead">${lead}</p></div></section>
   ${AUTH.tok&&M&&M.loading?`<div style="margin-top:6px">${acLoading("Memuat akun Anda…")}</div>`:`<div class="a-tiles">${T.map(([v,ic,t,d],i)=>`<button class="a-tile${i?"":" pri"}" data-go="${v}"><span class="ic">${ic}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>`}`}
@@ -18973,7 +19099,7 @@ function acMatHTML(full){const L=acMatSemua(),nm=t=>tagsOf(t).join(" • ")||"Um
 function acMasukHTML(){if(!LOGIN_OK)return `<section class="a-sec"><div class="a-panel"><h2>Login belum tersedia</h2><p class="a-mut">Login Google belum diaktifkan admin.</p></div></section>`;
   if(AUTH.tok)return acHomeHTML();
   return `<section class="a-sec"><div class="a-panel" style="max-width:560px;margin:0 auto;text-align:center"><span class="a-eye">Masuk</span><h2 style="margin-top:10px">Masuk dengan akun Google</h2>
-    <p class="a-mut">Mahasiswa memakai email kampus. Dosen dan admin memakai email yang didaftarkan admin. Login tersimpan 7 hari di perangkat ini — tekan <b>Keluar</b> bila memakai perangkat bersama.</p><div class="a-gis" id="a-gis"></div></div></section>`}
+    <p class="a-mut">Mahasiswa memakai email kampus. Dosen dan admin memakai email yang didaftarkan admin. Tamu memakai akun Google apa pun. Login tersimpan 7 hari di perangkat ini — tekan <b>Keluar</b> bila memakai perangkat bersama.</p><div class="a-gis" id="a-gis"></div></div></section>`}
 /* halaman khusus mahasiswa: tampilkan pesan bila belum masuk / bukan mahasiswa */
 function acGuard(){const M=AC.me,w=x=>`<section class="a-sec">${x}</section>`;
   if(!LOGIN_OK||!AUTH.tok)return acMasukHTML();
@@ -19013,19 +19139,20 @@ $("#kb-ok").onclick=async()=>{const nama=normName($("#kb-nama").value),code=norm
   const b=$("#kb-ok");b.disabled=true;
   try{await apiPost("kelasBuat",{kelas:code,nama:nama||code,dosen:dsn,semester:sem},c);hideM("#modal-kbaru");sfx("quest");toast(`✅ Kelas ${code} dibuat di ${c.name}`,"gold");cloudHome()}
   catch(e){toast("⚠️ "+e.message)}finally{b.disabled=false}};
-function acSayaHTML(){const g=acGuard();if(g)return g;const M=AC.me,d=M.d,av=avOf(AC.pick||avFromReg(d.jenis,M.g)||`ksatria-${sexOf(M.g)}`);
+function acSayaHTML(){if(AUTH.tok&&acTamu())return tmSayaHTML();const g=acGuard();if(g)return g;const M=AC.me,d=M.d,kunci=!d.terdaftar?"":(M.kelas||[]).some(k=>k.kunci)?"🔒 Ada ujian atau pertarungan yang sedang berlangsung. Karakter bisa diganti lagi setelah selesai.":d.bolehGanti===false?"⏳ "+HARI_GANTI:"",av=avOf((!kunci&&AC.pick)||avFromReg(d.jenis,M.g)||`ksatria-${sexOf(M.g)}`);
   let h=`<section class="a-sec"><div class="a-panel">`;
   if(AC.edit)h+=`<span class="a-eye">${d.terdaftar?"Ganti karakter":"Pendaftaran karakter"}</span><h2 style="margin:8px 0 6px">${d.terdaftar?"Ganti karakter Anda":"Selamat datang! Pilih karakter Anda"}</h2>
-    <p class="a-mut">Satu karakter dipakai di semua mata kuliah. Ganti kapan saja — poin dan nilai tidak berubah.</p>
+    <p class="a-mut">Satu karakter dipakai di semua kelas.${d.terdaftar?" Karakter hanya bisa diganti sekali sehari dan tidak bisa diganti selama ujian. Poin, apple, dan nilai tidak berubah.":""}</p>
     <input id="a-nick" maxlength="20" placeholder="Nickname karakter" value="${esc(d.nama||"")}" ${d.kunci?"disabled":""} style="display:block;width:100%;max-width:420px;margin-top:10px">
     <p class="a-jenis" style="margin:10px 0 0">Jenis karakter dipilih : <b id="a-avname">${esc(av.name)}</b></p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px"><button class="a-btn pri" id="a-save">💾 Simpan karakter</button>${d.terdaftar?`<button class="a-btn" id="a-cancel">Batal</button>`:""}</div>
-    ${d.kunci?`<p class="a-note">🔒 Nickname Anda dikunci dosen. Anda tetap bisa mengganti jenis karakter.</p>`:""}<div class="a-pick" id="a-pick"></div>`;
+    ${d.kunci?`<p class="a-note">🔒 Nickname Anda dikunci dosen. Anda tetap bisa mengganti jenis karakter.</p>`:""}${kunci?`<p class="a-note">${kunci}</p>`:`<div class="a-pick" id="a-pick"></div>`}`;
   else{const K=M.kelas||[],all=K.reduce((a,k)=>a+(+k.total||0),0),nama=(K.find(k=>k.namaAsli)||{}).namaAsli||"–";
-    const info=[["Nama asli",nama],["NIM",d.nim],["Nama karakter",d.nama+(d.kunci?" 🔒":"")],["Jenis karakter",av.name],["Gender",M.g==="P"?"Perempuan":"Laki-laki"],["Poin seluruh kelas",all]];
+    const info=[["Nama asli",nama],["NIM",d.nim],["Nama karakter",d.nama+(d.kunci?" 🔒":"")],["Jenis karakter",av.name],["Gender",M.g==="P"?"Perempuan":"Laki-laki"],["Poin seluruh kelas",all],...(K.some(k=>k.apel)?[["Apple seluruh kelas","🍎 "+K.reduce((a,k)=>a+(k.apel?k.apel.n:0),0)]]:[])];
     h+=`<div class="a-head a-prof-hd" style="margin:0 0 18px"><div><span class="a-eye">Data diri &amp; karakter</span><h2>Profil</h2></div><button class="a-btn a-ikon" id="a-edit" title="Ganti karakter & nickname" aria-label="Ganti karakter dan nickname">✏️</button></div>
     <div class="a-dash a-prof-big"><div class="a-prof-av">${avHTML(av)}</div><div class="a-info">${info.map(([a,b])=>`<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join("")}</div></div>`;
-    if(K.length)h+=`<h3 class="a-h3" style="margin-top:24px">⭐ Poin per kelas</h3><table class="a-tab">${K.map(k=>`<tr><td>${esc(k.nama||k.kode)}<br><small class="a-mut">${esc(k.mk)} • ${esc(k.semester||"—")}${k.arsip?" • arsip":""}</small></td><td class="num"><b>${k.total}</b> <small class="a-mut">poin</small></td></tr>`).join("")}</table>`;
+    if(K.length)h+=`<h3 class="a-h3" style="margin-top:24px">⭐ Poin &amp; 🍎 apple per kelas</h3><table class="a-tab">${K.map(k=>`<tr><td>${esc(k.nama||k.kode)}<br><small class="a-mut">${esc(k.mk)} • ${esc(k.semester||"—")}${k.arsip?" • arsip":""}</small></td><td class="num"><b>${k.total}</b> <small class="a-mut">poin</small></td><td class="num">${k.apel?`<b>🍎 ${k.apel.n}</b><br><small class="a-mut">latihan ${k.apel.dari[0]}, tantangan ${k.apel.dari[1]}, materi ${k.apel.dari[2]}</small>`:`<small class="a-mut">–</small>`}</td></tr>`).join("")}</table>
+    <p class="a-mut" style="margin:10px 0 0">Dapatkan apple dari latihan terstruktur yang lulus (1), tantangan kelas (1), dan materi interaktif kelas (3 per materi). Apple memperbesar peluang karakter Anda bertahan di pertarungan ujian kelas itu.</p>`;
     h+=`<div style="margin-top:18px"><button class="a-btn pri" data-go="kelas">🏫 Ruang Kelas</button></div>`}
   return h+`</div></section>`}
 /* ---------- Ruang Kelas mahasiswa: dasbor, pilih kelas, isi kelas (latihan terstruktur, materi, peringkat, nilai) ---------- */
@@ -19060,8 +19187,8 @@ function acKlsDetail(k){const L=AC.lat[acKey(k)];
     :`<div class="a-lat">${LL.map(x=>`<div class="a-lrow"><span class="a-wk">Minggu ${x.minggu}</span><div style="flex:1;min-width:160px"><b>${esc(x.judul)}</b><small class="a-mut" style="display:block">${x.na||x.n} soal • 🔁 Percobaan ${x.coba||0} dari ${x.c?x.c:"∞"}${latJdwInfo(x)}</small></div>${x.lulus?`<span class="a-chip ok">✅ Lulus • nilai tertinggi ${x.terbaik}</span>`:x.terbaik!=null?`<span class="a-chip">Nilai tertinggi ${x.terbaik}</span>`:`<span class="a-chip">Belum dikerjakan</span>`}${jdwNanti(x.t)?`<button class="a-btn sm" disabled title="Bisa dikerjakan mulai ${jdwFmt(x.t)}">🔒 Belum dibuka</button>`:latTutup(x)?`<button class="a-btn sm" disabled title="Tenggat ${jdwFmt(x.d)} sudah lewat">⏹ Ditutup</button>`:x.c&&(x.coba||0)>=x.c?`<button class="a-btn sm" disabled title="Semua kesempatan sudah dipakai">🔒 Kesempatan habis</button>`:`<button class="a-btn sm${x.lulus?"":" pri"}" data-lat="${esc(x.id)}">${x.coba?"Kerjakan lagi":"Kerjakan"}</button>`}</div>`).join("")}</div>`;
   const B=acBahan(k);
   return `${acSambut(k,LL,B.mk.length+B.kls.length)}<div class="a-panel">
-      <div class="a-stat" style="margin-top:0"><div><b>${k.total}</b><span>Poin keaktifan</span></div><div><b>${my||"–"}<small style="font-size:16px">/${nP}</small></b><span>Peringkat kelas</span></div><div><b>${lulus}<small style="font-size:16px">/${LL?LL.length:"–"}</small></b><span>Latihan lulus</span></div></div></div>${k.arsip?"":acLiveHTML(k)}
-    <div class="a-panel">${acLipat("lat","📝 Latihan terstruktur",`<p class="a-mut" style="margin:0 0 12px">Kerjakan kapan saja, boleh berulang sesuai kesempatan tiap latihan (🔁). Yang disimpan nilai tertinggi dari semua percobaan. Nilai minimal ${min} = lulus dan mendapat 1 poin keaktifan di kelas ini (sekali per latihan).</p>${lat}`,LL&&LL.length?`${LL.length} latihan • ${lulus} lulus`:"",LL?LL.length:0)}</div>
+      <div class="a-stat" style="margin-top:0"><div><b>${k.total}</b><span>Poin keaktifan</span></div><div><b>${my||"–"}<small style="font-size:16px">/${nP}</small></b><span>Peringkat kelas</span></div><div><b>${lulus}<small style="font-size:16px">/${LL?LL.length:"–"}</small></b><span>Latihan lulus</span></div>${k.apel?`<div><b>🍎 ${k.apel.n}</b><span>Apple</span></div>`:""}</div></div>${k.arsip?"":acLiveHTML(k)}
+    <div class="a-panel">${acLipat("lat","📝 Latihan terstruktur",`<p class="a-mut" style="margin:0 0 12px">Kerjakan kapan saja, boleh berulang sesuai kesempatan tiap latihan (🔁). Yang disimpan nilai tertinggi dari semua percobaan. Nilai minimal ${min} = lulus dan mendapat 1 poin keaktifan${k.apel?" dan 1 apple":""} di kelas ini (sekali per latihan).</p>${lat}`,LL&&LL.length?`${LL.length} latihan • ${lulus} lulus`:"",LL?LL.length:0)}</div>
     <div class="a-panel">${acLipat("mat","📘 Materi kuliah",acMatIsi(k,B),B.mk.length+B.kls.length?`${B.mk.length+B.kls.length} materi`:"",B.mk.length+B.kls.length)}</div>
     ${cnBarisKelas(k)}
     <div class="a-panel"><div class="a-cls"><div><h3 class="a-h3">🏆 Peringkat kelas <small class="a-mut" style="font-size:13px">— 10 besar</small></h3><ol class="a-rank">${rows}</ol>${k.arsip?"":`<div style="text-align:center;margin-top:14px"><span class="cinfo-w"><button class="a-btn pri" data-arena="${esc(k.cid)}|${esc(k.kode)}">⚔️ Pertandingan bebas</button><button class="a-info" data-cinfo title="Apa itu pertandingan bebas?" aria-label="Info pertandingan bebas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.6" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.4" fill="currentColor"/></svg></button></span></div>`}</div>
@@ -19083,7 +19210,7 @@ function acLatHTML(){const D=AC.do;if(!D)return acKelasHTML();
   if(D.err)return h+`<div class="a-err">⚠️ ${esc(D.err)}</div></section>`;
   if(!D.soal)return h+acLoading("Memuat soal…")+`</section>`;
   const n=D.soal.length,isi=Object.keys(D.jawab).length,R=D.res;
-  if(R)h+=`<div class="a-score${R.lulus?" ok":""}"><b>${R.nilai}</b><div>Benar <strong>${R.benar}</strong> dari ${R.jumlah} soal • nilai tertinggi <strong>${R.terbaik}</strong> • percobaan ${R.coba} dari ${R.maks||"∞"}<br><small class="a-mut">${R.poinBaru?"🎉 Lulus! +1 poin keaktifan tercatat di kelas Anda.":R.lulus?"✅ Latihan ini sudah lulus (poin hanya diberikan sekali).":`Belum lulus — butuh nilai minimal ${R.lulusMin}. Coba lagi!`}</small></div><span style="flex:1"></span>${R.maks&&R.coba>=R.maks?`<span class="a-chip">🔒 Kesempatan habis</span>`:`<button class="a-btn sm pri" id="a-lulang">↺ Coba lagi</button>`}</div>`;
+  if(R)h+=`<div class="a-score${R.lulus?" ok":""}"><b>${R.nilai}</b><div>Benar <strong>${R.benar}</strong> dari ${R.jumlah} soal • nilai tertinggi <strong>${R.terbaik}</strong> • percobaan ${R.coba} dari ${R.maks||"∞"}<br><small class="a-mut">${R.poinBaru?"🎉 Lulus! +1 poin keaktifan dan +1 apple tercatat di kelas Anda.":R.lulus?"✅ Latihan ini sudah lulus (poin hanya diberikan sekali).":`Belum lulus — butuh nilai minimal ${R.lulusMin}. Coba lagi!`}</small></div><span style="flex:1"></span>${R.maks&&R.coba>=R.maks?`<span class="a-chip">🔒 Kesempatan habis</span>`:`<button class="a-btn sm pri" id="a-lulang">↺ Coba lagi</button>`}</div>`;
   h+=D.soal.map((q,i)=>`<div class="a-soal"><b>${i+1}.</b> ${esc(q.q)}${imgTag(q.img)}<div class="a-ops${opGambar(q)?" g2":""}">${opUrut(D.x,D.id,q).map((j,d)=>{const o=q.o[j];return `<button class="a-op${D.jawab[i]===j?" sel":""}" data-lq="${i}" data-lo="${j}" ${R?"disabled":""}><b>${HRF[d]}.</b> ${esc(o.t)}${imgTag(o.img)}</button>`}).join("")}</div></div>`).join("");
   if(!R)h+=`<div style="text-align:center;margin:18px 0"><button class="a-btn pri" id="a-lkirim" ${D.busy?"disabled":""}>${D.busy?"⏳ Mengirim…":`Kirim jawaban (${isi}/${n} terjawab)`}</button></div>`;
   return h+`</section>`}
@@ -19092,7 +19219,7 @@ async function acKirimLat(){const D=AC.do;if(!D||D.busy||!D.soal)return;const n=
   const k=AC.me.kelas.find(x=>acKey(x)===D.key);D.busy=1;acDraw();
   try{const r=await apiPost("latKirim",{kelas:k.kode,id:D.id,jawab:D.soal.map((_,i)=>D.jawab[i]==null?-1:D.jawab[i])},connById(k.cid));
     D.res=r;sfx(r.lulus?"quest":"neq");
-    if(r.poinBaru){k.total=(+k.total||0)+1;k.riwayat.unshift({r:"Latihan Terstruktur: "+D.judul,pts:1,t:Date.now()});const me=k.peringkat.find(x=>x.me);if(me)me.p++;toast("🎉 Lulus! +1 poin keaktifan","gold")}
+    if(r.poinBaru){k.total=(+k.total||0)+1;k.riwayat.unshift({r:"Latihan Terstruktur: "+D.judul,pts:1,t:Date.now()});const me=k.peringkat.find(x=>x.me);if(me)me.p++;if(k.apel){k.apel.n++;if(k.apel.dari)k.apel.dari[0]++}toast("🎉 Lulus! +1 poin keaktifan"+(k.apel?", +1 🍎":""),"gold")}
     const L=AC.lat[D.key],x=L&&L.latihan&&L.latihan.find(y=>y.id===D.id);if(x)Object.assign(x,{terbaik:r.terbaik,lulus:r.lulus,coba:r.coba,c:r.maks||0})}
   catch(e){toast("⚠️ "+e.message)}finally{D.busy=0;acDraw();window.scrollTo(0,0)}}
 /* ---------- versi 7.2: ujian & pendaftaran tim langsung di Classroom (mahasiswa) ---------- */
@@ -19248,7 +19375,9 @@ async function acLoadMe0(){AC.me={loading:1};acLoadPub();acDraw();const C=CLOUD_
     if(!ok.length)throw new Error(S[0].err);
     SAYA_MEMO={t:Date.now(),m:Object.fromEntries(C.map((c,i)=>[c.id,M[i].err?null:M[i].saya]))};
     const mhs=ok.some(x=>x.mhs),staff=ok.some(x=>x.admin||x.dosen||(x.kelas||[]).length);
-    if(!mhs){AC.me=staff?{staff:1,admin:ok.some(x=>x.admin)}:{bukan:1};if(["kelas","saya","lat","masuk","ujian","tim"].includes(AC.view)||(!staff&&AC.view==="ruang"))AC.view="home";if(staff&&AC.view==="ruang"&&!CLD.loading&&!CLD.done)cloudHome();return acDraw()}
+    if(!mhs){AC.me=staff?{staff:1,admin:ok.some(x=>x.admin)}:{bukan:1,tamu:M[0].tamu||null};if(["kelas",...(acTamu()?[]:["saya"]),"lat","masuk","ujian","tim"].includes(AC.view)||(!staff&&AC.view==="ruang"))AC.view="home";if(staff&&AC.view==="ruang"&&!CLD.loading&&!CLD.done)cloudHome();
+      if(acTamu()){if(!acTamu().terdaftar){AC.view="saya";AC.pick=pickR(AV_SORT).id}else{AC.edit=false;AC.pick=""}setTimeout(pgKirim,0)}   /* tamu yang baru pertama masuk: pilih karakter dulu */
+      return acDraw()}
     const[d,...K]=await Promise.all([M[0].daftar||api("daftarAmbil",{},C[0]),...C.map((c,i)=>(M[i].mhsSaya?Promise.resolve(M[i].mhsSaya):api("mhsSaya",{},c)).then(j=>{if(j.logo!=null)AC.mkLogo[c.name]=j.logo;return j}).then(j=>(j.kelas||[]).map(k=>Object.assign(k,{mk:c.name,cid:c.id}))).catch(()=>[]))]);
     const kelas=K.flat(),g=d.gender||(kelas[0]||{}).gender||"L",sems=[...new Set(kelas.map(k=>k.semester||"—"))];
     AC.me={d,kelas,g,gTahu:!!(d.gender||(kelas[0]||{}).gender)};if(!sems.includes(AC.sem))AC.sem=((kelas.find(k=>!k.arsip)||kelas[0]||{}).semester)||"—";
@@ -19258,7 +19387,7 @@ async function acLoadMe0(){AC.me={loading:1};acLoadPub();acDraw();const C=CLOUD_
     if(AC.kls){const k=acKls(AC.kls),i=k?C.findIndex(c=>c.id===k.cid):-1,w=i>=0&&M[i].awal;   /* latihan & ujian kelas pertama sudah ikut dalam "masuk" */
       if(w&&w.kelas===k.kode&&w.lat&&w.live){AC.lat[AC.kls]=Object.assign({ok:true,time:M[i].time},w.lat);AC.live[AC.kls]={ujian:w.live.ujian||[],siap:w.live.siap||[],tim:w.live.tim,off:(+M[i].time||Date.now())-Date.now(),at:Date.now()}}
       else acLoadLat(AC.kls)}
-    acDraw();acDeepLink()}
+    acDraw();acDeepLink();setTimeout(pgKirim,0)}
   catch(e){AC.me={err:e.message};acDraw()}}
 function acWire(B){
   $$("[data-go]",B).forEach(b=>b.onclick=()=>{sfx("click");acGo(b.dataset.go)});
@@ -19291,10 +19420,10 @@ function acWire(B){
   if($("#a-cancel",B))$("#a-cancel").onclick=()=>{sfx("click");AC.edit=false;AC.pick=avFromReg(AC.me.d.jenis,AC.me.g)||"";acDraw()};
   if($("#a-pick",B))avPicker($("#a-pick"),()=>AC.pick,v=>{AC.pick=v;const l=$("#a-avname");if(l)l.textContent=avOf(v).name},AC.me&&AC.me.gTahu?{sex:sexOf(AC.me.g)}:null);   /* gender dikunci sesuai Database */
   if($("#a-save",B))$("#a-save").onclick=async()=>{const n=$("#a-nick"),nama=normName(n?n.value:""),d=AC.me.d;if(!nama&&!d.kunci){toast("⚠️ Nickname belum diisi");n.focus();return}
-    const bt=$("#a-save");bt.disabled=true;try{const r=await api("daftarSimpan",{nama,jenis:avOf(AC.pick).name},CLOUD_CONNS()[0]);sfx("quest");toast(r.pesan?"🔒 "+r.pesan:`🎉 Karakter ${r.nama} disimpan!`,"gold");AC.edit=false;if(!d.terdaftar){AC.view="home";window.scrollTo(0,0)}acLoadMe()}
+    const bt=$("#a-save"),jn=$("#a-pick")||!d.terdaftar?avOf(AC.pick).name:d.jenis;if(d.terdaftar&&jn!==d.jenis&&verOk(CLOUD_CONNS()[0],VER_APEL)&&!await gantiYa(d.jenis,jn))return;bt.disabled=true;try{const r=await api("daftarSimpan",{nama,jenis:jn},CLOUD_CONNS()[0]);sfx("quest");toast(r.pesan?"🔒 "+r.pesan:`🎉 Karakter ${r.nama} disimpan!`,"gold");AC.edit=false;if(!d.terdaftar){AC.view="home";window.scrollTo(0,0)}acLoadMe()}
     catch(e){toast("⚠️ "+e.message);bt.disabled=false}};
   if($("#a-sem",B))$("#a-sem").onchange=e=>{AC.sem=e.target.value;AC.kls="";acDraw()};
-  acWireUj(B)}
+  tmPasang(B);acWireUj(B)}
 $("#a-home").onclick=()=>{sfx("click");acGo("home")};
 $$(".snd-btn").forEach(b=>b.onclick=toggleSnd);sndIcons();
 $("#a-theme").onclick=$("#hud-theme").onclick=$("#tt-theme").onclick=()=>{sfx("click");toggleTheme()};
