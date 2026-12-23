@@ -993,7 +993,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
 #pt-in.dua{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}#pt-in.dua label{gap:8px;font-size:16px;white-space:nowrap}#pt-in.dua input{width:64px;min-width:0;padding-left:6px;padding-right:6px}#pt-in.dua span{width:28px}@media (max-width:560px){#pt-in.dua{grid-template-columns:1fr}}
 .pg-b{font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--a-line);color:var(--a-mut);white-space:nowrap}.pg-b.ok{border-color:var(--a-leaf);color:var(--a-leaf)}
 #mv-ap{display:none;font:600 14px system-ui,sans-serif;color:#ffe3a8}#mv-ap.ada{display:inline}
-.ch .tag.no{left:7px;right:auto;font-weight:800;font-size:15px;color:var(--gold)}.ch .apl{display:block;font-size:13px;font-weight:700;margin-top:3px}.ch .apl i{font-style:normal;color:var(--gold)}
+.ch .tag.no{left:7px;right:auto;font-weight:800;font-size:15px;color:var(--gold)}.ch .apl{display:block;font-size:13px;font-weight:700;margin-top:3px}.ch .apl i{font-style:normal;color:var(--gold)}.ch .nl{display:block;margin-top:2px;line-height:1.35}.ch .nl b{display:inline;font-size:inherit}
 </style>
 </head>
 <body class="pboot">
@@ -1040,7 +1040,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
         <li><b>🏤 Pendaftaran</b> — tampilkan QR, mahasiswa login email kampus lalu mengisi nama & jenis karakter. Gender otomatis dari Database.</li>
         <li><b>🎯 Tantangan Kelas</b> — menjawab, mengerjakan di papan tulis, presentasi, atau undian. Setiap yang berhasil mendapat <b>1 poin</b> dan <b>1 apple</b>.</li>
         <li><b>📜 Ujian</b> — pretest, mini kuis, atau posttest: import soal dari Excel atau tulis di aplikasi, mahasiswa mengerjakan di HP masing-masing, timer berjalan, ujian tertutup otomatis saat waktu habis.</li>
-        <li><b>⚔️ Pertarungan</b> — 10 skor tertinggi (seri → pengirim tercepat) bertarung. Makin banyak <b>apple</b> dan makin tinggi peringkat ujian, makin besar peluang bertahan sampai akhir. Peringkat pertarungan 1–10 mendapat <b>poin</b> sesuai yang ditentukan.</li>
+        <li><b>⚔️ Pertarungan</b> — 10 skor tertinggi (seri → pengirim tercepat) bertarung. Urutan bertahan ditentukan dari jumlah nilai <b>apple</b> dan peringkat ujian. Peringkat pertarungan 1–10 mendapat <b>poin</b> sesuai yang ditentukan.</li>
         <li><b>🏆 Klasemen</b> menggabungkan semua poin. Juara akhir diumumkan di <b>👑 Pengumuman Juara</b>.</li>
       </ol>
       <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="btn-portal" style="flex:1" title="Beranda Red Apple Classroom: materi, ruang kelas mahasiswa, karakter">🍎 Beranda Classroom</button><button class="btn alt" id="btn-title-set" style="flex:1">⚙️ Pengaturan</button></span>
@@ -17358,23 +17358,25 @@ function teamRank(st){
 function teamPlan(A,B,kw){const all=A.ids.slice(1).reverse(),w=all.slice(0,Math.max(0,Math.min(kw,all.length))),l=B.ids.slice(1).reverse(),q=[];
   w.forEach((id,j)=>q.push({id,k:(j+1)/(w.length+1),s:1}));l.forEach((id,j)=>q.push({id,k:(j+1)/(l.length+1),s:0}));
   q.sort((a,b)=>a.k-b.k||a.s-b.s);const D=[...q.map(x=>x.id),B.ids[0]],ranks={[A.ids[0]]:1};D.forEach((id,i)=>ranks[id]=D.length+1-i);return{ranks,safe:all.slice(w.length)}}
-/* ---------- urutan bertahan di pertarungan ujian (2026-12-22): apple + peringkat ujian ----------
-   nilai = 10 × (apple ÷ apple terbanyak di antara petarung) + (11 − peringkat ujian), paling sedikit 1. Apple = milik akun, dari semua kelas (script 12.0).
-   Peringkat pertarungan diundi satu per satu dengan peluang sebanding nilai itu (juara dulu, lalu peringkat 2, …); yang tumbang duluan = peringkat terbawah.
-   Hasil undian disimpan (st.und) sampai ujian dibuka ulang, jadi memulai pertarungan lagi tidak mengundi ulang selama petarungnya sama. */
+/* ---------- urutan bertahan di pertarungan ujian (2026-12-23): nilai apple + peringkat ujian, TANPA undian ----------
+   nilai = BOBOT_APEL × (apple ÷ apple terbanyak di antara petarung) + (11 − peringkat ujian; di bawah peringkat 10 = 0). Apple = milik akun, dari semua kelas (script 12.0).
+   Peringkat pertarungan = nilai tertinggi dulu; seri → peringkat ujian (skor, lalu waktu kirim). Yang tumbang duluan = peringkat terbawah.
+   Rinciannya disimpan di st.und.nl = {nim:[apple, peringkat ujian, nilai]} untuk ditampilkan setelah pertarungan. */
+const BOBOT_APEL=7;
 const apelOf=id=>+(klass.apel||{})[id]||0,apelPas=()=>isCloudK()&&!verOk(curConn(),VER_APEL);
-function ujNilai(ids){const m=Math.max(0,...ids.map(apelOf));return ids.map((id,i)=>Math.max(1,(m?10*apelOf(id)/m:0)+Math.max(0,10-i)))}
-const undiBobot=w=>{let u=fairInt(1e9)/1e9*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&u>=w[i]){u-=w[i];i++}return i};
-function undiUrut(ids,w){ids=ids.slice();w=w.slice();const R=[];while(ids.length){const i=undiBobot(w);R.push(ids.splice(i,1)[0]);w.splice(i,1)}return R}
-function ujUndi(st,F){const k=F.join("|");if(!st.und||st.und.k!==k){st.und={k,r:undiUrut(F,ujNilai(F))};saveClass()}return st.und.r}
-/* tim: nilai tim = rata-rata nilai anggotanya (peringkat skor di antara semua petarung kedua tim) */
-function ujUndiTim(st,A,B){const all=[...A.ids,...B.ids],k=A.ids.join("|")+"#"+B.ids.join("|");if(!st.und||st.und.k!==k){
-    const ids=rankList(st).map(r=>r.nim).filter(x=>all.includes(x));all.forEach(x=>{if(!ids.includes(x))ids.push(x)});const w=ujNilai(ids),v=T=>T.ids.reduce((a,x)=>a+w[ids.indexOf(x)],0)/T.ids.length;
-    st.und={k,no:[A,B][undiBobot([v(A),v(B)])].no};saveClass()}return st.und.no===A.no}
+/* ids = urut peringkat ujian; n = banyaknya yang mengirim (sisanya, hanya di mode tim, tidak mendapat nilai peringkat) */
+function ujNilai(ids,n=ids.length){const m=Math.max(0,...ids.map(apelOf)),R={};ids.forEach((id,i)=>{R[id]=[apelOf(id),i<n?i+1:0,Math.round(((m?BOBOT_APEL*apelOf(id)/m:0)+(i<n?Math.max(0,10-i):0))*1e6)/1e6]});return R}
+function ujUrut(st,F){const nl=ujNilai(F);st.und={nl};saveClass();return F.slice().sort((a,b)=>nl[b][2]-nl[a][2]||nl[a][1]-nl[b][1])}
+/* tim: nilai tim = rata-rata nilai anggotanya (peringkat skor di antara semua petarung kedua tim). Seri → tim A, yang peringkat timnya lebih baik */
+function ujMenangTim(st,A,B){const all=[...A.ids,...B.ids],ids=rankList(st).map(r=>r.nim).filter(x=>all.includes(x)),n=ids.length;all.forEach(x=>{if(!ids.includes(x))ids.push(x)});
+  const nl=ujNilai(ids,n),v=T=>Math.round(T.ids.reduce((a,x)=>a+nl[x][2],0)/T.ids.length*1e6)/1e6,a=v(A),b=v(B);st.und={nl,nt:{[A.no]:a,[B.no]:b}};saveClass();return a>=b}
+const fmtNl=v=>(Math.round(v*100)/100).toLocaleString("id-ID"),nlHTML=(st,id)=>{const x=st.und&&st.und.nl&&st.und.nl[id];return x?`<small class="nl">🍎 ${x[0]} • ujian #${x[1]}<br>nilai <b>${fmtNl(x[2])}</b></small>`:""};
 /* kartu petarung 2 × 5; no(i) = tanda di pojok kiri, ket(id,i) = baris bawah */
 /* karakter yang bertarung = karakter saat ujian dibuka (st.av, dicatat setStart); mahasiswa yang baru memilih karakter sesudahnya memakai karakternya sekarang */
 const stuUj=(st,id)=>{const s=stu(id),a=s&&st&&st.av&&st.av[id];return a&&a!==s.avatar?Object.assign({},s,{avatar:a}):s};
-const ujKartu=(ids,no,ket,st)=>ids.map((id,i)=>{const s=stuUj(st,id);return s?`<div class="ch"><span class="tag no">${no(i)}</span>${avHTML(avOf(s.avatar))}<b>${esc(s.name)}</b><small>${esc(realOf(id))}</small>${ket(id,i)}</div>`:""}).join("");
+const ujKartu=(ids,no,ket,st)=>ids.map((id,i)=>{const s=stuUj(st,id);const t=no(i);return s?`<div class="ch">${t===""?"":`<span class="tag no">${t}</span>`}${avHTML(avOf(s.avatar))}<b>${esc(s.name)}</b><small>${esc(realOf(id))}</small>${ket(id,i)}</div>`:""}).join("");
+/* sebelum bertarung: urut abjad nama asli tanpa nomor, supaya peringkat ujian belum terlihat */
+const urutAbjad=ids=>ids.slice().sort((a,b)=>String(realOf(a)).localeCompare(String(realOf(b)),"id")||(a<b?-1:1)),noKosong=()=>"";
 const noMed=i=>["🥇","🥈","🥉"][i]||i+1,ketApel=id=>`<span class="apl">🍎 ${apelOf(id)}</span>`;
 const ujKet=()=>apelPas()?`<div class="warnbox">⚠️ Script server mata kuliah ini belum versi ${VER_APEL}.0, jadi apple belum terbaca dari semua kelas.</div>`:(klass.apelGagal||[]).length?`<div class="warnbox">⚠️ Apple dari mata kuliah ini tidak terbaca: ${klass.apelGagal.map(esc).join(", ")}.</div>`:"";
 const fmtAvg=v=>Number.isInteger(v)?String(v):v.toFixed(2).replace(/0$/,"");
@@ -17452,20 +17454,20 @@ function drawSet(){
     }else if(st.mode==="tim"){ /* Battle Arena Tim: tampilkan dua tim finalis di sisi kiri/kanan (acak) */
       const L=rankList(st),T=teamRank(st),nreg=L.filter(r=>!r.ok);if(T.length>=2&&st.side==null)st.side=fairInt(2);saveClass();
       const A=T[0],B=T[1],[Lt,Rt]=st.side?[B,A]:[A,B];st.fighters=T.length>=2?[...A.ids,...B.ids]:[];
-      const side=(t,c,ar)=>`<div class="vs-side" style="border-color:${c}"><div class="ttl" style="color:${c}">${ar} Tim ${t.no} <small>— ${t.n} anggota • ${t.sub} mengirim</small></div><div class="chars">${ujKartu(t.ids,i=>i?i+1:"⭐",ketApel,st)}</div></div>`;
+      const side=(t,c,ar)=>`<div class="vs-side" style="border-color:${c}"><div class="ttl" style="color:${c}">${ar} Tim ${t.no} <small>— ${t.n} anggota • ${t.sub} mengirim</small></div><div class="chars">${ujKartu(urutAbjad(t.ids),noKosong,ketApel,st)}</div></div>`;
       h+=`<div class="box"><div class="ttl">📥 Hasil masuk: ${L.length} jawaban dari kelas ini${st.max?` • skor maks ${st.max}`:""} • 🤝 Battle Arena Tim (${T.length} tim)</div>
-        ${T.length>=2?`<p style="margin:4px 0">⚔️ Dua tim dengan <b>rata-rata skor</b> tertinggi diadu (seri → rata-rata waktu kirim tercepat → anggota lebih sedikit). Makin banyak 🍎 apple dan makin tinggi peringkat ujian anggotanya, makin besar peluang tim menang. ⭐ = MVP, skor ujian terbaik di tim.</p>${ujKet()}<div class="vs-wrap">${side(Lt,TEAM_COL[0],"⬅️")}<div class="vs">VS</div>${side(Rt,TEAM_COL[1],"➡️")}</div>`
+        ${T.length>=2?`<p style="margin:4px 0">⚔️ Dua tim dengan <b>rata-rata skor</b> tertinggi diadu (seri → rata-rata waktu kirim tercepat → anggota lebih sedikit). Pemenangnya tim dengan rata-rata nilai 🍎 apple + peringkat ujian anggota yang lebih tinggi. Anggota ditampilkan urut abjad; peringkat dan MVP terlihat setelah pertarungan.</p>${ujKet()}<div class="vs-wrap">${side(Lt,TEAM_COL[0],"⬅️")}<div class="vs">VS</div>${side(Rt,TEAM_COL[1],"➡️")}</div>`
           :`<div class="warnbox">⚠️ Kurang dari 2 tim yang anggotanya berkarakter, jadi tidak ada pertarungan tim.</div>`}
-        ${nreg.length?`<div class="warnbox">⚠️ ${nreg.length} mahasiswa menjawab tetapi <b>belum punya karakter</b> (dilewati): ${nreg.map(r=>`<a href="#" class="give" data-nim="${esc(r.nim)}" style="color:#fde68a">${esc((rosterOf(r.nim)||{}).nama||r.nim)}</a>`).join(", ")}. Klik nama untuk memberi karakter; ia menjadi tim sendiri.</div>`:""}
+        ${nreg.length?`<div class="warnbox">⚠️ ${nreg.length} mahasiswa menjawab tetapi <b>belum punya karakter</b> (dilewati): ${urutAbjad(nreg.map(r=>r.nim)).map(nim=>({nim})).map(r=>`<a href="#" class="give" data-nim="${esc(r.nim)}" style="color:#fde68a">${esc((rosterOf(r.nim)||{}).nama||r.nim)}</a>`).join(", ")}. Klik nama untuk memberi karakter; ia menjadi tim sendiri.</div>`:""}
         <div class="row-in" style="justify-content:center;margin-top:14px">
           ${T.length>=2?`<button class="btn big" id="set-fight">🗺️ Pilih arena — pertarungan tim</button>`:`<button class="btn" id="set-skip">✔ Tandai selesai tanpa pertarungan</button>`}
           <button class="btn alt sm" id="set-fetch">🔄 Ambil ulang hasil</button></div></div>`;
     }else{
       const L=rankList(st),F=L.filter(r=>r.ok).slice(0,TOPN),nreg=L.filter(r=>!r.ok);st.fighters=F.map(r=>r.nim);
       h+=`<div class="box"><div class="ttl">📥 Hasil masuk: ${L.length} jawaban dari kelas ini${st.max?` • skor maks ${st.max}`:""}</div>
-        ${F.length?`<p style="margin:4px 0">⚔️ <b>${F.length} petarung</b> diurutkan menurut peringkat ujian (skor tertinggi, seri → pengirim tercepat). Makin banyak 🍎 apple dan makin tinggi peringkat ujian, makin besar peluang bertahan sampai akhir.</p>${ujKet()}<div class="fighters">${ujKartu(F.map(r=>r.nim),noMed,ketApel,st)}</div>`
+        ${F.length?`<p style="margin:4px 0">⚔️ <b>${F.length} petarung</b> dari hasil ujian terbaik, ditampilkan urut abjad. Peringkat ujian terlihat setelah pertarungan. Yang bertahan paling lama adalah yang nilai 🍎 apple + peringkat ujiannya tertinggi.</p>${ujKet()}<div class="fighters">${ujKartu(urutAbjad(F.map(r=>r.nim)),noKosong,ketApel,st)}</div>`
           :`<p>Belum ada peserta berkarakter yang menjawab.</p>`}
-        ${nreg.length?`<div class="warnbox">⚠️ ${nreg.length} mahasiswa menjawab tetapi <b>belum punya karakter</b> (dilewati): ${nreg.map(r=>`<a href="#" class="give" data-nim="${esc(r.nim)}" style="color:#fde68a">${esc((rosterOf(r.nim)||{}).nama||r.nim)}</a>`).join(", ")}. Klik nama untuk memberi karakter, lalu daftar petarung dihitung ulang.</div>`:""}
+        ${nreg.length?`<div class="warnbox">⚠️ ${nreg.length} mahasiswa menjawab tetapi <b>belum punya karakter</b> (dilewati): ${urutAbjad(nreg.map(r=>r.nim)).map(nim=>({nim})).map(r=>`<a href="#" class="give" data-nim="${esc(r.nim)}" style="color:#fde68a">${esc((rosterOf(r.nim)||{}).nama||r.nim)}</a>`).join(", ")}. Klik nama untuk memberi karakter, lalu daftar petarung dihitung ulang.</div>`:""}
         <div class="row-in" style="justify-content:center;margin-top:14px">
           ${F.length>=2?`<button class="btn big" id="set-fight">🗺️ Pilih arena</button>`
             :F.length===1?`<button class="btn big" id="set-solo">🏆 Tetapkan juara (hanya 1 peserta)</button>`:`<button class="btn" id="set-skip">✔ Tandai selesai tanpa pertarungan</button>`}
@@ -17477,11 +17479,11 @@ function drawSet(){
     const TW=st.mode==="tim"&&st.tw?st.tw:null,TR=TW?teamRank(st):[],tno={};TR.forEach(t=>t.ids.forEach(id=>tno[id]=t.no));
     const ketT=nim=>nim===TW.wids[0]?"⭐ MVP tim menang":TW.wids.includes(nim)?"🏆 Tim menang":nim===TW.lids[0]?"⭐ MVP tim kalah":TW.lids.includes(nim)?"⚔️ Tim kalah":stu(nim)?"—":"⚠️ belum daftar";
     const mvpH=id=>{const s=stuUj(st,id);return s?`${avHTML(avOf(s.avatar))}<b>${esc(s.name)}</b> (${esc(realOf(id))})`:esc(id)};
-    const TWH=TW?`<div class="winbanner">🏆 Tim ${TW.win} memenangkan Battle Arena Tim ${nm}!<div style="font-size:16px;margin-top:8px;font-weight:700">⭐ MVP Tim ${TW.win}: ${mvpH(TW.wids[0])} +${wonBy(n,TW.wids[0])} poin${TW.wids.length>1?` • anggota lain +${setPtsTim(n)[1]} poin`:""}</div><div style="font-size:16px;margin-top:4px;font-weight:700">⭐ MVP Tim ${TW.lose}: ${mvpH(TW.lids[0])} +${wonBy(n,TW.lids[0])} poin</div></div>
+    const TWH=TW?`<div class="winbanner">🏆 Tim ${TW.win} memenangkan Battle Arena Tim ${nm}!${st.und&&st.und.nt&&st.und.nt[TW.win]!=null&&st.und.nt[TW.lose]!=null?`<div style="font-size:14px;margin-top:6px;font-weight:600">Nilai apple + peringkat ujian: Tim ${TW.win} <b>${fmtNl(st.und.nt[TW.win])}</b> • Tim ${TW.lose} <b>${fmtNl(st.und.nt[TW.lose])}</b></div>`:""}<div style="font-size:16px;margin-top:8px;font-weight:700">⭐ MVP Tim ${TW.win}: ${mvpH(TW.wids[0])} +${wonBy(n,TW.wids[0])} poin${TW.wids.length>1?` • anggota lain +${setPtsTim(n)[1]} poin`:""}</div><div style="font-size:16px;margin-top:4px;font-weight:700">⭐ MVP Tim ${TW.lose}: ${mvpH(TW.lids[0])} +${wonBy(n,TW.lids[0])} poin</div></div>
       <div class="box" style="margin-bottom:14px"><div class="ttl">🤝 Peringkat tim <small>— rata-rata skor (tidak mengirim = 0), seri → rata-rata waktu kirim → anggota lebih sedikit • ⭐ = MVP</small></div>
       <div style="max-height:440px;overflow:auto"><table class="rank"><tr><th>#</th><th>Tim</th><th>Anggota <small>(urut peringkat dalam tim)</small></th><th class="num">Rata-rata skor</th><th class="num">Rata-rata waktu</th><th>Keterangan</th></tr>
       ${TR.map(t=>{const f=t.no===TW.win||t.no===TW.lose;return `<tr class="${t.no===TW.win?"win ":""}${f?"fgt":""}"><td class="rk">${t.rk<=2?["🥇","🥈"][t.rk-1]:t.rk}</td><td><b>Tim ${t.no}</b><br><small>${t.n} anggota • ${t.sub} mengirim</small></td><td>${t.ids.map((id,i)=>`${i===0&&f?"⭐":""}${esc((stu(id)||{}).name||id)}`).join(", ")}</td><td class="sc" style="color:var(--gold);font-size:18px">${fmtAvg(t.sc)}</td><td class="sc">${fmtDur(t.tm*1000)}</td><td>${t.no===TW.win?"🏆 Menang":t.no===TW.lose?"⚔️ Kalah":"—"}</td></tr>`}).join("")}</table></div></div>`:"";
-    const RB=!TW&&st.rankB&&st.rankB.length>1?`<div class="box" style="margin-bottom:14px"><div class="ttl">⚔️ Peringkat pertarungan</div><div class="fighters">${ujKartu(st.rankB,noMed,id=>{const p=wonBy(n,id);return`<span class="apl"><i>${p?"+"+p+" poin":"–"}</i></span>`},st)}</div></div>`:"";
+    const RB=!TW&&st.rankB&&st.rankB.length>1?`<div class="box" style="margin-bottom:14px"><div class="ttl">⚔️ Peringkat pertarungan${st.und&&st.und.nl?` <small>— nilai = ${BOBOT_APEL} × (apple ÷ apple terbanyak petarung) + (11 − peringkat ujian)</small>`:""}</div><div class="fighters">${ujKartu(st.rankB,noMed,id=>{const p=wonBy(n,id);return`<span class="apl"><i>${p?"+"+p+" poin":"–"}</i></span>${nlHTML(st,id)}`},st)}</div></div>`:"";
     h+=(TW?TWH:w?`<div class="winbanner">${avHTML(avOf(w.avatar))} 🏆 ${esc(w.name)} <span style="font-size:16px">(${esc(w.real)})</span> — juara ${nm}, +${ptsWon(n)} poin!</div>`:`<div class="winbanner">✔ ${nm} selesai</div>`)+RB+
       `<div class="box"><div class="ttl">📊 Peringkat skor ${nm} <small>— skor tertinggi, seri → pengirim tercepat • garis emas = petarung</small></div>
       ${L.length?`<div style="max-height:440px;overflow:auto"><table class="rank"><tr><th>#</th><th>Mahasiswa</th>${TW?"<th>Tim</th>":""}<th class="num">Skor</th><th class="num">Waktu kirim</th><th class="num">Poin</th><th>Keterangan</th></tr>
@@ -17617,7 +17619,7 @@ function awardSet(n,sid,fighters,rankB){
   const st=setSt(n);klass.awards=klass.awards.filter(a=>a.rid!=="set"+n);
   Object.assign(st,{phase:"done",winner:sid,fighters,rankB:rankB||[sid]});givePts(n);saveClass();hud();
 }
-/* pertarungan set: urutan bertahan diundi lebih dulu (ujUndi / ujUndiTim), lalu tumbang berurutan 10, 9, 8, … 2; peringkat 1 menang (dijaga S.ranked di btUpdate).
+/* pertarungan set: urutan bertahan dihitung lebih dulu (ujUrut / ujMenangTim), lalu tumbang berurutan 10, 9, 8, … 2; peringkat 1 menang (dijaga S.ranked di btUpdate).
    Ujian sebelum 2026-12-22 tidak punya rankB: tayangan ulangnya memakai urutan peringkat ujian seperti aslinya */
 /* pilih arena dulu, lalu bertarung. Tayangan ulang memakai arena yang sama dengan aslinya */
 async function setFight(n,replay){let mk=replay&&setSt(n).mapK;
@@ -17628,7 +17630,7 @@ function setBattle(n,replay,mapK){
   if(st.mode==="tim"){ /* Battle Arena Tim: MVP tim menang selalu bertahan, sebagian anggotanya (acak) ikut tumbang; tayangan ulang memakai susunan tim yang tercatat */
     let A,B;if(replay&&st.tw){A={no:st.tw.win,ids:st.tw.wids.filter(id=>stu(id))};B={no:st.tw.lose,ids:st.tw.lids.filter(id=>stu(id))}}else{const T=teamRank(st);A=T[0];B=T[1]}
     if(!A||!B||!A.ids.length||!B.ids.length){toast("⚠️ Minimal 2 tim berkarakter");return}
-    const kiri=A;if(!replay&&!ujUndiTim(st,A,B))[A,B]=[B,A]; /* A = tim yang menang */
+    const kiri=A;if(!replay&&!ujMenangTim(st,A,B))[A,B]=[B,A]; /* A = tim yang menang */
     if(st.side==null){st.side=fairInt(2);saveClass()}
     if(!replay||st.tk==null){st.tk=fairInt(A.ids.length);saveClass()} /* jumlah anggota tim menang yang ikut tumbang: acak 0 … n−1; tayangan ulang memakai angka yang sama */
     const kn=replay&&st.tw&&st.tw.a!=null?A.no===st.tw.a:A===kiri,[Lt,Rt]=!!st.side===kn?[B,A]:[A,B],p=setPtsTim(n),nmA=s=>esc((stu(s)||{}).name||s),TP=teamPlan(A,B,st.tk);
@@ -17641,7 +17643,7 @@ function setBattle(n,replay,mapK){
     return}
   const F=(st.fighters||[]).filter(id=>stu(id));
   if(F.length<2){toast("⚠️ Minimal 2 petarung berkarakter");return}
-  const R=replay?(st.rankB&&st.rankB.length>1?st.rankB.filter(id=>stu(id)):F):ujUndi(st,F),ranks=Object.fromEntries(R.map((id,i)=>[id,i+1]));
+  const R=replay?(st.rankB&&st.rankB.length>1?st.rankB.filter(id=>stu(id)):F):ujUrut(st,F),ranks=Object.fromEntries(R.map((id,i)=>[id,i+1]));
   startBattle([],`${setName(n)}${replay?" (tayangan ulang)":""}`,sid=>{if(!replay)awardSet(n,sid,F,R)},mapK,{studs:shuffle(F.slice()).map(id=>stuUj(st,id)),ranks,
     onClose:()=>{if(SCR==="scr-set"&&CURSET===n)drawSet()},
     toast:replay?null:w=>`${w.a.face} ${w.s.name} +${ptsWon(n)} poin!`,
@@ -19002,7 +19004,7 @@ function acSayaHTML(){if(AUTH.tok&&acTamu())return tmSayaHTML();const g=acGuard(
     const info=[["Nama asli",nama],["NIM",d.nim],["Nama karakter",d.nama+(d.kunci?" 🔒":"")],["Jenis karakter",av.name],["Gender",M.g==="P"?"Perempuan":"Laki-laki"],...(P?[["Apple","🍎 "+P.n]]:[])];
     h+=`<div class="a-head a-prof-hd" style="margin:0 0 18px"><div><span class="a-eye">Data diri &amp; karakter</span><h2>Profil</h2></div><button class="a-btn a-ikon" id="a-edit" title="Ganti karakter & nickname" aria-label="Ganti karakter dan nickname">✏️</button></div>
     <div class="a-dash a-prof-big"><div class="a-prof-av">${avHTML(av)}</div><div class="a-info">${info.map(([a,b])=>`<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join("")}</div></div>`;
-    if(P)h+=`<p class="a-mut" style="margin:18px 0 0">🍎 Apple Anda: latihan ${P.dari[0]}, tantangan kelas ${P.dari[1]}, materi interaktif ${P.dari[2]}. Dapatkan dari latihan terstruktur yang lulus (1), tantangan kelas (1), dan materi bertanda 🍎 dari mata kuliah mana pun. Apple berlaku untuk semua kelas dan memperbesar peluang karakter Anda di pertarungan ujian dan Tantangan.</p>`;
+    if(P)h+=`<p class="a-mut" style="margin:18px 0 0">🍎 Apple Anda: latihan ${P.dari[0]}, tantangan kelas ${P.dari[1]}, materi interaktif ${P.dari[2]}. Dapatkan dari latihan terstruktur yang lulus (1), tantangan kelas (1), dan materi bertanda 🍎 dari mata kuliah mana pun. Apple berlaku untuk semua kelas dan menambah nilai karakter Anda di pertarungan ujian serta peluang menangnya di Tantangan.</p>`;
     if(K.length)h+=`<h3 class="a-h3" style="margin-top:24px">⭐ Poin keaktifan per kelas</h3><table class="a-tab">${K.map(k=>`<tr><td>${esc(k.nama||k.kode)}<br><small class="a-mut">${esc(k.mk)} • ${esc(k.semester||"—")}${k.arsip?" • arsip":""}</small></td><td class="num"><b>${k.total}</b> <small class="a-mut">poin</small></td></tr>`).join("")}</table>`;
     h+=`<div style="margin-top:18px"><button class="a-btn pri" data-go="kelas">🏫 Ruang Kelas</button></div>`}
   return h+`</div></section>`}
