@@ -5001,6 +5001,7 @@ const BT_BG=[{k:"field",n:"Grassland",en:"Grassland",s:"🏞️ Grassland"},{k:"
   {k:"colosseum",n:"Colosseum",en:"Colosseum",s:"🏟️ Colosseum"},{k:"ship",n:"Ship",en:"Ship",s:"⛵ Ship"},{k:"crystalland",n:"Crystal",en:"Crystal",s:"💎 Crystal"},{k:"apoc",n:"Apocalypse",en:"Apocalypse",s:"🏚️ Apocalypse"},{k:"rooftop",n:"Rooftop",en:"Rooftop",s:"🌃 Rooftop"},{k:"space",n:"Space",en:"Space",s:"🚀 Space"},{k:"graveyard",n:"Graveyard",en:"Graveyard",s:"🦇 Graveyard"},{k:"autumn",n:"Autumn",en:"Autumn",s:"🍁 Autumn"},{k:"canyon",n:"Canyon",en:"Canyon",s:"🌄 Canyon"}];
 const ease=p=>p<=0?0:p>=1?1:1-Math.pow(1-p,3);
 const lerp=(a,b,p)=>a+(b-a)*p;
+let acakGambar=fn=>fn(); /* angka acak yang hanya untuk hiasan; Arena Live memisahkannya dari angka acak bersama */
 const rand=(a,b)=>a+Math.random()*(b-a);
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 function fairInt(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
@@ -8823,7 +8824,7 @@ const ULT={
     EV(S,.38,n=>{sfx("boom");sfx("dragonRoar");explode(S,f.x,f.y-fs*.6,n,"255,130,40",90);S.shake={t1:n+.6,a:9}},f);
     const breath=n=>{if(n>=st.end-.6)return;if(live())sfx("dragonBreath");EV(S,2.4,breath,f)};EV(S,1.05,breath,f); /* suara naga setiap kali mulai menyembur */
     st.pos=[f.x,f.y-fs*1.6];
-    const U=UF(S,{life:st.end-T0,z:f,draw(g,n){if(!f.alive)return;const D=st.end-T0,k=n-T0,ap=Math.min(1,Math.max(0,(k-.3)/.35)),a=ap*(k>D-.45?Math.max(0,(D-k)/.45):1);if(a<=0)return;
+    const U=UF(S,{life:st.end-T0,z:f,logika:1,draw(g,n){if(!f.alive)return;const D=st.end-T0,k=n-T0,ap=Math.min(1,Math.max(0,(k-.3)/.35)),a=ap*(k>D-.45?Math.max(0,(D-k)/.45):1);if(a<=0)return;
       /* naga setinggi 2× wujud manusianya (manusia ±1,55×fs) */
       /* 2026-12-23: tubuh naga 3D — badan berputar mulus ke arah mana pun, kepala & leher menoleh lebih dulu ke sasaran.
          Semburan keluar lurus dari arah kepala dan ikut menyapu saat kepala menoleh; bila sasaran berpindah terlalu jauh dari arah kepala,
@@ -10608,7 +10609,7 @@ function formCast(S,f,now,k,t){const fs=S.fs,K=FORM_K[k],F0=formLive(S,f,now,k)?
   /* mengunci sasaran */
   if(!t.isPup&&!castingUlt(t,now)&&!inDragon(S,t,now)&&!(t.ov&&now<t.ov.t1)){const lx=t.bx,ly=t.by;t.busy=Math.max(t.busy||0,FR.end);S.atk=S.atk.filter(a=>a.att!==t);
     t.ov={t0:now,t1:FR.end,own:0,st:1,lock:FR,fn:n=>{const h=n-FR.hitT<.15?1-(n-FR.hitT)/.15:0;return{x:lx+dir*h*7,gy:ly,rot:dir*h*.14}}}; /* tertahan tanpa visual ikatan */
-    const LU=UF(S,{t0:now,life:FR.end-now+30,draw(g,n){if(!(t.alive&&t.ov&&t.ov.lock===FR&&n<t.ov.t1)){LU.life=0;return}if(!f.alive){t.ov.t1=n;t.busy=Math.min(t.busy,n);LU.life=0}}})} /* penjaga: lepaskan sasaran bila penyerang tumbang (tidak menggambar apa pun) */
+    const LU=UF(S,{t0:now,life:FR.end-now+30,logika:1,draw(g,n){if(!(t.alive&&t.ov&&t.ov.lock===FR&&n<t.ov.t1)){LU.life=0;return}if(!f.alive){t.ov.t1=n;t.busy=Math.min(t.busy,n);LU.life=0}}})} /* penjaga: lepaskan sasaran bila penyerang tumbang (tidak menggambar apa pun) */
   /* serangan bertubi-tubi */
   const fin=n=>{if(!FR.live)return;FR.live=0;if(n<FR.end){FR.end=n;f.formUntil=n+.35;if(f.ov===FR.ov)f.ov.t1=n+RT;f.busy=n+RT+.05}
     if(t.ov&&t.ov.lock===FR)t.ov.t1=Math.min(t.ov.t1,n);
@@ -12325,7 +12326,7 @@ AK_V.push({n:"T-REX REVIVAL",hitT:7.5,cast(S,f,now,t){const fs=S.fs,ry=t.by,cl=x
     const e=ease(Math.min(1,(k-TW-.2)/.8)),I=trexIdle({u,X:xb,dir,gy:ry},n);o.an=lerp(-1.45,I.an,e);o.ah=lerp(-.85,I.ah,e);o.jaw=lerp(.85,I.jaw,e);o.bob=I.bob*e;return o}; /* kembali siaga */
   const mouth=k=>{const p=P(k);return trexMouth(p.X,p.gy,dir,u,p)};
   let T=R;if(!re){T={S,u,X:oX,dir,gy:ry,acts:[],vanish:0,dead:0,clT:0,dust:0,z:{gy:ry-1}};S.trex=T;
-    UF(S,{t0:now+A0,life:1e4,z:T.z,draw(g,n){const p=trexPose(T,n);T.z.gy=p.gy-1; /* kerangka T-Rex (satu-satunya) */
+    UF(S,{t0:now+A0,life:1e4,z:T.z,logika:1,draw(g,n){const p=trexPose(T,n);T.z.gy=p.gy-1; /* kerangka T-Rex (satu-satunya) */
       if(!T.clT&&n>=T.vanish-1.15){T.clT=n;sfx("bones");sfx("crumble");S.shake={t1:n+.4,a:5}}
       if(T.clT&&!T.dust&&n>=T.clT+.55){T.dust=1;sfx("crumble");btDust(S,p.X,p.gy,n,20);for(let i=0;i<16;i++)S.parts.push({x:p.X+rand(-u*1.2,u*1.2),y:p.gy-rand(0,u*.3),vx:rand(-70,70),vy:rand(-120,-30),t0:n,life:rand(.6,1.1),col:pickR(["rgba(214,199,161,.8)","rgba(168,151,122,.7)"]),size:rand(4,9),nograv:1})}
       if(n>=T.vanish){T.dead=1;this.life=Math.max(.01,n-this.t0);return}
@@ -13070,9 +13071,9 @@ ultV2("barbar",{n:"EARTHSPLITTER",hitT:1.75,cast(S,f,now,t){const fs=S.fs,sx=f.b
   /* pecahan batu terlempar (revisi 2026-12-19): bongkahan bersegi tak beraturan, lontaran parabola dengan gravitasi, berputar, memantul lalu diam,
      bayangan di tanah mengecil saat batu tinggi, sisi terang/gelap tetap mengikuti arah cahaya, sebagian batu masih membara (dari dekat lava) */
   const RK=[];let spT=fs*.3,rkN=0;
-  const rock=(x,y,pow,hot,n)=>{if(RK.length>90)return;const kk=K(y),big=Math.random()<.18,sz=fs*(big?rand(.08,.13):rand(.03,.07))*kk,nv=6+(Math.random()*3|0);
+  const rock=(x,y,pow,hot,n)=>acakGambar(()=>{if(RK.length>90)return;const kk=K(y),big=Math.random()<.18,sz=fs*(big?rand(.08,.13):rand(.03,.07))*kk,nv=6+(Math.random()*3|0);
     RK.push({x,gy:y,z:rand(0,fs*.1)*kk,vx:rand(-1,1)*fs*(big?.9:1.7)*pow*kk,vy:rand(-1,1)*fs*.3*kk,vz:rand(2.2,4.2)*fs*pow*kk*(big?.75:1),r:rand(0,6.28),vr:rand(-11,11)*(big?.5:1),sz,bn:0,hot:hot?1:0,t0:n,kk,
-      col:pickR(["#8a7f72","#6f655a","#9c8f7e","#5c544b","#7a6a58","#83705c"]),V:[...Array(nv)].map((_,i)=>{const an=i/nv*6.283+rand(-.25,.25),rr=rand(.65,1.1);return[Math.cos(an)*rr,Math.sin(an)*rr*rand(.7,1)]})})};
+      col:pickR(["#8a7f72","#6f655a","#9c8f7e","#5c544b","#7a6a58","#83705c"]),V:[...Array(nv)].map((_,i)=>{const an=i/nv*6.283+rand(-.25,.25),rr=rand(.65,1.1);return[Math.cos(an)*rr,Math.sin(an)*rr*rand(.7,1)]})})});
   UF(S,{t0:now+SL-.01,life:END-SL+.4,draw(g,n){const k=n-now,dt=rkN?Math.min(.05,n-rkN):0;rkN=n;const a=k<HT+1.6?1:Math.max(0,1-(k-HT-1.6)/.7);if(a<=0)return;const G=fs*13;
     for(const r of RK){if(r.bn<3){r.vz-=G*r.kk*dt;r.z+=r.vz*dt;r.x+=r.vx*dt;r.gy=Math.max(GY+4,Math.min(BH-4,r.gy+r.vy*dt));r.r+=r.vr*dt;
         if(r.z<=0){r.z=0;r.bn++;if(r.bn===1&&r.sz>fs*.07*r.kk)btDust(S,r.x,r.gy,n,3);r.vz=-r.vz*(r.bn===1?.32:.18);r.vx*=.5;r.vy*=.5;r.vr*=.45;if(r.bn>=3||r.vz<fs*.3*r.kk){r.bn=3;r.vz=0}}}
@@ -15044,7 +15045,7 @@ ultV2("salju",{n:"ICICLE RAIN",cast(S,f,now,t){const fs=S.fs,dir=t.bx>=f.bx?1:-1
   for(let w=0;w<NW;w++)EV(S,W0+w*WG,n=>{sfx("whoosh");for(const o of E){if(!o.alive)continue;[0,1,2].forEach(i=>EV(S,i*.07+rand(0,.05),m=>{if(o.alive)spawn(m,o,i===0,0)},f))}},f);
   EV(S,BIG-BF,n=>{if(t.alive){spawn(n,t,1,1);sfx("whoosh")}},f);
   /* gerak jatuh, tusukan, dan es yang menancap */
-  UF(S,{life:D+1.4,draw(g,n){for(const ic of IC){const k=n-ic.ts,FT=ic.big?BF:FALL;
+  UF(S,{life:D+1.4,logika:1,draw(g,n){for(const ic of IC){const k=n-ic.ts,FT=ic.big?BF:FALL;
       if(k<FT){const q=Math.pow(k/FT,1.7),y=lerp(FY,ic.y1,q);if(ic.big){g.save();g.globalAlpha=.25+.35*q;g.fillStyle="rgba(15,40,70,.6)";g.beginPath();g.ellipse(ic.x,ic.gy+2,fs*.55*(.4+.6*q),fs*.14*(.4+.6*q),0,0,7);g.fill();g.restore()}
         g.save();g.strokeStyle=LG(g,0,y-ic.L-fs*.55*q,0,y-ic.L*.6,[[0,"rgba(224,242,254,0)"],[1,"rgba(224,242,254,.35)"]]);g.lineWidth=ic.w*.5;g.lineCap="round";g.beginPath();g.moveTo(ic.x,y-ic.L*.6);g.lineTo(ic.x,y-ic.L-fs*.55*q);g.stroke();g.restore(); /* jejak gerak samar */
         drawIcicle(g,ic.x,y,ic.L,ic.w,ic.ang,Math.min(1,k/.06),ic.sd);continue}
@@ -15089,7 +15090,7 @@ ultV2("griffin",{n:"SPEAR STORM",cast(S,f,now,t){const fs=S.fs,sx=f.bx,sy=f.by,d
   const SP=[];let nh=0;
   for(let j=0;j<NS;j++)EV(S,T1+j*TI,n=>{const o=cur(n);if(!o||!o.alive)return;const [hx,hy]=handPt(S,f,"R");sfx("spearThrow");sfx("whoosh");
     SP.push({x0:hx,y0:hy,o,t0:n,ox:rand(-fs*.12,fs*.12),oy:rand(-fs*.18,fs*.12),gx:rand(-fs*.38,fs*.38),gd:rand(-3,7),last:j===NS-1,st:0})},f);
-  UF(S,{life:D+1.2,draw(g,n){for(const s of SP){const k=n-s.t0;
+  UF(S,{life:D+1.2,logika:1,draw(g,n){for(const s of SP){const k=n-s.t0;
     if(!s.st){const [cx,cy]=s.o.alive?chest(S,s.o):[s.ex,s.ey];if(s.o.alive){s.ex=cx;s.ey=cy}const tx=cx+s.ox,ty=cy+s.oy,q=Math.min(1,k/FT),x=lerp(s.x0,tx,q),y=lerp(s.y0,ty,q)-Math.sin(Math.PI*q)*fs*.25,
         an=Math.atan2(ty-s.y0-Math.cos(Math.PI*q)*fs*.25*Math.PI,tx-s.x0); /* arah = turunan lintasan melengkung */
       g.save();g.globalAlpha=.3;g.strokeStyle="rgba(254,243,199,.9)";g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x-Math.cos(an)*fs*.9,y-Math.sin(an)*fs*.9);g.stroke();g.restore(); /* jejak angin */
@@ -15827,7 +15828,7 @@ ultV2("ksatria",{n:"ROYAL DECREE",cast(S,f,now,t){const fs=S.fs,sx=f.bx,sy=f.by,
   EV(S,FIN+.6,n=>{for(let i=0;i<16;i++)S.parts.push({x:px+rand(-fs*.1,fs*.6*dir),y:py-rand(0,fs*1.4),vx:rand(-40,40),vy:rand(-90,-20),t0:n,life:rand(.5,.9),col:pickR(["rgba(253,224,71,.95)","rgba(254,243,199,.95)","rgba(96,165,250,.9)"]),size:rand(2,4),nograv:1})},f);
   /* 2026-12-14: SASARAN TUMBANG (oleh siapa pun) → ROYAL DECREE langsung diakhiri: mars berhenti, sisa tebasan dibatalkan, panji memudar jadi percikan emas,
      ksatria kembali ke posisi awal. ROYAL KNIGHT sendiri tumbang → mars berhenti */
-  UF(S,{t0:now,life:D+.2,rdKeep:1,draw(g,n){if(ENDED!=null)return;if(!f.alive){ENDED=n;busStop(BUS);return}if(t.alive)return;ENDED=n;busStop(BUS);if(n>=now+FIN)return;
+  UF(S,{t0:now,life:D+.2,rdKeep:1,logika:1,draw(g,n){if(ENDED!=null)return;if(!f.alive){ENDED=n;busStop(BUS);return}if(t.alive)return;ENDED=n;busStop(BUS);if(n>=now+FIN)return;
     for(const e of S.ev)if(!e.done&&e.who===f&&e.t>n)e.done=true;S.ufx=S.ufx.filter(u=>u.rdKeep||!(u.ownF===f&&u.t0>n));S.atk=S.atk.filter(a=>a.att!==f);
     const x0=f.x!=null?f.x:f.bx,y0=f.gy!=null?f.gy:f.by,RB=.6;f.busy=n+RB;ov(f,n,RB,m=>{const q=ease(Math.min(1,(m-n)/RB));return{face:sx>=x0?1:-1,x:lerp(x0,sx,q),gy:lerp(y0,sy,q),lift:Math.sin(Math.PI*q)*fs*.25,trail:q<.9?1:0}});
     sfx("whoosh");for(let i=0;i<16;i++)S.parts.push({x:px+rand(-fs*.1,fs*.6*dir),y:py-rand(0,fs*1.4),vx:rand(-40,40),vy:rand(-90,-20),t0:n,life:rand(.5,.9),col:pickR(["rgba(253,224,71,.95)","rgba(254,243,199,.95)","rgba(96,165,250,.9)"]),size:rand(2,4),nograv:1})}})}});
@@ -17483,7 +17484,7 @@ function btPose(S,now){
   for(const o of S.F)if(o.alive&&o.busy>now&&(o.ultUntil>now||castingUlt(o,now))){ENG.add(o);if(o.ultT&&o.ultUntil>now)ENG.add(o.ultT)}
   for(const m of S.mins||[])if(!m.dead&&m.act&&now<(m.act.t1||0)){if(m.kind==="puppet")ENG.add(m.owner); /* hanya dalang (tali ke bonekanya) */if(m.act.t)ENG.add(m.act.t)}
   for(const f of S.F){const eng=ENG.has(f);
-    if(f.wT==null||now>f.wT){f.wT=now+rand(.8,1.9);const wr=S.bg.k==="field"?1.6:1;f.wtx=rand(-36,36)*wr;f.wty=rand(-12,12)*wr}
+    if(f.wT==null||now>f.wT){f.wT=now+rand(.8,1.9);const wr=S.bg.k==="field"&&!S.lvx?1.6:1; /* Arena Live: arena tiap layar bisa berbeda, gerakannya harus sama */f.wtx=rand(-36,36)*wr;f.wty=rand(-12,12)*wr}
     const hd=held(f,now)||f.fortUntil>now||f.zbBind>now||f.glueUntil>now; /* berlumuran madu (HONEY STORM): tidak bisa berpindah • BOULDER FORTRESS: golem diam di dalam benteng; TERIKAT (diikat/dipegang/distun/dijatuhkan jurus lawan): diam di tempat — tidak melangkah dan tidak ikut bergeser tata ulang sampai lepas */
     if(f.alive&&!S.won&&now>2.7&&!hd&&!eng){const k=Math.min(1,dt*2.4);f.wx+=(f.wtx-f.wx)*k;f.wy+=(f.wty-f.wy)*k}
     /* bergeser berjalan ke posisi baru hasil tata ulang (±170 px/dtk), sesekali menendang debu */
@@ -20838,11 +20839,12 @@ function lvxTekanM(a){const u=LVX.und;if(a==="tutup")return lvxM();if(a==="pergi
 function lvxPos(t,i,n){const x=n===1?.25:n===2?.23:i%2?.37:.13,y=n===1?0:-1+2*i/(n-1),cy=BH*.71,ry=BH*.235;return[BW*(t==="A"?x:1-x),cy+ry*y*(n<=2?.55:.95)]}
 const lvxHidup=(S,t)=>S.F.filter(f=>f.alive&&(!t||f.tim===t));
 function lvxMulai(){const r=LVX.r;if(!r||LVX.M)return LVX.M;if(BT)btClose();lvxM();
-  const M={r,ronde:0,doom:[],fase:"",q:null},n=lvxJml(r),st=r.P.map((s,i)=>s&&s.st!=="tunggu"&&({id:s.p.id,name:s.p.n+(s.p.id===LVX.saya.id?" (Anda)":""),real:s.p.n,avatar:lvxAv(s.p),saya:s.p.id===LVX.saya.id?1:0,tim:lvxTim(r,i),lv:s.p.lv})).filter(Boolean);
-  LVX.mulai=1;try{startBattle([],`Arena Live • ${r.tp}`,()=>{},arMapGet()||null,{studs:st,toast:null,pos:i=>st[i].tim==="A"?lvxPos("A",i,n[0]):lvxPos("B",i-n[0],n[1]),onClose:lvxTutup})}finally{LVX.mulai=0}
+  const M={r,r0:{kode:r.kode},ronde:0,doom:[],fase:"",q:null},n=lvxJml(r),st=r.P.map((s,i)=>s&&s.st!=="tunggu"&&({id:s.p.id,name:s.p.n+(s.p.id===LVX.saya.id?" (Anda)":""),real:s.p.n,avatar:lvxAv(s.p),saya:s.p.id===LVX.saya.id?1:0,tim:lvxTim(r,i),lv:s.p.lv})).filter(Boolean);
+  const peta=arMapGet()||BT_BG[fairInt(BT_BG.length)].k,fi=fairInt,rs=lvxBenih("susunan|"+r.kode+"|"+st.map(s=>s.id).join());LVX.mulai=1;fairInt=n=>Math.floor(rs()*n);try{lvxAcak(lvxBenih("awal|"+r.kode),()=>startBattle([],`Arena Live • ${r.tp}`,()=>{},peta,{studs:st,toast:null,pos:i=>st[i].tim==="A"?lvxPos("A",i,n[0]):lvxPos("B",i-n[0],n[1]),onClose:lvxTutup,winId:st[0].id}))}finally{LVX.mulai=0;fairInt=fi}
   const S=BT;if(!S)return null;Object.assign(S,{lvx:M,TW:LVX_JAUH,cb:false,cbT:null,rzT:null,scn:"live"});M.S=S;LVX.M=M;
   for(const f of S.F){Object.assign(f,{win:false,keep:false,hero:false,heroT:null,cb:false,cbT:null,cbKill:false,killBy:null,lo:null,pow:null,die:LVX_JAUH,ultQ:[],tim:f.s.tim,team:f.s.tim==="A"?0:1});const w=f.tim==="A"?"59,130,246":"239,68,68";
     UF(S,{t0:0,life:1e9,under:1,draw(g){if(!f.alive)return;g.save();g.fillStyle=`rgba(${w},.28)`;g.strokeStyle=f.s.saya?"#fde047":`rgba(${w},.9)`;g.lineWidth=f.s.saya?3.5:2.5;g.beginPath();g.ellipse(f.x,f.gy+2,S.fs*.5,S.fs*.15,0,0,7);g.fill();g.stroke();g.restore()}})}
+  M.ring=S.ufx.slice();M.asal={F:S.F.map(lvxSalin),mins:S.mins.map(lvxSalin),next:S.next};
   $(".bt-top span").textContent=`⚔️ Live ${n[0]} vs ${n[1]}`;$("#bt-skip").style.visibility="hidden";lvxBawah(M,"Pertarungan dimulai. Bersiap untuk soal pertama.");return M}
 function lvxBawah(M,x){M.txt=x;M.nh=lvxHidup(M.S).length;const T=t=>`<span class="lvx-j${t}"><b>${LVX_TIM[t]}</b> ${lvxHidup(M.S,t).length}</span>`;$("#bt-bottom").innerHTML=`${T("A")}<span>${x}</span>${T("B")}<button class="btn alt sm" id="lvx-x">Keluar</button>`;$("#lvx-x").onclick=lvxTanya}
 function lvxTanya(){const M=LVX.M;if(!M)return;if(M.selesai)return btClose();sfx("click");lvxM(`<h3 class="a-h3">Keluar dari pertandingan?</h3><p>${lvxHidup(M.S).some(f=>f.s.saya)?"Karakter Anda akan tumbang di babak berikutnya":"Pertandingan masih berjalan"}, dan Anda tidak mendapat hadiah walaupun tim Anda menang.</p><div class="lvx-ak"><button class="a-btn pri" data-lm="tutup">Tetap bertanding</button><button class="a-btn" data-lm="pergi">Keluar</button></div>`)}
@@ -20850,16 +20852,44 @@ function lvxPutus(){const M=LVX.M;if(M&&!M.selesai)lvxBawah(M,"⚠️ Sambungan 
 /* karakter yang menurut server sudah tumbang tetapi di layar belum sempat (tab tersembunyi, HP lambat, baru tersambung lagi) */
 function lvxSamakan(M,hidup){const S=M.S,L=S.F.filter(f=>f.alive&&!hidup.includes(f.s.id));if(!L.length)return;for(const f of L)Object.assign(f,{alive:false,hp:0,koT:S.now-9,fin:false,finBy:null,finAtt:null,finUlt:null,ov:null,claim:null});S.atk=[];S.ev=[];S.aliveN=lvxHidup(S).length;relayout(S)}
 function lvxCair(M){const S=M.S;$("#lbq").classList.add("hidden");$("#lbq").innerHTML="";clearInterval(M.iv);M.q=null;if(S.beku){const t=ltbJam();S.start+=t-S.bk;S.beku=false}}
-function lvxTarung(m){const baru=!LVX.M,M=LVX.M||lvxMulai();if(!M)return;const S=M.S;lvxCair(M);lvxSamakan(M,m.hidup);
-  const D=m.D/1000,t0=baru&&m.lalu<3000?S.T0:Math.max(S.T0,S.now)-m.lalu/1000,k=m.ket,cari=id=>S.F.find(f=>f.s.id===id),doom=m.gugur.map(g=>cari(g.id)).filter(f=>f&&f.alive);
-  Object.assign(M,{ronde:m.ronde,t0,D,doom,seri:!!(k&&k.seri),fase:"tarung",ket:!k?"":k.seri?"Semua pemain yang tersisa salah. Pertandingan berakhir seri.":k.lambat?"Semua menjawab benar, jadi penjawab paling lambat tumbang.":`${k.benar} dari ${k.dari} pemain menjawab benar. Yang salah tumbang.`});
-  const sis=lvxHidup(S).filter(f=>!doom.includes(f));
-  for(const f of lvxHidup(S)){Object.assign(f,{fin:false,finBy:null,finAtt:null,finUlt:null,finT:null,finHit:null,debt:false,killBy:null,ultQ:[]});const g=m.gugur.find(x=>x.id===f.s.id);
-    if(doom.includes(f)){const K=g.oleh&&cari(g.oleh);f.die=M.seri?LVX_JAUH:t0+g.t/1000*(D-4.6)/(D-3);f.killBy=K&&K.alive?K:null;f.lvv={h0:Math.max(f.hp,20),h1:8,t0,t1:M.seri?t0+D-5:f.die}}
-    else{f.die=LVX_JAUH;const u=m.pakai[f.s.id]==null?.5:m.pakai[f.s.id]/60,h=f.lvh??100;f.lvh=Math.max(Math.min(h,22),h-3-8*u);f.lvv={h0:h,h1:f.lvh,t0,t1:t0+D};if(Math.random()<.6)f.ultQ.push({t:t0+rand(.6,Math.max(1,D-6))})}} /* jawaban lebih lambat = HP turun lebih banyak */
+/* ---------- NASKAH BERSAMA: pertarungan yang sama di semua layar ----------
+   Tiap babak dihitung dengan langkah waktu tetap (1/60 dtk) dan angka acak berbenih data babak dari server, mulai dari keadaan awal yang sama.
+   Menggambar (percikan, getaran, latar) tetap memakai angka acak biasa dan tidak memengaruhi hitungan. Layar yang tertinggal mengejar tanpa suara. */
+const LVX_H=1/60,LVX_A=Math.random,LVX_HY=Math.hypot,LVX_HT=(...a)=>{let s=0;for(const v of a)s+=v*v;return Math.sqrt(s)};let LVX_R=null,LVX_DIAM=false; /* hypot bawaan bisa berbeda sedikit antarbrowser */
+const lvxHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+const lvxBenih=s=>{let a=typeof s==="number"?s:lvxHash(s);return()=>{a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
+function lvxAcak(r,fn){LVX_R=r;Math.random=r;Math.hypot=LVX_HT;try{return fn()}finally{LVX_R=null;Math.random=LVX_A;Math.hypot=LVX_HY}}
+const lvxBunyi=fn=>(...a)=>{const r=LVX_R;if(!r)return fn(...a);if(LVX_DIAM)return null;LVX_R=null;Math.random=LVX_A;try{return fn(...a)}finally{LVX_R=r;Math.random=r}}; /* suara tidak boleh memakai angka acak bersama (tiap layar bisa bisu/tidak) */
+const lvxLuar=fn=>(...a)=>{const d=LVX_DIAM;LVX_DIAM=false;try{return lvxBunyi(fn)(...a)}finally{LVX_DIAM=d}}; /* gambar yang dibuat acak sekali saja (busa, asap) */
+acakGambar=fn=>lvxLuar(fn)();acidPuff=lvxLuar(acidPuff);foamBlob=lvxLuar(foamBlob);noise=lvxBunyi(noise);fmBar=lvxBunyi(fmBar);sfx=lvxBunyi(sfx);sfxBus=lvxBunyi(sfxBus);formMusic=lvxBunyi(formMusic);
+const lvxSalin=o=>{const c={...o};for(const k in c)if(Array.isArray(c[k]))c[k]=c[k].slice();return c};
+const lvxHp=(f,n)=>n<=0?100:Math.max(22,100-12*n-lvxHash(f.s.id)%7);
+/* kembalikan arena ke keadaan awal babak: yang hidup berdiri di posisinya, tanpa sisa serangan, status, atau efek */
+function lvxAwal(M,m){const S=M.S,C=M.C;if(S.ts)tsEnd();FIN_ST.ko=FIN_ST.ult=0;SK_N=(m.ronde+1)*1e4;
+  Object.assign(S,{atk:[],ev:[],fx:[],parts:[],ufx:M.ring.slice(),ts:null,tsLost:0,relayT:0,skBy:{},skCur:0,skF:null,ufOwn:null,finDebt:0,shake:null,flash:null,film:null,lt:null,now:C,wall:C,cbOn:false,cd:C?0:-2,next:Math.max(C,M.asal.next),lastKO:C-9});delete S.mega;delete S.trex;
+  S.F.forEach((f,i)=>{const a=lvxSalin(M.asal.F[i]);for(const k of Object.keys(f))if(!(k in a))delete f[k];Object.assign(f,a);f.ph=Math.random()*6;f.wT=null;f.alive=m.hidup.includes(f.s.id);if(!f.alive){f.hp=0;f.koT=C-9}});
+  for(const t of["A","B"]){const L=S.F.filter(f=>f.alive&&f.tim===t);L.forEach((f,i)=>{[f.hx,f.hy]=lvxPos(t,i,L.length);f.x=f.bx=f.hx;f.y=f.gy=f.by=f.hy})}
+  S.mins=[];M.asal.mins.forEach(q=>{const f=q.owner,k=S.F.indexOf(f);if(!f.alive)return;const n=lvxSalin(q),dx=f.hx-M.asal.F[k].hx,dy=f.hy-M.asal.F[k].hy;for(const[p,d]of[["x",dx],["y",dy],["gy",dy]])if(typeof n[p]==="number")n[p]+=d;S.mins.push(n);n.tg=null;if(q.kind==="puppet")f.pup=n});
+  const n=lvxHidup(S).length;S.aliveN=n;S.fs=S.fsT=n<S.N?Math.max(S.fs0,FS_N[n]||50):S.fs0}
+function lvxMaju(S,M){const wall=M.C+(performance.now()-M.jam)/1000,t=performance.now();LVX_DIAM=wall-M.wk>.6;
+  try{while(M.fase==="tarung"&&M.wk+LVX_H<=wall&&performance.now()-t<40)lvxLangkah(S,M)}finally{LVX_DIAM=false}}
+function lvxLangkah(S,M){M.k++;M.wk=M.C+M.k*LVX_H;lvxAcak(lvxBenih(M.b+Math.imul(M.k,2654435761)|0),()=>{ /* benih baru tiap langkah: selisih kecil tidak pernah merembet */LVX.hitung.maju(S,M.wk);const n=simT(S,M.wk);for(const m of S.mins){const V=m.kind==="royal"?ROYAL_V:m.kind==="skel"?SOLD_V:null;if(V){if(!V.includes(m.var))m.var=pickR(V);if(m.ph==null)m.ph=Math.random()*6}} /* jenis prajurit biasanya baru diundi saat digambar */
+  if(!S.ts){LVX.hitung.pose(S,n);}lvxTick(M);if(!S.ts)for(const u of S.ufx.slice())if(u.logika&&n>=u.t0&&n-u.t0<u.life)try{u.draw(LVX_G,n,(n-u.t0)/u.life)}catch(e){}})}
+/* beberapa efek (logika:1) memukul atau mengubah petarung dari kode gambarnya: di sini dijalankan tiap langkah pada kanvas kosong, supaya waktunya sama di semua layar */
+const LVX_G=new Proxy(function(){},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:k==="globalAlpha"?1:LVX_G,set:()=>true,apply:()=>LVX_G});
+function lvxTarung(m){const M=LVX.M||lvxMulai();if(!M)return;const S=M.S;lvxCair(M);
+  const D=m.D/1000,C=M.C=m.ronde*100,k=m.ket,cari=id=>S.F.find(f=>f.s.id===id);M.jam=performance.now()-m.lalu;M.k=0;M.wk=C;
+  M.b=lvxHash([M.r0.kode,m.ronde,m.D,m.hidup.slice().sort().join(),JSON.stringify(m.gugur)].join("|"));M.r=lvxBenih(M.b);
+  lvxAcak(M.r,()=>{lvxAwal(M,m);const t0=Math.max(S.T0,C),doom=m.gugur.map(g=>cari(g.id)).filter(f=>f&&f.alive);
+    Object.assign(M,{ronde:m.ronde,t0,D,doom,seri:!!(k&&k.seri),fase:"tarung",ket:!k?"":k.seri?"Semua pemain yang tersisa salah. Pertandingan berakhir seri.":k.lambat?"Semua menjawab benar, jadi penjawab paling lambat tumbang.":`${k.benar} dari ${k.dari} pemain menjawab benar. Yang salah tumbang.`});
+    for(const f of lvxHidup(S)){const g=m.gugur.find(x=>x.id===f.s.id),h=f.hp=lvxHp(f,m.ronde);f.ultQ=[];f.killBy=null;
+      if(doom.includes(f)){const K=g.oleh&&cari(g.oleh);f.die=M.seri?LVX_JAUH:t0+g.t/1000*(D-4.6)/(D-3);f.killBy=K&&K.alive?K:null;f.lvv={h0:h,h1:8,t0,t1:M.seri?t0+D-5:f.die}}
+      else{f.die=LVX_JAUH;f.lvv={h0:h,h1:lvxHp(f,m.ronde+1),t0,t1:C+D};if(Math.random()<.6)f.ultQ.push({t:t0+rand(.6,Math.max(1,D-6))})}}
+    LVX.hitung.pose(S,C)});
   lvxBawah(M,m.ronde?"Semua jawaban terkunci. Siapa yang akan tumbang?":"Pertarungan dimulai. Bersiap untuk soal pertama.");if(m.ronde)sfx("go")}
-function lvxTick(M){const S=M.S,now=S.now;if(M.nh!==lvxHidup(S).length)lvxBawah(M,M.txt);if(S.hold||M.fase!=="tarung"||now<M.t0)return;const sisa=M.doom.filter(f=>f.alive);
-  if(M.seri){if(sisa.length&&now>M.t0+M.D-4.5)for(const f of sisa){const e=S.F.find(o=>o.tim!==f.tim);f.killBy=null;koByUlt(S,e,f,now)}}
+function lvxTick(M){const S=M.S,now=S.now;if(M.nh!==lvxHidup(S).length)lvxBawah(M,M.txt);if(M.fase!=="tarung"||now<M.t0)return;const sisa=M.doom.filter(f=>f.alive);
+  if(sisa.length&&M.wk>M.t0+M.D-1.1){if(S.ts){S.tsLost=(S.tsLost||0)+Math.max(0,M.wk-S.ts.w0);S.ts=null;tsEnd()}for(const f of sisa){const e=f.killBy&&f.killBy.alive?f.killBy:S.F.find(o=>o.tim!==f.tim&&(o.alive||M.seri));if(e){f.fin=false;koByUlt(S,e,f,S.now)}}} /* batas akhir ronde: tidak boleh ada yang tertunda, mis. karena TIME STOP */
+  else if(M.seri){if(sisa.length&&now>M.t0+M.D-4.5)for(const f of sisa){const e=S.F.find(o=>o.tim!==f.tim);f.killBy=null;koByUlt(S,e,f,now)}}
   else if(sisa.length&&now>sisa[0].die+2.8&&!S.ts){const f=sisa[0],e=f.killBy&&f.killBy.alive?f.killBy:lvxHidup(S).find(o=>o.tim!==f.tim&&!M.doom.includes(o))||lvxHidup(S).find(o=>o.tim!==f.tim);if(e){f.fin=false;koByUlt(S,e,f,now)}}
   if(M.ket&&!M.doom.some(f=>f.alive)){lvxBawah(M,`Ronde ${M.ronde}: ${M.ket}`);M.ket=""}} /* hasil baru ditulis setelah semua yang harus tumbang sudah tumbang */
 
@@ -20882,7 +20912,7 @@ function lvxTerkunci(m){const M=LVX.M,q=M&&M.q;if(!q||q.s.ronde!==m.ronde)return
 
 /* ---------- hasil ---------- */
 const LVX_SB={keluar:"keluar",tanpaBenar:"tanpa jawaban benar",tamu:"tamu",lawanSama:"lawan yang sama sudah 3 kali hari ini"};
-function lvxAkhir(m){const M=LVX.M;if(!M)return;const S=M.S,w=m.menang,me=m.tabel.find(x=>x.id===LVX.saya.id)||{};M.selesai=1;M.fase="akhir";lvxM();lvxCair(M);lvxSamakan(M,m.tabel.filter(x=>!x.gugur).map(x=>x.id));const W=lvxHidup(S).sort((a,b)=>a.bx-b.bx);
+function lvxAkhir(m){const M=LVX.M;if(!M)return;const S=M.S,w=m.menang,me=m.tabel.find(x=>x.id===LVX.saya.id)||{};if(S.ts){S.tsLost=(S.tsLost||0)+Math.max(0,M.wk-S.ts.w0);S.ts=null;tsEnd()}M.selesai=1;M.fase="akhir";lvxM();lvxCair(M);S.shift=0;S.start=performance.now()/1000-(M.wk||0);lvxSamakan(M,m.tabel.filter(x=>!x.gugur).map(x=>x.id));const W=lvxHidup(S).sort((a,b)=>a.bx-b.bx);
   S.won=!!w;S.menang=w?LVX_TIM[w].toUpperCase():"";S.atk=[];S.ev=[];S.ufx=[];S.mins.forEach(q=>{if(!q.dead){q.dead=true;q.deadT=S.now}});S.winPx=[140,140,125,110,95,88][W.length]||88;
   W.forEach((f,i)=>{f.wx0=BW/2+(i-(W.length-1)/2)*Math.min(230,900/W.length);f.win=true;f.winT=S.now;f.ov=null});stopMusic(true);if(w){sfx("fanfare");if(w===me.tim)confetti()}
   lvxBawah(M,w?`🏆 <b>${LVX_TIM[w]} menang!</b>`:"🤝 <b>Seri</b>");
@@ -20894,12 +20924,13 @@ function lvxAkhir(m){const M=LVX.M;if(!M)return;const S=M.S,w=m.menang,me=m.tabe
     $("#lvx-lagi").onclick=()=>{btClose();if(LVX.r&&!lvxTuan())lvxKirim({a:"siapRuang",v:1})};$("#lvx-balik").onclick=()=>btClose();$("#lvx-lagi").focus({preventScroll:true})},w?3800:1800)}
 function lvxTutup(){const M=LVX.M;LVX.M=null;if(M)clearInterval(M.iv);lvxM();$("#lbq").classList.add("hidden");$("#lbq").innerHTML="";$(".bt-top span").textContent="⚔️ Pertarungan";if(SCR==="scr-portal"&&AC.view!=="ujian"&&AUTH.tok){AC.view="live";acDraw()}}
 /* bungkus mesin: hanya berlaku bila S.lvx (atau LVX.mulai saat startBattle menyusun rencana). IMMORTAL & TIME RESET tidak dipakai */
-{const pi=planImmortal,rz=rzPlan,pc=planCurve,wr=winReady,es=btEsc,sk=btSkip,fr=btFrame,rl=relayout;
+{const pi=planImmortal,rz=rzPlan,pc=planCurve,wr=winReady,es=btEsc,sk=btSkip,fr=btFrame,rl=relayout,up=btUpdate,ps=btPose,dr=btDraw,ikut=S=>S.lvx&&!S.lvx.selesai;LVX.hitung={maju:up,pose:ps};
+  btUpdate=(S,w)=>ikut(S)?S.lvx.jam!=null&&lvxMaju(S,S.lvx):up(S,w);btDraw=(S,w)=>dr(S,ikut(S)?S.lvx.wk||0:w);btPose=(S,n)=>{if(!ikut(S)||LVX_R)ps(S,n)}; /* menggambar tidak mengubah hitungan */
   planImmortal=(...a)=>LVX.mulai?undefined:pi(...a);rzPlan=(...a)=>LVX.mulai?(a[0].q=[],[a[0],null]):rz(...a);
   planCurve=(f,t)=>{const v=f.lvv;if(!v)return pc(f,t);const k=Math.max(0,Math.min(1,(t-v.t0)/Math.max(.5,v.t1-v.t0)));return Math.max(6,v.h0+(v.h1-v.h0)*k)};
   relayout=S=>{if(!S.lvx&&!LVX.mulai)return rl(S);for(const t of["A","B"]){const L=S.F.filter(f=>f.alive&&f.tim===t).sort((a,b)=>a.hy-b.hy);L.forEach((f,i)=>{const[x,y]=lvxPos(t,i,L.length);f.wp=null;f.nhx=x;f.nhy=y})}};
   winReady=(S,w)=>S.lvx?false:wr(S,w);btEsc=()=>{if(BT&&BT.lvx)return lvxTanya();es()};btSkip=()=>{if(!(BT&&BT.lvx))sk()};
-  btFrame=()=>{const S=BT;if(!S||!S.lvx)return fr();if(S.beku){const t=ltbJam();S.start+=t-S.bk;S.bk=t;if(S.ulang){S.ulang=0;btDraw(S,S.wall)}S.raf=requestAnimationFrame(btFrame);return}fr();if(BT===S&&!S.won&&S.lvx.fase!=="akhir")lvxTick(S.lvx)}}
+  btFrame=()=>{const S=BT;if(!S||!S.lvx)return fr();if(S.beku){const t=ltbJam();S.start+=t-S.bk;S.bk=t;if(S.ulang){S.ulang=0;btDraw(S,S.wall)}S.raf=requestAnimationFrame(btFrame);return}fr()}}
 /* ---------- versi 7.2: ujian & pendaftaran tim langsung di Classroom (mahasiswa) ---------- */
 AC.live={};AC.uj=null;AC.tm=null;let UJT=0;
 const ACDL=(()=>{const q=new URLSearchParams(location.search);return q.get("ujian")?{uj:q.get("ujian"),k:(q.get("k")||"").toUpperCase()}:q.get("tim")?{tim:(q.get("tim")||"").toUpperCase()}:null})();
