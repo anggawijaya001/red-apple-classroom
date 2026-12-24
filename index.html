@@ -492,6 +492,9 @@ body.aca-dark #scr-portal.aca{--a-bg:#16110f;--a-sf:#211a17;--a-sf2:#2a211d;--a-
 .a-btn:disabled{opacity:.5;cursor:default;transform:none}
 .a-user{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--a-mut);max-width:260px}
 .a-user span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:1201px){.a-menu{flex:none}.a-menu button{white-space:nowrap;padding:8px 11px}.a-user{flex:0 1 auto;min-width:0}.a-user .a-btn{flex:none}}   /* 7 menu tetap satu baris; email yang mengalah */
+@media (max-width:1200px){.a-user span{display:none}.a-menu button{padding:8px 9px}}
+@media (min-width:901px) and (max-width:1020px){.a-menu button{padding:8px 5px;font-size:13px}.a-nav .a-wrap{gap:8px}.a-brand{font-size:17px}}
 .a-eye{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--a-red)}
 .a-eye::before{content:"";width:22px;height:1.5px;background:currentColor}
 .a-hero{padding:64px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center}
@@ -19667,7 +19670,7 @@ const VER_APEL=12,VER_HAPUS=12.2,acTamu=()=>AC.me&&AC.me.bukan&&AC.me.tamu||null
 function apGabung(J){const A={l:0,t:0,prog:{}},or=p=>{for(const k in p||{})A.prog[k]=(A.prog[k]||0)|p[k]};
   J.forEach(j=>{or(j.prog);if(j.apelMk){A.l+=+j.apelMk[0]||0;A.t+=+j.apelMk[1]||0}else(j.kelas||[]).forEach(k=>{or(k.prog);if(k.apel&&k.apel.dari){A.l+=k.apel.dari[0];A.t+=k.apel.dari[1]}})});return A}
 const apProg=()=>{const T=acTamu();return T?T.prog||{}:AC.me&&AC.me.ap?AC.me.ap.prog:{}},
-  acApel=()=>{const T=acTamu();if(T)return{n:T.apel?T.apel.n:0,dari:[0,0,T.apel?T.apel.n:0]};const A=AC.me&&AC.me.ap;if(!A)return null;const m=Object.values(A.prog).reduce((a,x)=>a+pgBit(x),0);return{n:A.l+A.t+m,dari:[A.l,A.t,m]}};
+  acApel=()=>{const T=acTamu();if(T){const n=T.apel?+T.apel.n||0:0,l=T.apel&&T.apel.dari?+T.apel.dari[0]||0:0;return{n,dari:[l,0,n-l]}}const A=AC.me&&AC.me.ap;if(!A)return null;const m=Object.values(A.prog).reduce((a,x)=>a+pgBit(x),0);return{n:A.l+A.t+m,dari:[A.l,A.t,m]}};
 /* ---------- akun tamu (login Google selain mahasiswa, dosen, admin) ---------- */
 /* LEVEL (versi 12.6): dari jumlah apple akun, tidak pernah turun karena apple tidak dipakai habis. Angkanya HARUS sama dengan LEVEL_APEL di script server */
 const LEVEL_APEL=[0,5,15,25,40,55,70,90,115,140,165,195,225,255,285,320,360,405,450,500],lvOf=n=>LEVEL_APEL.filter(x=>n>=x).length;
@@ -19697,22 +19700,22 @@ async function skinSimpan(n,b){const T=acTamu(),d=T||AC.me.d,g=T?T.g:AC.me.g,av=
 const pickJenis=lama=>{const p=avOf(AC.pick),l=lama&&avOf(lama);return avJenis(l&&l.id===p.id?l:p)};
 function tmSayaHTML(){const T=acTamu(),av0=avFromReg(T.jenis,T.g);if(!T.terdaftar||AC.edit){const av=avOf(AC.pick||(AC.pick=av0||pickR(AV_SORT).id));
     return`<section class="a-sec"><div class="a-panel"><span class="a-eye">Akun tamu</span><h2 style="margin:8px 0 6px">${T.terdaftar?"Ganti karakter Anda":"Selamat datang! Pilih karakter Anda"}</h2>
-    <p class="a-mut">${T.terdaftar?"Karakter bisa diganti kapan saja. Apple tidak berubah.":"Kumpulkan apple dari materi interaktif bersama karakter Anda. Mahasiswa: untuk masuk ke kelas, keluar lalu masuk lagi dengan email kampus."}</p>
+    <p class="a-mut">${T.terdaftar?"Karakter bisa diganti kapan saja. Apple tidak berubah.":"Kumpulkan apple dari latihan dan materi interaktif bersama karakter Anda. Mahasiswa: untuk masuk ke kelas, keluar lalu masuk lagi dengan email kampus."}</p>
     <input id="t-nama" maxlength="20" placeholder="Nama karakter" value="${esc(T.nama||"")}" style="display:block;width:100%;max-width:420px;margin-top:10px">
     <p class="a-jenis" style="margin:10px 0 0">Jenis karakter dipilih : <b id="a-avname">${esc(av.name)}</b></p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><button class="a-btn pri" id="t-simpan">💾 Simpan karakter</button>${T.terdaftar?`<button class="a-btn" id="t-batal">Batal</button>`:""}</div><div class="a-pick" id="t-pick"></div></div></section>`}
   const av=avOf(av0||"ksatria-m");
   return`<section class="a-sec"><div class="a-panel"><div class="a-head a-prof-hd" style="margin:0 0 18px"><div><span class="a-eye">Akun tamu</span><h2>Profil</h2></div><button class="a-btn a-ikon" id="t-edit" title="Ganti karakter & nama" aria-label="Ganti karakter dan nama">✏️</button></div>
-    <div class="a-dash a-prof-big">${profAv(av)}<div class="a-info">${[["Nama karakter",T.nama],["Jenis karakter",av.name],["Apple","🍎 "+T.apel.n]].map(([a,b])=>`<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join("")}</div></div>${levelHTML(av)}${skinHTML(av)}
-    <p class="a-mut" style="margin:18px 0 0">Dapatkan apple dari materi bertanda 🍎, satu untuk tiap bagian yang selesai. Di Arena Kelas Anda bisa mencoba latihan kelas dan menantang kelas mana pun. Makin banyak apple, makin besar peluang menang.</p><div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="a-btn pri" data-go="mat">📚 Materi</button><button class="a-btn" data-go="arena">🏟️ Arena Kelas</button></div>${verOk(CLOUD_CONNS()[0],VER_HAPUS)?`<div class="tm-hapus"><button class="a-btn sm" id="t-hapus">🗑️ Hapus akun saya</button></div>`:""}</div></section>`}
+    <div class="a-dash a-prof-big">${profAv(av)}<div class="a-info">${[["Nama karakter",T.nama],["Jenis karakter",av.name],["Apple","🍎 "+T.apel.n],...(AC.me.kartu>0?[["Magic Card","🃏 "+AC.me.kartu]]:[])].map(([a,b])=>`<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join("")}</div></div>${levelHTML(av)}${skinHTML(av)}
+    <p class="a-mut" style="margin:18px 0 0">Dapatkan apple dari latihan (1 tiap kali lulus, sampai 3 per latihan) dan materi bertanda 🍎 (1 untuk tiap bagian yang selesai). Di Arena Kelas Anda bisa menantang kelas mana pun. Makin banyak apple, makin besar peluang menang.</p><div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="a-btn pri" data-go="latihan">📝 Latihan</button><button class="a-btn" data-go="mat">📚 Materi</button><button class="a-btn" data-go="arena">🏟️ Arena Kelas</button></div>${verOk(CLOUD_CONNS()[0],VER_HAPUS)?`<div class="tm-hapus"><button class="a-btn sm" id="t-hapus">🗑️ Hapus akun saya</button></div>`:""}</div></section>`}
 /* versi 12.2: tamu menghapus akunnya sendiri; sesudahnya langsung keluar */
-async function tmHapus(){const T=acTamu();if(!T||!await askYes("🗑️ Hapus akun","Ya, hapus akun saya",1,`Karakter ${T.nama} dan ${T.apel.n} apple akan dihapus permanen dan tidak bisa dikembalikan.\n\nAkun Google Anda tidak terpengaruh. Anda bisa masuk lagi kapan saja dan mulai dari awal.`))return;
+async function tmHapus(){const T=acTamu();if(!T||!await askYes("🗑️ Hapus akun","Ya, hapus akun saya",1,`Karakter ${T.nama}, ${T.apel.n} apple${AC.me.kartu>0?`, dan ${AC.me.kartu} Magic Card`:""} akan dihapus permanen dan tidak bisa dikembalikan.\n\nAkun Google Anda tidak terpengaruh. Anda bisa masuk lagi kapan saja dan mulai dari awal.`))return;
   const b=$("#t-hapus"),em=AUTH.email;if(b)b.disabled=true;
   try{await apiPost("tamuHapus",{},CLOUD_CONNS()[0]);pgTulis(pgBaca().filter(x=>x.e!==em));AC.edit=false;AC.pick="";AC.ar.L=null;AC.ar.sel=null;AC.ar.info=null;const o=$("#a-out");if(o)o.onclick();toast("🗑️ Akun tamu Anda sudah dihapus")}
   catch(e){toast("⚠️ "+e.message);if(b)b.disabled=false}}
 async function tmDaftar(){const T=acTamu(),baru=!T.terdaftar,i=$("#t-nama"),nama=normName(i.value),b=$("#t-simpan"),av=avOf(AC.pick);if(!nama){toast("⚠️ Nama karakter belum diisi");i.focus();return}
   b.disabled=true;
-  try{const r=await api("tamuSimpan",{nama,jenis:pickJenis(avFromReg(T.jenis,T.g)),g:av.sex==="f"?"P":"L"},CLOUD_CONNS()[0]);AC.me.tamu=r.tamu;AC.edit=false;sfx("quest");toast(baru?`🎉 ${r.tamu.nama} siap bertualang!`:`🎉 ${r.tamu.nama} disimpan!`,"gold");acDraw();window.scrollTo(0,0);pgKirim()}
+  try{const r=await api("tamuSimpan",{nama,jenis:pickJenis(avFromReg(T.jenis,T.g)),g:av.sex==="f"?"P":"L"},CLOUD_CONNS()[0]);AC.me.tamu=r.tamu;if(r.tamu.kartu!=null)AC.me.kartu=r.tamu.kartu;AC.edit=false;sfx("quest");toast(baru?`🎉 ${r.tamu.nama} siap bertualang!`:`🎉 ${r.tamu.nama} disimpan!`,"gold");acDraw();window.scrollTo(0,0);pgKirim()}
   catch(e){toast("⚠️ "+e.message);b.disabled=false}}
 function tmPasang(B){$$("[data-skin]",B).forEach(b=>b.onclick=()=>skinSimpan(+b.dataset.skin,b));const on=(i,f)=>{const e=$("#"+i,B);if(e)e.onclick=()=>{sfx("click");f()}};on("t-simpan",tmDaftar);on("t-hapus",tmHapus);on("t-edit",()=>{AC.edit=true;AC.pick="";acDraw()});on("t-batal",()=>{AC.edit=false;AC.pick="";acDraw()});
   if($("#t-pick",B))avPicker($("#t-pick"),()=>AC.pick,v=>{AC.pick=v;$("#a-avname").textContent=avOf(v).name})}
@@ -20293,16 +20296,16 @@ async function acLoadPub(){const L=portalMKs();AC.mat=null;
     .filter(x=>{const k=x.id||x.u;if(seen.has(k))return false;seen.add(k);return true});
   AC.errs=R.filter(o=>o.err).map(o=>o.m.nama+": "+o.err);
   if(AUTH.tok&&LOGIN_OK){const tok=AUTH.tok,LL=await matLogin().catch(()=>null);if(LL&&AUTH.tok===tok)AC.mat=LL}acDraw()}
-/* ---------- Arena Kelas (versi 12.0): 10 besar tiap kelas, Peringkat Apple (semua akun), Kelas Tamu, latihan untuk orang luar, dan Tantangan ----------
+/* ---------- Arena Kelas (versi 12.0): 10 besar tiap kelas, Peringkat Apple (semua akun), Kelas Tamu, dan Tantangan ----------
    Data dari aksi publik pubKelas / pubKelasInfo (tanpa NIM, nama asli, atau poin di luar 10 besar). Mahasiswa & tamu: Tantangan (karakter sendiri melawan
    N lawan acak, aksi tantang). Dosen & admin: pertandingan custom, memilih sendiri pesertanya (pubUndi). Pemenang diundi server menurut apple;
    aplikasi hanya memutar animasi dengan pemenang itu. Hasil tidak disimpan. */
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-cinfo]")){e.preventDefault();e.stopPropagation();showM("#modal-cinfo");sfx("open")}},true);
 $("#cinfo-ok").onclick=()=>{hideM("#modal-cinfo");sfx("click")};
-const UN_MIN=2;   /* versi 8.3: maksimal = semua karakter terdaftar di kelas (dulu 8) */AC.ar={L:null,P:{},err:[],sel:null,info:null,ierr:"",pick:[],q:"",busy:0,tamu:null,lat:null};
+const UN_MIN=2;   /* versi 8.3: maksimal = semua karakter terdaftar di kelas (dulu 8) */AC.ar={L:null,P:{},err:[],sel:null,info:null,ierr:"",pick:[],q:"",busy:0,tamu:null};
 /* batas peserta satu pertandingan — kelas: semua karakter; Peringkat Apple: maksimal 60 (I.maks dari server) */
 const KELAS_TAMU="@TAMU",AR_IC=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.6" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.4" fill="currentColor"/></svg>`;
-/* kelas aktif mahasiswa ini di mata kuliah cid: latihannya sama dengan kelas paralelnya, jadi dikerjakan (dan dihitung) lewat kelas sendiri */
+/* kelas aktif mahasiswa ini di mata kuliah cid: latihannya dikerjakan lewat kelas itu supaya poinnya tercatat */
 const arMilik=cid=>acRole()==="mhs"&&(AC.me.kelas||[]).find(k=>k.cid===cid&&!k.arsip)||null;
 /* siapa yang boleh menantang: mahasiswa / tamu yang login & sudah punya karakter */
 const arAku=()=>{const T=acTamu();return acRole()==="mhs"?!!(AC.me.d&&AC.me.d.terdaftar):!!(T&&T.terdaftar)};
@@ -20311,25 +20314,16 @@ const arMaks=()=>{const I=AC.ar.info;return I?Math.min(I.maks||I.chars.length,I.
 async function acLoadArena(){const A=AC.ar;A.L=null;A.P={};A.tamu=null;A.err=[];if(AC.view==="arena")acDraw();
   const R=await Promise.all(CLOUD_CONNS().map(async c=>{try{const j=await pubCall(c,"pubKelas");if(j.paralel&&j.paralel.apel)A.P[c.id]=j.paralel;if(j.tamu&&!A.tamu)A.tamu={cid:c.id,n:+j.tamu.n||0};return(j.kelas||[]).map(k=>({cid:c.id,mk:c.name,kode:k.kode,nama:k.nama||k.kode,semester:k.semester||"",n:+k.n||0}))}catch(e){A.err.push(c.name+": "+e.message);return[]}}));
   A.L=R.flat();if(AC.view==="arena")acDraw()}
-async function acArenaBuka(cid,kode){const A=AC.ar,c=CLOUD_CONNS().find(x=>x.id===cid);A.sel={cid,kode,mk:c?c.name:""};A.info=null;A.ierr="";A.pick=[];A.q="";A.lat=null;AC.view="arena";acDraw();window.scrollTo(0,0);
+async function acArenaBuka(cid,kode){const A=AC.ar,c=CLOUD_CONNS().find(x=>x.id===cid);A.sel={cid,kode,mk:c?c.name:""};A.info=null;A.ierr="";A.pick=[];A.q="";AC.view="arena";acDraw();window.scrollTo(0,0);
   if(!c){A.ierr="Mata kuliah tidak ditemukan";return acDraw()}
-  try{const j=await pubCall(c,"pubKelasInfo",{kelas:kode});if(A.sel&&A.sel.kode===kode&&A.sel.cid===cid)A.info=j}catch(e){A.ierr=e.message}if(AC.view==="arena")acDraw();arMuatLat()}
-/* latihan terstruktur kelas ini untuk tamu & mahasiswa mata kuliah lain (tidak dicatat) */
-async function arMuatLat(){const A=AC.ar,s=A.sel,I=A.info;if(!s||!I||I.apel||A.lat||!(acRole()==="mhs"||acTamu())||arMilik(s.cid)||!verOk(connById(s.cid),VER_APEL))return;A.lat={loading:1};
-  let L;try{L=await api("latUmum",{kelas:s.kode,_bg:1},connById(s.cid))}catch(e){L={err:e.message}}
-  if(A.sel===s){A.lat=L;if(AC.view==="arena")acDraw()}}
-function arLatHTML(){const A=AC.ar,s=A.sel,I=A.info,r=acRole();if(I.apel||r==="admin"||r==="dosen"||!CLOUD_CONNS().length)return"";const m=arMilik(s.cid),h=x=>`<div class="a-panel"><h3 class="a-h3">📝 Latihan terstruktur</h3>${x}</div>`;
-  if(m)return h(`<p class="a-mut" style="margin:0 0 12px">Anda terdaftar di <b>${esc(m.nama||m.kode)}</b>. Latihan mata kuliah ini sama untuk semua kelasnya, jadi kerjakan di kelas Anda supaya poinnya tercatat.</p><button class="a-btn pri" data-kls="${esc(acKey(m))}" data-kv="1">🏫 Buka kelas saya</button>`);
-  if(!AUTH.tok)return LOGIN_OK?h(`<p class="a-mut" style="margin:0 0 12px">Masuk dengan akun Google untuk mencoba latihan kelas ini.</p><button class="a-btn" data-go="masuk">Masuk</button>`):"";
-  if(!verOk(connById(s.cid),VER_APEL))return"";const L=A.lat;if(!L||L.loading)return h(acLoading("Memuat latihan…"));if(L.err)return h(`<div class="a-err">⚠️ ${esc(L.err)}</div>`);
-  return h(`<p class="a-mut" style="margin:0 0 12px">Boleh dicoba berulang kali. Nilainya hanya ditampilkan: tidak disimpan, tanpa poin keaktifan, dan tanpa apple.</p>${L.latihan.length?`<div class="a-lat">${L.latihan.map(x=>latBaris(x,1)).join("")}</div>`:`<p class="a-mut">Belum ada latihan terstruktur.</p>`}`)}
+  try{const j=await pubCall(c,"pubKelasInfo",{kelas:kode});if(A.sel&&A.sel.kode===kode&&A.sel.cid===cid)A.info=j}catch(e){A.ierr=e.message}if(AC.view==="arena")acDraw()}
 const arAv=x=>avOf(avFromReg(x.j,x.g)||`ksatria-${sexOf(x.g)}`);
 function arChHTML(){const A=AC.ar,q=cariNorm(A.q),L=A.info.chars.filter(x=>!q||cariNorm(x.n+" "+arAv(x).name).includes(q));
   return L.map(x=>{const a=arAv(x);return `<button type="button" class="ar-c${A.pick.includes(x.c)?" on":""}" data-c="${esc(x.c)}" title="${esc(x.n)} • ${esc(a.name)} • ${a.sex==="m"?"Pria":"Wanita"}${x.k?" • "+esc(x.k):""}">${avHTML(a)}<b>${esc(x.n)}</b><small>${esc(a.name)}</small></button>`}).join("")||`<p class="a-mut">Tidak ada karakter yang cocok.</p>`}
 /* versi 8.4: pilihan map tantangan & pertandingan custom ("" = acak), diingat di browser pengunjung */
 const AR_MAP_K="raa-ar-map",arMapGet=()=>{try{const v=localStorage.getItem(AR_MAP_K)||"";return BT_BG.some(b=>b.k===v)?v:""}catch(e){return""}};
 function acArenaHTML(){const A=AC.ar,R=acRole(),staf=R==="admin"||R==="dosen";let h=`<section class="a-sec">`;
-  if(!A.sel){h+=`<div class="a-head"><div><span class="a-eye">Papan peringkat</span><h2>Arena Kelas</h2><p>Lihat peringkat tiap kelas, ${staf?"lalu coba ⚔️ pertandingan custom dengan karakter mahasiswanya":"coba latihannya, lalu ⚔️ tantang dengan karakter Anda"}.</p></div></div>`;
+  if(!A.sel){h+=`<div class="a-head"><div><span class="a-eye">Papan peringkat</span><h2>Arena Kelas</h2><p>Lihat peringkat tiap kelas, ${staf?"lalu coba ⚔️ pertandingan custom dengan karakter mahasiswanya":"lalu ⚔️ tantang dengan karakter Anda"}.</p></div></div>`;
     if(!A.L)return h+acLoading("Memuat daftar kelas…")+`</section>`;
     const mks=[...new Set(A.L.map(k=>k.mk))],pc=(CLOUD_CONNS().find(c=>A.P[c.id])||{}).id,PP=pc&&A.P[pc],T=A.tamu;
     if(PP||T)h+=`<h3 class="a-h3" style="margin-top:8px">🌏 Semua kelas</h3><div class="a-tiles">${PP?`<button class="a-tile par" data-arena="${esc(pc)}|*"><span class="ic">🍎</span><b>Peringkat Apple</b><small>Semua mahasiswa dan tamu • ${PP.n} karakter</small></button>`:""}${T?`<button class="a-tile" data-arena="${esc(T.cid)}|${KELAS_TAMU}"><span class="ic">🌐</span><b>Kelas Tamu</b><small>${T.n} karakter</small></button>`:""}</div>`;
@@ -20343,7 +20337,7 @@ function acArenaHTML(){const A=AC.ar,R=acRole(),staf=R==="admin"||R==="dosen";le
   h+=`${back}<div class="a-head" style="margin-top:14px"><div><span class="a-eye">${I.paralel?"Semua mahasiswa dan tamu":I.tamu?"Akun di luar kelas":esc(A.sel.mk)+" • "+esc(I.kode)}</span><h2>${I.paralel?"🍎 ":I.tamu?"🌐 ":""}${esc(I.nama)}</h2><p>${I.nPeserta} ${I.paralel?`karakter dari ${I.nKelas} kelas dan ${I.nTamu||0} tamu`:I.tamu?"tamu berkarakter":"mahasiswa berkarakter"}${I.semester?" • "+esc(I.semester):""}</p></div></div>
     ${I.gagal?`<div class="a-err">⚠️ ${I.gagal} mata kuliah tidak terbaca, jadi peringkat ini belum lengkap.</div>`:""}
     <div class="a-panel"><h3 class="a-h3">🏆 10 besar ${I.apel?"apple":"poin keaktifan"}</h3>${top?`<ol class="a-rank">${top}</ol>`:`<p class="a-mut">Belum ada karakter.</p>`}${I.apel?"":`<p class="a-mut" style="font-size:13px;margin:10px 0 0">Bila poin sama: total skor ujian, lalu waktu pengumpulan tercepat.</p>`}</div>
-    ${arLatHTML()}<div class="a-panel"><h3 class="a-h3">⚔️ ${staf?"Pertandingan custom":"Tantangan"} <button class="a-info" data-cinfo title="Tentang tantangan" aria-label="Tentang tantangan">${AR_IC}</button></h3>`;
+    <div class="a-panel"><h3 class="a-h3">⚔️ ${staf?"Pertandingan custom":"Tantangan"} <button class="a-info" data-cinfo title="Tentang tantangan" aria-label="Tentang tantangan">${AR_IC}</button></h3>`;
   if(staf)h+=`<p class="a-mut" style="margin:0 0 12px">Pilih ${UN_MIN}–${arMaks()} karakter (atau acak sejumlah yang Anda tentukan), lalu tekan 🗺️ Pilih arena, pilih arenanya, kemudian tekan ⚔️ Mulai pertarungan. Pemenang diundi: makin banyak apple, makin besar peluangnya. Hanya hiburan, poin dan apple tidak berubah.</p>
       ${I.chars.length<UN_MIN?`<p class="a-mut">Kelas ini belum punya cukup karakter.</p>`:`<div class="ar-bar"><label class="a-cari" title="Cari nama atau jenis karakter">🔎<input type="search" id="ar-q" placeholder="Cari karakter…" value="${esc(A.q)}" autocomplete="off"></label><span class="ar-n" id="ar-n"></span><button class="a-btn sm" id="ar-clear">Kosongkan</button><button class="a-btn pri" id="ar-go">🗺️ Pilih arena</button></div><div class="ar-rand"><b>🎲 Pilih acak</b><input type="number" id="ar-nacak" min="${UN_MIN}" max="${arMaks()}" value="${Math.min(Math.max(UN_MIN,A.nA||2),arMaks())}" inputmode="numeric" title="Jumlah peserta yang dipilih acak"><span>orang dari <b>${I.chars.length}</b> karakter terdaftar${arMaks()<I.chars.length?` (maks. ${arMaks()} per pertandingan)`:""}</span><button type="button" class="a-btn sm" id="ar-acak">🎲 Acak peserta</button><span class="a-mut ar-rh">Hanya memilih peserta secara acak. Periksa pilihannya, lalu tekan 🗺️ Pilih arena.</span></div>
       <div class="ar-ch" id="ar-ch">${arChHTML()}</div>`}`;
@@ -20357,7 +20351,6 @@ function acArenaHTML(){const A=AC.ar,R=acRole(),staf=R==="admin"||R==="dosen";le
 function acWireAr(B){const A=AC.ar;
   $$("[data-arena]",B).forEach(b=>b.onclick=()=>{sfx("click");const[c,k]=b.dataset.arena.split("|");acArenaBuka(c,k)});
   const bk=$("#ar-back",B);if(bk)bk.onclick=()=>{sfx("click");A.sel=null;A.info=null;if(!A.L)acLoadArena();acDraw();window.scrollTo(0,0)};
-  $$("[data-ulat]",B).forEach(b=>b.onclick=()=>acOpenLatU(b.dataset.ulat));
   const nl=$("#ar-nl",B);if(nl){nl.oninput=()=>{const m=arLawan();if(+nl.value>m){nl.value=m;toast(`⚠️ Paling banyak ${m} lawan`)}if(+nl.value>=1)A.nL=Math.floor(+nl.value)};
     nl.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("#ar-tantang",B).click()}};$("#ar-tantang",B).onclick=()=>arTantang(nl)}
   if(!A.info||!$("#ar-ch",B))return;
@@ -20394,15 +20387,17 @@ async function arTantang(i){const A=AC.ar,I=A.info,m=arLawan();if(!I||A.busy)ret
 /* versi 7.1: menu beranda mengikuti peran — tamu: materi; mahasiswa: materi, ruang kelas, karakter; dosen & admin: materi, ruang kelas, daftar karakter (+ kelola dosen untuk admin) */
 function acRole(){const M=AC.me;if(!AUTH.tok||!M||M.loading||M.err||M.bukan)return"tamu";return M.staff?(M.admin?"admin":"dosen"):"mhs"}
 function acNav(){const r=acRole(),N=[["home","Beranda"],["mat","Materi"]];
-  if(r==="mhs")N.push(["kelas","Ruang Kelas"],["saya","Profil"],["arena","Arena Kelas"]);else if(r!=="tamu")N.push(["ruang","Ruang Kelas"],["@char","Karakter"]);
+  if(r==="mhs")N.push(["kelas","Ruang Kelas"],["latihan","Latihan"],["saya","Profil"],["arena","Arena Kelas"]);else if(r!=="tamu")N.push(["ruang","Ruang Kelas"],["@char","Karakter"]);
   else if(!CLOUD&&!IS_GUEST)N.push(["@lokal","Ruang Kelas"]);
+  if(r==="tamu"&&luAda())N.push(["latihan","Latihan"]);
   if(r==="tamu"&&acTamu())N.push(["saya","Profil"]);   /* versi 11.0: akun tamu punya karakter & apple sendiri */
-  if(r==="tamu"&&CLOUD_CONNS().length)N.push(["arena","Arena Kelas"]);   /* versi 7.6: tamu melihat 10 besar tiap kelas, latihan & tantangan */   /* mode lokal (tanpa login): kembali ke daftar kelas di laptop ini */
+  if(r==="tamu"&&CLOUD_CONNS().length)N.push(["arena","Arena Kelas"]);   /* versi 7.6: tamu melihat 10 besar tiap kelas & tantangan */   /* mode lokal (tanpa login): kembali ke daftar kelas di laptop ini */
   if(lvxAda())N.push(["live","Arena Live"]);
   return N}
 function acGo(v){if(v[0]==="@")return acAct(v.slice(1));
   if(v!=="saya"&&v!=="home"&&v!=="mat"&&AC.me&&AC.me.d&&!AC.me.d.terdaftar){toast("👋 Pilih dan simpan karakter Anda dulu");v="saya"}
-  if(v==="ruang"&&acRole()==="mhs")v="kelas";if(v==="kelas")AC.kls="";if(v==="arena")setTimeout(AC.ar.L?arMuatLat:acLoadArena,0);if(v!=="lat")AC.do=null;AC.view=v;if(v==="ruang"&&CLOUD&&AUTH.tok&&!CLD.loading&&!CLD.done)cloudHome();if(v==="kelas"&&AC.kls&&!AC.lat[AC.kls])acLoadLat(AC.kls);acDraw();window.scrollTo(0,0)}
+  if(v==="latihan"&&acTamu()&&!acTamu().terdaftar){toast("👋 Pilih dan simpan karakter Anda dulu");v="saya"}if(v==="latihan")setTimeout(luMuat,0);
+  if(v==="ruang"&&acRole()==="mhs")v="kelas";if(v==="kelas")AC.kls="";if(v==="arena")!AC.ar.L&&setTimeout(acLoadArena,0);if(v!=="lat")AC.do=null;AC.view=v;if(v==="ruang"&&CLOUD&&AUTH.tok&&!CLD.loading&&!CLD.done)cloudHome();if(v==="kelas"&&AC.kls&&!AC.lat[AC.kls])acLoadLat(AC.kls);acDraw();window.scrollTo(0,0)}
 async function acAct(a){sfx("click");
   if(a==="ruang"){acGo("ruang");return}
   if(a==="lokal"){goTitle();return}
@@ -20413,16 +20408,16 @@ function acRefreshMat(){if(SCR==="scr-portal")acLoadPub()}
 function themeIcons(){const d=document.body.classList.contains("aca-dark");["#a-theme","#hud-theme","#tt-theme"].forEach(s=>{const b=$(s);if(b)b.textContent=d?"☀":"☾"})}
 function toggleTheme(){const on=!document.body.classList.contains("aca-dark");document.body.classList.toggle("aca-dark",on);try{localStorage.setItem("raa-aca-dark",on?"1":"0")}catch(e){}themeIcons();acDraw()}
 function acDraw(){if(SCR!=="scr-portal")return;
-  $("#a-menu").innerHTML=acNav().map(([v,t])=>`<button data-v="${v}" class="${v===AC.view||(AC.view==="lat"&&v===(AC.do&&AC.do.umum?"arena":"kelas"))?"on":""}">${t}</button>`).join("");
+  $("#a-menu").innerHTML=acNav().map(([v,t])=>`<button data-v="${v}" class="${v===AC.view||(AC.view==="lat"&&v===(AC.do&&AC.do.asal||"kelas"))?"on":""}">${t}</button>`).join("");
   $$("#a-menu button").forEach(b=>b.onclick=()=>{sfx("click");acGo(b.dataset.v)});
   themeIcons();
   const U=$("#a-user");
   U.innerHTML=!LOGIN_OK?"":AUTH.tok?`<span title="${esc(AUTH.email)}">👤 ${esc(AUTH.email)}</span><button class="a-btn sm" id="a-out">Keluar</button>`:`<button class="a-btn pri sm" id="a-in">Masuk</button>`;
-  if($("#a-out"))$("#a-out").onclick=()=>{AC.mat=null;setTimeout(acLoadPub,0);AUTH.tok="";AUTH.email="";AC.me=null;AC.kls="";AC.lat={};AC.do=null;AC.live={};AC.uj=null;AC.tm=null;AC.ar.lat=null;ujAktifHapus();SYNCING=null;FETCHING=false;stopTimers();CLD.list=[];CLD.admin=false;CLD.dosen=[];CLD.done=false;chTutup();CN.d={};CN.t=0;
+  if($("#a-out"))$("#a-out").onclick=()=>{AC.mat=null;setTimeout(acLoadPub,0);AUTH.tok="";AUTH.email="";AC.me=null;AC.kls="";AC.lat={};AC.do=null;AC.live={};AC.uj=null;AC.tm=null;AC.lu.L={};ujAktifHapus();SYNCING=null;FETCHING=false;stopTimers();CLD.list=[];CLD.admin=false;CLD.dosen=[];CLD.done=false;chTutup();CN.d={};CN.t=0;
     sesiHapus();try{sessionStorage.removeItem("raa-tok");google.accounts.id.disableAutoSelect()}catch(e){}AC.view="home";acDraw();toast("👋 Anda sudah keluar")};
   if($("#a-in"))$("#a-in").onclick=()=>{sfx("click");acGo("masuk")};
   const B=$("#a-body"),v=AC.view;
-  B.innerHTML=v==="mat"?acMatHTML(true):v==="saya"?acSayaHTML():v==="masuk"?acMasukHTML():v==="kelas"?acKelasHTML():v==="lat"?acLatHTML():v==="ujian"?acUjHTML():v==="tim"?acTimHTML():v==="ruang"?acRuangHTML():v==="arena"?acArenaHTML():v==="live"?lvxHTML():acHomeHTML();
+  B.innerHTML=v==="mat"?acMatHTML(true):v==="saya"?acSayaHTML():v==="masuk"?acMasukHTML():v==="kelas"?acKelasHTML():v==="lat"?acLatHTML():v==="ujian"?acUjHTML():v==="tim"?acTimHTML():v==="ruang"?acRuangHTML():v==="latihan"?luHTML():v==="arena"?acArenaHTML():v==="live"?lvxHTML():acHomeHTML();
   if(v!=="home")B.insertAdjacentHTML("beforeend",`<div class="a-kebrnd"><button class="a-btn" id="a-kebrnd">🏠 Kembali ke Beranda</button></div>`);
   acWire(B);if(v==="arena"||v==="kelas")acWireAr(B);if(v==="live")lvxWire();if($("#a-kebrnd"))$("#a-kebrnd").onclick=acKeBeranda;if(v==="ujian")chTutup();cnGambar();cnDetak()}
 /* versi 8.0: ke Beranda dari bawah halaman; bila ujian/latihan sedang dikerjakan, minta konfirmasi dulu */
@@ -20438,14 +20433,15 @@ async function keRuang(){sfx("click");
 $("#ke-beranda-b").onclick=()=>{if(SCR!=="scr-map"&&klass)return keRuang();const h=$("#hud-home");if(h)h.click()};
 const acLoading=t=>`<p class="a-mut">⏳ ${t||"Memuat…"}</p>`;
 function acHomeHTML(){const r=acRole(),M=AC.me,T=[["mat","📘","Materi","Materi pembelajaran tiap mata kuliah"]];
-  if(r==="mhs")T.push(["kelas","🏫","Ruang Kelas","Pilih kelas, latihan terstruktur & nilai"],["saya",M.d.terdaftar?"🎓":"⚔️",M.d.terdaftar?"Profil":"Pilih Karakter",M.d.terdaftar?"Karakter, poin & apple":"Pilih karakter Anda dulu"]);
+  if(r==="mhs")T.push(["kelas","🏫","Ruang Kelas","Pilih kelas, materi, latihan & nilai"],["latihan","📝","Latihan","Kalahkan 10 lawan, kumpulkan apple"],["saya",M.d.terdaftar?"🎓":"⚔️",M.d.terdaftar?"Profil":"Pilih Karakter",M.d.terdaftar?"Karakter, poin & apple":"Pilih karakter Anda dulu"]);
+  if(r==="tamu"&&luAda())T.push(["latihan","📝","Latihan","Kalahkan 10 lawan, kumpulkan apple"]);
   if(r==="tamu"&&acTamu())T.push(["saya",acTamu().terdaftar?"🧑":"⚔️",acTamu().terdaftar?"Profil":"Pilih Karakter",acTamu().terdaftar?"Karakter & apple Anda":"Pilih karakter Anda dulu"]);
   if(r==="admin")T.push(["@dsn","👩‍🏫","Kelola Dosen","Tambah, ubah, hapus akun dosen"],["@tamu","🌐","Kelola Tamu","Lihat & hapus akun tamu"]);
   if(r==="admin"||r==="dosen")T.push(["ruang","🏫","Ruang Kelas",r==="admin"?"Kelola kelas & mata kuliah":"Kelas yang Anda ajar"],["@char","⚔️","Daftar Karakter","Pratinjau semua karakter arena"]);
-  if(CLOUD_CONNS().length)T.push(["arena","🏟️","Arena Kelas",r==="admin"||r==="dosen"?"Peringkat & pertandingan custom":"Peringkat, latihan & tantangan"]);
+  if(CLOUD_CONNS().length)T.push(["arena","🏟️","Arena Kelas",r==="admin"||r==="dosen"?"Peringkat & pertandingan custom":"Peringkat & tantangan"]);
   if(lvxAda())T.push(["live","⚔️","Arena Live","Bertanding langsung dengan pemain lain"]);
   const lead=r==="mhs"?`Halo, <b>${esc(M.d.terdaftar?M.d.nama:AUTH.email)}</b>!${acApel()?` Apple Anda: 🍎 ${acApel().n}.`:""} Pilih menu untuk mulai belajar.`:r!=="tamu"?`Anda masuk sebagai <b>${r==="admin"?"Admin":"Dosen"}</b>.`
-    :AUTH.tok&&M&&M.loading?"⏳ Memuat akun Anda…":AUTH.tok&&M&&M.tamu?`Halo, <b>${esc(M.tamu.nama||AUTH.email)}</b>! Anda masuk sebagai tamu. Apple Anda: 🍎 ${M.tamu.apel?M.tamu.apel.n:0}. Kumpulkan dari materi interaktif, lalu tantang kelas mana pun di Arena Kelas.`:AUTH.tok&&M&&M.bukan?`${esc(AUTH.email)} bukan akun kampus yang terdaftar. Keluar, lalu masuk dengan email kampus.`:AUTH.tok&&M&&M.err?"⚠️ "+esc(M.err)
+    :AUTH.tok&&M&&M.loading?"⏳ Memuat akun Anda…":AUTH.tok&&M&&M.tamu?`Halo, <b>${esc(M.tamu.nama||AUTH.email)}</b>! Anda masuk sebagai tamu. Apple Anda: 🍎 ${M.tamu.apel?M.tamu.apel.n:0}. Kumpulkan dari latihan dan materi interaktif, lalu tantang kelas mana pun di Arena Kelas.`:AUTH.tok&&M&&M.bukan?`${esc(AUTH.email)} bukan akun kampus yang terdaftar. Keluar, lalu masuk dengan email kampus.`:AUTH.tok&&M&&M.err?"⚠️ "+esc(M.err)
     :LOGIN_OK?"Mahasiswa dan dosen: tekan <b>Masuk</b> di kanan atas. Tamu juga bisa masuk dengan akun Google untuk punya karakter dan mengumpulkan apple.":"Pilih menu untuk mulai belajar.";
   return `<section class="a-hero simple"><div class="a-art"><div class="ring"></div><svg viewBox="0 0 64 64"><use href="#a-apple"/></svg></div>
     <div><span class="a-eye">Platform belajar interaktif</span><h1>Red Apple <em>Classroom</em></h1><p class="a-lead">${lead}</p></div></section>
@@ -20531,7 +20527,7 @@ function acSayaHTML(){if(AUTH.tok&&acTamu())return tmSayaHTML();const g=acGuard(
     const info=[["Nama asli",nama],["NIM",d.nim],["Nama karakter",d.nama+(d.kunci?" 🔒":"")],["Jenis karakter",av.name],["Gender",M.g==="P"?"Perempuan":"Laki-laki"],...(P?[["Apple","🍎 "+P.n],["Level",`${lvOf(P.n)} • ${pangkat(lvOf(P.n)).n}`]]:[]),...(M.kartu>0?[["Magic Card","🃏 "+M.kartu]]:[])];
     h+=`<div class="a-head a-prof-hd" style="margin:0 0 18px"><div><span class="a-eye">Data diri &amp; karakter</span><h2>Profil</h2></div><button class="a-btn a-ikon" id="a-edit" title="Ganti karakter & nickname" aria-label="Ganti karakter dan nickname">✏️</button></div>
     <div class="a-dash a-prof-big">${profAv(av)}<div class="a-info">${info.map(([a,b])=>`<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join("")}</div></div>${levelHTML(av)}${skinHTML(av)}`;
-    if(P)h+=`<p class="a-mut" style="margin:18px 0 0">🍎 Apple Anda: latihan ${P.dari[0]}, tantangan kelas ${P.dari[1]}, materi interaktif ${P.dari[2]}. Dapatkan dari latihan terstruktur (1 tiap kali lulus, sampai 3 per latihan), tantangan kelas (1), dan materi bertanda 🍎 dari mata kuliah mana pun. Apple berlaku untuk semua kelas dan menambah nilai karakter Anda di pertarungan ujian serta peluang menangnya di Tantangan.</p>`;
+    if(P)h+=`<p class="a-mut" style="margin:18px 0 0">🍎 Apple Anda: latihan ${P.dari[0]}, tantangan kelas ${P.dari[1]}, materi interaktif ${P.dari[2]}. Dapatkan dari latihan mata kuliah mana pun (1 tiap kali lulus, sampai 3 per latihan), tantangan kelas (1), dan materi bertanda 🍎 dari mata kuliah mana pun. Apple berlaku untuk semua kelas dan menambah nilai karakter Anda di pertarungan ujian serta peluang menangnya di Tantangan.</p>`;
     if(K.length)h+=`<h3 class="a-h3" style="margin-top:24px">⭐ Poin keaktifan per kelas</h3><table class="a-tab">${K.map(k=>`<tr><td>${esc(k.nama||k.kode)}<br><small class="a-mut">${esc(k.mk)} • ${esc(k.semester||"—")}${k.arsip?" • arsip":""}</small></td><td class="num"><b>${k.total}</b> <small class="a-mut">poin</small></td></tr>`).join("")}</table>`;
     h+=`<div style="margin-top:18px"><button class="a-btn pri" data-go="kelas">🏫 Ruang Kelas</button></div>`}
   return h+`</div></section>`}
@@ -20556,8 +20552,12 @@ function acSambut(k,LL,nMat){const d=dsnOf(k.dosen),n1=String(k.namaAsli||"").tr
   const nLat=(LL||[]).filter(x=>!x.lulus&&!jdwNanti(x.t)&&!latTutup(x)&&!(x.c&&(x.coba||0)>=x.c)).length,ada=[nMat?`${nMat} materi`:"",nLat?`${nLat} latihan`:""].filter(Boolean).join(" dan ");
   const isi=k.arsip?`Ini arsip kelas ${kls}${nama?`, ${nama}`:""}. Nilai dan poin Anda masih bisa dilihat di sini.`:`Selamat datang di ${kls}${nama?`, ${nama}`:""}!${ada?` Ada ${ada} untuk Anda.`:""}`;
   return `<div class="a-panel a-sambut"><img src="${d.img}" alt="" draggable="false"><div><b>Dosen Kelas</b><p>${esc(isi)}</p></div></div>`}
-/* satu baris latihan; umum = 1: dicoba orang luar (tamu / mahasiswa mata kuliah lain), tanpa catatan nilai & percobaan */
-function latBaris(x,umum,ap){const a=umum?"data-ulat":"data-lat",coba=umum?0:x.coba||0;return`<div class="a-lrow"><span class="a-wk">Minggu ${x.minggu}</span><div style="flex:1;min-width:160px"><b>${esc(x.judul)}</b><small class="a-mut" style="display:block">${x.nb?`${x.nb} soal, 10 lawan`:`${x.na||x.n} soal`}${umum?"":` • 🔁 Percobaan ${coba} dari ${x.c?x.c:"∞"}`}${latJdwInfo(x)}</small></div>${ap?`<span class="a-chip" title="Tiap kali lulus +1 apple, sampai 3">🍎 ${ap[x.id]||0}/3</span>`:""}${umum?"":x.lulus?`<span class="a-chip ok">✅ Lulus • nilai tertinggi ${x.terbaik}</span>`:x.terbaik!=null?`<span class="a-chip">Nilai tertinggi ${x.terbaik}</span>`:`<span class="a-chip">Belum dikerjakan</span>`}${jdwNanti(x.t)?`<button class="a-btn sm" disabled title="Bisa dikerjakan mulai ${jdwFmt(x.t)}">🔒 Belum dibuka</button>`:latTutup(x)?`<button class="a-btn sm" disabled title="Tenggat ${jdwFmt(x.d)} sudah lewat">⏹ Ditutup</button>`:!umum&&x.c&&coba>=x.c?`<button class="a-btn sm" disabled title="Semua kesempatan sudah dipakai">🔒 Kesempatan habis</button>`:`<button class="a-btn sm${x.lulus?"":" pri"}" ${a}="${esc(x.id)}">${umum?"Coba":coba?"Kerjakan lagi":"Kerjakan"}</button>`}</div>`}
+/* satu baris latihan. o = {key} lewat kelas sendiri | {umum:1,cid} di luar kelas; ap = apple latihan ini; buka = script 13.0: tenggat & batas percobaan hanya membatasi poin */
+function latBaris(x,o){const u=o.umum,coba=x.coba||0,B=o.buka,ttp=latTutup(x),hbs=!!x.c&&coba>=x.c,tb=(s,t,j)=>`<button class="a-btn sm" disabled title="${j}">${s} ${t}</button>`;
+  const info=!B?latJdwInfo(x):(jdwNanti(x.t)?`<br><b class="jdw-b">🔒 Bisa dikerjakan mulai ${jdwFmt(x.t)}</b>`:"")+(u||x.lulus?"":o.arsip?"<br>Kelas sudah diarsipkan: hanya apple, tanpa poin.":ttp?`<br>⏹ Tenggat poin sudah lewat (${jdwFmt(x.d)}). Apple masih bisa didapat.`:(hbs?"<br>🔒 Kesempatan poin habis. Apple masih bisa didapat.":+x.d?`<br><b class="jdw-b">⏳ Tenggat poin ${jdwFmt(x.d)}</b>`:""));
+  return`<div class="a-lrow"><span class="a-wk">Minggu ${x.minggu}</span><div style="flex:1;min-width:160px"><b>${esc(x.judul)}</b><small class="a-mut" style="display:block">${x.nb?`${x.nb} soal, 10 lawan`:`${x.na||x.n} soal`}${u?coba?` • 🔁 ${coba} percobaan`:"":` • 🔁 Percobaan ${coba} dari ${x.c?x.c:"∞"}`}${info}</small></div>${o.ap!=null?`<span class="a-chip" title="Tiap kali lulus +1 apple, sampai 3">🍎 ${o.ap}/3</span>`:""}${x.lulus?`<span class="a-chip ok">✅ Lulus${x.terbaik!=null?` • nilai tertinggi ${x.terbaik}`:""}</span>`:o.ap>0?`<span class="a-chip ok">✅ Lulus, tanpa poin</span>`:x.terbaik!=null?`<span class="a-chip">Nilai tertinggi ${x.terbaik}</span>`:`<span class="a-chip">Belum dikerjakan</span>`}${jdwNanti(x.t)?tb("🔒","Belum dibuka",`Bisa dikerjakan mulai ${jdwFmt(x.t)}`):!B&&ttp?tb("⏹","Ditutup",`Tenggat ${jdwFmt(x.d)} sudah lewat`):!B&&hbs?tb("🔒","Kesempatan habis","Semua kesempatan sudah dipakai"):`<button class="a-btn sm${x.lulus?"":" pri"}" ${u?`data-ulat="${esc(x.id)}" data-lc="${esc(o.cid)}"`:`data-lat="${esc(x.id)}" data-lk="${esc(o.key)}"`}>${coba||x.lulus||o.ap>0?"Kerjakan lagi":"Kerjakan"}</button>`}</div>`}
+/* opsi baris latihan kelas k */
+const latOpsi=(k,x)=>{const A=AC.me.apLat&&AC.me.apLat[k.cid];return{key:acKey(k),arsip:k.arsip,buka:verOk(connById(k.cid),VER_LATU),ap:A?Math.min(3,A[x.id]||0):null}};
 function acKlsDetail(k){const L=AC.lat[acKey(k)];
   /* versi 7.6: server hanya mengirim 10 besar + baris milik mahasiswa ini (script lama: semua → dipotong di sini) */
   const Rs=k.peringkat.some(x=>x.r)?k.peringkat:k.peringkat.slice().sort((a,b)=>b.p-a.p||String(a.n).localeCompare(String(b.n))).map((x,i)=>Object.assign({},x,{r:i+1}));
@@ -20566,11 +20566,11 @@ function acKlsDetail(k){const L=AC.lat[acKey(k)];
   const rows=Rs.slice(0,10).map(li).join("")+(my>10?`<li class="a-rgap">⋯</li>`+li(Object.assign({},saya,{me:1})):"")+(saya&&!my?`<li class="a-rgap" style="letter-spacing:0">Anda belum punya karakter, jadi belum masuk peringkat.</li>`:"");
   const LL=L&&L.latihan,lulus=LL?LL.filter(x=>x.lulus).length:0,min=(L&&L.lulusMin)||70;latJdwTimer(LL);
   const lat=!L||L.loading?acLoading("Memuat latihan…"):L.err?`<div class="a-err">⚠️ ${esc(L.err)}</div>`:!LL.length?`<p class="a-mut">Belum ada latihan terstruktur untuk mata kuliah ini.</p>`
-    :`<div class="a-lat">${LL.map(x=>latBaris(x,0,AC.me.apLat&&AC.me.apLat[k.cid])).join("")}</div>`;
+    :`<div class="a-lat">${LL.map(x=>latBaris(x,latOpsi(k,x))).join("")}</div>`;
   const B=acBahan(k);
   return `${acSambut(k,LL,B.mk.length+B.kls.length)}<div class="a-panel">
       <div class="a-stat" style="margin-top:0"><div><b>${k.total}</b><span>Poin keaktifan</span></div><div><b>${my||"–"}<small style="font-size:16px">/${nP}</small></b><span>Peringkat kelas</span></div><div><b>${lulus}<small style="font-size:16px">/${LL?LL.length:"–"}</small></b><span>Latihan lulus</span></div>${acApel()?`<div><b>🍎 ${acApel().n}</b><span>Apple Anda</span></div>`:""}</div></div>${k.arsip?"":acLiveHTML(k)}
-    <div class="a-panel">${acLipat("lat","📝 Latihan terstruktur",`<p class="a-mut" style="margin:0 0 12px">${verOk(connById(k.cid),VER_LATB)?`Kalahkan 10 lawan dengan menjawab soal: jawab benar minimal ${min}% untuk lulus. Lulus pertama memberi 1 poin keaktifan, dan lulus ke-1 sampai ke-3 masing-masing 1 apple. Yang disimpan nilai tertinggi.`:`Kerjakan kapan saja, boleh berulang sesuai kesempatan tiap latihan (🔁). Yang disimpan nilai tertinggi dari semua percobaan. Nilai minimal ${min} = lulus dan mendapat 1 poin keaktifan di kelas ini${acApel()?" dan 1 apple":""} (sekali per latihan).`}</p>${lat}`,LL&&LL.length?`${LL.length} latihan • ${lulus} lulus`:"",LL?LL.length:0)}</div>
+    <div class="a-panel">${acLipat("lat","📝 Latihan terstruktur",`<p class="a-mut" style="margin:0 0 12px">${verOk(connById(k.cid),VER_LATB)?`Kalahkan 10 lawan dengan menjawab soal: jawab benar minimal ${min}% untuk lulus. Lulus pertama memberi 1 poin keaktifan, dan lulus ke-1 sampai ke-3 masing-masing 1 apple. Yang disimpan nilai tertinggi.${verOk(connById(k.cid),VER_LATU)?" Tenggat dan batas percobaan hanya berlaku untuk poin.":""}`:`Kerjakan kapan saja, boleh berulang sesuai kesempatan tiap latihan (🔁). Yang disimpan nilai tertinggi dari semua percobaan. Nilai minimal ${min} = lulus dan mendapat 1 poin keaktifan di kelas ini${acApel()?" dan 1 apple":""} (sekali per latihan).`}</p>${lat}`,LL&&LL.length?`${LL.length} latihan • ${lulus} lulus`:"",LL?LL.length:0)}</div>
     <div class="a-panel">${acLipat("mat","📘 Materi kuliah",acMatIsi(k,B),B.mk.length+B.kls.length?`${B.mk.length+B.kls.length} materi`:"",B.mk.length+B.kls.length)}</div>
     ${cnBarisKelas(k)}
     <div class="a-panel"><div class="a-cls"><div><h3 class="a-h3">🏆 Peringkat kelas <small class="a-mut" style="font-size:13px">— 10 besar</small></h3><ol class="a-rank">${rows}</ol>${k.arsip?"":`<div style="text-align:center;margin-top:14px"><span class="cinfo-w"><button class="a-btn pri" data-arena="${esc(k.cid)}|${esc(k.kode)}">⚔️ Tantang kelas ini</button><button class="a-info" data-cinfo title="Tentang tantangan" aria-label="Tentang tantangan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.6" fill="currentColor"/><rect x="10.6" y="10.4" width="2.8" height="7.6" rx="1.4" fill="currentColor"/></svg></button></span></div>`}</div>
@@ -20580,37 +20580,46 @@ async function acLoadLat(key){const k=AC.me&&AC.me.kelas&&AC.me.kelas.find(x=>ac
   if(!AC.lat[key]||AC.lat[key].err)AC.lat[key]={loading:1};
   try{AC.lat[key]=await api("latSaya",{kelas:k.kode},connById(k.cid))}catch(e){AC.lat[key]={err:e.message}}
   if(AC.view==="kelas"&&AC.kls===key)acDraw()}
-async function acOpenLat(id){const key=AC.kls,k=AC.me.kelas.find(x=>acKey(x)===key),L=AC.lat[key],x=L&&L.latihan&&L.latihan.find(y=>y.id===id);if(!k||!x)return;sfx("click");
-  if(k.arsip){toast("ℹ️ Kelas ini sudah diarsipkan — latihan tidak bisa dikirim lagi");return}
+async function acOpenLat(id,key=AC.kls,asal="kelas"){const k=acKls(key),L=AC.lat[key],x=L&&L.latihan&&L.latihan.find(y=>y.id===id);if(!k||!x)return;sfx("click");const buka=verOk(connById(k.cid),VER_LATU),hbs=!!x.c&&(x.coba||0)>=x.c;
+  if(!buka&&k.arsip){toast("ℹ️ Kelas ini sudah diarsipkan — latihan tidak bisa dikirim lagi");return}
   if(jdwNanti(x.t)){toast("🔒 Latihan ini baru bisa dikerjakan mulai "+jdwFmt(x.t));return}
-  if(latTutup(x)){toast("⏹ Latihan ini sudah ditutup (tenggat "+jdwFmt(x.d)+")");return}
-  if(x.c&&(x.coba||0)>=x.c){toast(`🔒 Kesempatan habis (${x.coba} dari ${x.c} percobaan)`);return}
-  AC.do={key,id,judul:x.judul,minggu:x.minggu,min:L.lulusMin||70,soal:null,jawab:{},res:null,busy:0,coba:x.coba||0,c:x.c||0,d:+x.d||0};AC.view="lat";if(verOk(connById(k.cid),VER_LATB)){Object.assign(AC.do,{b:1,nb:x.nb||10});acDraw();window.scrollTo(0,0);return}acDraw();window.scrollTo(0,0);
+  if(!buka&&latTutup(x)){toast("⏹ Latihan ini sudah ditutup (tenggat "+jdwFmt(x.d)+")");return}
+  if(!buka&&hbs){toast(`🔒 Kesempatan habis (${x.coba} dari ${x.c} percobaan)`);return}
+  /* np = percobaan ini tidak memberi poin (lewat tenggat, kesempatan habis, atau kelas arsip); sudah = poinnya sudah didapat */
+  AC.do={key,asal,id,judul:x.judul,minggu:x.minggu,min:L.lulusMin||70,soal:null,jawab:{},res:null,busy:0,coba:x.coba||0,c:x.c||0,d:+x.d||0,buka,np:k.arsip||latTutup(x)||hbs?1:0,sudah:x.lulus?1:0,ap:latOpsi(k,x).ap};AC.view="lat";if(verOk(connById(k.cid),VER_LATB)){Object.assign(AC.do,{b:1,nb:x.nb||10});acDraw();window.scrollTo(0,0);return}acDraw();window.scrollTo(0,0);
   try{const j=await api("latAmbil",{id,kelas:k.kode},connById(k.cid));if(AC.do&&AC.do.id===id){AC.do.soal=j.soal||[];AC.do.x=j.x?1:0;acDraw()}}catch(e){if(AC.do&&AC.do.id===id){AC.do.err=e.message;acDraw()}}}
-/* orang luar mencoba latihan kelas lain: soalnya sama, nilainya tidak disimpan */
-async function acOpenLatU(id){const A=AC.ar,s=A.sel,x=A.lat&&A.lat.latihan&&A.lat.latihan.find(y=>y.id===id);if(!s||!x)return;sfx("click");
+/* ---------- menu Latihan (versi 13.0): latihan semua mata kuliah untuk semua akun yang login. Mata kuliah sendiri dibuka lewat kelasnya (AC.lat, aksi latSaya)
+   supaya poinnya tercatat; yang lain lewat aksi latUmum (AC.lu.L): apple dan Magic Card sama, tanpa poin keaktifan ---------- */
+const VER_LATU=13,luAda=()=>LOGIN_OK&&CLOUD_CONNS().length>0;AC.lu={L:{}};
+async function luMuat(){if(!(acRole()==="mhs"||acTamu()))return;await Promise.all(CLOUD_CONNS().map(async c=>{const m=arMilik(c.id);if(!m&&!verOk(c,VER_LATU))return;const T=m?AC.lat:AC.lu.L,i=m?acKey(m):c.id,me=AC.me;if(!T[i]||T[i].err)T[i]={loading:1};
+    let L;try{L=await api(m?"latSaya":"latUmum",m?{kelas:m.kode,_bg:1}:{_bg:1},c)}catch(e){L={err:e.message}}if(AC.me!==me||(L.err&&T[i]&&T[i].latihan))return;T[i]=L;if(AC.view==="latihan")acDraw()}));if(AC.view==="latihan")acDraw()}
+function luHTML(){let h=`<section class="a-sec"><div class="a-head"><div><span class="a-eye">Semua mata kuliah</span><h2>Latihan</h2><p>Kalahkan 10 lawan dengan menjawab soal. Tiap kali lulus Anda mendapat 1 apple, sampai 3 per latihan.${acRole()==="mhs"?" Poin keaktifan hanya untuk latihan mata kuliah di kelas Anda.":""}</p></div></div>`;
+  if(!(acRole()==="mhs"||acTamu()))return h+(AUTH.tok?AC.me&&AC.me.loading?acLoading("Memuat akun Anda…"):`<div class="a-note">Latihan ini untuk mahasiswa dan tamu.</div>`:`<div class="a-panel"><p class="a-mut" style="margin:0 0 12px">Masuk dengan akun Google apa pun supaya nilai dan apple Anda tersimpan.</p><button class="a-btn pri" data-go="masuk">Masuk</button></div>`)+`</section>`;
+  const C=CLOUD_CONNS().map(c=>({c,m:arMilik(c.id)})).sort((a,b)=>!a.m-!b.m);
+  return h+C.map(({c,m})=>{const id="lu-"+c.id,L=m?AC.lat[acKey(m)]:AC.lu.L[c.id],lama=!m&&!verOk(c,VER_LATU),LL=L&&L.latihan;if(LIPAT_AWAL[id]==null)LIPAT_AWAL[id]=!m&&C.length>2?1:0;
+    const isi=lama?`<p class="a-mut">Latihan mata kuliah ini belum dibuka untuk umum.</p>`:!L||L.loading?acLoading("Memuat latihan…"):L.err?`<div class="a-err">⚠️ ${esc(L.err)}</div>`:!LL.length?`<p class="a-mut">Belum ada latihan.</p>`
+      :`${m?`<p class="a-mut" style="margin:0 0 12px">Kelas Anda: <b>${esc(m.nama||m.kode)}</b>. Lulus pertama juga memberi 1 poin keaktifan.</p>`:""}<div class="a-lat">${LL.map(x=>latBaris(x,m?latOpsi(m,x):{umum:1,cid:c.id,buka:1,ap:x.ap||0})).join("")}</div>`;
+    return`<div class="a-panel">${acLipat(id,`${esc(mkLogo(c.name)||DEF_LOGO)} ${esc(c.name)}`,isi,LL&&LL.length?`${LL.length} latihan • ${LL.filter(x=>x.lulus||m&&latOpsi(m,x).ap>0).length} lulus`:"",0)}</div>`}).join("")+`</section>`}
+function acOpenLatU(id,cid){const L=AC.lu.L[cid],x=L&&L.latihan&&L.latihan.find(y=>y.id===id);if(!x)return;sfx("click");
   if(jdwNanti(x.t)){toast("🔒 Latihan ini baru bisa dikerjakan mulai "+jdwFmt(x.t));return}
-  if(latTutup(x)){toast("⏹ Latihan ini sudah ditutup (tenggat "+jdwFmt(x.d)+")");return}
-  const D=AC.do={key:"",umum:{cid:s.cid,kode:s.kode},id,judul:x.judul,minggu:x.minggu,min:A.lat.lulusMin||70,soal:null,jawab:{},res:null,busy:0,coba:0,c:0,d:+x.d||0};AC.view="lat";if(verOk(connById(s.cid),VER_LATB)){Object.assign(D,{b:1,nb:x.nb||10});acDraw();window.scrollTo(0,0);return}acDraw();window.scrollTo(0,0);
-  try{const j=await api("latAmbil",{id,kelas:s.kode,umum:1},connById(s.cid));D.soal=j.soal||[];D.x=j.x?1:0}catch(e){D.err=e.message}if(AC.do===D)acDraw()}
+  AC.do={key:"",asal:"latihan",umum:{cid,kode:""},id,judul:x.judul,minggu:x.minggu,min:L.lulusMin||70,soal:null,jawab:{},res:null,busy:0,coba:x.coba||0,c:0,d:0,buka:true,np:1,sudah:0,ap:x.ap||0,b:1,nb:x.nb||10};AC.view="lat";acDraw();window.scrollTo(0,0)}
 function acLatHTML(){const D=AC.do;if(!D)return acKelasHTML();if(D.b)return ltbHTML(D);
-  let h=`<section class="a-sec"><button class="a-btn sm" id="a-lback">← Kembali ke ${D.umum?"Arena Kelas":"kelas"}</button><div class="a-head" style="margin-top:18px"><div><span class="a-eye">Latihan terstruktur • Minggu ${D.minggu}</span><h2>${esc(D.judul)}</h2>${D.soal?`<p>${D.soal.length} soal • nilai minimal ${D.min} untuk lulus • ${D.umum?"tidak dicatat, tanpa poin dan apple":`🔁 percobaan ke-${D.res?D.res.coba:D.coba+1} dari ${D.c||"∞"}`}${D.d?` • ⏳ kirim sebelum ${jdwFmt(D.d)}`:""}</p>`:""}</div></div>`;
+  let h=`<section class="a-sec"><button class="a-btn sm" id="a-lback">← Kembali ke ${D.asal==="latihan"?"Latihan":"kelas"}</button><div class="a-head" style="margin-top:18px"><div><span class="a-eye">Latihan terstruktur • Minggu ${D.minggu}</span><h2>${esc(D.judul)}</h2>${D.soal?`<p>${D.soal.length} soal • nilai minimal ${D.min} untuk lulus • 🔁 percobaan ke-${D.res?D.res.coba:D.coba+1} dari ${D.c||"∞"}${D.d?` • ⏳ kirim sebelum ${jdwFmt(D.d)}`:""}</p>`:""}</div></div>`;
   if(D.err)return h+`<div class="a-err">⚠️ ${esc(D.err)}</div></section>`;
   if(!D.soal)return h+acLoading("Memuat soal…")+`</section>`;
   const n=D.soal.length,isi=Object.keys(D.jawab).length,R=D.res;
-  if(R)h+=`<div class="a-score${R.lulus?" ok":""}"><b>${R.nilai}</b><div>Benar <strong>${R.benar}</strong> dari ${R.jumlah} soal${D.umum?"":` • nilai tertinggi <strong>${R.terbaik}</strong> • percobaan ${R.coba} dari ${R.maks||"∞"}`}<br><small class="a-mut">${D.umum?(R.lulus?"✅ Mencapai nilai lulus.":`Belum mencapai nilai lulus (${R.lulusMin}).`)+" Nilai ini tidak disimpan.":R.poinBaru?"🎉 Lulus! +1 poin keaktifan di kelas Anda dan +1 apple.":R.apelBaru?`🎉 Lulus lagi! +1 apple (${R.apel} dari ${R.apelMaks}). Poin keaktifan hanya diberikan sekali.`:R.lulus?R.apel&&R.apel<R.apelMaks?`✅ Latihan ini sudah lulus. Capai ${R.lulusMin} lagi untuk +1 apple (${R.apel} dari ${R.apelMaks}).`:"✅ Latihan ini sudah lulus dan semua hadiahnya sudah didapat.":`Belum lulus — butuh nilai minimal ${R.lulusMin}. Coba lagi!`}</small></div><span style="flex:1"></span>${R.maks&&R.coba>=R.maks?`<span class="a-chip">🔒 Kesempatan habis</span>`:`<button class="a-btn sm pri" id="a-lulang">↺ Coba lagi</button>`}</div>`;
+  if(R)h+=`<div class="a-score${R.lulus?" ok":""}"><b>${R.nilai}</b><div>Benar <strong>${R.benar}</strong> dari ${R.jumlah} soal • nilai tertinggi <strong>${R.terbaik}</strong> • percobaan ${R.coba} dari ${R.maks||"∞"}<br><small class="a-mut">${R.poinBaru?"🎉 Lulus! +1 poin keaktifan di kelas Anda dan +1 apple.":R.apelBaru?`🎉 Lulus lagi! +1 apple (${R.apel} dari ${R.apelMaks}). Poin keaktifan hanya diberikan sekali.`:R.lulus?R.apel&&R.apel<R.apelMaks?`✅ Latihan ini sudah lulus. Capai ${R.lulusMin} lagi untuk +1 apple (${R.apel} dari ${R.apelMaks}).`:"✅ Latihan ini sudah lulus dan semua hadiahnya sudah didapat.":`Belum lulus — butuh nilai minimal ${R.lulusMin}. Coba lagi!`}</small></div><span style="flex:1"></span>${R.maks&&R.coba>=R.maks?`<span class="a-chip">🔒 Kesempatan habis</span>`:`<button class="a-btn sm pri" id="a-lulang">↺ Coba lagi</button>`}</div>`;
   h+=D.soal.map((q,i)=>`<div class="a-soal"><b>${i+1}.</b> ${esc(q.q)}${imgTag(q.img)}<div class="a-ops${opGambar(q)?" g2":""}">${opUrut(D.x,D.id,q).map((j,d)=>{const o=q.o[j];return `<button class="a-op${D.jawab[i]===j?" sel":""}" data-lq="${i}" data-lo="${j}" ${R?"disabled":""}><b>${HRF[d]}.</b> ${esc(o.t)}${imgTag(o.img)}</button>`}).join("")}</div></div>`).join("");
   if(!R)h+=`<div style="text-align:center;margin:18px 0"><button class="a-btn pri" id="a-lkirim" ${D.busy?"disabled":""}>${D.busy?"⏳ Mengirim…":`Kirim jawaban (${isi}/${n} terjawab)`}</button></div>`;
   return h+`</section>`}
 /* satu percobaan selesai: apple, poin, dan nilai di layar mengikuti jawaban server */
-function latHasil(D,k,r){
-    const ab=r.apelBaru==null?r.poinBaru:r.apelBaru,n0=(acApel()||{n:0}).n;if(ab&&AC.me.ap){AC.me.ap.l++;if(r.apel&&AC.me.apLat&&AC.me.apLat[k.cid])AC.me.apLat[k.cid][D.id]=r.apel;if(!r.poinBaru)toast(`🍎 +1 apple (${r.apel} dari ${r.apelMaks} untuk latihan ini)`,"gold");lvNaik(n0)}
-    if(r.poinBaru){k.total=(+k.total||0)+1;k.riwayat.unshift({r:"Latihan Terstruktur: "+D.judul,pts:1,t:Date.now()});const me=k.peringkat.find(x=>x.me);if(me)me.p++;toast("🎉 Lulus! +1 poin keaktifan"+(AC.me.ap?", +1 🍎":""),"gold")}
-    const L=AC.lat[D.key],x=L&&L.latihan&&L.latihan.find(y=>y.id===D.id);if(x)Object.assign(x,{terbaik:r.terbaik,lulus:r.lulus,coba:r.coba,c:r.maks||0})}
+function latHasil(D,k,r){const T=acTamu();if(r.apel!=null)D.ap=r.apel;
+    const ab=r.apelBaru==null?r.poinBaru:r.apelBaru,n0=(acApel()||{n:0}).n;if(ab&&(T||AC.me.ap)){if(T){T.apel.n++;if(T.apel.dari)T.apel.dari[0]++}else AC.me.ap.l++;if(r.apel&&AC.me.apLat&&AC.me.apLat[k.cid])AC.me.apLat[k.cid][D.id]=r.apel;if(!r.poinBaru)toast(`🍎 +1 apple (${r.apel} dari ${r.apelMaks} untuk latihan ini)`,"gold");lvNaik(n0)}
+    if(r.poinBaru){D.sudah=1;k.total=(+k.total||0)+1;k.riwayat.unshift({r:"Latihan Terstruktur: "+D.judul,pts:1,t:Date.now()});const me=k.peringkat.find(x=>x.me);if(me)me.p++;toast("🎉 Lulus! +1 poin keaktifan"+(ab&&AC.me.ap?", +1 🍎":""),"gold")}
+    if(!r.umum)D.coba=r.coba;if(r.umum&&!D.umum)return;   /* percobaan tanpa poin milik mahasiswa kelas tidak mengubah nilai di kelasnya */
+    const L=D.umum?AC.lu.L[k.cid]:AC.lat[D.key],x=L&&L.latihan&&L.latihan.find(y=>y.id===D.id);if(x)Object.assign(x,{terbaik:r.terbaik,lulus:r.lulus||x.lulus,coba:r.coba},D.umum?{ap:r.apel}:{c:r.maks||0});if(D.umum)D.coba=r.coba;else if(r.maks&&r.coba>=r.maks)D.np=1}
 async function acKirimLat(){const D=AC.do;if(!D||D.busy||!D.soal)return;const n=D.soal.length,isi=Object.keys(D.jawab).length;
   if(isi<n&&!await askYes("📝 Kirim jawaban","Ya, kirim",0,`Masih ada ${n-isi} soal yang belum dijawab (dihitung salah). Kirim sekarang?`))return;
-  if(D.umum){D.busy=1;acDraw();try{D.res=await apiPost("latCoba",{kelas:D.umum.kode,id:D.id,umum:1,jawab:D.soal.map((_,i)=>D.jawab[i]==null?-1:D.jawab[i])},connById(D.umum.cid));sfx(D.res.lulus?"quest":"neq")}
-    catch(e){toast("⚠️ "+e.message)}finally{D.busy=0;acDraw();window.scrollTo(0,0)}return}
   const k=AC.me.kelas.find(x=>acKey(x)===D.key);D.busy=1;acDraw();
   try{const r=await apiPost("latKirim",{kelas:k.kode,id:D.id,jawab:D.soal.map((_,i)=>D.jawab[i]==null?-1:D.jawab[i])},connById(k.cid));
     D.res=r;sfx(r.lulus?"quest":"neq");
@@ -20623,18 +20632,20 @@ async function acKirimLat(){const D=AC.do;if(!D||D.busy||!D.soal)return;const n=
    Mesin pertarungan TIDAK diubah: hanya dibungkus, dan bungkusnya berlaku bila S.lb (atau LB saat startBattle menyusun rencana). */
 const VER_LATB=12.7,LB_BOT=10,LB_JAUH=1e6;let LB=null;
 const ltbJam=()=>performance.now()/1000,ltbSisa=j=>j.jml-j.min+1-j.j.filter(x=>!x).length;
-function ltbHTML(D){const R=D.res,c=D.umum?0:1,n=D.nb,m=Math.ceil(n*D.min/100);
-  return`<section class="a-sec"><button class="a-btn sm" id="a-lback">← Kembali ke ${D.umum?"Arena Kelas":"kelas"}</button><div class="a-head" style="margin-top:18px"><div><span class="a-eye">Latihan terstruktur • Minggu ${D.minggu}</span><h2>${esc(D.judul)}</h2><p>${D.umum?"Tidak dicatat, tanpa poin dan apple":`🔁 Percobaan ke-${D.coba+1} dari ${D.c||"∞"}`}${D.d?` • ⏳ selesaikan sebelum ${jdwFmt(D.d)}`:""}</p></div></div>
-  ${R?`<div class="a-score${R.nilai>=R.lulusMin?" ok":""}"><b>${R.nilai}</b><div>Benar <strong>${R.benar}</strong> dari ${R.jumlah} soal${c?` • nilai tertinggi <strong>${R.terbaik}</strong> • percobaan ${R.coba} dari ${R.maks||"∞"}`:""}<br><small class="a-mut">${ltbKet(R)}</small></div></div>`:""}
+function ltbHTML(D){const R=D.res,n=D.nb,m=Math.ceil(n*D.min/100),hbs=!D.buka&&R&&R.maks&&R.coba>=R.maks,poin=D.umum||D.sudah?"":D.np?"Tanpa poin keaktifan":`🔁 Percobaan ke-${D.coba+1} dari ${D.c||"∞"} untuk poin keaktifan${D.d?` • ⏳ tenggat poin ${jdwFmt(D.d)}`:""}`;
+  const ket=D.buka?[D.ap!=null?`🍎 ${D.ap} dari 3 apple`:"",poin].filter(Boolean).join(" • "):`🔁 Percobaan ke-${D.coba+1} dari ${D.c||"∞"}${D.d?` • ⏳ selesaikan sebelum ${jdwFmt(D.d)}`:""}`;
+  return`<section class="a-sec"><button class="a-btn sm" id="a-lback">← Kembali ke ${D.asal==="latihan"?"Latihan":"kelas"}</button><div class="a-head" style="margin-top:18px"><div><span class="a-eye">Latihan terstruktur • Minggu ${D.minggu}</span><h2>${esc(D.judul)}</h2><p>${ket}</p></div></div>
+  ${R?`<div class="a-score${R.nilai>=R.lulusMin?" ok":""}"><b>${R.nilai}</b><div>Benar <strong>${R.benar}</strong> dari ${R.jumlah} soal • nilai tertinggi <strong>${R.terbaik}</strong> • percobaan ${R.coba}${R.umum?"":` dari ${R.maks||"∞"}`}<br><small class="a-mut">${ltbKet(R,D)}</small></div></div>`:""}
   ${D.err?`<div class="a-err">⚠️ ${esc(D.err)}</div>`:""}
-  <div class="a-panel"><h3 class="a-h3">⚔️ ${LB_BOT} lawan</h3><ul class="a-atur"><li><span>📝</span><span><b>${n} soal</b>, masing-masing 60 detik. Minimal <b>${m} benar</b> untuk lulus.</span></li><li><span>🔒</span><span>Setelah jawaban dikunci, hasilnya baru terlihat dari pertarungan 10–20 detik berikutnya.</span></li><li><span>✔</span><span>Jawaban benar: satu lawan tumbang.</span></li><li><span>❤️</span><span>Jawaban salah atau waktu habis: karakter Anda tumbang, satu dari ${n-m+1} nyawa hilang, lalu bangkit lagi. Nyawa habis berarti kalah.</span></li>${c&&AC.me.kartu>0?`<li><span>🃏</span><span>Magic Card mengganti soal yang sulit. Anda punya <b>${AC.me.kartu}</b> dan boleh memakai sampai <b>${acApel()?lvOf(acApel().n):1}</b> per soal.</span></li>`:""}<li><span>↩️</span><span>Kalau keluar di tengah jalan, latihan dilanjutkan dari soal terakhir selama 6 jam.</span></li></ul>
-  ${R&&R.maks&&R.coba>=R.maks?`<span class="a-chip">🔒 Kesempatan habis</span>`:`<button class="a-btn pri" id="a-lbgo" ${D.busy?"disabled":""}>${D.busy?"⏳ Menyiapkan…":R?"⚔️ Coba lagi":"⚔️ Mulai bertarung"}</button>`}</div></section>`}
-const ltbKet=R=>{const l=R.nilai>=R.lulusMin;return R.umum?(l?"✅ Mencapai nilai lulus.":`Belum mencapai nilai lulus (${R.lulusMin}).`)+" Nilai ini tidak disimpan.":R.poinBaru?"🎉 Lulus! +1 poin keaktifan di kelas Anda dan +1 apple.":R.apelBaru?`🎉 Lulus lagi! +1 apple (${R.apel} dari ${R.apelMaks}).`:l?"✅ Lulus. Semua hadiah latihan ini sudah Anda dapat.":`Belum lulus, butuh nilai minimal ${R.lulusMin}.${R.lulus?" Kelulusan Anda sebelumnya tetap berlaku.":""}`};
+  <div class="a-panel"><h3 class="a-h3">⚔️ ${LB_BOT} lawan</h3><ul class="a-atur"><li><span>📝</span><span><b>${n} soal</b>, masing-masing 60 detik. Minimal <b>${m} benar</b> untuk lulus.</span></li><li><span>🔒</span><span>Setelah jawaban dikunci, hasilnya baru terlihat dari pertarungan 10–20 detik berikutnya.</span></li><li><span>✔</span><span>Jawaban benar: satu lawan tumbang.</span></li><li><span>❤️</span><span>Jawaban salah atau waktu habis: karakter Anda tumbang, satu dari ${n-m+1} nyawa hilang, lalu bangkit lagi. Nyawa habis berarti kalah.</span></li>${AC.me.kartu>0?`<li><span>🃏</span><span>Magic Card mengganti soal yang sulit. Anda punya <b>${AC.me.kartu}</b> dan boleh memakai sampai <b>${acApel()?lvOf(acApel().n):1}</b> per soal.</span></li>`:""}<li><span>↩️</span><span>Kalau keluar di tengah jalan, latihan dilanjutkan dari soal terakhir selama 6 jam.</span></li></ul>
+  ${hbs?`<span class="a-chip">🔒 Kesempatan habis</span>`:`<button class="a-btn pri" id="a-lbgo" ${D.busy?"disabled":""}>${D.busy?"⏳ Menyiapkan…":R?"⚔️ Coba lagi":"⚔️ Mulai bertarung"}</button>`}</div></section>`}
+const ltbKet=(R,D)=>{const l=R.nilai>=R.lulusMin,tp=R.umum&&!D.umum&&!D.sudah?R.alasan==="habis"?" Tanpa poin keaktifan karena kesempatan poinnya sudah habis.":R.alasan==="tutup"?" Tanpa poin keaktifan karena tenggatnya sudah lewat.":"":"";
+  return R.poinBaru?`🎉 Lulus! +1 poin keaktifan di kelas Anda${R.apelBaru===false?"":" dan +1 apple"}.`:R.apelBaru?`🎉 Lulus! +1 apple (${R.apel} dari ${R.apelMaks}).${tp}`:l?`✅ Lulus. Semua apple latihan ini sudah Anda dapat.${tp}`:`Belum lulus, butuh nilai minimal ${R.lulusMin}.${R.lulus?" Kelulusan Anda sebelumnya tetap berlaku.":""}`};
 async function ltbBuka(){const D=AC.do;if(!D||!D.b||D.busy||BT)return;sfx("click");
   const mk=await pilihArena(`Latihan • ${D.judul} • ${LB_BOT} lawan`,{get:arMapGet,set:k=>{try{localStorage.setItem(AR_MAP_K,k)}catch(e){}}});if(mk==null||AC.do!==D||D.busy)return;
   const P=D.umum?{kode:D.umum.kode,cid:D.umum.cid}:acKls(D.key),c=connById(P.cid),par=Object.assign({id:D.id,kelas:P.kode},D.umum?{umum:1}:{});D.busy=1;D.err="";acDraw();
   let j;try{j=await apiPost("latMulai",par,c)}catch(e){D.err=e.message}D.busy=0;if(AC.do===D)acDraw();if(!j||AC.do!==D||BT)return;
-  if(!D.umum)AC.me.kartu=j.kartu;ltbMulai({D,j,c,par,k:P,ronde:j.j.length,q:null,fase:"",doom:[]},mk)}
+  if(j.kartu!=null)AC.me.kartu=j.kartu;ltbMulai({D,j,c,par,k:P,ronde:j.j.length,q:null,fase:"",doom:[]},mk)}
 function ltbMulai(L,mk){const j=L.j,T=acTamu(),d=T||AC.me.d,ben=j.j.filter(x=>x).length,bots=[];let A=AVATARS;
   for(let i=ben+1;i<=LB_BOT;i++){const a=pickR(A),k=a.id.slice(0,-2);A=A.filter(x=>x.id.slice(0,-2)!==k);const lv=1+fairInt(20),v=pickR(SKIN_SEMUA.filter(n=>skinLv(k,n)<=lv));bots.push({id:"lb-"+i,name:a.name,real:a.name,avatar:a.id+(v>1?"~"+skNama1(k,v):"")})}
   LB=L;L.nyawa=ltbSisa(j);L.maks=j.jml-j.min+1;
@@ -20647,10 +20658,10 @@ function ltbMulai(L,mk){const j=L.j,T=acTamu(),d=T||AC.me.d,ben=j.j.filter(x=>x)
 const ltbHidup=S=>S.F.filter(f=>f.alive),ltbHati=L=>`<span class="lb-hati">${"❤️".repeat(L.nyawa)}<i>${"❤️".repeat(L.maks-L.nyawa)}</i></span>`;
 function ltbBawah(L,x){L.txt=x;L.nh=ltbHidup(L.S).length;$("#bt-bottom").innerHTML=`<span aria-label="${L.nyawa} nyawa tersisa">${ltbHati(L)}</span><span>${x}</span><span>Lawan tersisa <b>${ltbHidup(L.S).filter(f=>f!==L.me).length}</b></span><button class="btn alt sm" id="lb-x">Keluar</button>`;$("#lb-x").onclick=()=>btClose()}
 /* satu babak bertarung: t0 = mulai, D = lama minimal, doom = yang harus tumbang (berurutan) */
-function ltbBabak(L,t0,D,doom){const S=L.S,n=doom.length;L.t0=t0;L.Dr=D;L.doom=doom;L.fase="tarung";const sis=ltbHidup(S).filter(f=>!doom.includes(f)),kritis=L.tunda&&doom[0]===L.me?pickR(sis):null;L.me.hp=100; /* HP pemain penuh lagi tiap babak lalu sama-sama kritis, benar atau salah, supaya hasilnya tidak bisa ditebak dari HP */
+function ltbBabak(L,t0,D,doom){const S=L.S,n=doom.length;L.t0=t0;L.Dr=D;L.doom=doom;L.fase="tarung";const sis=ltbHidup(S).filter(f=>!doom.includes(f)),kritis=L.tunda&&doom[0]===L.me?pickR(sis):null,mh=L.me.hp; /* HP pemain berlanjut dari babak sebelumnya (penuh lagi hanya saat bangkit). Benar atau salah sama-sama turun sampai kritis, supaya hasilnya tidak bisa ditebak dari HP */
   for(const f of ltbHidup(S)){Object.assign(f,{fin:false,finBy:null,finAtt:null,finUlt:null,finT:null,finHit:null,debt:false,killBy:null});const i=doom.indexOf(f);
     if(i>=0){f.die=L.tunda?t0+D:t0+3+Math.min(8,1.7*n)*(i+1)/n;f.killBy=f!==L.me?L.me:sis.length?pickR(sis):null;f.lbv={h0:Math.max(f.hp,20),h1:8,t0,t1:f.die}}
-    else{f.die=LB_JAUH;const h=f===L.me?100:f.lbh??100;f.lbh=f===L.me||f===kritis?rand(13,22):Math.max(Math.min(h,22),h-rand(3,9));f.lbv={h0:h,h1:f.lbh,t0,t1:t0+D}}
+    else{f.die=LB_JAUH;const h=f===L.me?mh:f.lbh??100;f.lbh=f===L.me&&!L.tunda?Math.max(Math.min(h,14),h-rand(8,16)):f===L.me||f===kritis?(h>22?rand(13,22):Math.max(Math.min(h,8),h-rand(1,3))):Math.max(Math.min(h,22),h-rand(3,9));f.lbv={h0:h,h1:f.lbh,t0,t1:t0+D}}
     f.ultQ=[];if(i<0&&Math.random()<.6)f.ultQ.push({t:t0+rand(.6,Math.max(1,D-5))})}}
 function ltbTick(L){const S=L.S,now=S.now;if(L.nh!==ltbHidup(S).length)ltbBawah(L,L.txt);if(S.hold||L.fase!=="tarung"||now<L.t0)return;const sisa=L.doom.filter(f=>f.alive);
   if(sisa.length&&now>sisa[0].die+3.5&&!S.ts){const f=sisa[0],e=f.killBy&&f.killBy.alive?f.killBy:ltbHidup(S).find(o=>o!==f&&!L.doom.includes(o))||ltbHidup(S).find(o=>o!==f);if(e){f.fin=false;koByUlt(S,e,f,now)}} /* pengaman: hasil paling lambat ±20 dtk */
@@ -20671,7 +20682,7 @@ function ltbUngkap(L,now){const S=L.S,ok=L.tunda.ok,t=L.me;L.tunda=null;L.doom=[
 /* ---------- soal ---------- */
 const ltbEl=()=>$("#lbq");
 function ltbSoal(L){const S=L.S;L.fase="soal";S.beku=true;S.bk=ltbJam();sfx("beep");L.q={i:L.ronde,w:L.j.waktu,t0:ltbJam(),pilih:null,busy:"",err:"",usai:0};ltbEl().classList.remove("hidden");ltbGambar(L);ltbEl().scrollTop=0;clearInterval(L.iv);L.iv=setInterval(()=>ltbDetak(L),200)}
-function ltbGambar(L){const q=L.q,j=L.j,s=j.soal[q.i],kunci=q.busy||q.kirim!=null,ku=L.D.umum||!(j.kartu>0||j.tk>0)?null:{ada:j.kartu,ok:j.kartu>0&&j.tk<j.kb&&j.cad>0};
+function ltbGambar(L){const q=L.q,j=L.j,s=j.soal[q.i],kunci=q.busy||q.kirim!=null,ku=!(j.kartu>0||j.tk>0)?null:{ada:j.kartu,ok:j.kartu>0&&j.tk<j.kb&&j.cad>0};
   ltbEl().innerHTML=`<div class="lb-c"><div class="lb-hd"><h2>Soal ${q.i+1} dari ${j.jml} ${ltbHati(L)}</h2><span class="lb-jam" id="lb-jam"></span></div><div class="lb-bar"><i id="lb-bar"></i></div>
     <div class="a-soal"><div class="lb-t">${esc(s.q)}${imgTag(s.img)}</div><div class="${opGambar(s)?"lb-g2":""}">${opUrut(j.x,L.D.id,s).map((o,d)=>`<button class="lb-o${q.pilih===o?" sel":""}" data-lb="${o}" aria-pressed="${q.pilih===o}" ${kunci?"disabled":""}><b>${HRF[d]}.</b><span>${esc(s.o[o].t)}${imgTag(s.o[o].img)}</span></button>`).join("")}</div></div>
     ${q.err?`<p class="lb-no" style="margin:10px 0 0">⚠️ ${esc(q.err)}</p>`:""}
@@ -20694,12 +20705,12 @@ function ltbNilai(L,r,a){clearInterval(L.iv);const S=L.S,ok=!!r.benarIni;L.j.j.p
   L.tunda={ok};ltbEl().classList.add("hidden");L.q=null;const w=ltbJam();S.start+=w-S.bk;S.beku=false;
   ltbBabak(L,S.now,rand(10.5,16.5),[ok?pickR(ltbHidup(S).filter(f=>f!==L.me)):L.me]);ltbBawah(L,a<0?"Waktu soal habis. Lihat akibatnya di arena…":`Jawaban soal ${L.ronde} terkunci. Siapa yang akan tumbang?`);sfx("go")}
 /* hasil dicatat ke layar sekali, juga bila pemain menutup arena sebelum karakter terakhir tumbang */
-function ltbCatat(L){if(!L.hasil||L.catat)return;L.catat=1;if(!L.D.umum){L.D.coba=L.hasil.coba;latHasil(L.D,L.k,L.hasil)}}
+function ltbCatat(L){if(!L.hasil||L.catat)return;L.catat=1;latHasil(L.D,L.k,L.hasil)}
 function ltbUsai(L){const S=L.S,me=L.me,menang=me.alive,R=L.hasil;L.fase="akhir";S.atk=[];S.ev=[];S.ufx=[];S.mins.forEach(q=>{if(!q.dead){q.dead=true;q.deadT=S.now}});
   if(menang){me.win=true;me.winT=S.now;me.ov=null;S.won=true;stopMusic(true);sfx("fanfare");confetti()}
   ltbBawah(L,menang?"🏆 <b>Semua lawan tumbang!</b>":"Nyawa habis, Anda tumbang.");
   setTimeout(()=>{if(LB!==L)return;ltbEl().classList.remove("hidden");
-    ltbEl().innerHTML=`<div class="lb-c"><h2 style="font-size:25px">${menang?"🏆 Anda lulus":"Belum lulus"}</h2><p style="margin-top:12px"><b>${R.benar} dari ${R.jumlah} soal benar</b>, nilai ${R.nilai}.</p><p>${ltbKet(R)}</p><div class="lb-ak"><button class="btn big" id="lb-tutup">✔ Selesai</button></div></div>`;
+    ltbEl().innerHTML=`<div class="lb-c"><h2 style="font-size:25px">${menang?"🏆 Anda lulus":"Belum lulus"}</h2><p style="margin-top:12px"><b>${R.benar} dari ${R.jumlah} soal benar</b>, nilai ${R.nilai}.</p><p>${ltbKet(R,L.D)}</p><div class="lb-ak"><button class="btn big" id="lb-tutup">✔ Selesai</button></div></div>`;
     $("#lb-tutup").onclick=()=>btClose();$("#lb-tutup").focus({preventScroll:true});ltbCatat(L)},menang?3600:1500)}
 function ltbTutup(){const L=LB;LB=null;if(L){clearInterval(L.iv);L.q=null;ltbCatat(L)}ltbEl().classList.add("hidden");ltbEl().innerHTML="";$(".bt-top span").textContent="⚔️ Pertarungan";if(SCR==="scr-portal"&&AC.view==="lat")acDraw()}
 /* bungkus mesin */
@@ -20773,11 +20784,11 @@ function lvxIsi(){if(LVX.henti)return`<div class="a-panel"><div class="a-err">�
   return LVX.r?lvxRuangHTML():lvxLobiHTML()}
 const lvxOpt=(L,v)=>L.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v)?" selected":""}>${esc(t)}</option>`).join("");
 function lvxLobiHTML(){const p=LVX.saya,f=LVX.f,T=LVX.topik,mk=T?[...new Set(T.L.map(x=>x.mk))]:[];
-  return`<div class="a-panel"><div class="lvx-s saya">${lvxMuka(p)}<div class="n">${lvxNama(p)}<small>${lvxLv(p)}${p.tamu?" • Tamu":AC.me&&AC.me.kartu!=null?` • 🃏 ${AC.me.kartu} Magic Card`:""}</small></div><button class="a-btn ${LVX.mau?"":"pri"}" data-lx="siap" aria-pressed="${LVX.mau}">${LVX.mau?"Berhenti":"🟢 Siap Bermain"}</button></div><p class="a-mut" style="margin:0">${LVX.mau?"Anda tampil di daftar pemain dan bisa menerima undangan, juga saat membuka menu lain.":"Tekan Siap Bermain supaya pemain lain bisa mengundang Anda."}</p></div>
+  return`<div class="a-panel"><div class="lvx-s saya">${lvxMuka(p)}<div class="n">${lvxNama(p)}<small>${lvxLv(p)}${p.tamu?" • Tamu":""}${AC.me&&AC.me.kartu!=null?` • 🃏 ${AC.me.kartu} Magic Card`:""}</small></div><button class="a-btn ${LVX.mau?"":"pri"}" data-lx="siap" aria-pressed="${LVX.mau}">${LVX.mau?"Berhenti":"🟢 Siap Bermain"}</button></div><p class="a-mut" style="margin:0">${LVX.mau?"Anda tampil di daftar pemain dan bisa menerima undangan, juga saat membuka menu lain.":"Tekan Siap Bermain supaya pemain lain bisa mengundang Anda."}</p></div>
   <div class="lvx-2"><div><div class="a-panel"><h3 class="a-h3">🚪 Ruang terbuka</h3><div id="lvx-ruang"></div><div class="lvx-ak"><input class="a-in" id="lvx-kode" maxlength="4" placeholder="Kode ruang" aria-label="Kode ruang" autocomplete="off"><button class="a-btn" data-lx="kode">Masuk dengan kode</button></div></div>
     <div class="a-panel"><h3 class="a-h3">➕ Buat ruang</h3>${!T?acLoading("Memuat topik…"):!T.L.length?`<p class="a-mut">Belum ada topik. Topik diambil dari latihan yang sudah dibuka dan punya minimal 5 soal.</p>`:`<div class="lvx-form"><label class="lebar">Yang boleh masuk<select id="lvx-buka">${lvxOpt([[1,"Semua pemain"],...(p.tamu?[]:[[2,"Khusus mahasiswa"]]),[0,"Hanya undangan atau kode"]],f.buka)}</select></label><label class="lebar">Topik soal<select id="lvx-tp">${mk.map(m=>`<optgroup label="${esc(m)}">${T.L.map((x,i)=>x.mk===m?`<option value="${i}"${i===f.tp?" selected":""}>${esc(x.judul)} (${x.n} soal)</option>`:"").join("")}</optgroup>`).join("")}</select></label></div><p class="a-mut" style="margin:12px 0 0">Tiap tim punya 5 kursi. Pertandingan bisa dimulai walau tidak penuh atau jumlahnya tidak imbang, asalkan tiap tim punya minimal 1 pemain.</p><div class="lvx-ak"><button class="a-btn pri" data-lx="buat">Buat ruang</button></div>`}</div></div>
    <div><div class="a-panel"><h3 class="a-h3">👥 Pemain online</h3>${p.tamu?`<p class="a-mut">Daftar pemain hanya untuk mahasiswa. Sebagai tamu, Anda bisa masuk ke ruang terbuka, memakai kode, atau menerima undangan.</p>`:`<input class="a-in" id="lvx-cari" placeholder="🔎 Cari nama karakter" aria-label="Cari nama karakter" value="${esc(LVX.q)}" autocomplete="off"><div id="lvx-orang"></div>`}</div>
-    <div class="a-panel"><h3 class="a-h3">🎁 Hadiah & aturan</h3><ul class="a-atur"><li><span>🏆</span><span>Tim yang menang mendapat <b>2 Magic Card</b> per orang, dan <b>3</b> untuk MVP (bila pemainnya lebih dari 2). Kalah atau seri tidak mendapat hadiah.</span></li><li><span>📝</span><span>Pemenang perlu minimal 1 jawaban benar, dan lawan yang sama hanya dihitung 3 kemenangan pertama per hari.</span></li><li><span>🃏</span><span>Magic Card dipakai di latihan untuk mengganti soal.${p.tamu?" Tamu tidak mendapat kartu karena latihannya tidak dicatat.":""}</span></li></ul></div></div></div>`}
+    <div class="a-panel"><h3 class="a-h3">🎁 Hadiah & aturan</h3><ul class="a-atur"><li><span>🏆</span><span>Tim yang menang mendapat <b>2 Magic Card</b> per orang, dan <b>3</b> untuk MVP (bila pemainnya lebih dari 2). Kalah atau seri tidak mendapat hadiah.</span></li><li><span>📝</span><span>Pemenang perlu minimal 1 jawaban benar, dan lawan yang sama hanya dihitung 3 kemenangan pertama per hari.</span></li><li><span>🃏</span><span>Magic Card dipakai di latihan untuk mengganti soal.</span></li></ul></div></div></div>`}
 const lvxBaris=(p,kanan,bawah="")=>`<div class="lvx-s">${lvxMuka(p)}<div class="n">${lvxNama(p)}<small>${lvxLv(p)} • ${esc(p.k)}${bawah}</small></div>${kanan}</div>`;
 function lvxDaftarRuang(){const e=$("#lvx-ruang"),b=LVX.lobi;if(!e)return;e.innerHTML=!b?acLoading():b.ruang.map(r=>`<div class="lvx-s">${lvxMuka(r.host)}<div class="n"><b>Ruang ${esc(r.host.n)}</b><small>${esc(r.tp)} (${esc(r.mk)})${r.khusus?" • khusus mahasiswa":""}</small></div><b>${r.isi}/${r.uk*2}</b><button class="a-btn sm" data-lg="${r.kode}" ${r.khusus&&LVX.saya.tamu?"disabled":""}>Gabung</button></div>`).join("")||`<p class="a-mut">Belum ada ruang terbuka. Buat ruang sendiri di bawah.</p>`}
 /* daftar pemain di lobi (kursi = null) atau saat mengisi kursi ruang */
@@ -20873,7 +20884,8 @@ function lvxAwal(M,m){const S=M.S,C=M.C;if(S.ts)tsEnd();FIN_ST.ko=FIN_ST.ult=0;S
   const n=lvxHidup(S).length;S.aliveN=n;S.fs=S.fsT=n<S.N?Math.max(S.fs0,FS_N[n]||50):S.fs0}
 function lvxMaju(S,M){const wall=M.C+(performance.now()-M.jam)/1000,t=performance.now();LVX_DIAM=wall-M.wk>.6;
   try{while(M.fase==="tarung"&&M.wk+LVX_H<=wall&&performance.now()-t<40)lvxLangkah(S,M)}finally{LVX_DIAM=false}}
-function lvxLangkah(S,M){M.k++;M.wk=M.C+M.k*LVX_H;lvxAcak(lvxBenih(M.b+Math.imul(M.k,2654435761)|0),()=>{ /* benih baru tiap langkah: selisih kecil tidak pernah merembet */LVX.hitung.maju(S,M.wk);const n=simT(S,M.wk);for(const m of S.mins){const V=m.kind==="royal"?ROYAL_V:m.kind==="skel"?SOLD_V:null;if(V){if(!V.includes(m.var))m.var=pickR(V);if(m.ph==null)m.ph=Math.random()*6}} /* jenis prajurit biasanya baru diundi saat digambar */
+function lvxLangkah(S,M){M.k++;M.wk=M.C+M.k*LVX_H;lvxAcak(lvxBenih(M.b+Math.imul(M.k,2654435761)|0),()=>{ /* benih baru tiap langkah: selisih kecil tidak pernah merembet */LVX.hitung.maju(S,M.wk);const n=simT(S,M.wk);for(const f of S.F)if(f.alive&&f.lvv&&f.die===LVX_JAUH&&!M.seri&&f.hp<f.lvv.h1)f.hp=f.lvv.h1; /* tidak turun di bawah HP awal ronde berikutnya, jadi HP tidak pernah naik saat ronde baru mulai */
+  for(const m of S.mins){const V=m.kind==="royal"?ROYAL_V:m.kind==="skel"?SOLD_V:null;if(V){if(!V.includes(m.var))m.var=pickR(V);if(m.ph==null)m.ph=Math.random()*6}} /* jenis prajurit biasanya baru diundi saat digambar */
   if(!S.ts){LVX.hitung.pose(S,n);}lvxTick(M);if(!S.ts)for(const u of S.ufx.slice())if(u.logika&&n>=u.t0&&n-u.t0<u.life)try{u.draw(LVX_G,n,(n-u.t0)/u.life)}catch(e){}})}
 /* beberapa efek (logika:1) memukul atau mengubah petarung dari kode gambarnya: di sini dijalankan tiap langkah pada kanvas kosong, supaya waktunya sama di semua layar */
 const LVX_G=new Proxy(function(){},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:k==="globalAlpha"?1:LVX_G,set:()=>true,apply:()=>LVX_G});
@@ -20916,7 +20928,7 @@ function lvxAkhir(m){const M=LVX.M;if(!M)return;const S=M.S,w=m.menang,me=m.tabe
   S.won=!!w;S.menang=w?LVX_TIM[w].toUpperCase():"";S.atk=[];S.ev=[];S.ufx=[];S.mins.forEach(q=>{if(!q.dead){q.dead=true;q.deadT=S.now}});S.winPx=[140,140,125,110,95,88][W.length]||88;
   W.forEach((f,i)=>{f.wx0=BW/2+(i-(W.length-1)/2)*Math.min(230,900/W.length);f.win=true;f.winT=S.now;f.ov=null});stopMusic(true);if(w){sfx("fanfare");if(w===me.tim)confetti()}
   lvxBawah(M,w?`🏆 <b>${LVX_TIM[w]} menang!</b>`:"🤝 <b>Seri</b>");
-  const ket=me.dapat?`Anda mendapat ${me.dapat} 🃏 Magic Card${me.mvp?" sebagai MVP":""}.`:!w?"Seri, jadi tidak ada yang mendapat Magic Card.":w!==me.tim?"Hanya tim yang menang mendapat Magic Card.":me.sebab==="tamu"?"Tamu tidak mendapat Magic Card karena latihannya tidak dicatat.":me.sebab==="tanpaBenar"?"Pemenang perlu minimal 1 jawaban benar untuk mendapat Magic Card.":me.sebab==="lawanSama"?"Lebih dari separuh lawan sudah 3 kali Anda kalahkan hari ini, jadi tidak ada Magic Card.":"Anda tidak mendapat Magic Card.";
+  const ket=me.dapat?`Anda mendapat ${me.dapat} 🃏 Magic Card${me.mvp?" sebagai MVP":""}.`:!w?"Seri, jadi tidak ada yang mendapat Magic Card.":w!==me.tim?"Hanya tim yang menang mendapat Magic Card.":me.sebab==="tamu"?"Server pertandingan belum diperbarui, jadi tamu belum mendapat Magic Card.":me.sebab==="tanpaBenar"?"Pemenang perlu minimal 1 jawaban benar untuk mendapat Magic Card.":me.sebab==="lawanSama"?"Lebih dari separuh lawan sudah 3 kali Anda kalahkan hari ini, jadi tidak ada Magic Card.":"Anda tidak mendapat Magic Card.";
   setTimeout(()=>{if(LVX.M!==M)return;$("#lbq").classList.remove("hidden");
     $("#lbq").innerHTML=`<div class="lb-c"><h2 style="font-size:25px">${w?`🏆 ${LVX_TIM[w]} menang`:"🤝 Pertandingan seri"}</h2><p>${!w?"Semua pemain yang tersisa menjawab salah.":w===me.tim?"Tim Anda bertahan sampai akhir.":"Seluruh anggota tim Anda tumbang."} Selesai dalam ${m.ronde} ronde.</p><p><b>${ket}</b></p>
     <div class="lvx-gs"><table class="lvx-t"><tr><th>Pemain</th><th>Benar</th><th>Rata-rata</th><th>Bertahan</th><th>🃏</th></tr>${m.tabel.slice().sort((a,b)=>(b.tim===w)-(a.tim===w)||(b.gugur||99)-(a.gugur||99)||b.benar-a.benar).map(x=>`<tr class="${x.tim}"><td>${esc(x.n)}${x.id===me.id?" (Anda)":""}${x.mvp?` <b class="lvx-tg">⭐ MVP</b>`:""}</td><td>${x.benar}</td><td>${x.rata!=null?lvxDtk(x.rata):"-"}</td><td>${x.gugur?"ronde "+x.gugur:"sampai akhir"}</td><td title="${LVX_SB[x.sebab]||""}">${x.dapat?"+"+x.dapat:"0"}</td></tr>`).join("")}</table></div>
@@ -21084,19 +21096,19 @@ async function acLoadMe0(){AC.me={loading:1};acLoadPub();acDraw();const C=CLOUD_
     if(!ok.length)throw new Error(S[0].err);
     SAYA_MEMO={t:Date.now(),m:Object.fromEntries(C.map((c,i)=>[c.id,M[i].err?null:M[i].saya]))};
     const mhs=ok.some(x=>x.mhs),staff=ok.some(x=>x.admin||x.dosen||(x.kelas||[]).length);
-    if(!mhs){AC.me=staff?{staff:1,admin:ok.some(x=>x.admin)}:{bukan:1,tamu:M[0].tamu||null};if(["kelas",...(acTamu()?[]:["saya"]),"lat","masuk","ujian","tim"].includes(AC.view)||(!staff&&AC.view==="ruang"))AC.view="home";if(staff&&AC.view==="ruang"&&!CLD.loading&&!CLD.done)cloudHome();
+    if(!mhs){AC.me=staff?{staff:1,admin:ok.some(x=>x.admin)}:{bukan:1,tamu:M[0].tamu||null,kartu:M[0].tamu?M[0].tamu.kartu:null};if(["kelas",...(acTamu()?[]:["saya"]),"lat","masuk","ujian","tim"].includes(AC.view)||(!staff&&AC.view==="ruang"))AC.view="home";if(staff&&AC.view==="ruang"&&!CLD.loading&&!CLD.done)cloudHome();
       if(acTamu()){if(!acTamu().terdaftar){AC.view="saya";AC.pick=pickR(AV_SORT).id}else{AC.edit=false;AC.pick=""}setTimeout(pgKirim,0)}   /* tamu yang baru pertama masuk: pilih karakter dulu */
-      return acDraw()}
+      acDraw();if(AC.view==="latihan")luMuat();return}
     const[d,...J]=await Promise.all([M[0].daftar||api("daftarAmbil",{},C[0]),...C.map((c,i)=>(M[i].mhsSaya?Promise.resolve(M[i].mhsSaya):api("mhsSaya",{},c)).then(j=>{if(j.logo!=null)AC.mkLogo[c.name]=j.logo;return j}).catch(()=>({})))]);
     const kelas=J.flatMap((j,i)=>(j.kelas||[]).map(k=>Object.assign(k,{mk:C[i].name,cid:C[i].id}))),g=d.gender||(kelas[0]||{}).gender||"L",sems=[...new Set(kelas.map(k=>k.semester||"—"))];
     AC.me={d,kelas,kartu:J.map(j=>j.kartu).find(x=>x!=null),apLat:Object.fromEntries(J.map((j,i)=>[C[i].id,j.apLat||null])),ap:apGabung(J),g,gTahu:!!(d.gender||(kelas[0]||{}).gender)};if(!sems.includes(AC.sem))AC.sem=((kelas.find(k=>!k.arsip)||kelas[0]||{}).semester)||"—";
     if(!kelas.some(k=>acKey(k)===AC.kls))AC.kls="";   /* versi 8.0: tidak memilih kelas otomatis — mahasiswa mulai dari daftar kelas */
     AC.edit=!d.terdaftar;if(AC.view==="ruang")AC.view="kelas";if(!d.terdaftar)AC.view="saya";   /* login pertama: langsung diminta memilih karakter */
-    AC.pick=d.terdaftar?(avFromReg(d.jenis,g)||""):pickR(AV_SORT.filter(a=>a.sex===sexOf(g))).id;AC.lat={};AC.live={};
+    AC.pick=d.terdaftar?(avFromReg(d.jenis,g)||""):pickR(AV_SORT.filter(a=>a.sex===sexOf(g))).id;AC.lat={};AC.live={};AC.lu.L={};
     if(AC.kls){const k=acKls(AC.kls),i=k?C.findIndex(c=>c.id===k.cid):-1,w=i>=0&&M[i].awal;   /* latihan & ujian kelas pertama sudah ikut dalam "masuk" */
       if(w&&w.kelas===k.kode&&w.lat&&w.live){AC.lat[AC.kls]=Object.assign({ok:true,time:M[i].time},w.lat);AC.live[AC.kls]={ujian:w.live.ujian||[],siap:w.live.siap||[],tim:w.live.tim,off:(+M[i].time||Date.now())-Date.now(),at:Date.now()}}
       else acLoadLat(AC.kls)}
-    acDraw();acDeepLink();setTimeout(pgKirim,0)}
+    acDraw();if(AC.view==="latihan")luMuat();acDeepLink();setTimeout(pgKirim,0)}
   catch(e){AC.me={err:e.message};acDraw()}}
 function acWire(B){
   $$("[data-go]",B).forEach(b=>b.onclick=()=>{sfx("click");acGo(b.dataset.go)});
@@ -21106,13 +21118,14 @@ function acWire(B){
     q.onkeydown=e=>{if(e.key==="Escape"&&q.value){q.value="";q.oninput()}}}
   $$("[data-kls]",B).forEach(b=>b.onclick=()=>{sfx("click");AC.kls=b.dataset.kls;if(b.dataset.kv){AC.view="kelas";AC.sem=(acKls(AC.kls)||{}).semester||"—"}if(!AC.lat[AC.kls]||AC.lat[AC.kls].err)acLoadLat(AC.kls);acDraw();window.scrollTo(0,0)});
   if($("#a-kback",B))$("#a-kback").onclick=()=>{sfx("click");AC.kls="";acDraw();window.scrollTo(0,0)};
-  $$("[data-lat]",B).forEach(b=>b.onclick=()=>acOpenLat(b.dataset.lat));
+  $$("[data-lat]",B).forEach(b=>b.onclick=()=>acOpenLat(b.dataset.lat,b.dataset.lk,AC.view));
+  $$("[data-ulat]",B).forEach(b=>b.onclick=()=>acOpenLatU(b.dataset.ulat,b.dataset.lc));
   $$("[data-lq]",B).forEach(b=>b.onclick=()=>{const D=AC.do;if(!D||D.res||D.busy)return;sfx("click");const i=+b.dataset.lq;D.jawab[i]=+b.dataset.lo;
     $$(`[data-lq="${i}"]`,B).forEach(x=>x.classList.toggle("sel",x===b));const k=$("#a-lkirim",B);if(k)k.textContent=`Kirim jawaban (${Object.keys(D.jawab).length}/${D.soal.length} terjawab)`});
   if($("#a-lkirim",B))$("#a-lkirim").onclick=()=>acKirimLat();
-  if($("#a-lulang",B))$("#a-lulang").onclick=()=>{const D=AC.do;if(D)(D.umum?acOpenLatU:acOpenLat)(D.id)};   /* versi 8.2: soal baru (bank soal diacak ulang tiap percobaan) */
+  if($("#a-lulang",B))$("#a-lulang").onclick=()=>{const D=AC.do;if(D)acOpenLat(D.id,D.key,D.asal)};   /* versi 8.2: soal baru (bank soal diacak ulang tiap percobaan) */
   if($("#a-lbgo",B))$("#a-lbgo").onclick=()=>ltbBuka();
-  if($("#a-lback",B))$("#a-lback").onclick=()=>{sfx("click");AC.view=AC.do&&AC.do.umum?"arena":"kelas";AC.do=null;acDraw();window.scrollTo(0,0)};
+  if($("#a-lback",B))$("#a-lback").onclick=()=>{sfx("click");{const D=AC.do;AC.view=D&&D.asal||"kelas";if(D&&D.key)AC.kls=D.key;AC.do=null}acDraw();window.scrollTo(0,0)};
   if($("#a-gis",B))gisLoad().then(()=>gisButton($("#a-gis"))).catch(e=>{const g=$("#a-gis");if(g)g.textContent="⚠️ "+e.message});
   if($("#a-retry",B))$("#a-retry").onclick=()=>acLoadMe();
   $$("[data-rk]",B).forEach(b=>b.onclick=()=>{sfx("click");cloudEnter(CLD.list[b.dataset.rk])});
@@ -21295,7 +21308,7 @@ async function openAkTamu(){$("#tmu-cari").value="";TMU=null;drawTmu();showM("#m
 function drawTmu(){const q=$("#tmu-cari").value,L=(TMU||[]).filter(x=>cariCocok(q,x.nama,x.email)),el=$("#tmu-list");
   el.innerHTML=!TMU?`<i class="hint">⏳ Memuat akun tamu…</i>`:L.length?`<span class="hint">${L.length} akun tamu</span>`+L.map((x,i)=>`<div class="adm-row"><span class="t"><b>${esc(x.nama||"(tanpa nama)")}</b><small>${esc(x.email)}</small><small>${esc(jenisTampil(x.jenis,x.g))} • 🍎 ${+x.apel||0}${x.t?" • diperbarui "+new Date(x.t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}):""}</small></span><button class="btn alt sm" data-i="${i}" title="Hapus akun tamu ini" aria-label="Hapus akun tamu ${esc(x.nama)}">🗑️</button></div>`).join(""):`<i class="hint">${TMU.length?"Tidak ada tamu yang cocok.":"Belum ada akun tamu."}</i>`;
   $$("button[data-i]",el).forEach(b=>b.onclick=()=>tmuDel(L[b.dataset.i],b))}
-async function tmuDel(x,b){sfx("click");if(!await askYes("🗑️ Hapus akun tamu","Ya, hapus",1,`Hapus akun tamu ${x.nama||x.email} (${x.email})?\nKarakter dan ${+x.apel||0} apple-nya hilang permanen. Ia tetap bisa masuk lagi dan mulai dari awal.`))return;b.disabled=true;
+async function tmuDel(x,b){sfx("click");if(!await askYes("🗑️ Hapus akun tamu","Ya, hapus",1,`Hapus akun tamu ${x.nama||x.email} (${x.email})?\nKarakter, ${+x.apel||0} apple, dan Magic Card-nya hilang permanen. Ia tetap bisa masuk lagi dan mulai dari awal.`))return;b.disabled=true;
   try{TMU=(await apiPost("tamuBuang",{email:x.email},CLOUD_CONNS()[0])).tamu||[];AC.ar.L=null;AC.ar.sel=null;AC.ar.info=null;toast("🗑️ Akun tamu dihapus");drawTmu()}catch(e){toast("⚠️ "+e.message);b.disabled=false}}
 $("#tmu-cari").oninput=drawTmu;$("#tmu-tutup").onclick=()=>{sfx("click");hideM("#modal-aktamu")};
 /* ---------- materi publik (admin): tab Materi di Spreadsheet Pusat, bertag mata kuliah ---------- */
