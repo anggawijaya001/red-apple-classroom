@@ -23401,13 +23401,34 @@ function openMng(n){
 $("#mng-close").onclick=()=>{hideM("#modal-mng");sfx("click")};
 /* versi 8.3: DAFTAR HADIR RUANG TUNGGU — halaman ujian dosen (sebelum ▶ Buka) menanyakan server tiap 5 dtk siapa yang sedang di ruang tunggu.
    Mahasiswa yang menutup halaman ujian hilang dari daftar dalam ±15 dtk. */
-let HD_BELUM=false;
-function hadirMulai(n){let mati=false;
+let HD_BELUM=false,HD_G=null;
+/* versi 15.9: sambungan dosen ke server ujian Cloudflare: daftar hadir & jumlah kiriman langsung, dan meminta server membaca ulang status setelah Buka/Tutup/+1 menit.
+   Server hanya mengirim kode samaran; dicocokkan dengan NIM di sini memakai daftar dari Google (peta). */
+let UCD=null;
+const ucdSiap=n=>!!(UCD&&UCD.n===n&&UCD.ws&&UCD.ws.readyState===1&&UCD.info&&UCD.info.g),ucdKirim=(n,a)=>{if(UCD&&UCD.n===n&&UCD.ws&&UCD.ws.readyState===1)UCD.ws.send(JSON.stringify({a}))};
+function ucdMulai(n,cf){if(!cfUrlOk(cf))return;if(UCD&&UCD.n===n&&UCD.k===klass.code){Object.assign(UCD,{peta:cf.peta||{},tiket:cf.tiket,pakai:UCD.pakai||cf.pakai});return}ucdTutup();
+  UCD={n,k:klass.code,url:cf.url,tiket:cf.tiket,peta:cf.peta||{},pakai:cf.pakai,ws:null,g:0,coba:0,lagi:0,info:null,tahan:0,putus(){this.info=null}};ucdDetak()}
+function ucdTutup(){const F=UCD;UCD=null;if(F)cfLepas(F)}
+function ucdDetak(){const F=UCD;if(!F)return;if(!F.tahan&&(SCR!=="scr-set"||CURSET!==F.n||!klass||klass.code!==F.k))return ucdTutup();cfSoket(F,m=>{if(m.e!=="info")return;F.info=m;F.pakai=1;if(SCR!=="scr-set"||CURSET!==F.n)return;
+  if($("#set-hadir")&&HD_G&&HD_G.id===F.n)hadirGambar(HD_G);const c=$("#set-cnt");if(c&&m.g&&m.n>+c.textContent){c.textContent=m.n;sfx("eq")}})}
+setInterval(ucdDetak,1000);
+async function ucdAmbil(n){if(!setApp(n)||(curConn()||{}).demo)return;if(UCD&&UCD.n===n&&UCD.k===klass.code)return;const r=await api("ujianHadir",{id:n,_bg:1,cf:1});ucdMulai(n,r.cf)}
+/* sebelum hasil dibaca dari Google: tunggu sampai semua jawaban yang ditampung server ujian tercatat */
+async function ucdBeres(n,st){let F=null;try{await ucdAmbil(n);F=UCD}catch(e){}if(!F||F.n!==n)return;F.tahan=1;
+  try{const t0=Date.now();F.info=null;ucdKirim(n,"info");let minta=t0;
+    while(Date.now()-t0<90000){const i=F.info;if(i&&!i.tunda)return;if(!F.pakai&&Date.now()-t0>4000)return;if(!i&&Date.now()-t0>15000)break;
+      const e=$("#set-wait");if(e)e.textContent=i?`⏳ Mencatat ${i.tunda} jawaban terakhir ke Google…`:"⏳ Memeriksa server ujian…";
+      if(Date.now()-minta>3000){minta=Date.now();ucdKirim(n,"info")}await new Promise(r=>setTimeout(r,400))}
+    if(F.info)throw new Error(`${F.info.tunda} jawaban masih dikirim ke Google. Tunggu sebentar, lalu coba lagi.`);
+    if(st.cfLewat)return;st.cfLewat=1;throw new Error("Server ujian (Cloudflare) tidak menjawab, jadi belum pasti semua jawaban sudah tercatat. Coba lagi sebentar lagi; percobaan berikutnya tetap memakai jawaban yang sudah ada di Google.")}
+  finally{F.tahan=0}}
+function hadirMulai(n){let mati=false,akhir=0;
   const muat=async()=>{if(mati)return;if(SCR!=="scr-set"||CURSET!==n||!$("#set-hadir")){mati=true;return}
-    try{const r=await api("ujianHadir",{id:n,_bg:1});if(SCR==="scr-set"&&CURSET===n)hadirGambar(r)}
+    if(ucdSiap(n)&&Date.now()-akhir<20000)return;akhir=Date.now();
+    try{const r=await api("ujianHadir",{id:n,_bg:1,cf:UCD&&UCD.n===n?"":1});if(SCR==="scr-set"&&CURSET===n){HD_G=r;ucdMulai(n,r.cf);hadirGambar(r)}}
     catch(e){mati=true;const b=$("#set-hadir");if(b)b.innerHTML=`<div class="jdw-t">👥 Ruang tunggu</div><p class="hint" style="margin:4px 0 0">${/tidak dikenal/i.test(e.message)?"Daftar hadir butuh Script Google versi terbaru (8.3).":"⚠️ "+esc(e.message)}</p>`}};
   muat();TIMERS.push(setInterval(muat,5000))}
-function hadirGambar(r){const b=$("#set-hadir");if(!b)return;const H=new Set(r.hadir||[]),R=(klass.roster||[]).slice().sort((x,y)=>String(x.nama).localeCompare(String(y.nama),"id"));
+function hadirGambar(r){const b=$("#set-hadir");if(!b)return;const H=new Set(r.hadir||[]);if(ucdSiap(CURSET))UCD.info.hadir.forEach(c=>{if(UCD.peta[c])H.add(UCD.peta[c])});const R=(klass.roster||[]).slice().sort((x,y)=>String(x.nama).localeCompare(String(y.nama),"id"));
   const nm=nim=>{const s=stu(nim),ro=rosterOf(nim);return{s,nama:ro?ro.nama:(s?s.real:nim)}};
   const chip=nim=>{const{s,nama}=nm(nim);return `<span class="hd-chip" title="${esc(nama)} • ${esc(nim)}">${s?avHTML(avOf(s.avatar)):`<span class="hd-nf">?</span>`}<b>${esc(s?s.name:nama)}</b>${s?`<small>${esc(nama)}</small>`:""}</span>`};
   const ada=R.filter(x=>H.has(x.nim)).map(x=>x.nim).concat([...H].filter(x=>!rosterOf(x))),belum=R.filter(x=>!H.has(x.nim)).map(x=>x.nim),tot=r.total||R.length;
@@ -23493,7 +23514,7 @@ function drawSet(){
   on("set-go",()=>setOpen(n));on("set-mng",()=>openMng(n));
   if($("#set-hadir"))hadirMulai(n);
   on("set-stop",async()=>{if(await askYes("⏹ Tutup form","Ya, tutup sekarang",0,"Tutup form sekarang? Mahasiswa tidak bisa mengirim jawaban lagi."))setClose(n,false)});
-  on("set-plus",()=>{st.deadline+=60000;st.dur+=60;saveClass();toast("➕ Waktu ditambah 1 menit");tick();if(setApp(n))api("perpanjang",{form:n,detik:60}).catch(e=>toast("⚠️ Waktu di server belum diperpanjang: "+e.message))});
+  on("set-plus",()=>{st.deadline+=60000;st.dur+=60;saveClass();toast("➕ Waktu ditambah 1 menit");tick();if(setApp(n))api("perpanjang",{form:n,detik:60}).then(()=>ucdKirim(n,"segar")).catch(e=>toast("⚠️ Waktu di server belum diperpanjang: "+e.message))});
   on("set-fetch",()=>{st.err=null;st.results=null;drawSet()});
   on("set-fight",()=>setFight(n,false));on("set-replay",()=>setFight(n,true));
   on("set-solo",()=>{const id=st.fighters[0];awardSet(n,id,st.fighters);drawSet();sfx("fanfare");confetti();toast(`🏆 ${stu(id).name} +${ptsWon(n)} poin!`,"gold")});
@@ -23504,6 +23525,7 @@ function drawSet(){
       $("#set-modehint").innerHTML=v?`🤝 ${(teamsNow()||[]).length} tim terdaftar • 2 tim dengan rata-rata skor tertinggi diadu (yang tidak mengirim = 0). Poin: ⭐ MVP tim menang <b>${p[0]}</b> • anggota tim menang <b>${p[1]}</b> • ⭐ MVP tim kalah <b>${p[2]}</b>`:`👤 ${TOPN} skor tertinggi diadu. Poin menurut peringkat pertarungan (1 → 10): <b>${p.join(" • ")}</b>`};
     md.value=st.modeSel==="tim"&&!md.querySelector('[value="tim"]').disabled?"tim":"ind";hint();md.onchange=()=>{sfx("click");st.modeSel=md.value;saveClass();hint()}}
   if(st.phase==="ready"&&$("#set-qrpre"))qrInto($("#set-qrpre"),url);
+  if(st.phase==="live"||(st.phase==="closed"&&!st.results))ucdAmbil(n).catch(()=>{});
   if(st.phase==="live"){if($("#set-qrbox"))qrInto($("#set-qrbox"),url);tick();TIMERS.push(setInterval(tick,250));poll();TIMERS.push(setInterval(poll,7000))}
   if(st.phase==="closed"&&!st.results&&!st.err)fetchResults(n);
   if(st.phase==="done")drawEval(n);
@@ -23520,9 +23542,10 @@ function tick(){
   if(s<=10&&s>0&&s!==LASTBEEP){LASTBEEP=s;sfx("beep")}
   if(rem<=0)setClose(CURSET,true);
 }
+let POLL_T=0;
 async function poll(){
-  const n=CURSET,st=setSt(n);if(st.phase!=="live")return;
-  try{const j=await api("results",{set:n,since:st.openAt-2000,kelas:klass.code,count:1,_bg:1});const c=$("#set-cnt");if(c&&+c.textContent!==j.n){c.textContent=j.n;if(j.n)sfx("eq")}}catch(e){}
+  const n=CURSET,st=setSt(n);if(st.phase!=="live"||(ucdSiap(n)&&Date.now()-POLL_T<20000))return;POLL_T=Date.now();
+  try{const j=await api("results",{set:n,since:st.openAt-2000,kelas:klass.code,count:1,_bg:1});const c=$("#set-cnt");const jn=Math.max(+j.n||0,ucdSiap(n)?UCD.info.n:0);if(c&&+c.textContent!==jn){c.textContent=jn;if(jn)sfx("eq")}}catch(e){}
 }
 async function setOpen(n){
   const mins=Math.max(1,+(($("#set-min")||{}).value)||settings.quizMin||5),mode=(($("#set-mode")||{}).value)||"ind";settings.quizMin=mins;save();
@@ -23538,19 +23561,19 @@ async function setOpen(n){
     toast("⚠️ Gagal memastikan pendaftaran tertutup: "+e.message);if(btn)btn.disabled=false;return;
   }
   let kar=null;
-  try{const j=await api("open",{form:n,dur:mins*60});kar=j.kar||null;openAt=+j.openAt;off=(+j.time||openAt)-Date.now();setFormOpen(n,true)}
+  try{const j=await api("open",{form:n,dur:mins*60});kar=j.kar||null;openAt=+j.openAt;off=(+j.time||openAt)-Date.now();ucdKirim(n,"segar");setFormOpen(n,true)}
     catch(e){toast("⚠️ Gagal membuka form: "+e.message);if(btn)btn.disabled=false;return}
   /* karakter terbaru saat ujian dibuka dicatat; penggantian sesudah ini tidak mengubah pertarungan */
   if(kar)for(const k in kar)if(klass.reg[k])klass.reg[k].jenis=kar[k];rebuildStudents();const av=Object.fromEntries(klass.students.map(s=>[s.id,s.avatar]));
   /* jenis pertandingan dikunci saat form dibuka; mode tim menyimpan salinan pembagian tim saat itu */
   const tim=mode==="tim"&&timValid();
-  Object.assign(st,{phase:"live",openAt,off,dur:mins*60,deadline:(openAt-off)+mins*60000,results:null,err:null,closeAt:null,fighters:null,winner:null,mapK:null,mode:tim?"tim":"ind",teams:tim?teamsNow():null,tw:null,trand:null,side:null,tk:null,rnd:null,und:null,rankB:null,av});
+  delete st.cfLewat;Object.assign(st,{phase:"live",openAt,off,dur:mins*60,deadline:(openAt-off)+mins*60000,results:null,err:null,closeAt:null,fighters:null,winner:null,mapK:null,mode:tim?"tim":"ind",teams:tim?teamsNow():null,tw:null,trand:null,side:null,tk:null,rnd:null,und:null,rankB:null,av});
   saveClass();sfx("go");toast(`📜 ${setName(n)} dibuka — ${mins} menit!`,"gold");playMusic("dungeon");drawSet();
 }
 async function setClose(n,auto){
   const st=setSt(n);if(st.phase!=="live"||CLOSING)return;CLOSING=true;
   let closeAt=Date.now()+(st.off||0);
-  try{const j=await api("close",{form:n});closeAt=+j.closeAt;setFormOpen(n,false)}
+  try{const j=await api("close",{form:n});closeAt=+j.closeAt;ucdKirim(n,"segar");setFormOpen(n,false)}
     catch(e){toast("⚠️ Gagal menutup ujian di server — tekan tutup sekali lagi ("+e.message+")")}
   Object.assign(st,{phase:"closed",closeAt,results:null,err:null});saveClass();CLOSING=false;
   sfx("ko");toast(auto?"⏰ Waktu habis! "+(setApp(n)?"Ujian":"Form")+" ditutup":"⏹ "+(setApp(n)?"Ujian":"Form")+" ditutup","gold");playMusic("map");
@@ -23562,6 +23585,7 @@ async function fetchResults(n){
     await syncData(true); /* perbarui karakter (pendaftar terlambat) */
     st=setSt(n);          /* kelas online: sinkronisasi mengganti objek progres ujian — pakai yang terbaru */
     if(setApp(n)){let w;while((w=(st.closeAt||0)+16000-(Date.now()+(st.off||0)))>0){const e=$("#set-wait");if(e)e.textContent=`⏳ Menunggu kiriman terakhir dari HP mahasiswa… ${Math.ceil(w/1000)} dtk`;await new Promise(r=>setTimeout(r,Math.min(w,500)))}}
+    if(setApp(n))await ucdBeres(n,st);
     const j=await api("results",{set:n,since:st.openAt-2000,until:st.closeAt+16000,kelas:klass.code});
     st.max=+j.max||0;st.results=(j.list||[]).map(r=>({nim:String(r.nim),score:+r.score||0,t:+r.t,idx:+r.idx||0}));const U=st.rnd||(st.rnd={});st.results.forEach(r=>{if(U[r.nim]==null)U[r.nim]=fairInt(1e9)});st.err=null;saveClass();sfx("found");
   }catch(e){st.err=e.message;toast("⚠️ Gagal mengambil hasil: "+e.message)}
@@ -27122,18 +27146,53 @@ function acLiveHTML(k){const L=AC.live[acKey(k)];
    versi 8.0 (ujian serentak banyak kelas): gagal memuat soal dicoba ulang otomatis ±1 menit; kiriman otomatis saat waktu habis disebar 0–8 dtk & dicoba ulang lebih sering. */
 let UJW=0;
 const ujNow=U=>Date.now()+(U.off||0);
-function ujTunggu(U){clearTimeout(UJW);UJW=setTimeout(async()=>{if(AC.uj!==U||AC.view!=="ujian"||!U.wait)return;const k=acKls(U.key);
+/* versi 15.9: UJIAN LEWAT CLOUDFLARE (server live 3.0, alamat /ujian) — satu sambungan untuk ruang tunggu, soal, dan kiriman jawaban. Tiketnya ikut di jawaban ujianAmbil (cf).
+   Status ujian tetap berasal dari script Google; bila sambungan ini putus atau tidak segar (g:0), semua langkah kembali memakai jalur Google di bawah. */
+function cfSoket(F,terima){                                       // F: {url,tiket,ws,g,coba,lagi}; dipanggil tiap detik oleh pemiliknya
+  const now=Date.now(),w=F.ws;
+  if(w){if(w.readyState===1){if(now-w.ping>25000){w.ping=now;w.send("ping")}if(!document.hidden&&now-w.pong>70000)w.onclose()}else if(w.readyState===0&&now-w.pong>12000)w.onclose();return}
+  if(now<F.lagi)return;let s;try{s=new WebSocket(F.url.replace(/^https/,"wss")+"/ujian",["raa",F.tiket])}catch(e){F.lagi=now+30000;return}
+  F.ws=s;s.ping=s.pong=now;s.onmessage=e=>{if(F.ws!==s)return;s.pong=Date.now();if(e.data==="pong")return;let m;try{m=JSON.parse(e.data)}catch(x){return}F.coba=0;terima(m)};
+  s.onclose=()=>{if(F.ws!==s)return;cfLepas(F);F.lagi=Date.now()+Math.min(20000,1000*2**F.coba++)+Math.random()*1000;if(F.putus)F.putus()}}
+function cfLepas(F){const w=F.ws;F.ws=null;F.g=0;if(w){w.onmessage=w.onclose=null;try{w.close()}catch(e){}}}
+const cfUrlOk=cf=>!!(cf&&/^https:\/\/[\w.-]+$/.test(cf.url)&&cf.tiket);
+let UCF=null;
+const ucfSiap=U=>!!(UCF&&UCF.U===U&&UCF.ws&&UCF.ws.readyState===1&&UCF.g);
+function ucfMulai(U,cf){if(!cfUrlOk(cf)||AC.uj!==U)return;if(UCF&&UCF.U===U){UCF.tiket=cf.tiket;return}ucfTutup();
+  UCF={U,url:cf.url,tiket:cf.tiket,ws:null,g:0,coba:0,lagi:0,kirim:null,putus(){if(this.kirim)this.kirim(new Error("Sambungan server ujian terputus"))}};ucfDetak()}
+function ucfTutup(){const F=UCF;UCF=null;if(F){cfLepas(F);F.putus()}}
+function ucfDetak(){const F=UCF;if(!F)return;if(AC.uj!==F.U||AC.view!=="ujian"||(F.U.res&&!F.kirim)||F.U.err||F.U.gagal)return ucfTutup();cfSoket(F,ucfTerima)}
+setInterval(ucfDetak,1000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;[UCF,UCD].forEach(F=>{if(F){F.lagi=0;F.coba=0;if(F.ws){F.ws.pong=Date.now();F.ws.ping=0}}})});
+function ucfTerima(m){const F=UCF;if(!F)return;const U=F.U,now=Date.now();
+  if(m.e==="keadaan"){F.g=m.g?1:0;
+    if(m.sudah){if(!F.kirim&&!U.res&&!U.busy)ucfSudah(U,m.sudah);return}
+    if(!F.g||U.res)return;U.off=m.now-now;
+    if(U.wait&&m.tutup){U.wait=0;U.err="Ujian ini sudah ditutup dosen.";ujAktifHapus();acDraw();return}
+    if(!m.o)return;
+    if(U.wait&&!U.minta){U.minta=1;U.openAt=m.o;U.dur=m.dur;acDraw();ujTimer();setTimeout(()=>ucfSoal(U,0),Math.max(0,Math.random()*Math.min(8000,m.o-ujNow(U)-8000)))}
+    else if(U.soal&&(m.dur!==U.dur||m.o!==U.openAt)){const naik=m.o===U.openAt&&m.dur>U.dur;U.openAt=m.o;U.dur=m.dur;if(naik&&!U.habis)toast("⏳ Dosen menambah waktu")}}
+  else if(m.e==="soal"){if(U.soal||U.res)return;Object.assign(U,{wait:0,minta:0,openAt:m.o,dur:m.dur,off:m.now-now,soal:m.soal,x:m.x?1:0});acDraw();ujTimer()}
+  else if(m.e==="nanti"){if(m.lain&&!U.soal&&U.minta)ujAmbilSoal(U)}
+  else if(m.e==="terima"){if(F.kirim)F.kirim(null,m);else if(!U.res)ucfSudah(U,m.t)}
+  else if(m.e==="tolak"){if(F.kirim)F.kirim(new Error("Server ujian: "+(m.t||"kiriman belum diterima")))}}
+function ucfSudah(U,t){U.res={t:+t,dulu:1};U.wait=0;if(!U.soal)U.soal=[];ujBersih(U.id);acDraw()}
+/* minta soal; dua kali tidak dijawab dalam 3 dtk → ambil dari Google */
+function ucfSoal(U,n){if(AC.uj!==U||U.soal||U.res)return;if(n>1||!ucfSiap(U))return ujAmbilSoal(U);UCF.ws.send('{"a":"soal"}');setTimeout(()=>ucfSoal(U,n+1),3000)}
+function ucfKirim(jawab){const F=UCF;return new Promise((ok,gagal)=>{const sel=(e,m)=>{clearTimeout(t);F.kirim=null;e?gagal(e):ok(m)},t=setTimeout(()=>sel(new Error("Server ujian belum menjawab")),8000);F.kirim=sel;try{F.ws.send(JSON.stringify({a:"kirim",j:jawab}))}catch(e){sel(e)}})}
+function ujTunggu(U){clearTimeout(UJW);UJW=setTimeout(async()=>{if(AC.uj!==U||AC.view!=="ujian"||!U.wait)return;const k=acKls(U.key);if(U.minta||ucfSiap(U)){ujTunggu(U);return}
   try{const j=await api("ujianTunggu",{id:U.id,_bg:1},connById(k.cid));if(AC.uj!==U||!U.wait)return;U.off=(+j.time||Date.now())-Date.now();
     if(j.tutup){U.wait=0;U.err="Ujian ini sudah ditutup dosen.";ujAktifHapus();acDraw();return}
-    if(+j.openAt){U.openAt=+j.openAt;U.dur=+j.dur||0;acDraw();ujTimer();const lead=U.openAt-ujNow(U);
+    if(U.minta){ujTunggu(U);return}
+    if(+j.openAt){U.minta=1;U.openAt=+j.openAt;U.dur=+j.dur||0;acDraw();ujTimer();const lead=U.openAt-ujNow(U);
       setTimeout(()=>ujAmbilSoal(U),Math.max(0,Math.random()*Math.min(15000,lead-3000)));return}}
   catch(e){}
   ujTunggu(U)},4000+Math.random()*2000)}
-async function ujAmbilSoal(U,ulang){if(AC.uj!==U)return;const k=acKls(U.key);ulang=+ulang||0;
-  try{const j=await api("ujianAmbil",{id:U.id},connById(k.cid));if(AC.uj!==U)return;
-    if(j.tunggu){U.wait=1;acDraw();ujTunggu(U);return}
-    Object.assign(U,{wait:0,nama:j.nama||U.nama,openAt:+j.openAt||0,dur:+j.dur||0,off:(+j.time||Date.now())-Date.now()});
-    if(j.sudah){U.res={t:+j.sudah,dulu:1};U.soal=[];ujBersih(U.id)}else{U.soal=j.soal||[];U.x=j.x?1:0}acDraw();ujTimer()}
+async function ujAmbilSoal(U,ulang){if(AC.uj!==U||U.soal)return;const k=acKls(U.key);ulang=+ulang||0;
+  try{const j=await api("ujianAmbil",{id:U.id},connById(k.cid));if(AC.uj!==U||U.soal)return;
+    if(j.tunggu){U.wait=1;U.minta=0;acDraw();ujTunggu(U);ucfMulai(U,j.cf);return}
+    Object.assign(U,{wait:0,minta:0,nama:j.nama||U.nama,openAt:+j.openAt||0,dur:+j.dur||0,off:(+j.time||Date.now())-Date.now()});
+    if(j.sudah){U.res={t:+j.sudah,dulu:1};U.soal=[];ujBersih(U.id)}else{U.soal=j.soal||[];U.x=j.x?1:0;ucfMulai(U,j.cf)}acDraw();ujTimer()}
   catch(e){if(AC.uj!==U)return;if(ulang<12&&!/ditutup|tidak terdaftar|Google Form|tidak dikenal|khusus akun/i.test(e.message)){if(ulang===1&&!U.soal)toast("⏳ Server sibuk — mencoba lagi otomatis…");setTimeout(()=>ujAmbilSoal(U,ulang+1),2000+Math.random()*3000);return}
     if(/sudah ditutup|sudah habis/i.test(e.message))ujGagal(U);if(/ditutup|tidak terdaftar|tidak dikenal|khusus akun/i.test(e.message))ujAktifHapus();U.err=e.message;acDraw()}}
 /* versi 8.0: soal ujian & latihan (.a-soal) tidak bisa diblok, disalin, diseret, atau dibuka menu klik kanan / tekan lama.
@@ -27163,9 +27222,10 @@ function ujTimer(){clearInterval(UJT);UJT=setInterval(()=>{const U=AC.uj;if(!U||
   if(U.pre){U.pre=0;sfx("go");acDraw();window.scrollTo(0,0);return}
   const r=ujSisa(U),t=$("#a-ujt");if(r===Infinity)return;const s=Math.max(0,Math.ceil(r/1000));
   if(t){t.textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;t.classList.toggle("warn",s<=30)}
-  if(r<=1000&&!U.busy&&!U.habis&&U.soal&&U.soal.length){clearInterval(UJT);U.habis=1;toast("⏰ Waktu habis — jawaban sedang dikirim…");setTimeout(()=>ujCekWaktu(U),Math.random()*8000)}},250)}
+  if(r<=1000&&!U.busy&&!U.habis&&U.soal&&U.soal.length){clearInterval(UJT);U.habis=1;toast("⏰ Waktu habis — jawaban sedang dikirim…");setTimeout(()=>ujCekWaktu(U),Math.random()*(ucfSiap(U)?1500:8000))}},250)}
 /* sebelum kirim otomatis: tanya server apakah dosen menambah waktu (versi 8.0: cek ringan ujianTunggu, tanpa mengunduh soal lagi) */
-async function ujCekWaktu(U){const k=acKls(U.key);
+async function ujCekWaktu(U){const k=acKls(U.key);if(AC.uj!==U||U.res)return;
+  if(ucfSiap(U)){if(ujSisa(U)>1500){U.habis=0;toast("⏳ Dosen menambah waktu");ujTimer();return}return acKirimUj(true)}
   try{const j=await api("ujianTunggu",{id:U.id},connById(k.cid));if(AC.uj!==U||U.res)return;
     U.off=(+j.time||Date.now())-Date.now();if(+j.openAt){U.openAt=+j.openAt;U.dur=+j.dur||0;if(ujSisa(U)>1500){U.habis=0;toast("⏳ Dosen menambah waktu");ujTimer();return}}}catch(e){}
   if(AC.uj===U)acKirimUj(true)}
@@ -27189,10 +27249,10 @@ function acUjHTML(){const U=AC.uj;if(!U)return acKelasHTML();
 async function acKirimUj(auto){const U=AC.uj;if(!U||U.busy||U.res||!U.soal)return;const n=U.soal.length,isi=Object.keys(U.jawab).length;
   if(!auto&&isi<n&&!await askYes("📨 Kirim jawaban","Ya, kirim",0,`Masih ada ${n-isi} soal yang belum dijawab (dihitung salah). Jawaban hanya bisa dikirim SEKALI. Kirim sekarang?`))return;
   if(!auto&&isi===n&&!await askYes("📨 Kirim jawaban","Ya, kirim",0,"Jawaban hanya bisa dikirim sekali. Kirim sekarang?"))return;
-  const k=acKls(U.key);U.busy=1;acDraw();let ok=false;
-  for(let c=0;c<8&&!ok;c++){
-    try{const r=await apiPost("ujianKirim",{id:U.id,jawab:U.soal.map((_,i)=>U.jawab[i]==null?-1:U.jawab[i])},connById(k.cid));U.res={t:+r.t,auto};ok=true}
-    catch(e){if(/sudah terkirim/i.test(e.message)){U.res={dulu:1};ok=true;break}if(/habis|ditutup|tidak terdaftar|tidak dikenal/i.test(e.message)||c===7){if(/habis|ditutup/i.test(e.message)&&ujGagal(U))U.err=e.message;toast("⚠️ "+e.message);break}await new Promise(r=>setTimeout(r,700+Math.random()*1100))}}
+  const k=acKls(U.key),jw=U.soal.map((_,i)=>U.jawab[i]==null?-1:U.jawab[i]);U.busy=1;acDraw();let ok=false,ragu=0;   /* ragu: kiriman lewat Cloudflare belum pasti diterima → jangan menyatakan gagal sebelum ditanyakan lagi */
+  for(let c=0;c<8&&!ok;c++){const cf=c%2===0&&ucfSiap(U);
+    try{const r=cf?await ucfKirim(jw):await apiPost("ujianKirim",{id:U.id,jawab:jw},connById(k.cid));U.res={t:+r.t,auto};ok=true}
+    catch(e){if(U.res){ok=true;break}if(cf)ragu=1;if(/sudah terkirim/i.test(e.message)){U.res={dulu:1};ok=true;break}if((!cf&&/habis|ditutup|tidak terdaftar|tidak dikenal/i.test(e.message)&&!(ragu&&c<6))||c===7){if(/habis|ditutup/i.test(e.message)&&ujGagal(U))U.err=e.message;toast("⚠️ "+e.message);break}await new Promise(r=>setTimeout(r,700+Math.random()*1100))}}
   U.busy=0;if(ok){ujBersih(U.id);sfx("quest");toast(auto?"⏰ Waktu habis — jawaban terkirim otomatis":"✅ Jawaban terkirim","gold");const L=AC.live[U.key],x=L&&L.ujian&&L.ujian.find(y=>y.id===U.id);if(x)x.sudah=Date.now()}
   acDraw();window.scrollTo(0,0)}
 /* --- pendaftaran tim --- */
