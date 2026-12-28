@@ -4428,10 +4428,44 @@ const MT={k:2,ax:50,ay:118,vb:[-10,-5,120,125],rd:[-6,-45],rise:.61};
 const AV_GBR=["el","pb","pl","pr","pw","ps","pbNB","pv","mt","mk"],avMalas=(a,buat)=>{
   a.lepas=()=>{for(const k of AV_GBR)Object.defineProperty(a,k,{configurable:true,enumerable:true,get(){const o=buat();for(const q of AV_GBR)Object.defineProperty(a,q,{configurable:true,enumerable:true,writable:true,value:o[q]});return a[k]}});a._nj=null;a._lp=null};
   a.lepas();return a};
-const avBuat=(c,g,sk)=>{const F=g==="f",o=artSk(c.k,F,sk),img=svgURL(charSVG(o,F));
+/* bingkai gambar kartu/profil (x y lebar tinggi, perbandingan tetap 100:120) untuk skin yang senjata atau sayapnya melebihi kotak 0..100; gambar di arena tidak berubah.
+   Urutan: skin 1-8 */
+const KARTU_VB={reaper:["1 -8 108 129.6","1 -8 108 129.6","1 -8 108 129.6","1 -16 114 136.8","1 -14 112 134.4","-16 -28 132 158.4","-19 -30 137 164.4","-14 -24 128 153.6"],bombardier:[0,0,0,"2 0 100 120",0,"0 -4 100 120","-16 -26 131 157.2","-15 -25 129 154.8"],
+  pemanah:[0,0,0,0,0,0,0,"0 -3 100 120"],
+  assassin:[0,0,0,0,0,0,"-2 -1.8 103 123.6",0],
+  ksatrianaga:[0,0,0,0,"0 -4 100 120","0 -4 100 120","0 -4 100 120","0 -4 100 120"],
+  barbar:[0,0,0,"2 0 100 120","5 0 100 120","3 0 100 120",0,0],
+  necromancer:[0,0,"2 0 100 120",0,0,0,0,"-1 -1.8 103 123.6"],
+  bard:[0,0,0,0,0,0,0,"0 -2 100 120"],
+  alkemis:[0,0,0,0,0,0,0,"0 -3 100 120"],
+  penembak:["0 3 100 120","0 3 100 120","0 3 100 120","0 3 100 120","0 3 100 120","0 3 100 120","0 3 100 120","-1.8 -1.2 103.5 124.2"],
+  samurai:["0 -3 100 120","0 -3 100 120","0 -3 100 120","0 -3 100 120",0,0,"0 -2 100 120","-2 -2 103 123.6"],
+  penaripedang:[0,0,0,0,0,0,0,"-2 -1.8 103 123.6"],
+  ksatriagelap:[0,0,0,0,0,"0 -2 100 120",0,0],
+  pesulap:[0,0,0,0,0,0,"-3 -3.6 106 127.2","-3 -3.6 106 127.2"],
+  prajuritlaut:[0,0,0,0,"0 -3 100 120","0 -3 100 120","0 -3 100 120","0 -3 100 120"],
+  badut:[0,0,0,0,0,0,"-3 -3.6 106 127.2","-3 -3.6 106 127.2"],
+  peramal:[0,0,0,0,0,0,0,"0 -2 100 120"],
+  pandaibesi:[0,0,0,0,0,0,0,"2 0 100 120"],
+  penunggangkuda:[0,0,0,0,0,0,"0 -2 100 120",0],
+  griffin:[0,0,0,"-5 -3.6 106 127.2","0 -4 101 121.2","0 -4 101 121.2","0 -4 101 121.2","0 -4 101 121.2"],
+  jin:[0,0,0,0,0,0,0,"-0.5 -2 101 121.2"],
+  lebah:[0,0,0,0,0,0,0,"0 -3 100 120"],
+  gajah:[0,0,0,0,0,0,"-1 -2 102 122.4","2 -3 105 126"],
+  cambuk:[0,0,0,0,0,0,0,"0 -2 100 120"],
+  waktu:[0,0,0,0,0,0,0,"0 -3 100 120"],
+  komandan:[0,0,0,0,0,"0 -2 100 120",0,"-2 -1.8 103 123.6"],
+  arkeolog:["2 0 100 120","2 0 100 120","2 0 100 120","2 0 100 120","2 0 100 120","2 0 100 120","2 0 100 120","2 -1 100 120"],
+  gladiator:[0,0,0,0,0,0,"0 -2 100 120",0],
+  pustakawan:[0,0,0,0,0,0,"-10 -12 120 144","-5 -6 110 132"],
+  ilusionis:[0,"0 -2 100 120",0,"0 -3 100 120","-0.5 -5 101 121.2",0,"0 -1.8 103 123.6","-2 -6.6 111 133.2"],
+  pelukis:[0,0,0,0,0,"-5 -6 110 132",0,0],
+  doppelganger:[0,0,0,0,"-1 -3 102 122.4","-9 -11 118 141.6","-11 -13.2 122 146.4","-6 -7.2 112 134.4"]},
+  kartuVB=(s,k,sk)=>{const v=(KARTU_VB[k]||[])[(sk||1)-1];return v?s.replace('viewBox="0 0 100 120"',`viewBox="${v}"`):s};
+const avBuat=(c,g,sk)=>{const F=g==="f",o=artSk(c.k,F,sk),utuh=charSVG(o,F),img=svgURL(kartuVB(utuh,c.k,sk));
   return avMalas({id:`${c.k}-${g}`,uid:`${c.k}-${g}${sk>1?"~"+sk:""}`,sk,fxM:sk>1?skPeta(c.k,F,1,null,sk):null,batu:o.batuSk||null,face:c[g],gear:c.gear,name:c.name,role:c.role,sex:g,img,
     sl:o.sleeve||o.top,gl:o.glove||o.skin||"#f3c9a0",slD:o.soft?shd(o.sleeve||o.top,-.1):shd(o.sleeve||o.top,-.5),slL:shd(o.sleeve||o.top,.32,"rgba(255,255,255,.35)"),glD:shd(o.glove||o.skin||"#f3c9a0",o.soft?-.1:-.45),soft:!!o.soft,aw:o.armW||9,fr:o.fistR||4.6,sw:o.shW||0,bk:o.bulk||1,stone:!!o.stone,front:!!o.frontL,
-    rofs:o.mount?MT.rd:null},()=>{const el=new Image();el.src=img;return{el,
+    rofs:o.mount?MT.rd:null},()=>{const el=new Image();el.src=svgURL(utuh);return{el,
     pb:mkImg(charSVG(o.mount?{...o,legs:o.riderLegs}:o,F,"body")),pl:mkImg(charSVG(o,F,"L")),pr:mkImg(charSVG(o,F,"R")),pw:o.wings?mkImg(charSVG(o,F,"W")):null,ps:o.pauld?mkImg(charSVG(o,F,"P")):null,pbNB:c.k==="pencuri"?mkImg(charSVG({...o,back:""},F,"body")):c.k==="bajaklaut"?mkImg(charSVG({...o,...beoTanpa(o)},F,"body")):null,pv:c.k==="barbar"?{bk:mkImg(charSVG({...o,backView:1,torsoBk:(o.torso||"").replace(/<circle cx="50" cy="85.5"[\s\S]*$/,"")},F,"body")),q1:mkImg(charSVG({...o,faceDx:3.5},F,"body")),q2:mkImg(charSVG({...o,faceDx:5.5},F,"body"))}:c.k==="penembak"?{bk:mkImg(charSVG({...o,...pnBk(o,F)},F,"body"))}:c.k==="mekanik"?{bk:mkImg(charSVG({...o,...mkBk(o,F)},F,"body"))}:c.k==="penjinak"?{bk:mkImg(charSVG({...o,backView:1},F,"body")),rf:mkImg(charSVG({...o,legs:" "},F,"body")),rb:mkImg(charSVG({...o,backView:1,legs:" "},F,"body")),lg:[o.pants,o.boots]}:c.k==="penunggangkuda"?{nf:mkImg(charSVG({...o,legs:o.legsNf},F,"body")),hc:o.horse}:null, /* rf/rb = badan tanpa kaki saat menunggang (kaki digambar di kanvas) */ /* pv = tampak belakang (bk) & serong (q1, q2) */
     /* tunggangan besar (gajah): gambar badan tunggangan terpisah (viewBox lebih lebar agar belalai tidak terpotong) + geser posisi penunggang */
     mt:o.mount?mkImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MT.vb.join(" ")}"><defs>${RZ_DEFS}${o.defs||""}</defs>${o.mount}</svg>`):null,mk:o.kakiG?o.kakiG.map(t=>mkImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -8 24 30"><defs>${RZ_DEFS}${o.defs||""}</defs>${t}</svg>`)):null}})};
