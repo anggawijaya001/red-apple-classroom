@@ -1140,7 +1140,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   </section>
 
   <section id="scr-map" class="screen">
-    <div class="ar-head mng-head map-hd"><button class="map-logo" id="map-logo" title="Logo mata pelajaran">📚</button><div><span class="a-eye">Ruang Kelas</span><h1 id="map-title">Ruang Kelas</h1><div class="map-sub"><span id="map-sub"></span><span id="hud-sub"></span></div></div><button class="btn alt sm mng-btn" id="map-mng" title="Kelola kelas">🗂️ Kelola</button></div>
+    <div class="ar-head mng-head map-hd"><button class="map-logo" id="map-logo" title="Logo kelas">📚</button><div><span class="a-eye">Ruang Kelas</span><h1 id="map-title">Ruang Kelas</h1><div class="map-sub"><span id="map-sub"></span><span id="hud-sub"></span></div></div><button class="btn alt sm mng-btn" id="map-mng" title="Kelola kelas">🗂️ Kelola</button></div>
     <div id="map-npc"></div>
     <div class="box"><div class="ttl">🧭 Aktivitas kelas</div><div id="map-old"></div><div class="stages" id="stages"></div><div style="text-align:right;margin-top:10px" class="hidden" id="map-movebar"><button class="btn sm" id="map-move">✔ Selesai mengatur</button></div></div>
     <div class="map-actions"><button class="btn alt" id="map-exit">← Semua kelas</button></div>
@@ -1346,15 +1346,16 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   <div class="row-in"><input id="tmu-cari" maxlength="80" placeholder="🔎 Cari nama atau email" spellcheck="false" autocomplete="off"></div>
   <div id="tmu-list" class="adm-list"></div>
   <div class="modal-foot"><button class="btn alt" id="tmu-tutup">Tutup</button></div></div></div>
-<div class="modal hidden" id="modal-logo"><div class="box wide"><h2>🎨 Logo mata pelajaran</h2><p class="hint" style="margin:0 0 8px">Satu logo untuk semua kelas mata pelajaran ini. Tampil di kartu materi dan di judul ruang kelas. Hanya admin yang dapat mengubahnya.</p>
-  <select id="lg-mk" style="width:100%;margin-bottom:6px"></select><div id="lg-box"></div>
+<div class="modal hidden" id="modal-logo"><div class="box wide"><h2>🎨 Logo kelas</h2><p class="hint" style="margin:0 0 8px">Logo ini hanya untuk kelas ini. Tampil di judul ruang kelas dan di kartu kelas siswa.</p>
+  <div id="lg-box"></div>
   <div class="modal-foot"><button class="btn alt" id="lg-no">Batal</button><button class="btn" id="lg-ok">💾 Simpan logo</button></div></div></div>
 <div class="modal hidden" id="modal-kbaru"><div class="box"><h2>➕ Kelas baru</h2>
-  <div class="row-in"><input id="kb-nama" maxlength="40" placeholder="Nama kelas, mis. Kriptografi A"><input id="kb-kode" maxlength="17" placeholder="Kode kelas, mis. KRIP-A" style="flex:0 1 200px;min-width:140px"></div>
+  <div class="row-in"><input id="kb-nama" maxlength="40" placeholder="Nama kelas, mis. Struktur Data A"><input id="kb-kode" maxlength="17" placeholder="Kode kelas, mis. STRUKDAT-A" style="flex:0 1 200px;min-width:140px"></div>
   <div class="row-in"><select id="kb-mk" style="flex:1"></select><input id="kb-sem" maxlength="30" placeholder="Semester, mis. 2026/2027 Ganjil" style="flex:1"></div>
-  <p class="hint">Kode boleh sama dengan kelas lain. Sistem menambahkan 6 angka acak yang selalu berbeda, misalnya <b id="kb-contoh">KRIP-A-562890</b>. Kode lengkapnya tampil di kartu kelas dan di dalam kelas.</p>
+  <p class="hint" style="margin:0 0 8px">Tulis nama yang jelas, lengkap dengan pelajarannya, misalnya <b>Matematika 7B</b>. Nama inilah yang dilihat siswa.</p>
+<p class="hint" style="margin:0 0 8px">Kode boleh sama dengan kelas lain. Sistem menambahkan 6 angka acak yang selalu berbeda, misalnya <b id="kb-contoh">STRUKDAT-A-562890</b>. Kode lengkapnya tampil di kartu kelas dan di dalam kelas.</p>
   <p class="hint hidden" id="kb-saya">Anda otomatis menjadi pengajar kelas ini. Data siswa bisa diisi dari Excel atau lewat formulir pendaftaran di dalam kelas.</p><div data-adm><div class="hint" style="margin:6px 0">Pengajar (boleh dikosongkan):</div><div class="dpick" id="kb-dsn"></div></div>
-  <div class="kb-uji" data-adm><b>🧪 Kelas uji</b><p class="hint" style="margin:4px 0 8px">Membuat UJI-A dan UJI-B di mata pelajaran yang dipilih di atas, masing-masing 14 siswa tiruan (6 orang ada di keduanya) yang menjawab ujian, tim, dan latihan secara otomatis. Hanya terlihat admin.</p><button class="btn alt sm" id="kb-uji">🧪 Buat 2 kelas uji</button></div>
+  <div class="kb-uji" data-adm><b>🧪 Kelas uji</b><p class="hint" style="margin:4px 0 8px">Membuat UJI-A dan UJI-B, masing-masing 14 siswa tiruan (6 orang ada di keduanya) yang menjawab ujian, tim, dan latihan secara otomatis. Hanya terlihat admin.</p><button class="btn alt sm" id="kb-uji">🧪 Buat 2 kelas uji</button></div>
   <div class="modal-foot"><button class="btn alt" id="kb-no">Batal</button><button class="btn" id="kb-ok">➕ Buat kelas</button></div></div></div>
 <div class="modal hidden" id="modal-mat"><div class="box wide"><h2 id="mat-ttl">📘 Tambah materi</h2>
   <div class="row-in"><input id="mat-judul" maxlength="80" placeholder="Judul materi" autocomplete="off"></div>
@@ -1386,7 +1387,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
   <div id="mcp-list"></div><div class="modal-foot"><button class="btn alt" id="mcp-no">Tutup</button><button class="btn" id="mcp-ok">➕ Tambahkan</button></div></div></div>
 <div class="modal hidden" id="modal-pus"><div class="box wide"><h2>📚 Ambil dari perpustakaan</h2>
   <label class="a-cari" style="max-width:none;margin:0 0 8px" title="Cari judul atau topik">🔎<input type="search" id="pus-q" placeholder="Cari materi…" autocomplete="off"></label><div class="mt-usul" id="pus-lb" style="margin-bottom:10px"></div>
-  <div id="pus-list" class="adm-list"></div><div id="pus-bagbox" style="margin:10px 0 0"><div class="hint" style="margin:0 0 6px">🗂️ Masukkan sebagai:</div><div class="dpick" id="pus-bag"><label><input type="radio" name="pus-bag" value="0" checked>📚 Materi mata pelajaran</label><label><input type="radio" name="pus-bag" value="1">🧑‍🏫 Materi tambahan</label></div></div><label id="pus-fbox" style="display:block;margin:10px 0 0">Masukkan ke folder<select id="pus-folder" style="width:100%"></select></label><p class="hint">Nama, label, dan urutannya bisa diubah setelah ditambahkan, tanpa mengubah materi publiknya.</p>
+  <div id="pus-list" class="adm-list"></div><div id="pus-bagbox" style="margin:10px 0 0"><div class="hint" style="margin:0 0 6px">🗂️ Masukkan sebagai:</div><div class="dpick" id="pus-bag"><label><input type="radio" name="pus-bag" value="0" checked>📚 Materi utama</label><label><input type="radio" name="pus-bag" value="1">🧑‍🏫 Materi tambahan</label></div></div><label id="pus-fbox" style="display:block;margin:10px 0 0">Masukkan ke folder<select id="pus-folder" style="width:100%"></select></label><p class="hint">Nama, label, dan urutannya bisa diubah setelah ditambahkan, tanpa mengubah materi publiknya.</p>
   <div class="modal-foot"><button class="btn alt" id="pus-no">Batal</button><button class="btn" id="pus-ok" disabled>➕ Tambahkan</button></div></div></div>
 <div class="modal hidden" id="modal-plat"><div class="box wide"><h2>📝 Tambahkan latihan ke kelas</h2>
   <label class="a-cari" style="max-width:none;margin:0 0 8px" title="Cari judul atau topik">🔎<input type="search" id="plat-q" placeholder="Cari latihan…" autocomplete="off"></label><div class="mt-usul" id="plat-lb" style="margin-bottom:10px"></div>
@@ -1399,7 +1400,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
 <div class="modal hidden" id="modal-bhn"><div class="box wide"><h2 id="bh-ttl"></h2>
   <div class="setcol" style="border:none"><label>Nama materi<input id="bh-judul" maxlength="80" autocomplete="off"></label><label>Label (opsional)<input id="bh-label" maxlength="40" list="dl-label" placeholder="mis. Minggu ke-1" autocomplete="off"></label>
     <div id="bh-privbox"><div class="hint" style="margin:0 0 6px">👁️ Siapa yang bisa melihat:</div><div class="dpick" id="bh-priv"><label><input type="radio" name="bh-priv" value="0" checked>👥 Siswa kelas</label><label><input type="radio" name="bh-priv" value="1">🔒 Hanya pengajar &amp; admin</label></div><p class="hint" style="margin:6px 0 0">🔒 tidak pernah muncul di akun siswa. File yang diunggah tetap bisa dibuka oleh siapa pun yang memegang link-nya, jadi jangan bagikan link itu.</p></div>
-    <div id="bh-bagbox"><div class="hint" style="margin:0 0 6px">🗂️ Tampil sebagai:</div><div class="dpick" id="bh-bag"><label><input type="radio" name="bh-bag" value="0">📚 Materi mata pelajaran</label><label><input type="radio" name="bh-bag" value="1" checked>🧑‍🏫 Materi tambahan</label></div></div>
+    <div id="bh-bagbox"><div class="hint" style="margin:0 0 6px">🗂️ Tampil sebagai:</div><div class="dpick" id="bh-bag"><label><input type="radio" name="bh-bag" value="0">📚 Materi utama</label><label><input type="radio" name="bh-bag" value="1" checked>🧑‍🏫 Materi tambahan</label></div></div>
     <div id="bh-jenis"><div style="margin-bottom:4px">Jenis</div><div class="sexbar"><button type="button" class="sexbtn" data-j="publik"><i>🔗</i>Link internet</button><button type="button" class="sexbtn" data-j="lokal"><i>💻</i>Lokal</button></div></div>
     <div class="upl" id="bh-upl"><button type="button" class="btn sm" id="bh-up">📤 Unggah file ke Google Drive</button><p class="hint" id="bh-upst">Bisa juga seret file ke sini. Setelah terunggah, tekan 💾 Simpan.</p><input type="file" id="bh-file" hidden></div>
     <div class="up-batas" id="bh-batas"><b>📦 Batas unggah: maksimal 20 MB per file.</b> Cocok untuk PDF, PowerPoint, Word, Excel, dan gambar. File yang lebih besar (mis. video pelajaran) unggah sendiri ke Google Drive atau YouTube, lalu tempel link-nya di kolom Link.</div>
@@ -22324,7 +22325,7 @@ function connHTML(){
   return `<div>${head}</div>`+(st==="err"?`<div class="hint" style="color:var(--red)">${esc(CONN.msg)}</div>`:"")+
     (isCloudK()?`<div class="hint" style="margin:6px 0">☁️ Data kelas & poin tersimpan di Google Drive admin. Masuk sebagai <b>${esc(AUTH.email)}</b> (${CLD.admin?"admin":"pengajar"}).</div>`:`<div class="row-in" style="margin:8px 0 4px"><label class="aw-maplbl">🔌 Koneksi kelas ini <select id="map-connsel">${connOptions(k?k.conn:"")}</select></label></div>`)+
     (k?`<div class="hint">📒 Database kelas ${esc(k.code)}: <b>${(k.roster||[]).length}</b> siswa • berkarakter <b>${k.students.length}</b>${k.lastSync?` • sinkron terakhir ${fmtT(k.lastSync)}`:" • belum pernah sinkron"}</div>`:"")+
-    (k&&k.lastSync&&!(k.roster||[]).length?`<div class="warnbox">⚠️ Belum ada siswa dengan Kode Kelas <b>${esc(k.code)}</b> di tab Database${c&&!c.demo?` mata pelajaran <b>${esc(c.name)}</b>`:""}. Isi lewat <b>🗂️ Kelola kelas → 👥 Data kelas</b>, atau periksa kode kelas dan koneksinya.</div>`:"");
+    (k&&k.lastSync&&!(k.roster||[]).length?`<div class="warnbox">⚠️ Belum ada siswa dengan Kode Kelas <b>${esc(k.code)}</b> di tab Database. Isi lewat <b>🗂️ Kelola kelas → 👥 Data kelas</b>, atau periksa kode kelas dan koneksinya.</div>`:"");
 }
 function drawMapConn(){
   const mc=$("#map-conn");if(!mc)return;mc.innerHTML=connHTML();
@@ -22752,20 +22753,17 @@ function logoPilihHTML(id,cur,nm="logo"){cur=cur||"";return `<div class="lgp" da
 const logoPilihVal=id=>{const el=document.querySelector(`[data-lgp="${id}"]`);return el?el.dataset.v||"":""};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lgp-b");if(!b)return;const el=b.closest(".lgp");el.querySelectorAll(".lgp-b.on").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");el.dataset.v=b.dataset.e;el.querySelector(".lgp-cur").textContent=b.dataset.e;const d=el.querySelector(".lgp-def");if(d)d.remove();sfx("click")});
-/* logo mata kuliah: AC.mkLogo {nama mata kuliah: emoji}, diisi dari pubMateri / saya / mhsSaya / kelasAmbil */
+/* logo lama per server, kini hanya cadangan ikon folder bernama sama: AC.mkLogo {nama: emoji}, diisi dari pubMateri / saya / mhsSaya / kelasAmbil */
 const mkLogo=mk=>(AC.mkLogo||{})[mk]||"";
-function openLogoMk(cid){if(!CLD.admin)return;const C=CLOUD_CONNS();if(!C.length)return;const s=$("#lg-mk");
-  s.innerHTML=C.map(c=>`<option value="${c.id}">📚 ${esc(c.name)}</option>`).join("");s.value=cid&&C.some(c=>c.id===cid)?cid:C[0].id;s.style.display=C.length>1?"":"none";
-  const isi=()=>{const c=connById(s.value);$("#lg-box").innerHTML=logoPilihHTML("lg",c?mkLogo(c.name):"")};s.onchange=isi;isi();showM("#modal-logo");sfx("open")}
+const logoBisa=()=>isCloudK()&&(CLD.admin||verOk(curConn(),17.4));
+function openLogoKls(){if(!klass||!logoBisa())return;$("#lg-box").innerHTML=logoPilihHTML("lg",klass.logo||"");showM("#modal-logo");sfx("open")}
 $("#lg-no").onclick=()=>{hideM("#modal-logo");sfx("click")};
-$("#lg-ok").onclick=async()=>{const c=connById($("#lg-mk").value);if(!c||!CLD.admin)return;const v=logoPilihVal("lg"),b=$("#lg-ok");b.disabled=true;
-  try{await apiPost("mkLogo",{logo:v},c)}catch(e){toast("⚠️ "+(/tidak dikenal/i.test(e.message)?"Script Google belum versi terbaru (8.1).":e.message));return}finally{b.disabled=false}
-  AC.mkLogo[c.name]=v;if(klass&&klass.conn===c.id){klass.logo=v;$("#map-logo").textContent=v||DEF_LOGO}hideM("#modal-logo");toast(`🎨 Logo ${c.name} disimpan`,"gold");if(SCR==="scr-portal")acDraw()};
-$("#map-logo").onclick=()=>{if(CLD.admin&&isCloudK())openLogoMk(klass.conn)};
+$("#lg-ok").onclick=()=>{if(!klass||!logoBisa())return;const v=logoPilihVal("lg");if(v)klass.logo=v;else delete klass.logo;saveClass();$("#map-logo").textContent=v||DEF_LOGO;hideM("#modal-logo");sfx("quest");toast("🎨 Logo kelas disimpan","gold")};
+$("#map-logo").onclick=openLogoKls;
 function drawMap(){
   /* aktivitas tidak berurutan: tidak ada penanda/arahan ke kartu berikutnya, hanya warna status (emas = selesai, merah = sedang dibuka) */
   const node=(k,ic,nm,st,cls)=>`<button class="stage ${cls}" data-k="${k}"><span class="ic">${ic}</span><span class="nm">${nm}</span><span class="st">${st}</span></button>`;
-  $("#map-title").textContent=klass.title||klass.code;{const ml=$("#map-logo");ml.textContent=klass.logo||DEF_LOGO;ml.classList.toggle("bisa",!!CLD.admin&&isCloudK());ml.title=CLD.admin?"Ganti logo mata pelajaran":"Logo mata pelajaran"}$("#map-sub").textContent=`Kode ${klass.code}${isCloudK()&&kUji(klass.code)?" • 🧪 Kelas uji: hanya terlihat admin, siswanya menjawab otomatis":""}`;
+  $("#map-title").textContent=klass.title||klass.code;{const ml=$("#map-logo");ml.textContent=klass.logo||DEF_LOGO;ml.classList.toggle("bisa",logoBisa());ml.title=logoBisa()?"Ganti logo kelas":"Logo kelas"}$("#map-sub").textContent=`Kode ${klass.code}${isCloudK()&&kUji(klass.code)?" • 🧪 Kelas uji: hanya terlihat admin, siswanya menjawab otomatis":""}`;
   const CL=isCloudK();let h="";
   /* mode cloud: kartu ini menampilkan QR ke Red Apple Classroom (?daftar) untuk mahasiswa yang belum tahu alamatnya */
   if(!kUji(klass.code)){const f=frmOf();h+=node("siswa","📋","Pendaftaran Siswa",`${(klass.roster||[]).length} siswa${f.buka?"<br>🟢 formulir terbuka":""}`,f.buka?"live":"")}
@@ -22825,7 +22823,7 @@ function labelUsul(){const S=new Set();((klass&&klass.bahan)||[]).forEach(b=>b.l
 function goMatk(){if(!klass)return;CURB="";MATUR=false;BHDRAG=null;show("scr-bhn");drawMatk();playMusic("map")}
 const VER_FOL=8.6,VER_BAG=9;
 /* versi 9.0: bagian materi — tmb 1 = tambahan, 0 = utama. Belum diatur: dari perpustakaan = utama, buatan dosen = tambahan (aturan sama dengan tambahanB_ di script) */
-const bhnTmb=b=>b.tmb!=null?(+b.tmb?1:0):b.pid?0:1,BAG_NM=["📚 Materi mata pelajaran","🧑‍🏫 Materi tambahan"];
+const bhnTmb=b=>b.tmb!=null?(+b.tmb?1:0):b.pid?0:1,BAG_NM=["📚 Materi utama","🧑‍🏫 Materi tambahan"];
 /* kelompokkan materi menurut folder; folder yang sudah tidak ada dianggap di luar folder */
 function matKelompok(B,F){const id=new Set(F.map(f=>f.id));return{F:F.map(f=>({f,L:B.filter(b=>b.f===f.id)})),lepas:B.filter(b=>!b.f||!id.has(b.f))}}
 function folderPilih(sel,box,v){const F=(isCloudK()&&klass.bfolder)||[];box.classList.toggle("hidden",!F.length);sel.innerHTML=`<option value="">— Di luar folder —</option>`+F.map(f=>`<option value="${esc(f.id)}">📁 ${esc(f.n)}</option>`).join("");sel.value=F.some(f=>f.id===v)?v:""}
@@ -22840,17 +22838,17 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.match
 function drawMatk(){if(BHDRAG)return;const P=pubLama(),B=klass.bahan||(klass.bahan=[]),F=klass.bfolder||(klass.bfolder=[]),np=B.filter(b=>b.priv).length,A=MATUR;
   const ket=b=>`<small>${b.priv?"🔒 Hanya pengajar & admin":b.jenis==="lokal"?"💻 Lokal":"👥 Terlihat siswa"}${jdwNanti(b.jadwal)?" • "+jdwPendek(b.jadwal):""} • ${esc(shortUrl(b.link))}</small>`;
   const row=(b,i,L)=>{const d=`data-id="${esc(b.id)}"`;return A?`<div class="adm-row mat-urow mt-row${b.priv?" priv":""}" draggable="true" data-uid="${esc(b.id)}"><span class="mat-grip">⠿</span><span class="t"><b>${lbHTML(b.label)}${esc(b.judul)}</b>${ket(b)}</span><button class="btn alt sm mt-nd" data-up ${d} ${i?"":"disabled"} title="Naik">▲</button><button class="btn alt sm mt-nd" data-dn ${d} ${i<L.length-1?"":"disabled"} title="Turun">▼</button></div>`
-    :`<div class="adm-row mt-row${b.priv?" priv":""}" data-uid="${esc(b.id)}"><span class="t"><b>${lbHTML(b.label)}${esc(b.judul)}</b>${ket(b)}</span><button class="btn alt sm" data-bk ${d}>🔗 Buka</button><button class="btn alt sm" data-tb ${d} title="Pindahkan ke ${bhnTmb(b)?"Materi mata pelajaran":"Materi tambahan"}">${bhnTmb(b)?"📚 Ke mata pelajaran":"🧑‍🏫 Ke tambahan"}</button><button class="btn alt sm" data-pv ${d} title="${b.priv?"Perlihatkan ke siswa":"Sembunyikan dari siswa"}">${b.priv?"🔒":"👁️"}</button><button class="btn alt sm" data-ed ${d} title="Ubah nama, label, folder, link">✏️</button><button class="btn alt sm" data-cp ${d} title="Tambahkan ke kelas lain">📋</button><button class="btn alt sm" data-hp ${d} title="Hapus dari kelas ini">🗑️</button></div>`};
+    :`<div class="adm-row mt-row${b.priv?" priv":""}" data-uid="${esc(b.id)}"><span class="t"><b>${lbHTML(b.label)}${esc(b.judul)}</b>${ket(b)}</span><button class="btn alt sm" data-bk ${d}>🔗 Buka</button><button class="btn alt sm" data-tb ${d} title="Pindahkan ke ${bhnTmb(b)?"Materi utama":"Materi tambahan"}">${bhnTmb(b)?"📚 Ke utama":"🧑‍🏫 Ke tambahan"}</button><button class="btn alt sm" data-pv ${d} title="${b.priv?"Perlihatkan ke siswa":"Sembunyikan dari siswa"}">${b.priv?"🔒":"👁️"}</button><button class="btn alt sm" data-ed ${d} title="Ubah nama, label, folder, link">✏️</button><button class="btn alt sm" data-cp ${d} title="Tambahkan ke kelas lain">📋</button><button class="btn alt sm" data-hp ${d} title="Hapus dari kelas ini">🗑️</button></div>`};
   const fol=t=>({f,L})=>A?`<div class="mf atur" data-fid="${esc(f.id)}"><div class="mf-h" draggable="true"><span class="mat-grip">⠿</span>📁 ${esc(f.n)} <small>${L.length} materi</small><span class="sp"></span><button class="btn alt sm" data-fed="${esc(f.id)}" title="Ganti nama folder">✏️</button><button class="btn alt sm" data-fhp="${esc(f.id)}" title="Hapus folder">🗑️</button></div><div class="mf-b" data-zona="${esc(f.id)}">${L.map(row).join("")||`<p class="mf-kosong">Seret materi ke sini</p>`}</div></div>`
     :`<details class="mf" data-mf="${esc(f.id)}${t?"+":""}"${MFT[f.id+(t?"+":"")]?"":" open"}><summary>📁 ${esc(f.n)} <small>${L.length} materi</small></summary><div class="mf-b">${L.map(row).join("")||`<p class="mf-kosong">Folder kosong, belum terlihat oleh siswa.</p>`}</div></details>`;
   /* folder bisa berisi materi utama dan tambahan: tampil di kedua bagian; folder kosong tampil di bagian utama */
   const bagian=t=>{const L=B.filter(b=>bhnTmb(b)===t),g=matKelompok(L,F),D=g.F.filter(x=>x.L.length||(!t&&!B.some(b=>b.f===x.f.id)));if(!A&&!L.length&&!D.length)return"";
-    return`<div class="mt-bag" data-bag="${t}"><div class="a-msub">${BAG_NM[t]} <small>(${L.length})</small></div>${D.map(fol(t)).join("")}${A?`<div class="mf-b lepas" data-zona="">${g.lepas.map(row).join("")||`<p class="mf-kosong">Seret ke sini untuk menjadikannya materi ${t?"tambahan":"mata pelajaran"} di luar folder</p>`}</div>`:g.lepas.length?`<div class="mf-b">${g.lepas.map(row).join("")}</div>`:""}</div>`};
+    return`<div class="mt-bag" data-bag="${t}"><div class="a-msub">${BAG_NM[t]} <small>(${L.length})</small></div>${D.map(fol(t)).join("")}${A?`<div class="mf-b lepas" data-zona="">${g.lepas.map(row).join("")||`<p class="mf-kosong">Seret ke sini untuk menjadikannya materi ${t?"tambahan":"utama"} di luar folder</p>`}</div>`:g.lepas.length?`<div class="mf-b">${g.lepas.map(row).join("")}</div>`:""}</div>`};
   $("#scr-bhn").innerHTML=`<div class="loc-head"><h1>📚 Materi Pelajaran</h1><span class="sub">— ${esc(klass.title||klass.code)}${np?` • ${np} khusus pengajar`:""}</span></div>
-    <div class="box">${A?`<div class="mt-bar"><span class="hint">↕️ <b>Mode atur folder</b>: seret ⠿ untuk mengurutkan, memasukkan ke folder, atau memindahkan antara materi mata pelajaran dan tambahan. Tersimpan otomatis.</span><button class="btn alt sm" id="mk-fnew">📁 Folder baru</button><button class="btn sm" id="mk-ok">✔ Selesai</button></div>`
+    <div class="box">${A?`<div class="mt-bar"><span class="hint">↕️ <b>Mode atur folder</b>: seret ⠿ untuk mengurutkan, memasukkan ke folder, atau memindahkan antara materi utama dan tambahan. Tersimpan otomatis.</span><button class="btn alt sm" id="mk-fnew">📁 Folder baru</button><button class="btn sm" id="mk-ok">✔ Selesai</button></div>`
       :`<div class="mt-alat"><button class="btn" id="mk-pus">📚 Ambil dari perpustakaan</button><button class="btn alt" id="mk-link">🔗 Tambah link</button><button class="btn alt" id="mk-up">📤 Unggah file</button><button class="btn alt" id="mk-atur">↕️ Atur folder</button></div>`}
     ${bagian(0)+bagian(1)||`<p class="hint">Belum ada materi di kelas ini. Ambil dari perpustakaan, tambahkan link, atau unggah file.</p>`}
-    ${P.length?`<div class="mt-bar" style="margin-top:18px"><span class="hint"><b>Materi mata pelajaran dari admin</b><br>${A?"Seret ⠿ ke folder atau ke daftar di atas, atau tekan ➕.":"Sudah terlihat siswa sebagai materi mata pelajaran. Masukkan ke daftar kelas supaya bisa diurutkan dan diberi folder."}</span>${P.length>1?`<button class="btn alt sm" id="mk-semua">➕ Masukkan semua</button>`:""}</div><div class="adm-list" style="max-height:none">${P.map(b=>`<div class="adm-row${A?" mat-pub":""}"${A?` draggable="true" data-uid="${esc(b.id)}"`:""}>${A?`<span class="mat-grip">⠿</span>`:""}<span class="t"><b>${esc(b.judul)}</b><small>${esc(shortUrl(b.link))}</small></span>${A?"":`<button class="btn alt sm" data-bk data-id="${esc(b.id)}">🔗 Buka</button><button class="btn alt sm" data-tb data-id="${esc(b.id)}" title="Pindahkan ke Materi tambahan">🧑‍🏫 Ke tambahan</button>`}<button class="btn alt sm" data-amb data-id="${esc(b.id)}" title="Masukkan ke daftar kelas ini">➕ Masukkan</button></div>`).join("")}</div>`:""}
+    ${P.length?`<div class="mt-bar" style="margin-top:18px"><span class="hint"><b>Materi dari admin</b><br>${A?"Seret ⠿ ke folder atau ke daftar di atas, atau tekan ➕.":"Sudah terlihat siswa sebagai materi utama. Masukkan ke daftar kelas supaya bisa diurutkan dan diberi folder."}</span>${P.length>1?`<button class="btn alt sm" id="mk-semua">➕ Masukkan semua</button>`:""}</div><div class="adm-list" style="max-height:none">${P.map(b=>`<div class="adm-row${A?" mat-pub":""}"${A?` draggable="true" data-uid="${esc(b.id)}"`:""}>${A?`<span class="mat-grip">⠿</span>`:""}<span class="t"><b>${esc(b.judul)}</b><small>${esc(shortUrl(b.link))}</small></span>${A?"":`<button class="btn alt sm" data-bk data-id="${esc(b.id)}">🔗 Buka</button><button class="btn alt sm" data-tb data-id="${esc(b.id)}" title="Pindahkan ke Materi tambahan">🧑‍🏫 Ke tambahan</button>`}<button class="btn alt sm" data-amb data-id="${esc(b.id)}" title="Masukkan ke daftar kelas ini">➕ Masukkan</button></div>`).join("")}</div>`:""}
     ${A?"":`<p class="hint" style="margin-top:10px">Bagian, folder, dan urutan ini sama dengan yang dilihat siswa.</p>`}</div>`;
   const R=$("#scr-bhn"),cari=b=>bhnOf(b.dataset.id),on=(q,f)=>$$(q,R).forEach(b=>b.onclick=()=>{sfx("click");f(b)});   /* objek dicari saat diklik: data kelas bisa diganti sinkronisasi latar */
   const tukar=(b,d)=>{const x=cari(b),g=matKelompok(klass.bahan.filter(y=>x&&bhnTmb(y)===bhnTmb(x)),klass.bfolder),L=(g.F.find(y=>y.f.id===(x&&x.f))||{L:g.lepas}).L,j=L.indexOf(x)+d;if(x&&L[j])bhnTaruh(x.id,x.f||"",L[j].id,d>0)};
@@ -24062,7 +24060,7 @@ $$("#bd-seg button").forEach(b=>b.onclick=()=>{BD_M=b.dataset.seg;sfx("click");d
 function drawBoard(){
   const cl=isCloudK();if(!cl)BD_M="p";$("#bd-seg").classList.toggle("hidden",!cl);$$("#bd-seg button").forEach(b=>{b.classList.toggle("on",b.dataset.seg===BD_M);b.setAttribute("aria-pressed",b.dataset.seg===BD_M)});
   if(BD_M==="a"){const L=rankApel(),g=klass.apelGagal||[];
-    $("#bd-sum").textContent=apelPas()?"Script Google masih versi lama, jadi apple belum bisa ditampilkan.":`${klass.title||klass.code} • ${L.length} berkarakter. Hanya siswa kelas ini, diurutkan menurut apple. Apple dihitung per akun dari semua mata pelajaran.${g.length?` Tidak terbaca: ${g.join(", ")}, jadi peringkat ini belum lengkap.`:""}`;
+    $("#bd-sum").textContent=apelPas()?"Script Google masih versi lama, jadi apple belum bisa ditampilkan.":`${klass.title||klass.code} • ${L.length} berkarakter. Hanya siswa kelas ini, diurutkan menurut apple. Apple dihitung per akun dari semua kelas.${g.length?` Tidak terbaca: ${g.join(", ")}, jadi peringkat ini belum lengkap.`:""}`;
     $("#bd-body").innerHTML=apelPas()?"":L.length?`<div style="max-height:62vh;overflow:auto">${apelTable(L)}</div>`:`<p>Belum ada siswa berkarakter.</p>`;return}
   const st=standings(),miss=(klass.roster||[]).length-klass.students.length;
   $("#bd-sum").textContent=`${klass.title||klass.code} • ${st.length} berkarakter${miss>0?` (${miss} belum punya karakter)`:""} • ${setsDone()}/${setList().length} ujian selesai • ${ptsOf(klass.awards)} poin dibagikan. Urutan: total poin, lalu total skor ujian, lalu total waktu pengumpulan tercepat. Arahkan kursor ke baris untuk rincian.`;
@@ -26300,12 +26298,12 @@ function portalMKs(){const out=[],seen=new Set();
   return out}
 async function pubCall0(c,action,p={}){if(c.demo)return demoApi(action,p);
   const u=c.url+(c.url.includes("?")?"&":"?")+new URLSearchParams(Object.assign({},p,{action,_:Date.now()})).toString();let j=null;
-  try{try{const r=await fetch(u,{redirect:"follow"});j=await r.json()}catch(e){JSONP_T=60000;j=await jsonp(u)}}catch(e){throw new Error("Portal mata pelajaran ini tidak bisa dihubungi. Periksa internet, lalu coba lagi.")}
+  try{try{const r=await fetch(u,{redirect:"follow"});j=await r.json()}catch(e){JSONP_T=60000;j=await jsonp(u)}}catch(e){throw new Error("Server tidak bisa dihubungi. Periksa internet, lalu coba lagi.")}
   if(!j||!j.ok){const m=(j&&j.error)||"";throw new Error(/Kunci salah/.test(m)?"Mata pelajaran ini belum memasang script versi 4.0 (portal publik).":m||"Portal tidak memberi jawaban")}return j}
 /* aksi publik lewat POST — dipakai undian: Google menolak parameter URL bernama "c" (HTTP 400), di badan POST aman */
 async function pubPost0(c,action,p={}){if(c.demo)return demoApi(action,p);let j=null;
   try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);const r=await fetch(c.url,{method:"POST",redirect:"follow",body:JSON.stringify(Object.assign({},p,{action})),signal:ac.signal});clearTimeout(to);j=await r.json()}
-  catch(e){throw new Error("Portal mata pelajaran ini tidak bisa dihubungi. Periksa internet, lalu coba lagi.")}
+  catch(e){throw new Error("Server tidak bisa dihubungi. Periksa internet, lalu coba lagi.")}
   if(!j||!j.ok)throw new Error((j&&j.error)||"Portal tidak memberi jawaban");return j}
 /* ================= RED APPLE CLASSROOM: beranda (versi 7.1) =================
    Tamu: materi. Mahasiswa (email kampus): materi, Ruang Kelas (dasbor, latihan, poin, nilai), pilih karakter.
@@ -26332,9 +26330,9 @@ const chSaya=()=>chOrg(CH.uid),chStaf=()=>!!CH.uid&&chSaya().r!=="m",chUrut=()=>
 const chPembaca=m=>Object.keys(CH.baca||{}).filter(u=>u!==m.u&&CH.baca[u]>=m.w&&CH.orang[u]);
 const chApi=(a,p)=>api(a,Object.assign({kelas:CH.kode,_bg:1},p),CH.conn),chPost=(a,p)=>apiPost(a,Object.assign({kelas:CH.kode,_bg:1},p),CH.conn);
 
-function chBuka(cid,kode,nama){const c=connById(cid);if(!c)return;if(!verOk(c,VER_CHAT)){tell("⚠️ Chat belum tersedia",acRole()==="mhs"?"Chat kelas belum diaktifkan admin untuk mata pelajaran ini.":verPesan(c,VER_CHAT));return}
+function chBuka(cid,kode,nama){const c=connById(cid);if(!c)return;if(!verOk(c,VER_CHAT)){tell("⚠️ Chat belum tersedia",acRole()==="mhs"?"Chat kelas belum diaktifkan admin.":verPesan(c,VER_CHAT));return}
   chTutup();Object.assign(CH,{on:1,sesi:CH.sesi+1,cid,conn:c,kode,nama,M:new Map(),antre:[],foto:{},rev:0,bv:"",ov:"",orang:{},baca:{},uid:"",habis:true,arsip:0,lap:0,batas:0,baru:0,balas:null,edit:null,gbr:null,err:"",muat:1,aktif:Date.now(),sibuk:0,lalu:0});
-  $("#ch-nama").textContent=nama||kode;$("#ch-mk").textContent=c.name;$("#ch-in").value="";chTinggi();chBar();chLembar("");$("#ch").classList.remove("hidden");document.body.classList.add("ch-buka");sfx("open");chGambar();chPoll();
+  $("#ch-nama").textContent=nama||kode;$("#ch-mk").textContent="Kode "+kode;$("#ch-in").value="";chTinggi();chBar();chLembar("");$("#ch").classList.remove("hidden");document.body.classList.add("ch-buka");sfx("open");chGambar();chPoll();
   if(matchMedia("(pointer:fine)").matches)setTimeout(()=>$("#ch-in").focus(),80)}
 function chTutup(){if(!CH.on)return;CH.on=0;CH.sesi++;clearTimeout(CH.jam);chLembar("");$("#ch-foto").classList.add("hidden");$("#ch").classList.add("hidden");document.body.classList.remove("ch-buka");CN.t=0;cnDetak()}
 /* pengecekan berkala: 5 dtk saat ramai, melambat bila sepi, berhenti saat tab tidak terlihat */
@@ -26459,7 +26457,7 @@ function cnKelas(){const I=(acRole()==="mhs"?AC.me.kelas||[]:[]).map(k=>({cid:k.
 const cnDari=(cid,kode)=>(CN.d[cid]||{})[kode]||null,cnLencana=o=>(o&&o.n?`<b class="cn-n" title="${o.n} pesan belum dibaca">${o.n>99?"99+":o.n}</b>`:"")+(o&&o.lap?`<b class="cn-n lap" title="${o.lap} pesan dilaporkan">🚩 ${o.lap}</b>`:""),cnAkhir=o=>!o?"⏳ Memeriksa pesan…":o.t?`${o.d}: ${o.t}`:"Belum ada pesan";
 function cnGambar(){$$("[data-cn]").forEach(e=>{const[c,k]=e.dataset.cn.split("|"),o=cnDari(c,k);e.innerHTML=e.dataset.cnMode==="kartu"?(o&&(o.n||o.lap)?cnLencana(o):o&&o.t?"sudah dibaca semua":"obrolan kelas"):`<span class="cn-t">${esc(cnAkhir(o))}</span>${cnLencana(o)}`});
   $$("[data-cn-daftar]").forEach(E=>{const K=cnKelas();E.classList.toggle("hidden",!K.length);if(!K.length)return;const D=K.map(k=>[k,cnDari(k.cid,k.kode)]).sort(([a,x],[b,y])=>((y&&y.n?1:0)-(x&&x.n?1:0))||((y&&y.w||0)-(x&&x.w||0))||a.nama.localeCompare(b.nama,"id")),n=D.reduce((a,[,o])=>a+(o?o.n:0),0);
-    E.innerHTML=`<div class="cn-h">💬 <b>Chat kelas</b><small>${n?`${n} pesan belum dibaca`:"tidak ada pesan baru"}</small></div><div class="cn-l">${D.map(([k,o])=>`<button class="cn-k${o&&o.n?" ada":""}" data-chat="${esc(k.cid+"|"+k.kode)}" data-nm="${esc(k.nama)}"><span class="cn-a"><b>${esc(k.nama)}</b><small>${esc(k.mk||"")}</small></span><span class="cn-t">${esc(cnAkhir(o))}</span><small class="cn-w">${o&&o.w?chHari(o.w)==="Hari ini"?chJam(o.w):new Date(o.w).toLocaleDateString("id-ID",{day:"numeric",month:"short"}):""}</small>${cnLencana(o)}</button>`).join("")}</div>`})}
+    E.innerHTML=`<div class="cn-h">💬 <b>Chat kelas</b><small>${n?`${n} pesan belum dibaca`:"tidak ada pesan baru"}</small></div><div class="cn-l">${D.map(([k,o])=>`<button class="cn-k${o&&o.n?" ada":""}" data-chat="${esc(k.cid+"|"+k.kode)}" data-nm="${esc(k.nama)}"><span class="cn-a"><b>${esc(k.nama)}</b><small>Kode ${esc(k.kode)}</small></span><span class="cn-t">${esc(cnAkhir(o))}</span><small class="cn-w">${o&&o.w?chHari(o.w)==="Hari ini"?chJam(o.w):new Date(o.w).toLocaleDateString("id-ID",{day:"numeric",month:"short"}):""}</small>${cnLencana(o)}</button>`).join("")}</div>`})}
 async function cnMuat(){if(CN.sibuk)return;const K=cnKelas(),C=[...new Set(K.map(k=>k.cid))],tok=AUTH.tok;if(!C.length)return;CN.sibuk=1;CN.t=Date.now();
   try{await Promise.all(C.map(async id=>{try{const r=await api("chatRingkas",{_bg:1},connById(id));if(AUTH.tok&&r.chat)CN.d[id]=r.chat}catch(e){}}))}finally{CN.sibuk=0}if(AUTH.tok!==tok&&!AUTH.tok)CN.d={};cnGambar()}
 /* hanya saat daftar/kartu chat sedang terlihat; paling sering 45 detik sekali */
@@ -26544,18 +26542,18 @@ function arProfHTML(r){const av=arAv(r),n=+r.p||0,l=lvOf(n),a=LEVEL_APEL[l-1],b=
     <div class="a-dash a-prof-big"><div class="a-prof-av a-bk b${pangkat(l).k}">${avHTML(av)}</div><div class="a-info">${info.map(([x,y])=>`<div><span>${x}</span><b>${esc(String(y))}</b></div>`).join("")}</div></div>
     <div class="a-lv"><div class="a-lv-no"><small>Level</small><b>${l}</b></div><div class="a-lv-isi"><div class="a-lv-t"><b>🍎 ${n} apple<span class="a-gelar">${pangkat(l).n}</span></b><span>${b?`${b-n} apple lagi ke level ${l+1}`:"Level tertinggi"}</span></div><div class="a-lv-bar" role="progressbar" aria-label="Kemajuan ke level berikutnya" aria-valuemin="${a}" aria-valuemax="${b||n}" aria-valuenow="${n}"><i style="width:${b?Math.max(2,100*(n-a)/(b-a)):100}%"></i></div></div></div></div>`}
 function arKlsIsi(){const A=AC.ar,q=(A.kq||"").trim(),L=klsCari(A.L,q,k=>k.kode,k=>k.nama);
-  return L.length?[...new Set(L.map(k=>k.mk))].map(m=>`<h3 class="a-h3" style="margin-top:8px">📚 ${esc(m)}</h3><div class="a-tiles">${L.filter(k=>k.mk===m).map(k=>`<button class="a-tile" data-arena="${esc(k.cid)}|${esc(k.kode)}"><span class="ic">🏫</span><b>${esc(k.nama)}</b><small>${esc(k.kode)}${k.semester?" • "+esc(k.semester):""} • ${k.n} karakter</small></button>`).join("")}</div>`).join(""):`<p class="a-mut">${q?`Tidak ada kelas yang cocok dengan “${esc(q)}”.`:"Belum ada kelas yang ditampilkan."}</p>`}
+  return L.length?`<div class="a-tiles">${L.map(k=>`<button class="a-tile" data-arena="${esc(k.cid)}|${esc(k.kode)}"><span class="ic">🏫</span><b>${esc(k.nama)}</b><small>${esc(k.kode)}${k.semester?" • "+esc(k.semester):""} • ${k.n} karakter</small></button>`).join("")}</div>`:`<p class="a-mut">${q?`Tidak ada kelas yang cocok dengan “${esc(q)}”.`:"Belum ada kelas yang ditampilkan."}</p>`}
 function acArenaHTML(){const A=AC.ar,sb=arSebelum(),h=`<section class="a-sec">`+(sb?`<button class="a-btn sm" data-arb>← ${sb}</button>`:"");
   if(A.prof)return h+arProfHTML(A.prof)+`</section>`;
   if(!A.sel&&!A.hal)return h+`<div class="a-head"><div><span class="a-eye">Peringkat</span><h2>Papan Peringkat</h2><p>Pilih peringkat umum atau peringkat kelas${A.cid?", atau cari nama karakter untuk melihat profilnya":""}.</p></div>${A.cid?`<label class="a-cari" title="Cari nama karakter">🔎<input type="search" id="ar-q" placeholder="Cari nama karakter…" value="${esc(A.q)}" maxlength="40" autocomplete="off" aria-label="Cari nama karakter"></label>`:""}</div><div id="ar-isi" aria-live="polite">${arIsi()}</div></section>`;
-  if(!A.sel){let t=h+`<div class="a-head" style="margin-top:14px"><div><span class="a-eye">Per mata pelajaran</span><h2>🏫 Peringkat Kelas</h2><p>Pilih kelas untuk melihat 10 besar apple dan poin keaktifan.</p></div>${A.L&&A.L.length?`<label class="a-cari" title="Cari kelas">🔎<input type="search" id="ar-kq" placeholder="Nama kelas, kode, atau 6 angka" value="${esc(A.kq||"")}" maxlength="60" autocomplete="off" aria-label="Cari kelas"></label>`:""}</div>`;
+  if(!A.sel){let t=h+`<div class="a-head" style="margin-top:14px"><div><span class="a-eye">Per kelas</span><h2>🏫 Peringkat Kelas</h2><p>Pilih kelas untuk melihat 10 besar apple dan poin keaktifan.</p></div>${A.L&&A.L.length?`<label class="a-cari" title="Cari kelas">🔎<input type="search" id="ar-kq" placeholder="Nama kelas, kode, atau 6 angka" value="${esc(A.kq||"")}" maxlength="60" autocomplete="off" aria-label="Cari kelas"></label>`:""}</div>`;
     if(!A.L)return t+acLoading("Memuat daftar kelas…")+`</section>`;
     t+=`<div id="ar-kgrid">${arKlsIsi()}</div>`;
     return t+(A.err.length?`<div class="a-err">⚠️ ${A.err.map(esc).join("<br>")}</div>`:"")+`</section>`}
   const I=A.info;
   if(A.ierr)return h+`<div class="a-err" style="margin-top:14px">⚠️ ${esc(A.ierr)}</div></section>`;
   if(!I)return h+`<div style="margin-top:14px">${acLoading("Memuat peringkat…")}</div></section>`;
-  const t=h+`<div class="a-head" style="margin-top:14px"><div><span class="a-eye">${I.paralel?"Semua akun":esc(A.sel.mk)+" • "+esc(I.kode)}</span><h2>${I.paralel?"🏆 Peringkat Umum":esc(I.nama)}</h2><p>${I.paralel?"Pemain dengan apple terbanyak":I.nPeserta+" siswa berkarakter"}${I.semester?" • "+esc(I.semester):""}</p></div></div>
+  const t=h+`<div class="a-head" style="margin-top:14px"><div><span class="a-eye">${I.paralel?"Semua akun":"Kode "+esc(I.kode)}</span><h2>${I.paralel?"🏆 Peringkat Umum":esc(I.nama)}</h2><p>${I.paralel?"Pemain dengan apple terbanyak":I.nPeserta+" siswa berkarakter"}${I.semester?" • "+esc(I.semester):""}</p></div></div>
     ${I.gagal?`<div class="a-err">⚠️ ${I.gagal} mata pelajaran tidak terbaca, jadi peringkat apple ini belum lengkap.</div>`:""}`;
   if(I.apel)return t+`<div class="a-panel"><h3 class="a-h3">🍎 ${A.cid?50:10} besar apple</h3>${arPapan(I.top,1,1,1)}</div></section>`;
   return t+`<div class="ar-dua"><div class="a-panel"><h3 class="a-h3">🍎 10 besar apple</h3>${I.topA?arPapan(I.topA,1):`<p class="a-mut">Peringkat apple kelas ini belum tersedia.</p>`}</div>
@@ -26633,7 +26631,7 @@ function acHomeHTML(){const r=acRole(),M=AC.me,T=[["mat","📘","Materi",r==="ad
   if(pjrAda())T.push(["pjr","👩‍🏫","Daftar sebagai Pengajar","Ajukan permohonan untuk membuat kelas"]);
   if(r==="admin"&&verOk(CLOUD_CONNS()[0],VER_PJR))T.push(["pjm","📥","Permohonan Pengajar",AC.pjN?`<b class="pjr-n">${AC.pjN} menunggu keputusan</b>`:"Setujui atau tolak pendaftar"]);
   if(r==="admin")T.push(["@dsn","👩‍🏫","Kelola Pengajar","Tambah, ubah, atau lepas pengajar"],["@tamu","👤","Kelola Pengguna","Lihat & hapus akun pengguna"]);
-  if(r==="admin"||r==="dosen")T.push(["ruang","🏫","Ruang Kelas",r==="admin"?"Kelola kelas & mata pelajaran":"Kelas yang Anda ajar"],["latihan","📝","Latihan",r==="admin"?"Kelola topik & soal latihan":"Topik & soal latihan"],["@char","⚔️","Daftar Karakter","Pratinjau semua karakter arena"]);
+  if(r==="admin"||r==="dosen")T.push(["ruang","🏫","Ruang Kelas",r==="admin"?"Kelola semua kelas":"Kelas yang Anda ajar"],["latihan","📝","Latihan",r==="admin"?"Kelola topik & soal latihan":"Topik & soal latihan"],["@char","⚔️","Daftar Karakter","Pratinjau semua karakter arena"]);
   if(CLOUD_CONNS().length)T.push(["arena","🏆","Papan Peringkat","Peringkat umum, peringkat kelas, dan cari akun"]);
   if(lvxAda())T.push(["live","⚔️","Arena Live","Bertanding langsung dengan pemain lain"]);
   const lead=r==="mhs"?M.d.terdaftar?`Halo, <b>${esc(M.d.nama)}</b>!`:`Halo, <b>${esc(AUTH.email)}</b>! Pilih karakter Anda dulu.`:r!=="tamu"?`Anda masuk sebagai <b>${r==="admin"?"Admin":"Pengajar"}</b>.`
@@ -26790,7 +26788,7 @@ function acRuangHTML(){const M=AC.me,w=x=>`<section class="a-sec">${x}</section>
   if(!M.staff&&!acAjar())return acGuard()||w(acLoading());
   const adm=CLD.admin;
   let h=`<div class="a-head"><div><span class="a-eye">Ruang kelas • ${adm?"Admin":"Pengajar"}</span><h2>${adm?"Semua kelas":"Kelas yang Anda ajar"}</h2><p>Pilih kelas untuk membuka aktivitas kelas.</p></div>${CLD.done&&CLD.list.length?klsKotak():""}
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${adm?`<button class="a-btn" id="r-dsn">👩‍🏫 Kelola pengajar (${(CLD.dosen||[]).length})</button>${verOk(CLOUD_CONNS()[0],VER_PJR)?`<button class="a-btn" data-go="pjm">📥 Permohonan pengajar (${AC.pjN||0})</button>`:""}<button class="a-btn" id="r-mat">📚 Kelola materi (${(CLD.mat||[]).length})</button><button class="a-btn" id="r-bagi">📋 Tambah materi ke beberapa kelas</button><button class="a-btn" id="r-logo">🎨 Logo mata pelajaran</button><button class="a-btn pri" id="r-new">➕ Kelas baru</button>`:kbBoleh()?`<button class="a-btn pri" id="r-new">➕ Kelas baru</button>`:""}<button class="a-btn" id="r-ref" title="Muat ulang daftar kelas">🔄</button></div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${adm?`<button class="a-btn" id="r-dsn">👩‍🏫 Kelola pengajar (${(CLD.dosen||[]).length})</button>${verOk(CLOUD_CONNS()[0],VER_PJR)?`<button class="a-btn" data-go="pjm">📥 Permohonan pengajar (${AC.pjN||0})</button>`:""}<button class="a-btn" id="r-mat">📚 Kelola materi (${(CLD.mat||[]).length})</button><button class="a-btn" id="r-bagi">📋 Tambah materi ke beberapa kelas</button><button class="a-btn pri" id="r-new">➕ Kelas baru</button>`:kbBoleh()?`<button class="a-btn pri" id="r-new">➕ Kelas baru</button>`:""}<button class="a-btn" id="r-ref" title="Muat ulang daftar kelas">🔄</button></div></div>`;
   if(!CLD.done||CLD.loading)return w(h+acLoading("Memuat daftar kelas…"));
   if(CLD.errs.length)h+=`<div class="a-err">⚠️ ${CLD.errs.map(esc).join("<br>⚠️ ")}</div>`;
   h+=`<div id="r-grid">${acRuangIsi()}</div>`;
@@ -26800,7 +26798,7 @@ function acRuangHTML(){const M=AC.me,w=x=>`<section class="a-sec">${x}</section>
 const klsKotak=()=>`<label class="a-cari" title="Cari kelas">🔎<input type="search" id="a-kq" placeholder="Nama kelas, kode, atau 6 angka" value="${esc(AC.kq||"")}" maxlength="60" autocomplete="off" aria-label="Cari kelas"></label>`,klsKosong=()=>`<p class="a-mut">Tidak ada kelas yang cocok dengan “${esc((AC.kq||"").trim())}”.</p>`;
 function acRuangIsi(){const adm=CLD.admin,dnm=e=>{const d=(CLD.dosen||[]).find(x=>x.email===e);return d&&d.nama?d.nama:e},q=(AC.kq||"").trim(),F=q?new Set(klsCari(CLD.list,q,k=>k.code,k=>k.title)):null;let h="";
   if(F&&!F.size)return klsKosong();
-  const card=([k,i])=>`<div class="a-rk${k.arsip?" arc":""}"><button class="a-rk-go" data-rk="${i}"><span class="a-eye">${esc(k.mk)}${k.arsip?" • arsip":""}</span><b>${esc(k.title)}</b><small>Kode ${esc(k.code)}${kUji(k.code)?" • 🧪 hanya terlihat admin":adm?" • pengajar: "+(k.dosen.length?esc(k.dosen.map(dnm).join(", ")):"<i>belum ada</i>"):""}</small></button>
+  const card=([k,i])=>`<div class="a-rk${k.arsip?" arc":""}"><button class="a-rk-go" data-rk="${i}"><span class="a-eye">Kelas${k.arsip?" • arsip":""}</span><b>${esc(k.title)}</b><small>Kode ${esc(k.code)}${kUji(k.code)?" • 🧪 hanya terlihat admin":adm?" • pengajar: "+(k.dosen.length?esc(k.dosen.map(dnm).join(", ")):"<i>belum ada</i>"):""}</small></button>
     <div class="a-rk-act"><button class="a-btn sm pri" data-rk="${i}">Masuk kelas →</button><span class="sp"></span>${adm?(k.arsip?`<button class="a-btn sm" data-run="${i}" title="Aktifkan lagi">♻️</button>`:kUji(k.code)?"":`<button class="a-btn sm" data-red="${i}" title="Nama, semester & pengajar">✏️</button>`)+`<button class="a-btn sm" data-rdel="${i}" title="Hapus kelas">🗑️</button>`:""}</div></div>`;
   const grp=arsip=>{const by={};CLD.list.forEach((k,i)=>{if(!!k.arsip===arsip&&(!F||F.has(k)))(by[k.semester||""]=by[k.semester||""]||[]).push([k,i])});
     const U="Kelas Uji";return Object.keys(by).sort().reverse().sort((a,b)=>(a===U)-(b===U)).map(s=>`<div class="a-sem"><h3>${s===U?"🧪 Kelas uji":`📅 Semester ${esc(s||"(tanpa semester)")}`}</h3>${adm&&!arsip&&!F&&s!==U?`<button class="a-btn sm" data-rarc="${esc(s)}" title="Arsipkan semua kelas semester ini">🗄️ Arsipkan semester</button>`:""}</div><div class="a-kls">${by[s].map(card).join("")}</div>`).join("")};
@@ -26812,22 +26810,23 @@ document.addEventListener("input",e=>{const t=e.target;if(t.id==="a-kq"){AC.kq=t
   else if(t.id==="ar-kq"){AC.ar.kq=t.value;const g=$("#ar-kgrid");if(g){g.innerHTML=arKlsIsi();acWireAr(g)}}});
 /* versi 16.1: pengajar juga bisa membuat kelas; ia otomatis menjadi pengajarnya (diatur server) */
 function kbBoleh(){return acAjar()&&CLOUD_CONNS().some(c=>verOk(c,VER_PJR))}
-function openKbaru(){if(!CLD.admin&&!kbBoleh())return;$$("#modal-kbaru [data-adm]").forEach(e=>e.classList.toggle("hidden",!CLD.admin));$("#kb-saya").classList.toggle("hidden",!!CLD.admin);$("#kb-nama").value="";$("#kb-kode").value="";$("#kb-kode").oninput();$("#kb-mk").innerHTML=CLOUD_CONNS().map(c=>`<option value="${c.id}">📚 ${esc(c.name)}</option>`).join("");
+function openKbaru(){if(!CLD.admin&&!kbBoleh())return;$$("#modal-kbaru [data-adm]").forEach(e=>e.classList.toggle("hidden",!CLD.admin));$("#kb-saya").classList.toggle("hidden",!!CLD.admin);$("#kb-nama").value="";$("#kb-kode").value="";$("#kb-kode").oninput();$("#kb-mk").innerHTML=CLOUD_CONNS().map(c=>`<option value="${c.id}">📚 ${esc(c.name)}</option>`).join("");$("#kb-mk").classList.toggle("hidden",CLOUD_CONNS().length<2);
   try{$("#kb-sem").value=localStorage.getItem("raa-sem")||""}catch(e){}dpickInto($("#kb-dsn"),[]);showM("#modal-kbaru");sfx("open");setTimeout(()=>$("#kb-nama").focus(),60)}
 const kUji=c=>/^UJI-[AB]$/.test(c),VER_UJI=12.3; /* kelas uji (versi 12.3): hanya admin, mahasiswa tiruan dijawab server */
 $("#kb-uji").onclick=async()=>{const c=connById($("#kb-mk").value),b=$("#kb-uji");sfx("click");if(!c){toast("⚠️ Pilih mata pelajaran");return}if(!verOk(c,VER_UJI)){toast("⚠️ Script Google mata pelajaran ini belum versi 12.3");return}
   b.disabled=true;b.textContent="⏳ Membuat kelas uji…";
-  try{const r=await apiPost("ujiBuat",{},c);hideM("#modal-kbaru");sfx("quest");toast(`🧪 Kelas uji ${r.kelas.join(" dan ")} dibuat di ${c.name}`,"gold");cloudHome()}catch(e){toast("⚠️ "+e.message)}finally{b.disabled=false;b.textContent="🧪 Buat 2 kelas uji"}};
+  try{const r=await apiPost("ujiBuat",{},c);hideM("#modal-kbaru");sfx("quest");toast(`🧪 Kelas uji ${r.kelas.join(" dan ")} dibuat`,"gold");cloudHome()}catch(e){toast("⚠️ "+e.message)}finally{b.disabled=false;b.textContent="🧪 Buat 2 kelas uji"}};
 $("#kb-no").onclick=()=>{sfx("click");hideM("#modal-kbaru")};
-$("#kb-kode").oninput=()=>{$("#kb-contoh").textContent=(normName($("#kb-kode").value).toUpperCase().replace(/\s+/g,"-").replace(/[^A-Z0-9_.-]/g,"").replace(/^[-_.]+|[-_.]+$/g,"")||"KRIP-A")+"-562890"};
+$("#kb-kode").oninput=()=>{$("#kb-contoh").textContent=(normName($("#kb-kode").value).toUpperCase().replace(/\s+/g,"-").replace(/[^A-Z0-9_.-]/g,"").replace(/^[-_.]+|[-_.]+$/g,"")||"STRUKDAT-A")+"-562890"};
 $("#kb-kode").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$("#kb-ok").click()};
 $("#kb-ok").onclick=async()=>{const nama=normName($("#kb-nama").value),code=normName($("#kb-kode").value).toUpperCase().replace(/\s+/g,"-"),c=connById($("#kb-mk").value),sem=normName($("#kb-sem").value),dsn=CLD.admin?dpickVal($("#kb-dsn")):"";
-  if(!code){toast("⚠️ Kode kelas belum diisi");$("#kb-kode").focus();return}
+  if(!nama){toast("⚠️ Nama kelas belum diisi");$("#kb-nama").focus();return}
+if(!code){toast("⚠️ Kode kelas belum diisi");$("#kb-kode").focus();return}
   if(!sem){toast("⚠️ Isi semester kelas, mis. 2026/2027 Ganjil");$("#kb-sem").focus();return}
   if(!c){toast("⚠️ Pilih mata pelajaran");return}
   try{localStorage.setItem("raa-sem",sem)}catch(e){}
   const b=$("#kb-ok");b.disabled=true;
-  try{const r=await apiPost("kelasBuat",{kelas:code,nama:nama||code,dosen:dsn,semester:sem},c);hideM("#modal-kbaru");sfx("quest");toast(`✅ Kelas ${r.kelas||code} dibuat di ${c.name}`,"gold");cloudHome()}
+  try{const r=await apiPost("kelasBuat",{kelas:code,nama:nama||code,dosen:dsn,semester:sem},c);hideM("#modal-kbaru");sfx("quest");toast(`✅ Kelas ${r.kelas||code} dibuat`,"gold");cloudHome()}
   catch(e){toast("⚠️ "+e.message)}finally{b.disabled=false}};
 function acSayaHTML(){if(AUTH.tok&&acTamu())return tmSayaHTML();const g=acGuard();if(g)return g;const M=AC.me,d=M.d,av=avOf((AC.edit&&AC.pick)||avFromReg(d.jenis,M.g)||`ksatria-${sexOf(M.g)}`);
   let h=`<section class="a-sec"><div class="a-panel">`;
@@ -26842,7 +26841,7 @@ function acSayaHTML(){if(AUTH.tok&&acTamu())return tmSayaHTML();const g=acGuard(
     h+=`<div class="a-head a-prof-hd" style="margin:0 0 18px"><div><span class="a-eye">Data diri &amp; karakter</span><h2>Profil</h2></div><button class="a-btn a-ikon" id="a-edit" title="Ganti karakter & nickname" aria-label="Ganti karakter dan nickname">✏️</button></div>
     <div class="a-dash a-prof-big">${profAv(av)}<div class="a-info">${info.map(([a,b])=>`<div><span>${a}</span><b>${a==="Magic Card"?MCK+" ":""}${esc(String(b))}</b></div>`).join("")}</div></div>${levelHTML(av)}${skinHTML(av)}${megahHTML()}`;
     if(P)h+=`<p class="a-mut" style="margin:18px 0 0">🍎 Apple Anda: latihan ${P.dari[0]}, materi interaktif ${P.dari[2]}. Dapatkan dari latihan mana pun (1 tiap kali lulus, sampai ${APEL_LAT} per latihan) dan dari materi interaktif di halaman Materi. Setelah semuanya terkumpul, Tantangan Spesial di halaman Latihan memberi apple tanpa batas. Apple berlaku untuk semua kelas dan menambah nilai karakter Anda di pertarungan ujian.</p>`;
-    if(K.length)h+=`<h3 class="a-h3" style="margin-top:24px">⭐ Poin keaktifan per kelas</h3><table class="a-tab">${K.map(k=>`<tr><td>${esc(k.nama||k.kode)}<br><small class="a-mut">${esc(k.mk)} • ${esc(k.semester||"—")}${k.arsip?" • arsip":""}</small></td><td class="num"><b>${k.total}</b> <small class="a-mut">poin</small></td></tr>`).join("")}</table>`;
+    if(K.length)h+=`<h3 class="a-h3" style="margin-top:24px">⭐ Poin keaktifan per kelas</h3><table class="a-tab">${K.map(k=>`<tr><td>${esc(k.nama||k.kode)}<br><small class="a-mut">${esc(k.semester||"—")}${k.arsip?" • arsip":""}</small></td><td class="num"><b>${k.total}</b> <small class="a-mut">poin</small></td></tr>`).join("")}</table>`;
     h+=`<div style="margin-top:18px"><button class="a-btn pri" data-go="kelas">🏫 Ruang Kelas</button></div>${pjrAda()?`<div class="tm-hapus"><button class="a-btn sm" data-go="pjr">👩‍🏫 Daftar sebagai pengajar</button></div>`:""}${verOk(CLOUD_CONNS()[0],VER_FRM)&&!K.length&&!acAjar()?`<div class="tm-hapus"><button class="a-btn sm" id="t-hapus">🗑️ Hapus akun saya</button></div>`:""}`}
   return h+`</div></section>`}
 /* ---------- Ruang Kelas mahasiswa: dasbor, pilih kelas, isi kelas (latihan, materi, peringkat, nilai) ---------- */
@@ -26850,13 +26849,15 @@ const acKey=k=>k.cid+"|"+k.kode;
 function acKelasHTML(){const g=acGuard();if(g)return g;const M=AC.me,K=M.kelas,sel=K.find(k=>acKey(k)===AC.kls)||null;let h=`<section class="a-sec">`;
   if(!K.length)return h+`<div class="a-head"><div><span class="a-eye">Ruang kelas</span><h2>Kelas saya</h2></div></div><div class="a-note">Anda belum terdaftar di kelas mana pun. Untuk ikut kelas, buka link atau pindai QR pendaftaran dari pengajar Anda.</div></section>`;
   /* versi 8.0: halaman daftar kelas terpisah dari halaman isi kelas (semua ukuran layar) */
-  if(sel)return h+`<div class="a-khead"><span class="a-eye">${esc(sel.mk)}${sel.arsip?" • arsip":""}</span><h2>${esc(sel.nama||sel.kode)}</h2><small class="a-mut">Kode ${esc(sel.kode)}</small></div><button class="a-btn sm" id="a-kback">← Daftar kelas</button><div id="a-kdet" style="margin-top:16px">${acKlsDetail(sel)}</div></section>`;
+  if(sel)return h+`<div class="a-khead"><span class="a-eye">${klsMata(sel)}</span><h2>${sel.logo?esc(sel.logo)+" ":""}${esc(sel.nama||sel.kode)}</h2><small class="a-mut">Kode ${esc(sel.kode)}</small></div><button class="a-btn sm" id="a-kback">← Daftar kelas</button><div id="a-kdet" style="margin-top:16px">${acKlsDetail(sel)}</div></section>`;
   const sems=[...new Set(K.map(k=>k.semester||"—"))];
   h+=`<div class="a-head"><div><span class="a-eye">Ruang kelas • pilih kelas</span><h2>Semester ${esc(AC.sem)}</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 260px;justify-content:flex-end">${klsKotak()}${sems.length>1?`<select id="a-sem">${sems.map(s=>`<option ${s===AC.sem?"selected":""}>${esc(s)}</option>`).join("")}</select>`:""}</div></div>
     <div id="a-kgrid">${acKelasIsi()}</div>`;
   return h+`</section>`}
 /* pencarian berlaku untuk semua semester; tanpa kata kunci hanya semester yang dipilih */
-const acKartuKls=k=>`<button class="a-kc" data-kls="${esc(acKey(k))}" data-kv="1"><span class="a-eye">${esc(k.mk)}${k.arsip?" • arsip":""}</span><b>${esc(k.nama||k.kode)}</b><small>Kode ${esc(k.kode)} • ${k.total} poin keaktifan</small></button>`;
+/* kelas berdiri sendiri (versi 17.4): yang membedakan kelas adalah namanya dan pengajarnya, bukan mata pelajaran */
+const klsMata=k=>esc([k.guru?"Pengajar: "+k.guru:"Kelas",k.arsip?"arsip":""].filter(Boolean).join(" • "));
+const acKartuKls=k=>`<button class="a-kc" data-kls="${esc(acKey(k))}" data-kv="1"><span class="a-eye">${klsMata(k)}</span><b>${k.logo?esc(k.logo)+" ":""}${esc(k.nama||k.kode)}</b><small>Kode ${esc(k.kode)} • ${k.total} poin keaktifan</small></button>`;
 function acKelasIsi(){const K=AC.me.kelas||[],q=(AC.kq||"").trim(),L=q?klsCari(K,q,k=>k.kode,k=>k.nama||k.kode):K.filter(k=>(k.semester||"—")===AC.sem);
   return(L.length?`<div class="a-kls">${L.map(acKartuKls).join("")}</div>`:klsKosong())+(q?"":`<div class="a-panel cn-d hidden" data-cn-daftar></div>`)}
 /* versi 8.2: panel halaman kelas bisa dilipat (klik judul). Bawaan: Latihan & Materi terbuka, Nilai & Riwayat poin terlipat.
@@ -26869,7 +26870,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.match
 function acSambut(k,LL,nMat){const d=dsnOf(k.dosen),n1=String(k.namaAsli||"").trim().split(/\s+/)[0]||"",nama=n1.length>1&&n1===n1.toUpperCase()?n1[0]+n1.slice(1).toLowerCase():n1,kls=k.nama||k.kode;
   const nLat=(LL||[]).filter(x=>!x.lulus).length,ada=[nMat?`${nMat} materi`:"",nLat?`${nLat} latihan`:""].filter(Boolean).join(" dan ");
   const isi=k.arsip?`Ini arsip kelas ${kls}${nama?`, ${nama}`:""}. Nilai dan poin Anda masih bisa dilihat di sini.`:`Selamat datang di ${kls}${nama?`, ${nama}`:""}!${ada?` Ada ${ada} untuk Anda.`:""}`;
-  return `<div class="a-panel a-sambut"><img src="${d.img}" alt="" draggable="false"><div><b>Pengajar Kelas</b><p>${esc(isi)}</p></div></div>`}
+  return `<div class="a-panel a-sambut"><img src="${d.img}" alt="" draggable="false"><div><b>${k.guru?esc(k.guru):"Pengajar Kelas"}</b><p>${esc(isi)}</p></div></div>`}
 /* satu baris latihan. o = {key} lewat kelas sendiri | {umum:1,cid} di luar kelas; ap = apple latihan ini */
 function latBaris(x,o){const u=o.umum,coba=x.coba||0,info=!u&&!x.lulus&&o.arsip?"<br>Kelas sudah diarsipkan: hanya apple, tanpa poin.":"";
   return`<div class="a-lrow"><span class="a-wk">No. ${x.minggu}</span><div style="flex:1;min-width:160px"><b>${esc(x.judul)}</b><small class="a-mut" style="display:block">10 lawan, 3 nyawa • ${latDtk(x)} detik per soal${coba?` • 🔁 ${coba} percobaan`:""}${info}</small></div>${o.kls&&!x.lulus?`<span class="a-chip" title="Lulus pertama memberi 1 poin keaktifan di kelas ini">⭐ ${esc(o.kls)}</span>`:""}${o.ap!=null?`<span class="a-chip" title="Tiap kali lulus +1 apple, sampai ${APEL_LAT}">🍎 ${o.ap}/${APEL_LAT}</span>`:""}${x.lulus?`<span class="a-chip ok">✅ Lulus</span>`:o.ap>0?`<span class="a-chip ok">✅ Lulus, tanpa poin</span>`:x.terbaik!=null?`<span class="a-chip">Belum lulus</span>`:`<span class="a-chip">Belum dikerjakan</span>`}<button class="a-btn sm${x.lulus?"":" pri"}" ${u?`data-ulat="${esc(x.id)}" data-lc="${esc(o.cid)}"`:`data-lat="${esc(x.id)}" data-lk="${esc(o.key)}"`}>${coba||x.lulus||o.ap>0?"Kerjakan lagi":"Kerjakan"}</button></div>`}
@@ -26880,7 +26881,7 @@ const latOpsi=(k,x)=>({key:acKey(k),arsip:k.arsip,buka:verOk(connById(k.cid),VER
 const VER_PRK=14.2;AC.prk="p";
 const segHTML=m=>`<div class="a-seg" role="group" aria-label="Pilih peringkat">${[["p","⭐ Poin keaktifan"],["a","🍎 Apple"]].map(([v,t])=>`<button type="button" data-seg="${v}" aria-pressed="${m===v}">${t}</button>`).join("")}</div>`;
 function prkApel(k){const P=k.pa;if(!P||P.loading)return acLoading("Memuat peringkat apple…");if(P.err)return`<div class="a-err">⚠️ ${esc(P.err)}</div>`;const s=P.saya;
-  return arPapan(P.top,1)+(s&&s.r>10?`<ol class="a-rank"><li class="a-rgap">⋯</li></ol>`+arPapan([s],1):"")+(s?"":`<p class="a-mut">Anda belum punya karakter, jadi belum masuk peringkat.</p>`)+`<p class="a-mut" style="font-size:13px;margin:10px 0 0">Hanya siswa kelas ini. Apple dihitung per akun dari semua mata pelajaran.${P.gagal?` ${P.gagal} mata pelajaran tidak terbaca, jadi peringkat ini belum lengkap.`:""}</p>`}
+  return arPapan(P.top,1)+(s&&s.r>10?`<ol class="a-rank"><li class="a-rgap">⋯</li></ol>`+arPapan([s],1):"")+(s?"":`<p class="a-mut">Anda belum punya karakter, jadi belum masuk peringkat.</p>`)+`<p class="a-mut" style="font-size:13px;margin:10px 0 0">Hanya siswa kelas ini. Apple dihitung per akun dari semua kelas.${P.gagal?` ${P.gagal} mata pelajaran tidak terbaca, jadi peringkat ini belum lengkap.`:""}</p>`}
 async function acLoadPa(k){const c=connById(k.cid);if(k.pa&&k.pa.loading)return;if(!k.pa||k.pa.err)k.pa={loading:1};
   let P;if(!verOk(c,VER_PRK))P={err:"Peringkat apple kelas ini belum tersedia."};else try{P=await api("apelKelas",{kelas:k.kode,_bg:1},c)}catch(e){P={err:e.message}}
   if(!(P.err&&k.pa.top))k.pa=P;const w=AC.view==="kelas"&&acKls(AC.kls)===k&&$('#a-kdet [data-prk="a"]');if(w)w.innerHTML=prkApel(k)}
@@ -27447,7 +27448,7 @@ async function dfMuat(){const F=ACDF,em=AUTH.email;if(!F||F.busy)return;F.busy=1
 function dfHTML(){const F=ACDF,M=AC.me,w=x=>`<section class="a-sec"><div class="a-panel pjr-p"><span class="a-eye">Pendaftaran siswa</span>${x}</div></section>`;
   if(!LOGIN_OK||!AUTH.tok)return acMasukHTML();if(!F)return acHomeHTML();if(!M||M.loading)return w(acLoading("Memuat akun Anda…"));if(M.err)return acGuard();
   if(F.err&&!F.D)return w(`<h2 style="margin:8px 0 12px">Belum bisa mendaftar</h2><div class="a-err">⚠️ ${esc(F.err)}</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="a-btn" id="df-ulang">🔄 Coba lagi</button><button class="a-btn" id="df-batal">Ke Beranda</button></div>`);
-  const D=F.D;if(!D)return w(acLoading("Memuat formulir…"));const f=F.f,ro=F.busy?"disabled":"",jd=`<h2 style="margin:8px 0 4px">${esc(D.nama||D.kelas)}</h2><p class="a-mut" style="margin:0 0 6px">${[D.mk,D.semester,"Kode "+D.kelas].filter(Boolean).map(esc).join(" • ")}</p>`;
+  const D=F.D;if(!D)return w(acLoading("Memuat formulir…"));const f=F.f,ro=F.busy?"disabled":"",jd=`<h2 style="margin:8px 0 4px">${esc(D.nama||D.kelas)}</h2><p class="a-mut" style="margin:0 0 6px">${[D.guru?"Pengajar: "+D.guru:"",D.semester,"Kode "+D.kelas].filter(Boolean).map(esc).join(" • ")}</p>`;
   if(D.sudah)return w(jd+`<p>✅ Anda sudah terdaftar di kelas ini.</p><button class="a-btn pri" id="df-masuk">🏫 Buka kelas</button>`);
   if(D.pengajar)return w(jd+`<p>Anda pengajar kelas ini, jadi tidak perlu mendaftar.</p><button class="a-btn" id="df-batal">Ke Beranda</button>`);
   return w(jd+(D.x?`<p class="a-note">🕒 Pendaftaran ditutup ${pjTgl(D.x)}.</p>`:"")+(F.err?`<div class="a-err" style="margin-top:12px">⚠️ ${esc(F.err)}</div>`:"")+`
@@ -27705,7 +27706,7 @@ function acWire(B){pjWire(B);dfWire(B);
   if($("#r-mat",B))$("#r-mat").onclick=()=>{sfx("click");acGo("mat")};
   if($("#r-bagi",B))$("#r-bagi").onclick=()=>openMatCp({multi:1,tab:"pus",pilih:new Set(),q:"",j:"",u:""});
   if($("#r-new",B))$("#r-new").onclick=()=>openKbaru();
-  if($("#r-logo",B))$("#r-logo").onclick=()=>openLogoMk("");
+  
   if($("#r-ref",B))$("#r-ref").onclick=()=>{sfx("click");cloudHome()};
   if(AC.me&&AC.me.d&&$("#t-hapus",B))$("#t-hapus").onclick=()=>{sfx("click");tmHapus()};
   if($("#a-edit",B))$("#a-edit").onclick=()=>{sfx("click");AC.edit=true;acDraw()};
@@ -27804,7 +27805,7 @@ function cloudTitle(){if(SCR==="scr-portal"&&AC.view==="ruang")acDraw();
     (CLD.admin?`<div class="cl-tools"><button class="btn alt sm" id="cl-dsn">👩‍🏫 Kelola pengajar (${(CLD.dosen||[]).length})</button><button class="btn alt sm" id="cl-mat">📚 Perpustakaan materi (${(CLD.mat||[]).length})</button></div>`:"");
   let h="";
   /* kelas dikelompokkan per semester (terbaru di atas), lalu per mata kuliah; kelas arsip hanya untuk admin, dalam bagian tertutup */
-  const row=([k,i])=>`<div class="cls"><button class="btn alt cl-go" data-i="${i}">▶ ${esc(k.title)}<small>${esc(k.mk)} • Kode ${esc(k.code)}${CLD.admin?" • pengajar: "+(k.dosen.length?esc(k.dosen.map(dnm).join(", ")):"<i>belum ada</i>"):""}</small></button>${CLD.admin?(k.arsip?`<button class="btn alt sm cl-unarc" data-i="${i}" title="Aktifkan lagi kelas ini">♻️</button>`:`<button class="btn alt sm cl-ed" data-i="${i}" title="Nama, semester & pengajar">✏️</button>`)+`<button class="btn alt sm cl-del" data-i="${i}" title="Hapus kelas">🗑️</button>`:""}</div>`;
+  const row=([k,i])=>`<div class="cls"><button class="btn alt cl-go" data-i="${i}">▶ ${esc(k.title)}<small>Kode ${esc(k.code)}${CLD.admin?" • pengajar: "+(k.dosen.length?esc(k.dosen.map(dnm).join(", ")):"<i>belum ada</i>"):""}</small></button>${CLD.admin?(k.arsip?`<button class="btn alt sm cl-unarc" data-i="${i}" title="Aktifkan lagi kelas ini">♻️</button>`:`<button class="btn alt sm cl-ed" data-i="${i}" title="Nama, semester & pengajar">✏️</button>`)+`<button class="btn alt sm cl-del" data-i="${i}" title="Hapus kelas">🗑️</button>`:""}</div>`;
   const grp=arsip=>{const by={};CLD.list.forEach((k,i)=>{if(!!k.arsip===arsip)(by[k.semester||"(tanpa semester)"]=by[k.semester||"(tanpa semester)"]||[]).push([k,i])});
     return Object.keys(by).sort().reverse().map(s=>`<div class="cl-mk">📅 Semester ${esc(s)}${CLD.admin&&!arsip?` <button class="btn alt sm cl-arc" data-s="${esc(s==="(tanpa semester)"?"":s)}" title="Arsipkan semua kelas semester ini" style="margin-left:6px">🗄️ Arsipkan semester</button>`:""}</div>`+by[s].map(row).join("")).join("")};
   h+=grp(false);
@@ -27834,10 +27835,10 @@ async function cloudCreate(){
   if(!code){toast("⚠️ Kode kelas belum diisi");$("#cls-code").focus();return}
   if(!c){toast("⚠️ Pilih mata pelajaran");return}
   let kd=code;try{kd=(await apiPost("kelasBuat",{kelas:code,nama:title||code,dosen:dsn,semester:sem},c)).kelas||code}catch(e){toast("⚠️ "+e.message);return}
-  $("#cls-title").value="";$("#cls-code").value="";dpickInto($("#cls-dsn"),[]);toast(`✅ Kelas ${kd} dibuat di ${c.name}`,"gold");cloudHome();
+  $("#cls-title").value="";$("#cls-code").value="";dpickInto($("#cls-dsn"),[]);toast(`✅ Kelas ${kd} dibuat`,"gold");cloudHome();
 }
 let CE=null;
-function cloudEdit(k){if(!k)return;CE=k;$("#ce-ttl").textContent=k.code+" — "+k.mk;$("#ce-nama").value=k.title;dpickInto($("#ce-dsn"),k.dosen||[]);$("#ce-sem").value=k.semester||"";showM("#modal-cedit");sfx("open")}
+function cloudEdit(k){if(!k)return;CE=k;$("#ce-ttl").textContent=k.code;$("#ce-nama").value=k.title;dpickInto($("#ce-dsn"),k.dosen||[]);$("#ce-sem").value=k.semester||"";showM("#modal-cedit");sfx("open")}
 $("#ce-no").onclick=()=>{hideM("#modal-cedit");sfx("click")};
 $("#ce-ok").onclick=async()=>{const k=CE;if(!k)return;const b=$("#ce-ok");b.disabled=true;
   try{await apiPost("kelasAtur",{kelas:k.code,nama:normName($("#ce-nama").value)||k.code,dosen:dpickVal($("#ce-dsn")),semester:normName($("#ce-sem").value)},connById(k.conn));hideM("#modal-cedit");toast("💾 Kelas diperbarui");cloudHome()}
@@ -27911,7 +27912,7 @@ async function matDel(m){if(!await askYes("🗑️ Hapus materi","Ya, hapus",1,`
 /* versi 8.5: tambahkan satu materi ke beberapa kelas sekaligus. Admin: semua kelas aktif di semua mata kuliah; dosen: kelas yang dipegangnya.
    m = {j nama, u link, l label, pid, priv, t jadwal, kls/conn kelas asal (tidak ditawarkan)} */
 function openMatCp(m){MCP=m;const L=CLD.list.map((k,i)=>[k,i]).filter(([k])=>!k.arsip&&!(m.kls&&k.code===m.kls&&k.conn===m.conn)),G=new Map();
-  L.forEach(x=>{const q=x[0].mk+(x[0].semester?" • "+x[0].semester:"");G.has(q)||G.set(q,[]);G.get(q).push(x)});labelUsul();
+  L.forEach(x=>{const q=x[0].semester||"Tanpa semester";G.has(q)||G.set(q,[]);G.get(q).push(x)});labelUsul();
   $("#mcp-sub").textContent=m.multi?"Pilih materinya, lalu pilih kelas tujuannya.":shortUrl(m.u);$("#mcp-src").classList.toggle("hidden",!m.multi);$("#mcp-folder").value="";$("#mcp-link").value="";$("#mcp-q").value="";$("#mcp-upst").textContent="Bisa juga seret file ke sini, maksimal 20 MB.";if(m.multi)drawMcpSrc();else $("#mcp-jbox").classList.remove("hidden");$("#mcp-judul").value=m.j;$("#mcp-label").value=m.l||"";$$("#mcp-priv input").forEach(i=>i.checked=i.value===(m.priv?"1":"0"));
   $("#mcp-list").innerHTML=G.size?`<div class="hint" style="margin:8px 0 0">🏫 ${CLD.admin?"Pilih kelas (semua kelas aktif):":"Pilih kelas yang Anda ajar:"}</div>`+[...G].sort((a,b)=>a[0].localeCompare(b[0],"id")).map(([q,A])=>`<div class="mt-grp"><label><input type="checkbox" class="mcp-semua">${esc(q)} <small class="hint" style="margin:0">— semua kelas</small></label><div class="dpick">${A.map(([k,i])=>`<label><input type="checkbox" class="mcp-k" value="${i}">${esc(k.title)}</label>`).join("")}</div></div>`).join(""):`<i class="hint">Tidak ada kelas aktif lain.</i>`;
   const up=MCP_UP=()=>{const n=$$("#mcp-list .mcp-k:checked").length;$("#mcp-ok").disabled=!n||!!(m.multi&&(m.tab==="pus"?!m.pilih.size:!$("#mcp-link").value.trim()));$("#mcp-ok").textContent=n?`➕ Tambahkan ke ${n} kelas`:"➕ Tambahkan";$$("#mcp-list .mt-grp").forEach(g=>{const a=$$(".mcp-k",g),c=a.filter(x=>x.checked).length,s=$(".mcp-semua",g);s.checked=c===a.length;s.indeterminate=c>0&&c<a.length})};up();
@@ -27960,15 +27961,15 @@ async function cloudNick(n){const id=SE.id,b=$("#se-save");b.disabled=true;
 async function cloudUnlock(){const id=SE.id;
   try{const r=await api("nickKunci",{kelas:klass.code,nim:id,kunci:"0"});klass.reg[id]=Object.assign({},klass.reg[id],{kunci:false});rebuildStudents();saveClass();hideM("#modal-stu");toast("🔓 Siswa bisa mengganti nickname lagi");afterEdit()}
   catch(e){toast("⚠️ "+e.message)}}
-async function cloudDel(k){if(!k||!await askYes("🗑️ Hapus kelas","Ya, hapus kelas",1,`Hapus kelas "${k.title}" (${k.code}) dari ${k.mk}?\n${kUji(k.code)?"Semua data kelas uji ini (siswa tiruan, soal, jawaban, nilai, dan poin) ikut dihapus. Bisa dibuat lagi kapan saja.":"Pengaturan kelas (bahan ajar, urutan, progres) dihapus dari spreadsheet. Catatan poin tetap tersimpan di tab Poin sebagai arsip; data siswa, form, dan soal tidak terhapus."}`))return;
+async function cloudDel(k){if(!k||!await askYes("🗑️ Hapus kelas","Ya, hapus kelas",1,`Hapus kelas "${k.title}" (${k.code})?\n${kUji(k.code)?"Semua data kelas uji ini (siswa tiruan, soal, jawaban, nilai, dan poin) ikut dihapus. Bisa dibuat lagi kapan saja.":"Pengaturan kelas (bahan ajar, urutan, progres) dihapus dari spreadsheet. Catatan poin tetap tersimpan di tab Poin sebagai arsip; data siswa, form, dan soal tidak terhapus."}`))return;
   try{await apiPost("kelasHapus",{kelas:k.code},connById(k.conn));toast("🗑️ Kelas dihapus");cloudHome()}catch(e){toast("⚠️ "+e.message)}}
 /* data kelas di Google: kunci yang disinkronkan; dosen pengajar hanya boleh mengubah sebagian (server juga memeriksa) */
-const CKEYS=["round","ov","sets","ptsSet","ptsTim","tieOrd","dosen","bahan","bfolder","latihan","urut","portal","tim","tamuSembunyi"],CK_DOSEN=CKEYS.filter(x=>x!=="portal"&&x!=="tamuSembunyi"); /* versi 7.0: hanya tampil-publik yang khusus admin */
+const CKEYS=["round","ov","sets","ptsSet","ptsTim","tieOrd","dosen","bahan","bfolder","latihan","urut","logo","portal","tim","tamuSembunyi"],CK_DOSEN=CKEYS.filter(x=>x!=="portal"&&x!=="tamuSembunyi"); /* versi 7.0: hanya tampil-publik yang khusus admin */
 const cval=(k,x)=>JSON.stringify(k[x]===undefined?null:k[x]);
 function snapOf(k){const s={aw:{}};CKEYS.forEach(x=>s[x]=cval(k,x));(k.awards||[]).forEach(a=>{if(a.id)s.aw[a.id]=JSON.stringify(a)});return s}
 function applyCloud(j){const k=klass;CKEYS.forEach(x=>{const v=(j.data||{})[x];if(v!==undefined&&v!==null)k[x]=v;else k[x]=blankClass("","")[x]});
   const cn=connById(k.conn);k.pubBahan=(CLD.mat||[]).filter(m=>cn&&m.v!==2&&tagHas(m.tag,cn.name)).map(m=>({id:"pm-"+m.id,judul:m.j,link:m.u,jenis:"publik",pub:true,kunci:!!m.k}));
-  k.title=j.nama||k.title;k.logo=j.logo||"";if(cn&&j.logo!=null)AC.mkLogo[cn.name]=j.logo;k.awards=(j.poin||[]).slice().sort((a,b)=>(a.t||0)-(b.t||0));CLD.snap=snapOf(k);CLD.admin=!!j.admin;
+  k.title=j.nama||k.title;if(cn&&j.logo!=null)AC.mkLogo[cn.name]=j.logo;k.awards=(j.poin||[]).slice().sort((a,b)=>(a.t||0)-(b.t||0));CLD.snap=snapOf(k);CLD.admin=!!j.admin;
   document.body.classList.toggle("role-dosen",!j.admin)}
 async function cloudEnter(e){
   if(!e)return;const c=connById(e.conn);toast("⏳ Memuat kelas "+e.title+"…");
