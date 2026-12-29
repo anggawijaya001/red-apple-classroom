@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="versi" content="9b890385d4bc">
+<meta name="versi" content="aa05412c20d2">
 <meta name="robots" content="noindex, nofollow">
 <style>body.pboot{background:#faf7f2!important}html.pdark body.pboot{background:#16110f!important}body.pboot>*{visibility:hidden;animation:pbShow 0s 8s forwards}@keyframes pbShow{to{visibility:visible}}</style>
 <script>try{if(localStorage.getItem("raa-aca-dark")==="1")document.documentElement.classList.add("pdark")}catch(e){}</script>
@@ -6572,7 +6572,7 @@ function hud(){
   $("#hud-sub").innerHTML=`👥 ${klass.students.length}/${(klass.roster||[]).length} berkarakter • 📜 Ujian ${setsDone()}/${setList().length}`; /* pemimpin dirahasiakan sampai Upacara */
 }
 /* logo Magic Card (kartu sihir ungu) — pengganti emoji kartu di semua layar */
-const MCK=`<svg class="mck" viewBox="8 0 48 64" role="img" aria-label="Magic Card"><use href="#a-mcard"/></svg>`;
+const MCK=`<svg class="mck" viewBox="0 0 48 64" role="img" aria-label="Magic Card"><use href="#a-mcard"/></svg>`;
 /* Time Card & Hint Card (versi 18.0). KX: jenis kartu -> gambar & nama; kxTeks({magic,time,hint}) -> "2 Magic Card, 1 Hint Card" */
 const TCK=MCK.replace("Magic Card","Time Card").replace("a-mcard","a-tcard"),HCK=MCK.replace("Magic Card","Hint Card").replace("a-mcard","a-hcard"),VER_KX=18,KX={magic:[MCK,"Magic Card"],time:[TCK,"Time Card"],hint:[HCK,"Hint Card"]},
   kxTeks=(d,ik=1)=>["magic","time","hint"].filter(k=>d[k]>0).map(k=>`${d[k]} ${ik?KX[k][0]+" ":""}${KX[k][1]}`).join(", ");
@@ -26301,7 +26301,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
    Buka langsung ke portal dengan menambahkan ?portal di akhir alamat aplikasi. */
 const PORTAL_MK=[{"nama": "Kriptografi", "url": "https://red-apple-server.redappleclassroom.workers.dev/m/kriptografi"}];
 /* PORTAL_SITE: true hanya di salinan untuk GitHub Pages (dibuat buat_portal_publik.py) — situs langsung membuka portal tamu; ?dosen membuka mode dosen */
-const APP_VERSI="18.0",VERSI_TGL="29 Des 2026";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
+const APP_VERSI="18.0.1",VERSI_TGL="29 Des 2026";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
 const PORTAL_SITE=true;
 const IS_GUEST=/[?&#]portal\b/.test(location.search+location.hash)||(PORTAL_SITE&&!/[?&#]pengajar\b/.test(location.search+location.hash));
 function portalMKs(){const out=[],seen=new Set();
