@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id" data-warna="ungu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(function(){var ok={};
+function kirim(d){try{if(window.parent!==window){d.red_apple="materi";window.parent.postMessage(d,"*")}}catch(e){}}
+window.apelMateri=function(n){if(n>=1&&n<=20&&!ok[n]){ok[n]=1;kirim({bagian:n})}};
+kirim({siap:1})})();
+</script>
+<title>Digital Watermarking — Materi Interaktif</title>
+<style>
+/* ===== 1. TEMA WARNA: ganti di baris paling atas file, misalnya <html lang="id" data-warna="biru">.
+   Pilihan: merah, biru, toska, ungu, jingga, arang. Jangan menulis warna langsung di komponen, pakai variabel ini. ===== */
+:root,[data-warna=merah]{--a-bg:#faf7f2;--a-sf:#ffffff;--a-sf2:#f3eee6;--a-ink:#1f1a17;--a-mut:#6f655d;--a-line:#e6ddd1;--a-aks:#c8102e;--a-aks2:#9e0c24;--a-aksS:#fbe9ec}
+[data-warna=biru]{--a-bg:#f4f8fb;--a-sf:#ffffff;--a-sf2:#e8eff5;--a-ink:#16202a;--a-mut:#586673;--a-line:#d5e0ea;--a-aks:#1d5c8f;--a-aks2:#14446b;--a-aksS:#e3eff8}
+[data-warna=toska]{--a-bg:#f3f9f7;--a-sf:#ffffff;--a-sf2:#e5f0ed;--a-ink:#14211f;--a-mut:#566864;--a-line:#d1e2de;--a-aks:#0f6f68;--a-aks2:#0a524d;--a-aksS:#dff2ef}
+[data-warna=ungu]{--a-bg:#f8f6fb;--a-sf:#ffffff;--a-sf2:#eeeaf5;--a-ink:#1e1a28;--a-mut:#675f75;--a-line:#dfd8ea;--a-aks:#5b4b8a;--a-aks2:#43366a;--a-aksS:#ede8f8}
+[data-warna=jingga]{--a-bg:#fcf7f1;--a-sf:#ffffff;--a-sf2:#f6ecdf;--a-ink:#241a12;--a-mut:#71624f;--a-line:#eaddc9;--a-aks:#a8481c;--a-aks2:#823511;--a-aksS:#fbe8dc}
+[data-warna=arang]{--a-bg:#f6f7f8;--a-sf:#ffffff;--a-sf2:#ebedf0;--a-ink:#1a1d21;--a-mut:#5f666e;--a-line:#dbdfe3;--a-aks:#3d4651;--a-aks2:#272e36;--a-aksS:#e6e9ed}
+.gelap,.gelap [data-warna=merah]{--a-bg:#16110f;--a-sf:#211a17;--a-sf2:#2a211d;--a-ink:#f3ece4;--a-mut:#b3a79c;--a-line:#3a2f29;--a-aks:#e0364f;--a-aks2:#c8102e;--a-aksS:#3a1a1f}
+.gelap[data-warna=biru],.gelap [data-warna=biru]{--a-bg:#0f151b;--a-sf:#18212a;--a-sf2:#202b36;--a-ink:#e8eff5;--a-mut:#a2b1bf;--a-line:#2e3c4a;--a-aks:#6db1e6;--a-aks2:#246aa3;--a-aksS:#172c3e}
+.gelap[data-warna=toska],.gelap [data-warna=toska]{--a-bg:#0e1615;--a-sf:#172221;--a-sf2:#1f2d2b;--a-ink:#e5f1ee;--a-mut:#9fb3ae;--a-line:#2c3f3b;--a-aks:#55c0b4;--a-aks2:#127068;--a-aksS:#14322f}
+.gelap[data-warna=ungu],.gelap [data-warna=ungu]{--a-bg:#141119;--a-sf:#1e1a26;--a-sf2:#272232;--a-ink:#eeeaf5;--a-mut:#b0a7bf;--a-line:#393247;--a-aks:#a996e6;--a-aks2:#65549c;--a-aksS:#2b2440}
+.gelap[data-warna=jingga],.gelap [data-warna=jingga]{--a-bg:#17110c;--a-sf:#221a13;--a-sf2:#2c2219;--a-ink:#f5ebdf;--a-mut:#b9a896;--a-line:#3e3125;--a-aks:#ee8f5c;--a-aks2:#ad4d20;--a-aksS:#3b2315}
+.gelap[data-warna=arang],.gelap [data-warna=arang]{--a-bg:#111315;--a-sf:#1b1e21;--a-sf2:#24282c;--a-ink:#eceef0;--a-mut:#a8afb6;--a-line:#353b41;--a-aks:#aab6c3;--a-aks2:#4c5866;--a-aksS:#2a3037}
+/* tetap sama di semua tema supaya artinya tidak berubah: merah = salah, hijau = benar, emas = catatan & langkah aktif */
+:root{--a-red:#c8102e;--a-redS:#fbe9ec;--a-gold:#b8892f;--a-goldS:#f6eedd;--a-leaf:#3f7d4e;
+  --a-sh:0 1px 2px rgba(40,25,15,.05),0 8px 28px rgba(40,25,15,.07);
+  --a-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --a-sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color-scheme:light}
+:root.gelap{--a-red:#e0364f;--a-redS:#3a1a1f;--a-gold:#d8b26a;--a-goldS:#352a19;--a-leaf:#6fae7e;
+  --a-sh:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+
+/* ===== 2. DASAR ===== */
+*{box-sizing:border-box}
+body{margin:0;background:var(--a-bg);color:var(--a-ink);font:16px/1.6 var(--a-sans);min-height:100vh}
+h1,h2,h3{font-family:var(--a-serif);font-weight:600;letter-spacing:-.01em;margin:0}
+h2{font-size:32px;line-height:1.2}h3{font-size:19px}
+p{margin:0 0 12px}button{font:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--a-aks) 45%,transparent);outline-offset:2px}
+.hidden{display:none!important}
+.a-wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.a-mut{color:var(--a-mut)}
+
+/* ===== 3. NAVIGASI ===== */
+.a-nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--a-bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--a-line)}
+.a-nav .a-wrap{display:flex;align-items:center;gap:18px;height:66px}
+.a-brand{display:flex;align-items:center;gap:10px;font:600 20px/1.15 var(--a-serif);border:0;background:none;color:inherit;cursor:pointer;padding:0;text-align:left;min-width:0}
+.a-brand svg{flex:none}.a-brand span{min-width:0}
+.a-brand small{display:block;font:600 11px/1.2 var(--a-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--a-aks);margin-top:3px}
+.a-menu{display:flex;gap:2px;margin-left:auto}
+.a-menu button{border:0;background:none;color:var(--a-mut);padding:8px 13px;border-radius:999px;font:500 14.5px var(--a-sans);cursor:pointer}
+.a-menu button:hover,.a-menu button.on{color:var(--a-ink);background:var(--a-sf2)}
+.a-alat{display:flex;gap:8px}
+.a-tbtn{border:1px solid var(--a-line);background:var(--a-sf);color:var(--a-ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.a-tbtn:hover{border-color:var(--a-ink)}
+
+/* ===== 4. TOMBOL & ISIAN ===== */
+.a-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:600 15px var(--a-sans);padding:11px 20px;border-radius:999px;transition:.2s;background:var(--a-sf);color:var(--a-ink);border:1px solid var(--a-line)}
+.a-btn:hover{border-color:var(--a-ink)}
+.a-btn.pri{background:var(--a-aks);color:#fff;border-color:transparent;box-shadow:0 6px 18px color-mix(in srgb,var(--a-aks) 32%,transparent)}
+.a-btn.pri:hover{background:var(--a-aks2);transform:translateY(-1px)}
+.a-btn.sm{padding:7px 14px;font-size:13.5px}
+.a-btn:disabled{opacity:.5;cursor:default;transform:none}
+.a-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number],select{font:500 15px var(--a-sans);background:var(--a-sf2);color:var(--a-ink);border:1px solid var(--a-line);border-radius:12px;padding:10px 14px;max-width:100%}
+input:focus,select:focus{border-color:var(--a-aks);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--a-aks) 16%,transparent)}
+input[type=range],input[type=checkbox]{accent-color:var(--a-aks)}
+.a-chips{display:flex;gap:8px;flex-wrap:wrap}
+.a-chips button{border:1px solid var(--a-line);background:var(--a-sf);color:var(--a-mut);padding:7px 15px;border-radius:999px;font:500 13.5px var(--a-sans);cursor:pointer}
+.a-chips button.on{background:var(--a-ink);color:var(--a-bg);border-color:var(--a-ink)}
+
+/* ===== 5. KEPALA HALAMAN ===== */
+.a-hero{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;padding:56px 0 28px}
+.a-hero .art{width:130px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:64px;line-height:1;background:radial-gradient(circle at 35% 30%,var(--a-aksS),transparent 62%),radial-gradient(circle at 70% 75%,var(--a-goldS),transparent 55%)}
+.a-hero h1{font-size:clamp(32px,5vw,58px);line-height:1.08;margin:12px 0}
+.a-hero h1 em{font-style:italic;color:var(--a-aks)}
+.a-lead{font-size:18px;color:var(--a-mut);max-width:560px;margin:0}
+.a-eye{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--a-aks)}
+.a-eye::before{content:"";width:22px;height:1.5px;background:currentColor;flex:none}
+.a-head{padding:36px 0 0;margin-bottom:22px}.a-head h2{margin-top:8px}.a-head p{color:var(--a-mut);margin:6px 0 0}
+
+/* ===== 6. KARTU ===== */
+.a-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.a-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px 20px;border-radius:18px;border:1px solid var(--a-line);background:var(--a-sf);color:var(--a-ink);cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s}
+.a-tile:hover{transform:translateY(-3px);box-shadow:var(--a-sh)}
+.a-tile .ic{font-size:30px;line-height:1}.a-tile b{font:600 21px var(--a-serif)}.a-tile small{color:var(--a-mut);font-size:13.5px}
+.a-tile.pri{background:var(--a-aks);border-color:var(--a-aks);color:#fff}.a-tile.pri small{color:rgba(255,255,255,.88)}
+:root.gelap .a-tile.pri,:root.gelap .a-btn.pri{background:var(--a-aks2)}
+.a-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.a-card{background:var(--a-sf);border:1px solid var(--a-line);border-radius:20px;overflow:hidden;box-shadow:var(--a-sh);transition:.25s;display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0;color:inherit}
+.a-card:hover{transform:translateY(-4px)}
+.a-thumb{height:120px;position:relative;display:grid;place-items:center;font-size:52px;line-height:1;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 73%,transparent))}
+.a-thumb .tag{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);color:#1f1a17;font:600 11.5px var(--a-sans);padding:4px 10px;border-radius:999px}
+.a-card .bd{padding:16px 18px 18px}.a-card p{margin:6px 0 0;color:var(--a-mut);font-size:13.5px}
+.a-panel{background:var(--a-sf);border:1px solid var(--a-line);border-radius:22px;padding:24px;box-shadow:var(--a-sh)}
+.a-panel+.a-panel{margin-top:20px}.a-panel h3{margin-bottom:10px}
+
+/* ===== 7. KOTAK INFORMASI ===== */
+.a-note,.a-err{border-radius:14px;padding:12px 16px;font-size:14px;margin:14px 0}
+.a-note{background:var(--a-goldS);border:1px dashed var(--a-gold)}
+.a-err{background:var(--a-redS);border:1px solid var(--a-red)}
+.a-stat{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 4px}
+.a-stat b{display:block;font:600 30px/1.2 var(--a-serif)}.a-stat span{font-size:13px;color:var(--a-mut)}
+.a-bar{height:6px;border-radius:99px;background:var(--a-sf2);overflow:hidden;margin:0 0 18px}.a-bar i{display:block;height:100%;width:0;background:var(--a-leaf);transition:width .4s}
+
+/* ===== 8. LATIHAN ===== */
+.a-op{display:block;width:100%;text-align:left;border:1px solid var(--a-line);background:var(--a-sf2);color:var(--a-ink);border-radius:12px;padding:11px 14px;margin:8px 0;cursor:pointer}
+.a-op:hover:not(:disabled){border-color:var(--a-ink)}
+.a-op.sel{border-color:var(--a-aks);background:var(--a-aksS)}
+.a-op.ok{border-color:var(--a-leaf);background:color-mix(in srgb,var(--a-leaf) 16%,var(--a-sf))}
+.a-op.no{border-color:var(--a-red);background:var(--a-redS);text-decoration:line-through}
+.a-op:disabled{cursor:default}
+.a-bh{margin:12px 0;padding:9px 12px;border-left:3px solid var(--a-gold);background:var(--a-goldS);border-radius:0 10px 10px 0;font-size:14px}
+.a-score{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:16px;background:var(--a-goldS);margin-bottom:16px}
+.a-score b{font:600 34px var(--a-serif)}
+
+/* ===== 9. SIMULASI (contoh: sel data) ===== */
+.sim{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.sel{width:56px;padding:10px 0 6px;text-align:center;border-radius:12px;border:2px solid var(--a-line);background:var(--a-sf2);font:600 20px/1.2 var(--a-serif);transition:.25s}
+.sel small{display:block;font:500 11px var(--a-sans);color:var(--a-mut);margin-top:3px}
+.sel.buang{opacity:.35}.sel.kini{border-color:var(--a-gold);background:var(--a-goldS);transform:translateY(-4px)}
+.sel.dapat{border-color:var(--a-leaf);background:color-mix(in srgb,var(--a-leaf) 18%,var(--a-sf));transform:translateY(-4px)}
+.ket{min-height:52px;text-align:center;margin:0 0 16px}
+
+/* ===== 10. PESAN, DIALOG, KAKI HALAMAN ===== */
+#toasts{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
+.toast{background:var(--a-sf);border:1px solid var(--a-line);border-radius:14px;padding:9px 18px;font:600 14.5px var(--a-sans);box-shadow:var(--a-sh);animation:masuk .35s;transition:opacity .4s}
+.toast.gold{border-color:var(--a-gold);background:var(--a-goldS)}.toast.out{opacity:0}
+@keyframes masuk{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+.modal{position:fixed;inset:0;background:rgba(30,20,14,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--a-sf);border:1px solid var(--a-line);border-radius:18px;padding:22px;box-shadow:var(--a-sh)}
+.modal h2{font-size:24px;margin-bottom:10px}.modal .kaki{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.a-foot{border-top:1px solid var(--a-line);padding:28px 0 40px;margin-top:48px;color:var(--a-mut);font-size:14px}
+
+/* ===== 11. HP: menu pindah ke bawah layar ===== */
+@media (max-width:900px){
+  .a-menu{position:fixed;bottom:0;left:0;right:0;background:var(--a-sf);border-top:1px solid var(--a-line);justify-content:space-around;padding:6px 4px;margin:0;z-index:30}
+  .a-menu button{font-size:12px;padding:6px 8px;min-height:40px}
+  .a-nav{backdrop-filter:none;background:var(--a-bg)} /* blur membuat menu bawah ikut menempel di atas */
+  .a-nav .a-wrap{height:58px;gap:8px}.a-brand{font-size:17px;margin-right:auto}.a-brand small{display:none}
+  .a-hero{gap:16px;padding:26px 0 18px}.a-hero .art{width:80px;font-size:40px}.a-lead{font-size:16px}
+  .a-tiles{grid-template-columns:1fr 1fr;gap:10px}.a-tile{padding:16px 14px}.a-tile b{font-size:17px}
+  h2{font-size:26px}.a-panel{padding:18px}.sel{width:48px}.a-foot{padding-bottom:90px}
+}
+@media (max-width:480px){.a-wrap{padding:0 16px}.a-tbtn{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== 12. KHUSUS MATERI INI ===== */
+.daf{margin:0 0 12px;padding-left:20px}.daf li{margin:5px 0}
+.prog{list-style:none;margin:0;padding:0}.prog li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--a-line)}.prog li:first-child{border-top:0}
+.prog .td{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--a-line);display:grid;place-items:center;font-size:14px;line-height:1}
+.prog .sudah .td{border-color:var(--a-leaf);color:var(--a-leaf);font-weight:700}
+.prog small{display:block;color:var(--a-mut);font-size:13.5px}
+.bab{margin-bottom:20px}.bab button.beres::before{content:"✔ ";color:var(--a-leaf);font-weight:700}.bab button.on.beres::before{color:inherit}
+.tbl{overflow-x:auto;margin:12px 0}.tbl table{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--a-line)}.tbl th{font-weight:600;color:var(--a-mut);font-size:13px}
+.rumus{font:600 18px/1.5 var(--a-serif);background:var(--a-sf2);border-radius:12px;padding:12px 16px;margin:12px 0;overflow-wrap:anywhere}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;align-items:center}
+.peraga{border:1px solid var(--a-line);border-radius:18px;padding:18px;margin:16px 0}
+.peraga label,.dua label{display:block;font-size:14px;font-weight:600;margin:0 0 10px}.peraga input[type=range],.dua input[type=range]{display:block;width:100%;margin-top:6px}
+canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--a-line);background:var(--a-sf2)}canvas.px{image-rendering:pixelated}
+.atur{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}.atur label{font-size:13.5px;font-weight:600}.atur select{display:block;width:100%;margin-top:5px}
+.tahap{list-style:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0;margin:22px 0 0;font-size:13px;color:var(--a-mut)}
+.tahap li{padding:5px 12px;border-radius:999px;border:1px solid var(--a-line)}.tahap .lalu{color:var(--a-leaf);border-color:var(--a-leaf)}.tahap .kini{color:var(--a-ink);border-color:var(--a-gold);background:var(--a-goldS);font-weight:600}
+.figs{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:20px 0}.figs figure{margin:0;width:min(100%,250px)}.figs figcaption{font-size:13.5px;color:var(--a-mut);margin-top:7px;text-align:center}
+#s-ket{max-width:680px;margin-left:auto;margin-right:auto;min-height:76px}
+.bit{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}.bit .sel{width:34px;font-size:17px;padding:6px 0 3px}.bit .sel small{font-size:10px}
+.btg{display:flex;gap:26px;align-items:flex-end;height:150px;border-bottom:2px solid var(--a-line);padding:0 14px}.btg div{flex:1;background:var(--a-aks);border-radius:8px 8px 0 0;transition:height .25s;position:relative;min-height:2px}.btg div+div{background:var(--a-gold)}
+.btg span{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:13px;font-weight:600}
+.putus{font-weight:600}.navbab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+code{font-family:Consolas,"Courier New",monospace;font-size:.95em}
+@media (max-width:480px){.figs figure{width:calc(50% - 6px)}.figs{gap:12px}.tahap li{padding:3px 9px;font-size:12px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="a-ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8394f"/><stop offset=".55" stop-color="#c8102e"/><stop offset="1" stop-color="#8e0a20"/></linearGradient>
+  <symbol id="a-apple" viewBox="0 0 64 64"><path d="M32 18c-6-5-17-4-21 5-5 11 1 29 9 34 4 3 8 2 12 0 4 2 8 3 12 0 8-5 14-23 9-34-4-9-15-10-21-5z" fill="url(#a-ag)"/><path d="M32 18c0-5 2-9 5-12" stroke="#5b3a22" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 11c5-6 13-6 16-3-4 6-11 7-16 3z" fill="#3f7d4e"/><path d="M18 28c1-4 4-7 8-7" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<header class="a-nav"><div class="a-wrap">
+  <button class="a-brand" data-hal="beranda"><svg width="32" height="32" aria-hidden="true"><use href="#a-apple"/></svg><span>Digital Watermarking<small>Kriptografi</small></span></button>
+  <nav class="a-menu" aria-label="Menu utama">
+    <button data-hal="beranda">Beranda</button><button data-hal="materi">Materi</button><button data-hal="simulasi">Simulasi</button>
+  </nav>
+  <div class="a-alat"><button class="a-tbtn" id="b-suara"></button><button class="a-tbtn" id="b-tema"></button><button class="a-tbtn" id="b-penuh" title="Layar penuh" aria-label="Layar penuh">⛶</button></div>
+</div></header>
+
+<main class="a-wrap">
+  <section id="p-beranda">
+    <div class="a-hero"><div class="art" aria-hidden="true">🖼️</div><div><span class="a-eye">Materi interaktif</span><h1>Digital <em>Watermarking</em></h1><p class="a-lead">Menanamkan tanda kepemilikan ke dalam gambar, suara, atau video, lalu membuktikannya kembali saat dibutuhkan.</p></div></div>
+    <div class="a-tiles">
+      <button class="a-tile pri" data-hal="materi"><span class="ic" aria-hidden="true">📘</span><b>Materi</b><small>Tujuh bab dengan peragaan dan cek singkat</small></button>
+      <button class="a-tile" data-hal="simulasi"><span class="ic" aria-hidden="true">🧪</span><b>Simulasi</b><small>Sisipkan, serang, lalu baca watermark</small></button>
+    </div>
+    <div class="a-panel" style="margin-top:20px"><h3>Progres belajar</h3><p class="a-mut">Ketiga bagian boleh dikerjakan dengan urutan bebas.</p><ul class="prog" id="b-prog"></ul></div>
+    <div class="a-panel"><h3>Setelah belajar, Anda dapat</h3><ul class="daf"><li>menjelaskan fungsi watermarking dan bedanya dengan steganografi serta tanda tangan digital;</li><li>memilih jenis watermark yang sesuai dengan tujuan;</li><li>menjelaskan cara kerja penyisipan pada domain spasial (LSB) dan domain transformasi (DCT);</li><li>menilai hasilnya dengan PSNR dan BER.</li></ul></div>
+  </section>
+
+  <section id="p-materi" class="hidden">
+    <div class="a-head"><span class="a-eye">Materi</span><h2 id="m-judul"></h2><p id="m-sub"></p></div>
+    <nav class="a-chips bab" id="m-nav" aria-label="Daftar bab"></nav>
+    <div id="m-isi"></div>
+  </section>
+
+  <section id="p-simulasi" class="hidden">
+    <div class="a-head"><span class="a-eye">Simulasi</span><h2>Perjalanan sebuah watermark</h2><p>Citra dan hasilnya dihitung sungguhan di perangkat Anda.</p></div>
+    <div class="a-panel">
+      <h3>Tugas Anda</h3><p>Pilih metode dan serangan apa saja, lalu tekan <b>Langkah</b> sampai tahap <b>Putusan</b>. Satu kali sudah cukup.</p>
+      <ul class="prog" id="s-tugas"></ul>
+    </div>
+    <div class="a-panel">
+      <div class="atur">
+        <label>Metode<select id="s-metode"><option value="lsb">LSB (domain spasial)</option><option value="dct">DCT (domain transformasi)</option></select></label>
+        <label>Serangan<select id="s-serang"></select></label>
+        <label>Kekuatan serangan<select id="s-kuat"></select></label>
+        <label>Kunci saat membaca<select id="s-kunci"><option value="1">Kunci benar</option><option value="0">Kunci salah</option></select></label>
+      </div>
+      <ol class="tahap" id="s-tahap" aria-label="Tahap simulasi"></ol>
+      <div class="figs" id="s-figs"></div>
+      <p class="ket" id="s-ket" aria-live="polite"></p>
+      <div class="a-cta" style="justify-content:center"><button class="a-btn" id="s-ulang">↺ Ulangi</button><button class="a-btn pri" id="s-maju">Langkah →</button></div>
+    </div>
+    <div class="a-panel"><h3>Catatan percobaan</h3><div id="s-log"></div></div>
+  </section>
+</main>
+<footer class="a-foot"><div class="a-wrap">🍎 <b>Red Apple</b> — materi interaktif</div></footer>
+<div id="toasts" role="status"></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ingat=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+/* ===== SUARA: dibuat dari gelombang, tanpa file. Aktif setelah sentuhan pertama (aturan browser). ===== */
+const AU={ctx:null,out:null,mati:ingat("materi-mute")==="1"};
+const VOL=.7,mtof=n=>440*Math.pow(2,(n-69)/12);
+function auInit(){
+  if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  AU.ctx=new C();AU.out=AU.ctx.createGain();AU.out.gain.value=AU.mati?0:VOL;AU.out.connect(AU.ctx.destination)}
+function tone(f,t,dur,type,vol,f2){
+  const o=AU.ctx.createOscillator(),g=AU.ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(AU.out);o.start(t);o.stop(t+dur+.03)}
+const SFX={
+  click:t=>tone(660,t,.06,"square",.12),
+  open:t=>{tone(523,t,.1,"triangle",.25);tone(784,t+.08,.16,"triangle",.25)},
+  step:t=>tone(1500,t,.018,"square",.035),
+  benar:t=>{tone(880,t,.07,"square",.13);tone(1320,t+.06,.08,"square",.1)},
+  salah:t=>tone(230,t,.22,"sawtooth",.18,70),
+  simpan:t=>[79,84,91].forEach((n,i)=>tone(mtof(n),t+i*.08,.18,"square",.11)),
+  temuan:t=>[72,76,79,84,88].forEach((n,i)=>tone(mtof(n),t+i*.09,.2,"square",.13)),
+  selesai:t=>[60,64,67,72,67,72,76,84].forEach((n,i)=>tone(mtof(n),t+i*.08,.22,"square",.12))};
+const AKHIR={};
+function sfx(n){auInit();if(!AU.ctx||AU.mati)return;const s=performance.now();if(s-(AKHIR[n]||-99)<45)return;AKHIR[n]=s;SFX[n](AU.ctx.currentTime)}
+
+/* ===== TOMBOL ALAT: suara, tema, layar penuh ===== */
+function ikon(){
+  const g=document.documentElement.classList.contains("gelap"),s=$("#b-suara"),t=$("#b-tema");
+  s.textContent=AU.mati?"🔇":"🔊";s.title=AU.mati?"Nyalakan suara":"Matikan suara";s.setAttribute("aria-label",s.title);
+  t.textContent=g?"☀️":"🌙";t.title=g?"Mode terang":"Mode gelap";t.setAttribute("aria-label",t.title)}
+$("#b-suara").onclick=()=>{AU.mati=!AU.mati;ingat("materi-mute",AU.mati?"1":"0");auInit();if(AU.out)AU.out.gain.value=AU.mati?0:VOL;ikon();sfx("click");toast(AU.mati?"🔇 Suara dimatikan":"🔊 Suara dinyalakan")};
+/* kunci "raa-aca-dark" sama dengan Red Apple Classroom: bila alamat situsnya sama, tema materi ikut pilihan di aplikasi */
+if(ingat("raa-aca-dark")==="1")document.documentElement.classList.add("gelap");
+$("#b-tema").onclick=()=>{ingat("raa-aca-dark",document.documentElement.classList.toggle("gelap")?"1":"0");ikon();sfx("click")};
+if(window.self!==window.top||!document.documentElement.requestFullscreen)$("#b-penuh").classList.add("hidden"); /* di dalam aplikasi sudah ada tombol Layar penuh */
+$("#b-penuh").onclick=()=>{sfx("click");document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+
+/* ===== PINDAH HALAMAN ===== */
+const HAL=["beranda","materi","simulasi"].filter(h=>$("#p-"+h));
+function buka(h){if(!HAL.includes(h))h=HAL[0];HAL.forEach(x=>$("#p-"+x).classList.toggle("hidden",x!==h));
+  $$(".a-menu button").forEach(b=>{const on=b.dataset.hal===h;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hal]");if(b){sfx("open");buka(b.dataset.hal)}});
+
+
+/* ===== PESAN & DIALOG (jangan pakai alert/confirm bawaan) ===== */
+function toast(msg,jenis=""){const t=document.createElement("div");t.className="toast "+jenis;t.textContent=msg;$("#toasts").append(t);setTimeout(()=>t.classList.add("out"),2900);setTimeout(()=>t.remove(),3400)}
+function tanya(judul,isi,ya="Ya",tidak="Batal"){return new Promise(ok=>{
+  const asal=document.activeElement,m=document.createElement("div");m.className="modal";
+  m.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-labelledby="m-j"><h2 id="m-j"></h2><p></p><div class="kaki"><button class="a-btn"></button><button class="a-btn pri"></button></div></div>';
+  $("h2",m).textContent=judul;$("p",m).textContent=isi;const[b0,b1]=$$("button",m);b0.textContent=tidak;b1.textContent=ya;
+  const tutup=v=>{m.remove();if(asal)asal.focus();sfx("click");ok(v)};
+  b0.onclick=()=>tutup(false);b1.onclick=()=>tutup(true);m.onclick=e=>{if(e.target===m)tutup(false)};
+  m.onkeydown=e=>{if(e.key==="Escape")tutup(false);if(e.key==="Tab"){e.preventDefault();(document.activeElement===b1?b0:b1).focus()}};
+  document.body.append(m);b1.focus();sfx("open")})}
+
+
+/* ===== MESIN WATERMARK: citra 256×256 abu-abu, watermark 32×32 bit, 1 bit per blok 8×8 ===== */
+const N=256,B=8,M=32,KUNCI=2026;
+const acak=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const COS=[...Array(8)].map((_,u)=>[...Array(8)].map((_,x)=>(u?.5:Math.SQRT1_2/2)*Math.cos((2*x+1)*u*Math.PI/16)));
+/* pasangan koefisien (4,1) dan (3,2): frekuensi menengah dengan langkah kuantisasi JPEG yang sama */
+const BA=[],BB=[];for(let y=0;y<8;y++)for(let x=0;x<8;x++){BA.push(COS[4][y]*COS[1][x]);BB.push(COS[3][y]*COS[2][x])}
+const QT=[16,11,10,16,24,40,51,61,12,12,14,19,26,58,60,55,14,13,16,24,40,57,69,56,14,17,22,29,51,87,80,62,18,22,37,56,68,109,103,77,24,35,55,64,81,104,113,92,49,64,78,87,103,121,120,101,72,92,95,98,112,100,103,99];
+const jepit=v=>v<0?0:v>255?255:Math.round(v);
+function pemandangan(w){ // gambar contoh dibuat dari kode, jadi bebas hak cipta
+  const c=document.createElement("canvas");c.width=c.height=w;const g=c.getContext("2d");g.scale(w/256,w/256);
+  let q=g.createLinearGradient(0,0,0,170);q.addColorStop(0,"#7fa9cf");q.addColorStop(1,"#f3d9b8");g.fillStyle=q;g.fillRect(0,0,256,256);
+  g.fillStyle="#fbeec4";g.beginPath();g.arc(196,52,22,0,7);g.fill();
+  const bukit=(y,a,f,p,w1)=>{g.fillStyle=w1;g.beginPath();g.moveTo(0,256);for(let x=0;x<=256;x+=4)g.lineTo(x,y+a*Math.sin(x/f+p));g.lineTo(256,256);g.fill()};
+  bukit(128,16,34,.6,"#7d93a8");bukit(152,12,27,2,"#5f8a70");bukit(182,8,46,.4,"#8a7a4c");
+  q=g.createRadialGradient(92,148,8,108,166,62);q.addColorStop(0,"#f08a7c");q.addColorStop(.5,"#c8102e");q.addColorStop(1,"#6d0a1c");g.fillStyle=q;
+  g.beginPath();g.moveTo(108,122);g.bezierCurveTo(74,100,44,128,56,174);g.bezierCurveTo(64,212,90,226,108,214);g.bezierCurveTo(126,226,152,212,160,174);g.bezierCurveTo(172,128,142,100,108,122);g.fill();
+  g.strokeStyle="#4d3119";g.lineWidth=6;g.lineCap="round";g.beginPath();g.moveTo(108,124);g.quadraticCurveTo(108,104,120,94);g.stroke();
+  g.fillStyle="#3f7d4e";g.beginPath();g.moveTo(118,108);g.quadraticCurveTo(138,82,164,96);g.quadraticCurveTo(146,118,118,108);g.fill();
+  return c}
+function citraAsli(){const d=pemandangan(N).getContext("2d").getImageData(0,0,N,N).data,o=new Uint8ClampedArray(N*N),r=acak(7);
+  for(let i=0;i<N*N;i++)o[i]=jepit((.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2])*.9+12+(r()+r()-1)*9);return o}
+const POLA=["1111001110","1000110001","1000110001","1111011111","1010010001","1001010001","1000110001"]; /* huruf R dan A, 5×7, diperbesar dua kali */
+const TANDA=(()=>{const t=new Uint8Array(M*M);for(let y=0;y<14;y++)for(let x=0;x<20;x++)if(POLA[y>>1][x>>1]==="1")t[(y+9)*M+x+(x<10?4:8)]=1;for(let i=0;i<M;i++)for(const k of [2,3,28,29])t[k*M+i]=1;return t})();
+function urutan(k){const p=[...Array(M*M).keys()],r=acak(k);for(let i=p.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p}
+const tiapBlok=f=>{for(let b=0;b<M*M;b++)f(b,Math.floor(b/M)*B*N+(b%M)*B)};
+function sisip(src,metode,K=28,kunci=KUNCI){const o=new Uint8ClampedArray(src),p=urutan(kunci);
+  tiapBlok((b,a)=>{const bit=TANDA[p[b]];
+    if(metode==="lsb"){for(let y=0;y<8;y++)for(let x=0;x<8;x++){const i=a+y*N+x;o[i]=src[i]&254|bit}return}
+    let d=0;for(let y=0;y<8;y++)for(let x=0;x<8;x++)d+=src[a+y*N+x]*(BA[y*8+x]-BB[y*8+x]);
+    const t=bit?Math.max(d,K):Math.min(d,-K),e=(t-d)/2;if(!e)return;
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){const i=a+y*N+x;o[i]=jepit(src[i]+e*(BA[y*8+x]-BB[y*8+x]))}});return o}
+function baca(src,metode,kunci=KUNCI){const t=new Uint8Array(M*M),p=urutan(kunci);
+  tiapBlok((b,a)=>{let s=0;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=src[a+y*N+x];s+=metode==="lsb"?(v&1)-.5:v*(BA[y*8+x]-BB[y*8+x])}t[p[b]]=s>1e-6?1:0});return t}
+function jpeg(src,mutu){const o=new Uint8ClampedArray(N*N),sk=mutu<50?5000/mutu:200-2*mutu,q=QT.map(v=>Math.max(1,Math.min(255,Math.floor((v*sk+50)/100)))),t=new Float64Array(64),F=new Float64Array(64);
+  tiapBlok((b,a)=>{
+    for(let y=0;y<8;y++)for(let u=0;u<8;u++){let s=0;for(let x=0;x<8;x++)s+=(src[a+y*N+x]-128)*COS[u][x];t[y*8+u]=s}
+    for(let v=0;v<8;v++)for(let u=0;u<8;u++){let s=0;for(let y=0;y<8;y++)s+=t[y*8+u]*COS[v][y];F[v*8+u]=Math.round(s/q[v*8+u])*q[v*8+u]}
+    for(let v=0;v<8;v++)for(let x=0;x<8;x++){let s=0;for(let u=0;u<8;u++)s+=F[v*8+u]*COS[u][x];t[v*8+x]=s}
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){let s=0;for(let v=0;v<8;v++)s+=t[v*8+x]*COS[v][y];o[a+y*N+x]=jepit(s+128)}});return o}
+const SERANG={
+  tanpa:{n:"Tanpa serangan",l:["—"],f:s=>s,a:"Citra dikirim apa adanya, tanpa gangguan."},
+  jpeg:{n:"Kompresi JPEG",l:["Mutu 80 (ringan)","Mutu 50 (sedang)","Mutu 20 (berat)"],v:[80,50,20],f:jpeg,a:"JPEG membulatkan koefisien frekuensi, sehingga nilai piksel ikut berubah sedikit."},
+  derau:{n:"Penambahan derau",l:["Simpangan 3 (ringan)","Simpangan 8 (sedang)","Simpangan 20 (berat)"],v:[3,8,20],f:(s,v)=>{const r=acak(99);return Uint8ClampedArray.from(s,x=>jepit(x+v*Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r())))},a:"Setiap piksel ditambah atau dikurangi nilai acak."},
+  terang:{n:"Ubah kecerahan",l:["× 1,05 (ringan)","× 1,15 (sedang)","× 1,3 (berat)"],v:[1.05,1.15,1.3],f:(s,v)=>Uint8ClampedArray.from(s,x=>jepit(x*v)),a:"Semua piksel dikalikan nilai yang sama lalu dibulatkan."},
+  potong:{n:"Pemotongan (cropping)",l:["15% (ringan)","25% (sedang)","40% (berat)"],v:[.15,.25,.4],f:(s,v)=>{const o=new Uint8ClampedArray(s),w=Math.round(N*v);for(let y=0;y<N;y++)o.fill(0,y*N+N-w,y*N+N);return o},a:"Sisi kanan citra dibuang dan diganti warna hitam. Ukuran citra tetap, jadi letak blok lain tidak bergeser."},
+  putar:{n:"Rotasi",l:["1° (ringan)","3° (sedang)","8° (berat)"],v:[1,3,8],f:(s,v)=>{const o=new Uint8ClampedArray(N*N),c=Math.cos(v*Math.PI/180),d=Math.sin(v*Math.PI/180),h=(N-1)/2;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=c*(x-h)+d*(y-h)+h,Y=-d*(x-h)+c*(y-h)+h,i=Math.floor(X),j=Math.floor(Y);if(i<0||j<0||i>=N-1||j>=N-1)continue;const p=X-i,q=Y-j,k=j*N+i;o[y*N+x]=jepit((s[k]*(1-p)+s[k+1]*p)*(1-q)+(s[k+N]*(1-p)+s[k+N+1]*p)*q)}return o},a:"Citra diputar, sehingga batas blok 8×8 tidak lagi tepat pada tempatnya."}};
+function psnr(a,b){let m=0;for(let i=0;i<a.length;i++)m+=(a[i]-b[i])**2;m/=a.length;return m?10*Math.log10(65025/m):Infinity}
+const ber=t=>{let s=0;for(let i=0;i<t.length;i++)s+=t[i]!==TANDA[i];return 100*s/t.length};
+const angka=(v,d=1)=>v===Infinity?"∞":v.toFixed(d).replace(".",",");
+const nilai=b=>b<=15?["✔ Terbaca","ok"]:b<=35?["△ Rusak sebagian","mid"]:["✘ Hilang","no"];
+function lukis(arr,w,label){const c=document.createElement("canvas");c.width=c.height=w;const g=c.getContext("2d"),d=g.createImageData(w,w);
+  for(let i=0;i<w*w;i++){d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=arr[i];d.data[4*i+3]=255}g.putImageData(d,0,0);if(w===M)c.className="px";c.setAttribute("role","img");c.setAttribute("aria-label",label);return c}
+const lukisTanda=(t,l)=>lukis(Uint8ClampedArray.from(t,b=>b?0:255),M,l);
+const ASLI=citraAsli();
+
+/* ===== PROGRES: disimpan di perangkat, hanya daftar bagian yang selesai ===== */
+const KP="materi-watermarking-v2",P=Object.assign({bab:{},beres:{}},(()=>{try{return JSON.parse(ingat(KP))||{}}catch(e){return{}}})());
+const simpanP=()=>ingat(KP,JSON.stringify(P));
+function selesai(n){const baru=!P.beres[n];P.beres[n]=1;simpanP();apelMateri(n);progres();if(baru)toast("✅ "+[KEL[0].n,KEL[1].n,"Simulasi"][n-1]+" selesai","gold")}
+const li=(ok,j,k)=>`<li class="${ok?"sudah":""}"><span class="td" aria-hidden="true">${ok?"✔":""}</span><span><b>${j}</b> ${ok?"— selesai":""}<small>${k}</small></span></li>`;
+/* bagian 1 dan 2 = cek singkat pada kelompok bab, bagian 3 = satu simulasi sampai Putusan */
+const KEL=[{n:"Materi bab 1–3",i:[0,1,2]},{n:"Materi bab 4–7",i:[3,4,5,6]}],benarKel=k=>KEL[k].i.filter(i=>P.bab[i]).length;
+function progres(){
+  $("#b-prog").innerHTML=KEL.map((g,k)=>li(P.beres[k+1],g.n,`Jawab benar cek singkat di akhir setiap bab (${benarKel(k)} dari ${g.i.length}).`)).join("")+li(P.beres[3],"Simulasi","Jalankan satu simulasi sampai tahap Putusan.");
+  $("#s-tugas").innerHTML=li(P.beres[3],"Satu simulasi sampai Putusan",P.beres[3]?"Anda boleh terus mencoba metode dan serangan lain.":"Belum dijalankan sampai Putusan.")}
+
+/* ===== ISI BAB ===== */
+const BAB=[
+{n:"Pengertian",j:"Tanda milik di dalam media",s:"Watermark digital adalah informasi yang ditanamkan ke dalam media dan ikut terbawa saat media itu disalin.",
+ h:`<div class="a-panel"><h3>Mengapa diperlukan?</h3><p>Berkas digital dapat disalin tanpa penurunan mutu. Nama pemilik di keterangan berkas pun mudah dihapus. <b>Digital watermarking</b> menaruh tanda langsung di dalam isi media, misalnya pada piksel gambar atau sampel suara.</p>
+ <p>Prosesnya terdiri atas dua tahap:</p><ul class="daf"><li><b>Penyisipan (embedding)</b>: media asli + watermark + kunci → media ber-watermark.</li><li><b>Ekstraksi atau deteksi</b>: media yang beredar + kunci → watermark, atau jawaban “ada/tidak ada”.</li></ul></div>
+ <div class="a-panel"><h3>Bedanya dengan teknik lain</h3><div class="tbl"><table><tr><th>Teknik</th><th>Yang dilindungi</th><th>Pertanyaan yang dijawab</th></tr><tr><td><b>Watermarking</b></td><td>Medianya</td><td>Milik siapa media ini? Apakah sudah diubah?</td></tr><tr><td><b>Steganografi</b></td><td>Pesan rahasia di dalam media</td><td>Bagaimana mengirim pesan tanpa ada yang curiga?</td></tr><tr><td><b>Enkripsi</b></td><td>Isi pesan</td><td>Bagaimana agar hanya penerima yang bisa membaca?</td></tr><tr><td><b>Tanda tangan digital</b></td><td>Keaslian berkas</td><td>Apakah berkas ini persis sama dan dari pengirim yang benar?</td></tr></table></div>
+ <div class="a-note">💡 Pada steganografi, medianya hanya wadah. Pada watermarking, medialah yang berharga.</div></div>`,
+ c:{q:"Apa yang terutama dilindungi oleh watermarking?",o:["Media yang membawa tanda","Pesan rahasia di dalam media","Jalur pengiriman berkas"],k:0,b:"Tandanya melayani media: menunjukkan pemilik atau keasliannya."}},
+{n:"Jenis",j:"Memilih jenis watermark",s:"Jenis watermark ditentukan oleh tujuannya: terlihat atau tidak, tahan atau justru mudah rusak.",
+ h:`<div class="a-panel"><h3>Terlihat dan tidak terlihat</h3><div class="dua"><div><p><b>Terlihat (visible)</b>: logo atau tulisan di atas gambar. Mudah dikenali, tetapi mengganggu tampilan dan bisa dipotong.</p><p><b>Tidak terlihat (invisible)</b>: tersembunyi di nilai piksel dan hanya terbaca dengan program.</p><label>Kepekatan logo: <span id="v-n">35</span>%<input type="range" id="v-r" min="5" max="90" value="35"></label><p class="a-mut" id="v-k" aria-live="polite"></p></div><div id="v-c"></div></div></div>
+ <div class="a-panel"><h3>Menurut ketahanannya</h3><div class="tbl"><table><tr><th>Jenis</th><th>Sifat</th><th>Cocok untuk</th></tr><tr><td><b>Robust</b></td><td>Tetap terbaca setelah kompresi, derau, atau pengolahan ringan</td><td>Bukti kepemilikan</td></tr><tr><td><b>Fragile</b></td><td>Rusak begitu media diubah</td><td>Memeriksa keaslian</td></tr><tr><td><b>Semi-fragile</b></td><td>Tahan kompresi wajar, rusak jika isinya dimanipulasi</td><td>Foto berita, dokumen pindaian</td></tr></table></div></div>
+ <div class="a-panel"><h3>Menurut cara membacanya</h3><ul class="daf"><li><b>Blind</b>: cukup media yang beredar dan kuncinya. Paling praktis.</li><li><b>Non-blind</b>: memerlukan media asli sebagai pembanding.</li></ul><div class="a-note">💡 “Mudah rusak” bukan selalu kelemahan. Pada watermark fragile, kerusakan itulah tanda bahwa media telah diubah.</div></div>`,
+ c:{q:"Sebuah rumah sakit ingin tahu apakah citra rontgen pernah diubah. Jenis yang tepat adalah…",o:["Watermark robust","Watermark fragile","Logo yang terlihat"],k:1,b:"Watermark fragile rusak saat citra diubah, sehingga perubahan dapat diketahui."}},
+{n:"Syarat",j:"Empat syarat yang saling tarik-menarik",s:"Tidak ada watermark yang unggul di semua hal. Perancang harus memilih prioritas.",
+ h:`<div class="a-panel"><h3>Empat syarat utama</h3><ul class="daf"><li><b>Tak kentara (imperceptibility)</b>: mutu media tidak tampak menurun.</li><li><b>Tahan (robustness)</b>: tanda tetap terbaca setelah media diolah.</li><li><b>Kapasitas (capacity)</b>: banyaknya bit yang dapat ditanam.</li><li><b>Aman (security)</b>: pihak tanpa kunci tidak dapat membaca, memalsukan, atau menghapusnya dengan mudah.</li></ul></div>
+ <div class="a-panel"><h3>Coba: kekuatan sisipan</h3><p>Citra di bawah diberi watermark DCT, lalu dikompresi JPEG mutu 50. Geser kekuatannya dan perhatikan dua angka berikut.</p><div class="dua"><div><label>Kekuatan sisipan: <span id="k-n">28</span><input type="range" id="k-r" min="2" max="150" value="28"></label><div class="a-stat"><div><b id="k-p"></b><span>PSNR (makin tinggi, makin mirip asli)</span></div><div><b id="k-b"></b><span>Bit salah setelah JPEG</span></div></div><p id="k-k" aria-live="polite"></p></div><div class="figs" id="k-c" style="margin:0"></div></div></div>`,
+ c:{q:"Jika kekuatan sisipan dinaikkan terus, apa yang umumnya terjadi?",o:["Mutu citra dan ketahanan sama-sama naik","Ketahanan naik, tetapi mutu citra turun","Kapasitas menjadi nol"],k:1,b:"Perubahan yang lebih besar lebih sulit dihapus, tetapi juga lebih mudah terlihat."}},
+{n:"LSB",j:"Domain spasial: mengganti bit terakhir",s:"Cara paling sederhana adalah menaruh bit watermark langsung pada nilai piksel.",
+ h:`<div class="a-panel"><h3>Cara kerja LSB</h3><p>Piksel abu-abu bernilai 0–255 dan disimpan dalam 8 bit. Bit paling kanan disebut <b>LSB</b> (Least Significant Bit). Mengubahnya hanya menggeser nilai paling banyak 1, sehingga mata tidak melihat bedanya.</p><div class="peraga"><label>Nilai piksel: <span id="p-n">154</span><input type="range" id="p-r" min="0" max="255" value="154"></label><div class="bit" id="p-b"></div><p>Bit watermark yang disisipkan:</p><div class="a-chips" id="p-w"><button data-w="0">Bit 0</button><button data-w="1" class="on">Bit 1</button></div><p id="p-k" style="margin-top:12px" aria-live="polite"></p></div></div>
+ <div class="a-panel"><h3>Kelebihan dan kelemahan</h3><ul class="daf"><li>Sederhana, cepat, kapasitasnya besar, dan perubahannya hampir tidak terlihat.</li><li>Rapuh: kompresi JPEG, derau, atau perubahan kecerahan mengacak bit terakhir.</li></ul><div class="a-note">💡 Karena rapuh, LSB lebih cocok sebagai watermark fragile daripada sebagai bukti kepemilikan.</div></div>`,
+ c:{q:"Piksel bernilai 200 disisipi bit 1 dengan LSB. Nilai barunya adalah…",o:["199","201","328"],k:1,b:"200 = 11001000. Bit terakhir menjadi 1, sehingga nilainya 11001001 = 201."}},
+{n:"DCT",j:"Domain transformasi: menanam di frekuensi",s:"Agar tahan, tanda ditanam pada pola yang dipertahankan oleh kompresi, bukan pada nilai piksel tunggal.",
+ h:`<div class="a-panel"><h3>Dari piksel ke frekuensi</h3><p>DCT (Discrete Cosine Transform) mengubah blok 8 × 8 piksel menjadi 64 <b>koefisien frekuensi</b>. JPEG memakai cara yang sama.</p><ul class="daf"><li><b>Frekuensi rendah</b>: bentuk dan kecerahan umum. Jika diubah, mudah terlihat.</li><li><b>Frekuensi tinggi</b>: detail halus. Biasanya dibuang oleh JPEG.</li><li><b>Frekuensi menengah</b>: pilihan yang umum, karena cukup tahan dan tidak terlalu terlihat.</li></ul></div>
+ <div class="a-panel"><h3>Coba: satu bit dari dua koefisien</h3><p>Salah satu caranya adalah mengatur <b>selisih</b> dua koefisien menengah, A dan B. Jika A lebih besar, bitnya 1. Jika B lebih besar, bitnya 0.</p><div class="peraga"><div class="dua"><div><p>Bit yang ditanam:</p><div class="a-chips" id="d-w"><button data-w="1" class="on">Bit 1</button><button data-w="0">Bit 0</button></div><label style="margin-top:14px">Jarak yang dijaga: <span id="d-n">30</span><input type="range" id="d-r" min="4" max="60" value="30"></label><button class="a-btn sm" id="d-g">Beri gangguan</button><p id="d-k" style="margin-top:12px" aria-live="polite"></p></div><div style="padding-top:26px"><div class="btg"><div id="d-a"><span></span></div><div id="d-b"><span></span></div></div></div></div></div></div>
+ <div class="a-panel"><h3>Teknik transformasi lain</h3><ul class="daf"><li><b>DWT</b> (wavelet): memecah citra menjadi beberapa tingkat detail.</li><li><b>Spread spectrum</b>: menyebarkan tanda yang lemah ke banyak koefisien, lalu mendeteksinya dengan korelasi.</li></ul></div>`,
+ c:{q:"Mengapa frekuensi menengah sering dipilih?",o:["Karena paling besar kapasitasnya","Karena cukup tahan kompresi dan tidak terlalu terlihat","Karena selalu bernilai nol"],k:1,b:"Frekuensi rendah mudah terlihat bila diubah, sedangkan frekuensi tinggi sering dibuang kompresi."}},
+{n:"Serangan",j:"Serangan dan cara mengukurnya",s:"Watermark dinilai dari dua sisi: seberapa mirip medianya, dan seberapa utuh tandanya.",
+ h:`<div class="a-panel"><h3>Jenis serangan</h3><p>Dalam watermarking, “serangan” berarti segala pengolahan yang dapat merusak tanda, sengaja maupun tidak.</p><ul class="daf"><li><b>Pengolahan sinyal</b>: kompresi, derau, pengaburan, perubahan kecerahan.</li><li><b>Geometris</b>: rotasi, penskalaan, pemotongan. Tandanya mungkin masih ada, tetapi letaknya bergeser sehingga sulit dibaca.</li><li><b>Kolusi</b>: beberapa salinan dengan tanda berbeda digabungkan agar tandanya kabur.</li><li><b>Kepemilikan ganda</b>: orang lain menyisipkan tandanya sendiri lalu mengaku sebagai pemilik.</li></ul></div>
+ <div class="a-panel"><h3>PSNR: mutu media</h3><div class="rumus">PSNR = 10 · log₁₀(255² / MSE) dB</div><p>MSE adalah rata-rata kuadrat selisih piksel asli dan piksel ber-watermark. Contoh: jika MSE = 1, PSNR = 10 · log₁₀(65.025) ≈ 48,13 dB. Untuk citra 8 bit, nilai sekitar 40 dB ke atas umumnya sulit dibedakan dari aslinya.</p></div>
+ <div class="a-panel"><h3>BER: keutuhan tanda</h3><div class="rumus">BER = (bit salah / seluruh bit) × 100%</div><p>Contoh: watermark 1.024 bit terbaca dengan 64 bit salah, sehingga BER = 64 / 1.024 = 6,25%.</p><div class="a-note">💡 BER sekitar 50% sama dengan menebak acak. Artinya, watermark sudah tidak terbaca.</div></div>`,
+ c:{q:"Dari 500 bit watermark, 25 bit terbaca salah. Berapa BER-nya?",o:["2,5%","5%","25%"],k:1,b:"25 / 500 × 100% = 5%."}},
+{n:"Penerapan",j:"Penerapan dan batasnya",s:"Watermark membantu pembuktian, tetapi tidak berdiri sendiri.",
+ h:`<div class="a-panel"><h3>Digunakan untuk apa?</h3><div class="tbl"><table><tr><th>Penerapan</th><th>Cara kerja</th></tr><tr><td><b>Perlindungan hak cipta</b></td><td>Tanda pemilik ditanam dan dibaca kembali saat terjadi sengketa.</td></tr><tr><td><b>Fingerprinting</b></td><td>Setiap penerima mendapat tanda berbeda, sehingga sumber kebocoran dapat dilacak.</td></tr><tr><td><b>Pemantauan siaran</b></td><td>Program mendeteksi tanda pada iklan atau lagu untuk menghitung penayangan.</td></tr><tr><td><b>Pemeriksaan keaslian</b></td><td>Watermark fragile menunjukkan apakah media pernah diubah.</td></tr><tr><td><b>Penanda konten buatan AI</b></td><td>Tanda tersembunyi membantu mengenali gambar atau suara hasil AI.</td></tr></table></div></div>
+ <div class="a-panel"><h3>Batas yang perlu diingat</h3><ul class="daf"><li>Watermark <b>tidak mencegah</b> penyalinan. Ia membantu pelacakan dan pembuktian setelahnya.</li><li>Tidak ada watermark yang tahan terhadap semua serangan.</li><li>Untuk pembuktian, simpan juga berkas asli, catatan waktu pembuatan, dan kunci penyisipan. Watermark saja mudah diperdebatkan.</li><li>Kunci harus dirahasiakan. Metodenya boleh diketahui umum.</li></ul><div class="a-note">💡 Hargai karya orang lain. Menghapus watermark dari karya yang bukan milik Anda dapat melanggar hak cipta.</div></div>`,
+ c:{q:"Produser mengirim film ke 20 pengulas dan ingin tahu siapa yang membocorkannya. Teknik yang tepat adalah…",o:["Fingerprinting","Pemantauan siaran","Watermark fragile"],k:0,b:"Setiap salinan diberi tanda berbeda, sehingga salinan yang bocor menunjuk ke penerimanya."}}];
+let bab=0;
+function sisa(){const k=bab<3?0:1,n=benarKel(k),g=KEL[k];$("#m-sisa").textContent=n===g.i.length?`✔ ${g.n}: semua cek singkat sudah benar.`:`${g.n}: ${n} dari ${g.i.length} cek singkat sudah benar.`}
+function babNav(){$("#m-nav").innerHTML=BAB.map((b,i)=>`<button data-bab="${i}" class="${i===bab?"on":""} ${P.bab[i]?"beres":""}" ${i===bab?'aria-current="true"':""}>${i+1}. ${b.n}</button>`).join("")}
+function bukaBab(i,gulir=true){bab=i;const b=BAB[i];$("#m-judul").textContent=b.j;$("#m-sub").textContent=b.s;babNav();
+  $("#m-isi").innerHTML=b.h+`<div class="a-panel" id="m-cek"><h3>Cek singkat</h3><p>${b.c.q}</p>${b.c.o.map((o,k)=>`<button class="a-op" data-k="${k}">${o}</button>`).join("")}<div id="m-bh" aria-live="polite"></div><p class="a-mut" id="m-sisa" style="margin:12px 0 0;font-size:14px"></p></div><div class="navbab">${i?`<button class="a-btn" data-bab="${i-1}">← Bab sebelumnya</button>`:"<span></span>"}${i<BAB.length-1?`<button class="a-btn pri" data-bab="${i+1}">Bab berikutnya →</button>`:'<button class="a-btn pri" data-hal="simulasi">Coba simulasi →</button>'}</div>`;
+  $$("#m-cek .a-op").forEach(x=>x.onclick=()=>{const ok=+x.dataset.k===b.c.k;sfx(ok?"benar":"salah");x.disabled=true;
+    if(!ok){x.classList.add("no");x.prepend("✘ ");$("#m-bh").innerHTML='<div class="a-bh"><b>Belum tepat.</b> Baca lagi bagian di atas, lalu pilih jawaban lain.</div>';return}
+    x.classList.add("ok");x.prepend("✔ ");$$("#m-cek .a-op").forEach(y=>y.disabled=true);$("#m-bh").innerHTML=`<div class="a-bh"><b>Benar.</b> ${b.c.b}</div>`;
+    P.bab[i]=1;simpanP();babNav();progres();sisa();KEL.forEach((g,k)=>{if(benarKel(k)===g.i.length&&!P.beres[k+1])selesai(k+1)})});sisa();
+  if(PERAGA[i])PERAGA[i]();if(gulir)window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bab]");if(b){sfx("open");bukaBab(+b.dataset.bab)}});
+
+/* ===== PERAGAAN DI DALAM BAB ===== */
+const pilih=(id,f)=>$$(id+" button").forEach(b=>b.onclick=()=>{sfx("click");$$(id+" button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});f(+b.dataset.w)});
+const PERAGA={
+1(){const c=document.createElement("canvas");c.width=c.height=512;c.setAttribute("role","img");c.setAttribute("aria-label","Gambar apel dengan logo watermark terlihat");$("#v-c").append(c);const g=c.getContext("2d"),lat=pemandangan(512);
+  const f=()=>{const v=+$("#v-r").value;$("#v-n").textContent=v;g.globalAlpha=1;g.drawImage(lat,0,0);g.globalAlpha=v/100;g.save();g.translate(256,270);g.rotate(-.42);g.fillStyle="#fff";g.font="700 74px Georgia,serif";g.textAlign="center";g.fillText("© Red Apple",0,0);g.restore();
+    $("#v-k").textContent=v<20?"Hampir tidak mengganggu, tetapi mudah diabaikan.":v<55?"Terbaca jelas dan gambar masih bisa dinikmati.":"Sangat jelas, tetapi mengganggu isi gambar."};$("#v-r").oninput=f;f()},
+2(){const f=()=>{const k=+$("#k-r").value,w=sisip(ASLI,"dct",k),h=baca(jpeg(w,50),"dct"),p=psnr(ASLI,w),b=ber(h);$("#k-n").textContent=k;$("#k-p").textContent=angka(p)+" dB";$("#k-b").textContent=angka(b)+"%";
+    $("#k-k").textContent=b>15?"Terlalu lemah: kompresi menghapus banyak bit.":p<36?"Tanda sangat tahan, tetapi mutu citra mulai turun.":"Seimbang: tanda terbaca dan citra tetap mirip aslinya.";
+    const c=$("#k-c");c.innerHTML="";[[lukis(w,N,"Citra ber-watermark"),"Citra ber-watermark"],[lukisTanda(h,"Watermark yang terbaca"),"Watermark terbaca"]].forEach(([v,t])=>{const F=document.createElement("figure");F.style.width="calc(50% - 9px)";const K=document.createElement("figcaption");K.textContent=t;F.append(v,K);c.append(F)})};$("#k-r").oninput=f;f()},
+3(){let w=1;const f=()=>{const v=+$("#p-r").value,n=v&254|w,b=n.toString(2).padStart(8,"0");$("#p-n").textContent=v;
+    $("#p-b").innerHTML=[...b].map((x,i)=>`<div class="sel ${i===7?"kini":""}">${x}<small>${128>>i}</small></div>`).join("");
+    $("#p-k").innerHTML=n===v?`Nilai tetap <b>${v}</b>, karena bit terakhirnya memang sudah ${w}.`:`Nilai berubah dari <b>${v}</b> menjadi <b>${n}</b>. Selisihnya hanya 1.`};pilih("#p-w",x=>{w=x;f()});$("#p-r").oninput=f;f()},
+4(){let w=1,g=0,h=0;const f=()=>{const k=+$("#d-r").value,A=50+(w?k/2:-k/2)+g,Z=50-(w?k/2:-k/2)+h,b=A>Z?1:0;$("#d-n").textContent=k;
+    [["#d-a",A,"A"],["#d-b",Z,"B"]].forEach(([s,v,t])=>{$(s).style.height=Math.max(1,Math.min(100,v))+"%";$(s+" span").textContent=t+" = "+Math.round(v)});
+    $("#d-k").innerHTML=(g||h?"Setelah gangguan, bit":"Bit")+` terbaca: <b>${b}</b> ${b===w?"✔ benar.":"✘ salah. Jaraknya terlalu kecil untuk menahan gangguan."}`};
+  pilih("#d-w",x=>{w=x;g=h=0;f()});$("#d-r").oninput=()=>{g=h=0;f()};$("#d-g").onclick=()=>{sfx("step");g=Math.random()*40-20;h=Math.random()*40-20;f()};f()}};
+
+/* ===== SIMULASI UTAMA ===== */
+const TAHAP=["Citra asli","Watermark","Sisipkan","Periksa mutu","Serangan","Baca","Putusan"];let S,LOG=[];
+$("#s-serang").innerHTML=Object.entries(SERANG).map(([k,v])=>`<option value="${k}" ${k==="jpeg"?"selected":""}>${v.n}</option>`).join("");
+function isiKuat(){const l=SERANG[$("#s-serang").value].l;$("#s-kuat").innerHTML=l.map((t,i)=>`<option value="${i}" ${i===Math.min(1,l.length-1)?"selected":""}>${t}</option>`).join("");$("#s-kuat").disabled=l.length<2}
+function sUlang(){S={t:0};sGambar()}
+function hitung(){if(S.wm)return;S.m=$("#s-metode").value;S.sr=SERANG[$("#s-serang").value];S.i=+$("#s-kuat").value;S.k=$("#s-kunci").value==="1";
+  S.wm=sisip(ASLI,S.m);S.p=psnr(ASLI,S.wm);S.at=S.sr.f(S.wm,S.sr.v?S.sr.v[S.i]:0);S.hs=baca(S.at,S.m,S.k?KUNCI:KUNCI+1);S.b=ber(S.hs)}
+function sGambar(){const t=S.t,nm=()=>S.m==="lsb"?"LSB":"DCT",F=[];let k="";if(t>1)hitung();
+  if(t===0){F.push([lukis(ASLI,N,"Citra asli bergambar apel"),"Citra asli, 256 × 256 piksel"]);k="Ini citra yang akan dilindungi. Citra dibuat abu-abu supaya setiap piksel cukup diwakili satu angka 0–255. Tekan <b>Langkah</b>."}
+  if(t===1){F.push([lukis(ASLI,N,"Citra asli"),"Citra asli"],[lukisTanda(TANDA,"Watermark bertulisan RA"),"Watermark, 32 × 32 = 1.024 bit"]);k="Watermark berupa pola hitam-putih bertulisan RA. Urutan bitnya diacak dengan <b>kunci</b>, sehingga orang tanpa kunci tidak tahu bit mana berada di blok mana."}
+  if(t===2){F.push([lukis(S.wm,N,"Citra ber-watermark"),"Citra ber-watermark ("+nm()+")"]);k=S.m==="lsb"?"Citra dibagi menjadi blok 8 × 8. Satu bit watermark ditulis ke <b>bit terakhir</b> semua piksel dalam satu blok, sehingga setiap piksel berubah paling banyak 1.":"Citra dibagi menjadi blok 8 × 8. Satu bit watermark ditulis sebagai <b>selisih dua koefisien DCT menengah</b> dalam satu blok, sehingga tandanya tersebar ke banyak piksel."}
+  if(t===3){const z=S.m==="lsb"?200:12;F.push([lukis(ASLI,N,"Citra asli"),"Citra asli"],[lukis(S.wm,N,"Citra ber-watermark"),"Ber-watermark"],[lukis(Uint8ClampedArray.from(ASLI,(v,i)=>Math.abs(v-S.wm[i])*z),N,"Selisih kedua citra yang diperkuat"),"Selisih, diperkuat "+z+"×"]);k=`Kedua citra tampak sama. PSNR-nya <b>${angka(S.p)} dB</b>. Selisihnya baru terlihat setelah diperkuat ${z} kali.`}
+  if(t===4){F.push([lukis(S.wm,N,"Sebelum serangan"),"Sebelum"],[lukis(S.at,N,"Setelah serangan "+S.sr.n),"Setelah: "+S.sr.n.toLowerCase()]);k=S.sr.a+(S.sr.v?` Kekuatan yang dipakai: ${S.sr.l[S.i]}.`:"")}
+  if(t===5){F.push([lukis(S.at,N,"Citra yang beredar"),"Citra yang beredar"],[lukisTanda(S.hs,"Watermark hasil pembacaan"),"Hasil pembacaan"]);k=(S.m==="lsb"?"Program membaca bit terakhir piksel di tiap blok, lalu mengambil <b>suara terbanyak</b>.":"Program menghitung dua koefisien DCT di tiap blok, lalu melihat <b>mana yang lebih besar</b>.")+` Urutan bit dikembalikan dengan kunci yang ${S.k?"benar":"salah"}. Citra asli tidak diperlukan (blind).`}
+  if(t===6){const[v]=nilai(S.b);F.push([lukisTanda(TANDA,"Watermark asli"),"Watermark asli"],[lukisTanda(S.hs,"Watermark terbaca"),"Watermark terbaca"]);
+    let a=!S.k?"Dengan kunci salah, urutan bit tetap teracak. Karena itu kunci harus dirahasiakan.":S.b<=1?(S.sr===SERANG.tanpa?"Tanpa serangan, tanda terbaca utuh. Coba beri serangan.":"Tanda tetap utuh setelah serangan ini."):S.b<=15?"Sebagian kecil bit salah, tetapi polanya masih dikenali.":S.b<=35?"Pola mulai sulit dikenali, sehingga buktinya lemah.":S.sr===SERANG.putar?"Rotasi menggeser batas blok, sehingga program membaca di tempat yang keliru. Ini kelemahan umum bagi kedua metode.":S.m==="lsb"?"Bit terakhir piksel teracak oleh serangan ini. Coba metode DCT dengan serangan yang sama.":"Serangan ini terlalu kuat bagi jarak koefisien yang dipakai.";
+    k=`<span class="putus">${v}</span> — BER <b>${angka(S.b)}%</b>, PSNR ${angka(S.p)} dB. ${a}`}
+  $("#s-tahap").innerHTML=TAHAP.map((x,i)=>`<li class="${i<t?"lalu":i===t?"kini":""}" ${i===t?'aria-current="step"':""}>${i<t?"✔ ":""}${x}</li>`).join("");
+  const w=$("#s-figs");w.innerHTML="";F.forEach(([c,l])=>{const f=document.createElement("figure"),q=document.createElement("figcaption");q.textContent=l;f.append(c,q);w.append(f)});
+  $("#s-ket").innerHTML=k;$("#s-maju").disabled=t===6}
+$("#s-maju").onclick=()=>{if(S.t>5)return;S.t++;sGambar();if(S.t<6)return sfx("step");sfx(S.b<=15?"temuan":"salah");
+  LOG.unshift([S.m.toUpperCase(),S.sr.n+(S.sr.v?", "+S.sr.l[S.i].replace(/ \(.*/,""):""),S.k?"Benar":"Salah",angka(S.p)+" dB",angka(S.b)+"%",nilai(S.b)[0]]);log();
+  selesai(3)};
+function log(){$("#s-log").innerHTML=LOG.length?`<div class="tbl"><table><tr><th>Metode</th><th>Serangan</th><th>Kunci</th><th>PSNR</th><th>BER</th><th>Hasil</th></tr>${LOG.slice(0,12).map(r=>"<tr>"+r.map(x=>`<td>${x}</td>`).join("")+"</tr>").join("")}</table></div>`:'<p class="a-mut">Belum ada percobaan. Hasil setiap simulasi yang mencapai Putusan akan muncul di sini, sehingga mudah dibandingkan.</p>'}
+$("#s-ulang").onclick=()=>{sfx("click");sUlang()};$("#s-serang").onchange=()=>{isiKuat();sUlang()};["#s-metode","#s-kuat","#s-kunci"].forEach(x=>$(x).onchange=sUlang);
+
+/* ===== MULAI ===== */
+ikon();progres();bukaBab(Math.max(0,BAB.findIndex((_,i)=>!P.bab[i])),false);isiKuat();sUlang();log();buka("beranda");
+[1,2,3].forEach(n=>{if(P.beres[n])apelMateri(n)}); /* bagian yang sudah tercatat selesai dilaporkan lagi */
+</script>
+</body>
+</html>
