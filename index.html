@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="versi" content="13d3467f9ce3">
+<meta name="versi" content="37f8ed1f47a5">
 <meta name="robots" content="noindex, nofollow">
 <style>body.pboot{background:#faf7f2!important}html.pdark body.pboot{background:#16110f!important}body.pboot>*{visibility:hidden;animation:pbShow 0s 8s forwards}@keyframes pbShow{to{visibility:visible}}</style>
 <script>try{if(localStorage.getItem("raa-aca-dark")==="1")document.documentElement.classList.add("pdark")}catch(e){}</script>
@@ -1488,6 +1488,103 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
 <div id="toasts"></div>
 
 <script>
+/*RAPI-AWAL*/
+/* ===================== RAPI: tulisan pertarungan tidak bertumpuk, karakter pemain mudah ditemukan, suara tertata =====================
+   Hanya gambar dan suara. Tidak ada angka acak dan tidak ada nilai pertarungan yang diubah, jadi Arena Live tetap sama di semua layar.
+   Dipanggil dari btScene (mulai, teks, gambar), btFighter (nama), dan pelaksana S.ev (dari). RP.on=false = tampilan & suara lama. */
+var RP=(()=>{
+  const R={on:true,q:null,tx:null,x:null,w:1},saya=f=>!!f&&!!f.s&&!f.dop&&(f.s.id==="lb-saya"||f.s.saya===1);
+  const FN="Consolas,monospace",EMOF='"Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const kena=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+  const titik=(g,x,y,d)=>{const m=g.getTransform();return{x:(m.a*x+m.c*y+m.e)/d,y:(m.b*x+m.d*y+m.f)/d,k:Math.hypot(m.a,m.b)/d}};
+  const L=new Map();const lebar=(g,font,t)=>{const k=font+"|"+t;let w=L.get(k);if(w==null){if(L.size>900)L.clear();g.font=font;w=g.measureText(t).width;L.set(k,w)}return w};
+  /* ---------- tiap gambar ---------- */
+  R.mulai=(S,g)=>{R.q=null;if(!R.on||S.won)return;const cv=g.canvas;R.d=cv.width/BW;R.c=Math.max(.2,(cv.clientWidth||BW)/BW);R.kecil=R.c<.55;R.q=[];R.tx=[]};
+  /* cincin & sorot lantai karakter pemain, di bawah semua petarung */
+  R.kaki=(S,g,now)=>{if(!R.q)return;const f=S.F.find(saya);if(!f||!f.alive)return;const fs=S.fs,p=(now*.8)%1,x=f.x,y=f.gy+2;g.save();
+    const gr=g.createRadialGradient(0,0,2,0,0,fs*.95);gr.addColorStop(0,"rgba(56,189,248,.55)");gr.addColorStop(1,"rgba(56,189,248,0)");g.save();g.translate(x,y);g.scale(1,.34);g.fillStyle=gr;g.beginPath();g.arc(0,0,fs*.95,0,7);g.fill();g.restore();
+    g.lineWidth=3;g.strokeStyle=`rgba(125,211,252,${.95*(1-p)})`;g.beginPath();g.ellipse(x,y,fs*(.5+.42*p),fs*(.16+.14*p),0,0,7);g.stroke();g.restore()};
+  /* nama + HP dicatat dulu, digambar sesudah semua efek */
+  R.nama=(S,g,f,now,x,top,nm)=>{if(!R.q||g.canvas.id!=="bt-cv")return false;const p=titik(g,x,top,R.d);R.q.push({f,x:p.x,y:p.y,nm,a:g.globalAlpha,me:saya(f)});return true};
+  const jenis=e=>/^K\.O\./.test(e.txt)?"ko":/^-\d/.test(e.txt)?"dmg":/^\+/.test(e.txt)?"heal":e.life>=1.6||e.size>=30?"skill":"st";
+  R.teks=(S,g,e,now)=>{if(!R.tx)return false;const p=titik(g,e.x,e.y,R.d);R.tx.push({e,x:p.x,y:p.y});return true};
+  R.gambar=(S,g,now)=>{const Q=R.q,T=R.tx;R.q=R.tx=null;if(!Q)return;const d=R.d,c=R.c,kecil=R.kecil;g.save();g.setTransform(d,0,0,d,0,0);
+    const isi=[[BW-240,0,BW,50]],me=Q.find(q=>q.me),dt=Math.min(.1,Math.max(0,now-(S.rpT??now)));S.rpT=now;
+    /* ----- nama & HP: pemain sendiri dulu, lalu yang paling depan. Bila bertabrakan digeser naik; bila tetap tidak muat, nama disembunyikan dan bar HP tetap ada ----- */
+    const padat=Q.length>14,tegak=c<.4,ujian=!S.lb&&!S.lvx,live=!!S.lvx||ujian,fz=q=>Math.max(q.me?17:padat?13:15.5,(tegak?q.me?(live?10:12):9:q.me?11.5:10)/c); /* tegak = HP berdiri */
+    const pendek=q=>{if(!tegak||!live)return q.nm;if(q.me)return"Anda";const n=q.nm.trim().split(/\s+/)[0];return n.length>8?n.slice(0,7)+"…":n}; /* HP tegak di live: nama depan saja */
+    Q.sort((a,b)=>(b.me-a.me)||(b.f.alive-a.f.alive)||(b.f.gy-a.f.gy)||(a.f.s.id<b.f.s.id?-1:1));
+    const gbr=[],hal=[...isi];if(me&&me.f.alive){const f=me.f;hal.push([f.x-S.fs*.36,f.gy-S.fs*1.05,f.x+S.fs*.36,f.gy-S.fs*.15])} /* badan pemain sendiri tidak ditutupi nama lawan */
+    for(const q of Q){const f=q.f,z=fz(q),ft=`bold ${z}px ${FN}`,nm=pendek(q),NY=f.boneka||f.dop?null:S.lvx&&S.lvx.mk?[lvxNyawa(S.lvx,f),S.lvx.mk]:S.lb&&q.me?[S.lb.nyawa,S.lb.maks]:null,bw=padat?kecil?70:58:kecil?96:84,bh=kecil?11:7,hs=kecil&&!q.me?.72:1,hh=NY?z*1.12*hs:0;
+      const mau=!f.dop&&(live||q.me)/* latihan: lawannya bot, cukup bar HP */,tw=Math.max(bw,mau?lebar(g,ft,nm)+z*(kecil||padat?.6:.9):0),ph=z*(kecil?1.2:1.35),kotak=(n,dy)=>{const w=n?tw:bw,cx=Math.max(w/2+4,Math.min(BW-w/2-4,q.x)),h=bh+(n?ph+3:0)+hh,y=Math.max(h+4,q.y+dy);return{cx,y,b:[cx-w/2-2,y-h-1,cx+w/2+2,y+1]}};
+      const bebas=b=>!isi.some(o=>kena(o,b))&&(q.me||!hal.some(o=>kena(o,b))),L0=f.rpN||(f.rpN={k:0,n:mau,dy:0}),st=ph+bh+4;
+      let n=mau,k=null;if(q.me)k=0;else if(mau){const b0=bebas(kotak(true,0).b);L0.b=b0?(L0.b||0)+dt:0; /* kembali ke tempat asal bila sudah kosong 0,4 detik, supaya tidak bergetar */for(const j of b0&&L0.b>.4?[0]:[L0.k%1?0:L0.k,0,1,2])if(bebas(kotak(true,-j*st).b)){k=j;break}}
+      if(k==null&&ujian&&mau)k=L0.k%1?0:L0.k; /* ujian: nama tidak pernah disembunyikan */
+      if(k==null){n=false;for(const j of [0,.4,-.4,.8])if(bebas(kotak(false,-j*st).b)){k=j;break}if(k==null)k=0}
+      L0.k=k;L0.dy+=(-k*st-L0.dy)*(dt?Math.min(1,dt*9):1);const B=kotak(n,L0.dy);isi.push(kotak(n,-k*st).b);gbr.push(()=>{g.globalAlpha=q.a;
+      const y=B.y,cx=B.cx,tim=S.lvx?f.tim:S.teams?f.team?"B":"A":null;
+      g.fillStyle="rgba(8,6,20,.82)";rrect(g,cx-bw/2-1.5,y-bh-1.5,bw+3,bh+3,3);g.fill();
+      const pois=f.alive&&(f.poisonUntil>now||f.acidUntil>now),burn=f.alive&&f.burnUntil>now,frz=f.alive&&f.frozenUntil>now;
+      g.fillStyle=burn?"#f97316":f.alive&&f.phxUntil>now?PHX_DOT[f.phxB||0][0]:pois?"#65a30d":frz?"#38bdf8":f.hp>60?"#4ade80":f.hp>30?"#facc15":"#ef4444";g.fillRect(cx-bw/2,y-bh,bw*Math.max(0,Math.min(100,f.hp))/100,bh);
+      if(q.me||tim){g.strokeStyle=q.me?"#fde047":tim==="A"?"#60a5fa":"#f87171";g.lineWidth=kecil?3:1.8;rrect(g,cx-bw/2-1.5,y-bh-1.5,bw+3,bh+3,3);g.stroke()}
+      const yn=y-bh-3-ph;
+      if(n){g.fillStyle=f.alive?tim?tim==="A"?"rgba(12,42,110,.9)":"rgba(122,18,30,.9)":q.me?"rgba(20,72,190,.97)":"rgba(10,6,30,.66)":"rgba(60,10,10,.7)";rrect(g,cx-tw/2,yn,tw,ph,6);g.fill();
+        if(q.me||S.teams){g.lineWidth=q.me?2.5:2;g.strokeStyle=q.me?"#fde047":TEAM_COL[f.team];g.stroke()}
+        g.font=ft;g.textAlign="center";g.textBaseline="middle";g.fillStyle=f.alive?"#fff":"#fca5a5";g.fillText(nm,cx,yn+ph/2+1);
+        if(!f.alive){g.strokeStyle="#fca5a5";g.lineWidth=2;g.beginPath();g.moveTo(cx-tw/2+7,yn+ph/2);g.lineTo(cx+tw/2-7,yn+ph/2);g.stroke()}}
+      const ya=n?yn:y-bh-3;
+      if(NY){const h=z*1.05*hs;g.font=`900 ${h}px Arial,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";g.lineWidth=h*.2;g.strokeStyle="rgba(10,6,30,.9)";for(let i=0;i<NY[1];i++){const hx=cx+(i-(NY[1]-1)/2)*h*1.02,y0=ya-hh*.5;g.fillStyle=i<NY[0]?"#ff3b5c":"#6b7280";g.strokeText("♥",hx,y0);g.fillText("♥",hx,y0)}}
+      if(f.alive){const ic=[];if(f.sealUntil>now)ic.push("SEAL");if(pois)ic.push("☠️");if(burn)ic.push("BURN");if(frz)ic.push("ICE");ic.forEach((e,i)=>{const ix=cx+(n?tw:bw)/2+11+i*18,iy=n?yn+ph/2:y-bh/2;if(e==="SEAL")drawDarkSeal(g,ix,iy,7,now,f.sealMg);else if(e==="BURN")drawFlame(g,ix,iy+8,12,18,now);else if(e==="ICE")drawFlake(g,ix,iy,8.5);else{g.font=`15px ${EMOF}`;g.textAlign="center";g.textBaseline="middle";g.fillText(e,ix,iy)}})}
+      /* panah penunjuk di atas pemain sendiri */
+      if(q.me&&f.alive){const r=Math.max(9,7.5/c),ay=ya-hh-6-Math.abs(Math.sin(now*3.4))*r*.6;isi.push([cx-r-3,ay-r*1.4-4,cx+r+3,ay+2]);g.beginPath();g.moveTo(cx,ay);g.lineTo(cx-r,ay-r*1.25);g.lineTo(cx+r,ay-r*1.25);g.closePath();g.lineJoin="round";g.lineWidth=4;g.strokeStyle="#0b1b4d";g.stroke();g.fillStyle="#fde047";g.fill()}
+    })}
+    for(let i=gbr.length;i--;)gbr[i](); /* yang utama digambar terakhir, jadi paling atas */
+    /* ----- angka & tulisan melayang ----- */
+    g.textAlign="center";g.textBaseline="alphabetic";g.lineJoin="round";g.globalAlpha=1;
+    const u=Math.min(1.7,Math.max(1,.62/c)),dekat=t=>!!me&&Math.abs(t.x-me.x)<S.fs*1.3&&Math.abs(t.y-me.y)<S.fs*1.7;
+    const rect=t=>{const r=t.r;return[t.x+r.dx-r.w/2,t.y+r.dy-r.h,t.x+r.dx+r.w/2,t.y+r.dy+r.h*.3]};
+    let nS=0,nT=0;const H=[];
+    for(const t of T){const r=t.r=t.e._rp;if(r&&!r.off&&now>=t.e.t0){H.push(t);if(r.j==="skill")nS++;else if(r.j==="st")nT++}}
+    const ada=H.map(rect);
+    for(const t of T){if(t.r||now<t.e.t0)continue;const e=t.e,j=jenis(e),r=t.r=e._rp={j,dx:0,dy:0,t:e.txt,s:0},dk=dekat(t);
+      /* pukulan beruntun ke sasaran yang sama dijumlahkan menjadi satu angka */
+      if(j==="dmg"||j==="heal"){const v=+e.txt.replace(/[^\d.]/g,"");r.v=v||0;r.t1=e.t0;r.vt=e.t0;if(v){const o=H.find(o=>o.r.j===j&&!o.r.off&&o.r.v&&now-o.r.vt<.45&&e.t0-o.r.t1<1.3&&Math.abs(o.x-t.x)<S.fs*.55&&Math.abs(o.y-t.y)<S.fs*.8);
+        if(o){r.v+=o.r.v;r.t1=o.r.t1;r.t=(j==="dmg"?"-":"+")+Math.round(r.v);r.dx=o.x+o.r.dx-t.x;r.dy=o.y+o.r.dy-t.y;o.r.off=1;r.g=1;ada.splice(H.indexOf(o),1);H.splice(H.indexOf(o),1)}}}
+      if(j==="skill"&&nS>=(kecil?2:3)&&!dk||j==="st"&&nT>=(kecil?1:3)&&!dk){r.off=1;continue}
+      r.s=(j==="ko"?38:j==="skill"?Math.min(26,e.size)+(dk?3:0):j==="st"?17:Math.min(r.v>=60?31:26,e.size))*u*(kecil&&j==="skill"?.92:1);
+      r.w=lebar(g,`900 100px ${FN}`,r.t)*r.s/100+6;r.h=r.s*.86;
+      if(j==="skill"||j==="ko"){const x=Math.max(r.w*.56+4,Math.min(BW-r.w*.56-4,t.x));r.dx=x-t.x}
+      if(!r.g){const x0=r.dx,h=r.h*1.2,A=[...ada,...isi];let ok=0;for(const [a,b] of [[0,0],[0,-1],[0,1],[.55,-.5],[-.55,-.5],[0,-2],[.8,.6],[-.8,.6],[0,2],[0,-3]]){r.dx=x0+a*r.w;r.dy=b*h;const q=rect(t);if(q[0]<0||q[2]>BW||q[1]<2||q[3]>BH)continue;if(!A.some(o=>kena(o,q))){ok=1;break}}
+        if(!ok){if(j==="ko"||dk&&j!=="st"||j==="skill"){r.dx=x0;r.dy=0}else{r.off=1;continue}}}
+      if(j==="skill")nS++;else if(j==="st")nT++;H.push(t);ada.push(rect(t))}
+    const Z={st:0,heal:1,dmg:1,skill:2,ko:3};H.sort((a,b)=>Z[a.r.j]-Z[b.r.j]);
+    for(const t of H){const e=t.e,r=t.r,p=(now-e.t0)/e.life,s=r.s*(p<.12?1+(.12-p)*(r.j==="skill"?1:2.4):1),y=t.y+r.dy-p*(r.j==="skill"?14:24);g.globalAlpha=(1-Math.max(0,p-.65)/.35)*(r.j==="st"?.92:1);g.font=`900 ${s}px ${FN}`;g.lineWidth=Math.max(3,s*.17);g.strokeStyle="rgba(8,6,20,.92)";g.strokeText(r.t,t.x+r.dx,y);g.fillStyle=e.col;g.fillText(r.t,t.x+r.dx,y)}
+    g.restore()};
+
+  /* ===================== SUARA ===================== */
+  /* musik & suasana → redam (mengecil sebentar saat momen besar) → keluaran → pembatas → pengeras suara */
+  const lunak=()=>{const n=2049,a=new Float32Array(n);for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*2,m=Math.abs(x);a[i]=Math.sign(x)*(m<=.75?m:.75+.23*Math.tanh((m-.75)/.23))}return a}; /* masukan −2..2, lurus sampai 0,75, tidak pernah melewati 0,98 */
+  R.batas=(c,masuk,keluar)=>{const k=c.createDynamicsCompressor(),t=c.createGain(),w=c.createWaveShaper();k.threshold.value=-9;k.knee.value=6;k.ratio.value=4;k.attack.value=.003;k.release.value=.2;t.gain.value=R.TRIM/2;w.curve=lunak();masuk.connect(k);k.connect(t);t.connect(w);w.connect(keluar);R.akhir=w;return k}; /* /2: kurva memakai jangkauan −2..2 */
+  R.TRIM=.71;
+  R.pasang=()=>{const c=AU.ctx;if(!c||AU.rp===c)return;AU.rp=c;const out=AU.out||c.createGain();out.disconnect();for(const n of [AU.mg,AU.ab,AU.sg])n.disconnect();AU.sg.connect(out); /* Battle Pick & Randomizer tidak punya AU.out */
+    R.dk=c.createGain();AU.mg.connect(R.dk);AU.ab.connect(R.dk);R.dk.connect(out);
+    const b=R.gb=c.createGain(),l=R.gl=c.createGain();out.connect(b);out.connect(l);R.batas(c,b,c.destination);l.connect(c.destination);
+    R.pn=c.createStereoPanner?[-.6,-.3,0,.3,.6].map(p=>{const q=c.createStereoPanner(),h=c.createGain();q.pan.value=p;h.connect(q);q.connect(AU.sg);const s=c.createGain();s.gain.value=.72;s.connect(q);return[h,s]}):null; /* [penuh, pelan] */
+    R.suara()};
+  R.suara=()=>{if(!R.gb)return;R.gb.gain.value=R.on?1:0;R.gl.gain.value=R.on?0:1};
+  R.redam=(v,lama)=>{const c=AU.ctx;if(!R.on||!R.dk||!c)return;const t=c.currentTime,G=R.dk.gain;if(R.rdV<v&&R.rdT>t)return;R.rdV=v;R.rdT=t+lama;G.cancelScheduledValues(t);G.setValueAtTime(G.value,t);G.linearRampToValueAtTime(v,t+.08);G.setValueAtTime(v,t+lama);G.linearRampToValueAtTime(1,t+lama+.7)};
+  /* fn dijalankan dengan sumber bunyi di posisi o (petarung / makhluk) */
+  R.dari=(o,fn)=>{const p=R.x,w=R.w;if(o&&o.x!=null){R.x=o.x;R.w=saya(o)?1:0}try{return fn()}finally{R.x=p;R.w=w}};
+  const lewat=fn=>(...a)=>{if(!R.on||R.x==null||!R.pn||!BT||!AU.ctx)return fn(...a);const o=AU.sg,i=Math.max(0,Math.min(4,Math.round(R.x/BW*4)));AU.sg=R.pn[i][R.w?0:1];try{return fn(...a)}finally{AU.sg=o}};
+  R.kait=()=>{const oI=auInit;auInit=function(){oI();R.pasang()};if(AU.ctx)R.pasang();
+    {const o=u14Rev;u14Rev=function(){const s=AU.sg;if(R.sg0)AU.sg=R.sg0;try{return o()}finally{AU.sg=s}}}
+    {const o=sfx;const k=lewat(o);sfx=function(n){R.sg0=AU.sg;if(n==="ko"){R.redam(.45,.55);return o(n)}return k(n)}}
+    {const o=sfxBus;const k=lewat(o);sfxBus=function(n){R.sg0=AU.sg;return k(n)}}
+    {const o=btImpact;btImpact=function(S,a,now){return R.dari(saya(a.att)?a.att:a.tgt,()=>o(S,a,now))}}
+    {const o=btLaunch;btLaunch=function(S,att,...r){return R.dari(att,()=>o(S,att,...r))}}
+    {const o=castUlt;castUlt=function(S,f,now,t){const m=S.mgT,h=R.dari(f,()=>o(S,f,now,t));if(!(typeof LVX_DIAM!=="undefined"&&LVX_DIAM)){if(S.mgT!==m)R.redam(.3,2.6);else if(saya(f))R.redam(.5,1.1)}return h}}};
+  return R})();
+/*RAPI-AKHIR*/
 "use strict";
 /* ================= UTIL ================= */
 const $=(s,r=document)=>r.querySelector(s);
@@ -20795,7 +20892,7 @@ function ultUpdate(S,now){if(S.habis!=null&&(S.lvx?S.wall:now)>S.habis-ULT_SEMPA
     if(!U.self){t=pickUltTgt(S,f,U,now,q.tgt&&q.tgt.alive&&!q.tgt.fin?q.tgt:null);if(!t){if(now>q.t+4)f.ultQ.shift();continue}}
     f.ultQ.shift();castUlt(S,f,now,t)}
   S.now=now;
-  for(const e of S.ev)if(!e.done&&now>=e.t){e.done=true;if(!e.who||e.who.alive){S.ufOwn=e.who||null;try{skW(S,e.std?null:e.who,()=>skRun(S,e.sq||0,()=>e.fn(now)))}finally{S.ufOwn=null}}}
+  for(const e of S.ev)if(!e.done&&now>=e.t){e.done=true;if(!e.who||e.who.alive){S.ufOwn=e.who||null;try{skW(S,e.std?null:e.who,()=>skRun(S,e.sq||0,()=>RP.dari(e.who,()=>e.fn(now))))}finally{S.ufOwn=null}}}
   skCheck(S,now);
   S.ev=S.ev.filter(e=>!e.done);
   /* pemanah dengan RAPID FIRE: menembak beruntun */
@@ -20952,14 +21049,14 @@ function btScene(S,now){
   let ox=0,oy=0;if(S.shake&&now<S.shake.t1){const k=S.shake.a*Math.min(1,(S.shake.t1-now)*3);ox=rand(-k,k);oy=rand(-k,k)}
   if(ox||oy){g.setTransform(1,0,0,1,0,0);g.drawImage(S.bgc,0,0)}g.setTransform(1,0,0,1,ox*dpr,oy*dpr);g.drawImage(S.bgc,0,0);g.setTransform(dpr,0,0,dpr,ox*dpr,oy*dpr);
   bgAnim(S,g,now);
-  btPose(S,now);
+  btPose(S,now);RP.mulai(S,g);
   if(S.won){g.fillStyle=`rgba(0,0,0,${.45*ease((now-S.F.find(f=>f.win).winT)/.8)})`;g.fillRect(0,0,BW,BH)}
   if(S.flash&&now-S.flash.t<.3){g.fillStyle=`rgba(255,255,255,${.14*(1-(now-S.flash.t)/.3)})`;g.fillRect(0,0,BW,BH)}
   S.ufx=(S.ufx||[]).filter(e=>now<e.t0+e.life);
   const bkU=e=>!!e.src&&!e.under&&now>=e.t0&&!!(e.bk??(e.bk=back8(e.src,S)?1:0)); /* tembakan dari penembak yang menghadap belakang */
   for(const a of S.atk)if(a.bk==null&&!a.done&&now>=a.t0+.1)a.bk=back8(a.att,S)?1:0;
   const drawU=under=>{for(const e of S.ufx)if(!e.z&&!!e.under===under&&now>=e.t0&&!bkU(e)){g.save();V2U(g,e,S);try{ufDraw(S,e,V2G(g,e),now)}catch(err){}g.restore()}};
-  drawU(true);
+  drawU(true);RP.kaki(S,g,now);
   S.mins=(S.mins||[]).filter(m=>!m.dead||now-m.deadT<.6);
   /* fighter, makhluk panggilan, dan efek berkedalaman (mis. naga) diurutkan berdasarkan posisi kaki agar yang lebih depan menutupi yang di belakang */
   [...S.F.filter(f=>f.lps).map(f=>({y:lpsZ(S,f),lp:f})),...dopF(S).map(f=>({y:f.ovZ&&now>=f.ovZ.t0&&now<f.ovZ.t1?Math.max(f.y,f.ovZ.over.y+.5):f.y,f})),...S.mins.map(m=>({y:m.gy,m})),...S.ufx.filter(e=>e.z&&now>=e.t0).map(e=>({y:e.z.gy+.5,u:e})),
@@ -21042,6 +21139,7 @@ function atkDraw1(AL){for(const a of AL){const st=a.att.st;if(st.t==="melee"||st
   // efek
   S.fx=S.fx.filter(e=>now-e.t0<e.life);
   for(const e of S.fx){const p=(now-e.t0)/e.life;g.save();V2T(g,e,S);
+    if(e.k==="txt"&&RP.teks(S,g,e,now)){g.restore();continue}
     if(e.k==="txt"){g.globalAlpha=1-Math.max(0,p-.6)/.4;g.font=`900 ${e.size*(p<.15?1+(.15-p)*3:1)}px Consolas,monospace`;g.textAlign="center";g.lineWidth=5;g.strokeStyle="#000";g.strokeText(e.txt,e.x,e.y-p*40);g.fillStyle=e.col;g.fillText(e.txt,e.x,e.y-p*40)}
     else if(e.k==="emo"){g.globalAlpha=1-p;g.font=`${e.size*(1+p*.6)}px ${EMO}`;g.textAlign="center";g.textBaseline="middle";g.fillText(e.e,e.x,e.y)}
     else if(e.k==="slash"){g.globalAlpha=1-p;g.strokeStyle=e.col;g.lineCap="round";g.lineWidth=9*(1-p)+2;g.shadowColor=e.col;g.shadowBlur=14;
@@ -21052,7 +21150,7 @@ function atkDraw1(AL){for(const a of AL){const st=a.att.st;if(st.t==="melee"||st
   S.parts=S.parts.filter(q=>now-q.t0<q.life);if(S.parts.length>320)S.parts.splice(0,S.parts.length-320); /* batas jumlah partikel: yang tertua dibuang */
   for(const q of S.parts){if(!q._v)V2P(q,S);const k=now-q.t0,p=k/q.life,x=q.x+q.vx*k,y=q.y+q.vy*k+(q.nograv?0:420*k*k);g.globalAlpha=1-p;
     if(q.emo){g.font=`${q.size}px ${EMO}`;g.textAlign="center";g.fillText(q.emo,x,y)}else{g.fillStyle=q.col;g.beginPath();g.arc(x,y,q.size*(1-p*.6),0,7);g.fill()}}
-  g.globalAlpha=1;g.setTransform(dpr,0,0,dpr,0,0);
+  g.globalAlpha=1;RP.gambar(S,g,now);g.setTransform(dpr,0,0,dpr,0,0);
   // papan info
   const alive=S.F.filter(f=>f.alive).length;
   g.font="bold 18px Consolas,monospace";g.textAlign="right";
@@ -22217,6 +22315,7 @@ function btFighter(S,g,f,now){if(SKT){const t=SKT;SKT=null;try{return btFighter(
   // nama + HP di atas kepala (ikut melompat, tidak ikut berputar)
   g.save();g.globalAlpha=alpha;[x,y]=GM.kaki(S,f,x,y);
   const top=y-fs*1.5*(f.sy>1.1?f.sy:1)-(f.a.mt?fs*MT.rise:0)-(f.wolfRide?fs*.6:0)-((f.a.bk||1)-1)*fs*1.55,nm=(S.won&&S.mvp&&S.mvp.includes(f.s.id)?"⭐ MVP ":"")+f.s.name; /* mode tim: kedua MVP ditandai setelah pemenang diumumkan. Label ikut naik saat tubuh membesar (mis. BERSERKER RAGE) */g.font=`bold ${(f.winT!=null?24:17)/Math.max(.72,V2CK)}px Consolas,monospace`;g.textAlign="center";g.textBaseline="middle";
+  if(RP.nama(S,g,f,now,x,top,nm)){g.restore();return}
   const tw=Math.max(72,g.measureText(nm).width+20),ph=f.winT!=null?32:25;
   if(!f.dop)S2.box(g,x-tw/2,top-ph-12,tw,ph,f.alive?f.tim&&S.lvx?f.tim==="A"?"rgba(12,42,110,.88)":"rgba(122,18,30,.88)":S.lb&&f===S.lb.me?"rgba(20,72,190,.96)":"rgba(10,6,30,.78)":"rgba(60,10,10,.75)",f.winT!=null?"#f2c14e":S.teams?TEAM_COL[f.team]:S.lb&&f===S.lb.me?"#bfdbfe":"rgba(255,255,255,.35)",S.teams?3:2); /* mode tim: bingkai nama berwarna tim; latihan: kotak nama pemain biru */
   g.fillStyle=f.alive?"#fff":"#fca5a5";f.dop||g.fillText(nm,x,top-12-ph/2);
@@ -26304,7 +26403,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
    Buka langsung ke portal dengan menambahkan ?portal di akhir alamat aplikasi. */
 const PORTAL_MK=[{"nama": "Kriptografi", "url": "https://red-apple-server.redappleclassroom.workers.dev/m/kriptografi"}];
 /* PORTAL_SITE: true hanya di salinan untuk GitHub Pages (dibuat buat_portal_publik.py) — situs langsung membuka portal tamu; ?dosen membuka mode dosen */
-const APP_VERSI="19.2",VERSI_TGL="29 Des 2026";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
+const APP_VERSI="19.3",VERSI_TGL="29 Des 2026";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
 const PORTAL_SITE=true;
 const IS_GUEST=/[?&#]portal\b/.test(location.search+location.hash)||(PORTAL_SITE&&!/[?&#]pengajar\b/.test(location.search+location.hash));
 function portalMKs(){const out=[],seen=new Set();
@@ -27258,13 +27357,13 @@ function lvxIsi(){if(LVX.henti)return`<div class="a-panel"><div class="a-err">�
   return LVX.r?lvxRuangHTML():lvxLobiHTML()}
 const lvxOpt=(L,v)=>L.map(([k,t])=>`<option value="${esc(k)}"${String(k)===String(v)?" selected":""}>${esc(t)}</option>`).join("");
 function lvxLobiHTML(){const p=LVX.saya,f=LVX.f,T=LVX.topik,mk=T?[...new Set(T.L.map(x=>x.mk))]:[];
-  return`<div class="a-panel"><div class="lvx-s saya">${lvxMuka(p)}<div class="n">${lvxNama(p)}<small>${lvxLv(p)}${AC.me&&AC.me.kartu!=null?` • ${MCK} ${AC.me.kartu} Swap Card`:""}</small></div><button class="a-btn ${LVX.mau?"":"pri"}" data-lx="siap" aria-pressed="${LVX.mau}">${LVX.mau?"Berhenti":"🟢 Siap Bermain"}</button></div><p class="a-mut" style="margin:0">${LVX.mau?"Anda tampil di daftar pemain dan bisa diajak bermain di halaman mana pun, termasuk saat membuka materi.":"Tekan Siap Bermain supaya pemain lain bisa mengajak Anda."}</p></div>
+  return`<div class="a-panel"><div class="lvx-s saya">${lvxMuka(p)}<div class="n">${lvxNama(p)}<small>${lvxLv(p)}</small></div><button class="a-btn ${LVX.mau?"":"pri"}" data-lx="siap" aria-pressed="${LVX.mau}">${LVX.mau?"Berhenti":"🟢 Siap Bermain"}</button></div><p class="a-mut" style="margin:0">${LVX.mau?"Anda tampil di daftar pemain dan bisa diajak bermain di halaman mana pun, termasuk saat membuka materi.":"Tekan Siap Bermain supaya pemain lain bisa mengajak Anda."}</p></div>
   <div class="a-panel"><h3 class="a-h3">📨 Ajakan</h3><div id="lvx-ajak"></div></div>
   <div class="lvx-2"><div><div class="a-panel"><h3 class="a-h3">🚪 Ruang terbuka</h3><div id="lvx-ruang"></div><div class="lvx-ak"><input class="a-in" id="lvx-kode" maxlength="4" placeholder="Kode ruang" aria-label="Kode ruang" autocomplete="off"><button class="a-btn" data-lx="kode">Masuk dengan kode</button></div></div>
     <div class="a-panel"><h3 class="a-h3">➕ Buat ruang</h3>${!T?acLoading("Memuat topik…"):!T.L.length?`<p class="a-mut">Belum ada topik. Topik diambil dari latihan yang punya minimal 5 soal.</p>`:`<div class="lvx-form"><label class="lebar">Yang boleh masuk<select id="lvx-buka">${lvxOpt([[1,"Semua pemain"],[0,"Hanya undangan atau kode"]],f.buka)}</select></label><label class="lebar">Topik soal<select id="lvx-tp">${mk.map(m=>`<optgroup label="${esc(m)}">${T.L.map((x,i)=>x.mk===m?`<option value="${i}"${i===f.tp?" selected":""}>${esc(x.judul)}</option>`:"").join("")}</optgroup>`).join("")}</select></label></div><p class="a-mut" style="margin:12px 0 0">Tiap tim punya 5 kursi. Pertandingan bisa dimulai walau tidak penuh atau jumlahnya tidak imbang, asalkan tiap tim punya minimal 1 pemain.</p><div class="lvx-ak"><button class="a-btn pri" data-lx="buat">Buat ruang</button></div>`}</div></div>
    <div><div class="a-panel"><h3 class="a-h3">👥 Pemain online</h3>${p.tamu?`<p class="a-mut">Daftar pemain hanya untuk siswa. Dengan akun ini, Anda bisa masuk ke ruang terbuka, memakai kode, atau menerima undangan.</p>`:`<input class="a-in" id="lvx-cari" placeholder="🔎 Cari nama karakter" aria-label="Cari nama karakter" value="${esc(LVX.q)}" autocomplete="off"><div id="lvx-orang"></div>`}</div>
     <div class="a-panel"><h3 class="a-h3">🎁 Hadiah & aturan</h3><ul class="a-atur"><li><span>🏆</span><span>Tim yang menang mendapat <b>2 Swap Card</b> per orang, dan MVP-nya ditambah <b>1 Hint Card</b>. Tim yang kalah mendapat <b>1 Swap Card</b>, dan MVP-nya ditambah <b>1 Time Card</b>. Seri: semua mendapat <b>1 Swap Card</b>. MVP hanya ada bila pemainnya lebih dari 2.</span></li><li><span>📝</span><span>Pemenang perlu minimal 1 jawaban benar, yang kalah atau seri minimal 3. Lawan yang sama hanya dihitung 3 pertandingan pertama per hari, dan yang keluar di tengah pertandingan tidak mendapat kartu.</span></li><li><span>${MCK}</span><span>Swap Card mengganti soal Anda, paling banyak <b>${KARTU_MAKS} kali per soal</b>. Waktunya tetap berjalan.</span></li><li><span>${HCK}</span><span>Hint Card membuang 2 jawaban salah, sekali per soal dan <b>3 kali per pertandingan</b>.</span></li><li><span>${TCK}</span><span>Time Card hanya bisa dipakai di latihan.</span></li></ul></div></div></div>`}
-const lvxBaris=(p,kanan,bawah="")=>`<div class="lvx-s">${lvxMuka(p)}<div class="n">${lvxNama(p)}<small>${lvxLv(p)} • ${esc(p.k)}${bawah}</small></div>${kanan}</div>`;
+const lvxBaris=(p,kanan)=>`<div class="lvx-s">${lvxMuka(p)}<div class="n">${lvxNama(p)}<small>${lvxLv(p)}</small></div>${kanan}</div>`;
 function lvxDaftarRuang(){const e=$("#lvx-ruang"),b=LVX.lobi;if(!e)return;e.innerHTML=!b?acLoading():b.ruang.map(r=>`<div class="lvx-s">${lvxMuka(r.host)}<div class="n"><b>Ruang ${esc(r.host.n)}</b><small>${esc(r.tp)} (${esc(r.mk)})${r.khusus?" • khusus siswa":""}</small></div><b>${r.isi}/${r.uk*2}</b><button class="a-btn sm" data-lg="${r.kode}" ${r.khusus&&LVX.saya.tamu?"disabled":""}>Gabung</button></div>`).join("")||`<p class="a-mut">Belum ada ruang terbuka. Buat ruang sendiri di bawah.</p>`}
 /* daftar pemain di lobi (kursi = null) atau saat mengisi kursi ruang */
 function lvxDaftarOrang(e,kursi){if(!e)return;const q=LVX.q.trim(),cr=q.length>=3,b=LVX.lobi,T=lvxTeman(),U={siap:0,ruang:1,tanding:2,tidak:3},di=new Set(LVX.r?LVX.r.P.filter(Boolean).map(s=>s.p.id):[]),C=LVX.cari&&String(LVX.cari.q).trim().toLowerCase()===q.toLowerCase()?LVX.cari.L:null;
@@ -27341,12 +27440,11 @@ function lvxUndangan(m){const baru=!LVX.und||LVX.und.u!==m.u;LVX.und=m;m.h=Date.
 /* lewat = 1: ajakan habis waktunya atau dibatalkan sebelum dijawab */
 function lvuTutup(lewat){const m=LVX.und;clearInterval(LVX.iu);LVX.und=null;const e=$("#lvu");e.classList.add("hidden");e.innerHTML="";if(LVX.jd!=null){document.title=LVX.jd;LVX.jd=null}if(m&&lewat)lvuCatat(m);lvxTanda();lvxAjak()}
 function lvuJawab(ya){const m=LVX.und;if(!m||!lvxKirim({a:"balasUndang",u:m.u,ya:ya?1:0}))return;lvuTutup()}
-const lvuLalu=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?"baru saja":m<60?m+" menit lalu":Math.floor(m/60)+" jam lalu"};
 /* isi panel Ajakan di lobi; yang tampil di layar dianggap sudah dilihat */
 function lvxAjak(){const e=$("#lvx-ajak");if(!e||!lvxDi()||!LVX.saya)return;const m=LVX.und,O=LVX.lobi&&LVX.lobi.orang||[],now=Date.now();
   if(!document.hidden&&LVX.log.some(x=>!x.b)){LVX.log.forEach(x=>{if(!x.b)x.b=now});lvuSimpan();lvxTanda()}
-  const h=(m?lvxBaris(m.dari,`<div class="lvx-tb">${lvuTombol(m)}</div>`,` • ${m.rekrut?"mengajak ke timnya":"menantang Anda"}`):"")+LVX.log.map(x=>{const o=O.find(y=>y.id===x.d.id),st=o?o.st:"tidak",tp=LVX.topik?LVX.topik.L.findIndex(y=>y.judul===x.tp&&y.mk===x.mk):-1,rg=(LVX.lobi&&LVX.lobi.ruang||[]).find(y=>y.host.id===x.d.id&&y.isi<y.uk*2&&!(y.khusus&&LVX.saya.tamu));
-    return`<div class="lvx-s">${lvxMuka(x.d)}<div class="n">${lvxNama(x.d)}<small>${x.b&&now-x.b<1e4?`<b class="lvx-baru">Baru</b> `:""}${x.rk?"Mengajak ke timnya":"Menantang Anda"}, ${lvuLalu(x.t)} • ${esc(x.tp)}</small></div>${rg?`<button class="a-btn sm pri" data-lg="${rg.kode}">🚪 Masuk ruangnya</button>`:LVX.saya.tamu?"":st==="siap"?`<button class="a-btn sm lvx-${x.rk?"A":"B"}" data-lu="${esc(x.d.id)}" data-lt="${x.rk?"A":"B"}"${tp>=0?` data-ltp="${tp}"`:""}>${x.rk?"🤝":"⚔️"} Ajak balik</button>`:`<span class="lvx-st">${LVX_ST[st]}</span>`}</div>`}).join("");
+  const h=(m?lvxBaris(m.dari,`<div class="lvx-tb">${lvuTombol(m)}</div>`):"")+LVX.log.map(x=>{const o=O.find(y=>y.id===x.d.id),st=o?o.st:"tidak",tp=LVX.topik?LVX.topik.L.findIndex(y=>y.judul===x.tp&&y.mk===x.mk):-1,rg=(LVX.lobi&&LVX.lobi.ruang||[]).find(y=>y.host.id===x.d.id&&y.isi<y.uk*2&&!(y.khusus&&LVX.saya.tamu));
+    return`<div class="lvx-s">${lvxMuka(x.d)}<div class="n">${lvxNama(x.d)}<small>${lvxLv(x.d)}</small></div>${rg?`<button class="a-btn sm pri" data-lg="${rg.kode}">🚪 Masuk ruangnya</button>`:LVX.saya.tamu?"":st==="siap"?`<button class="a-btn sm lvx-${x.rk?"A":"B"}" data-lu="${esc(x.d.id)}" data-lt="${x.rk?"A":"B"}"${tp>=0?` data-ltp="${tp}"`:""}>${x.rk?"🤝":"⚔️"} Ajak balik</button>`:`<span class="lvx-st">${LVX_ST[st]}</span>`}</div>`}).join("");
   const isi=h?h+(LVX.log.length?`<button class="a-btn sm" data-lw="bersih">Bersihkan daftar</button> <small class="a-mut">Terhapus sendiri setelah 1 jam.</small>`:""):`<p class="a-mut" style="margin:0">${LVX.mau?"Belum ada ajakan. Ajakan baru muncul di halaman mana pun Anda berada.":"Belum ada ajakan. Tekan Siap Bermain supaya pemain lain bisa mengajak Anda."}</p>`;
   if(e._h!==isi){e._h=isi;e.innerHTML=isi}}
 
@@ -28105,6 +28203,7 @@ function vrsGambar(){const tampil=!!VRS.baru&&Date.now()>=VRS.nanti&&!vrsSibuk()
   e.classList.toggle("hidden",!tampil)}
 if(VRS.kini&&/^https?:$/.test(location.protocol)){setInterval(()=>{if(Date.now()-VRS.cek>9e5)vrsCek();vrsGambar()},5000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-VRS.cek>3e5)vrsCek()})}
+RP.kait(); /* RAPI: arah bunyi, musik mengecil, pembatas volume */
 </script>
 </body>
 </html>
