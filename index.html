@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="versi" content="288482fd39f2">
+<meta name="versi" content="e44b4c73cac9">
 <meta name="robots" content="noindex, nofollow">
 <style>body.pboot{background:#faf7f2!important}html.pdark body.pboot{background:#16110f!important}body.pboot>*{visibility:hidden;animation:pbShow 0s 8s forwards}@keyframes pbShow{to{visibility:visible}}</style>
 <script>try{if(localStorage.getItem("raa-aca-dark")==="1")document.documentElement.classList.add("pdark")}catch(e){}</script>
@@ -26403,7 +26403,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
    Buka langsung ke portal dengan menambahkan ?portal di akhir alamat aplikasi. */
 const PORTAL_MK=[{"nama": "Kriptografi", "url": "https://red-apple-server.redappleclassroom.workers.dev/m/kriptografi"}];
 /* PORTAL_SITE: true hanya di salinan untuk GitHub Pages (dibuat buat_portal_publik.py) — situs langsung membuka portal tamu; ?dosen membuka mode dosen */
-const APP_VERSI="19.4",VERSI_TGL="29 Des 2026";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
+const APP_VERSI="19.5",VERSI_TGL="29 Des 2026";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
 const PORTAL_SITE=true;
 const IS_GUEST=/[?&#]portal\b/.test(location.search+location.hash)||(PORTAL_SITE&&!/[?&#]pengajar\b/.test(location.search+location.hash));
 function portalMKs(){const out=[],seen=new Set();
@@ -27183,6 +27183,14 @@ const hpKeroyok=(x,v,g)=>Math.min(x,Math.max(Math.min(v,g+1),x-26,g));
 /* RONDE BARU (latihan & live): tiap ronde mulai dari keadaan bersih (tanpa sisa jurus, serangan, status; HP dan pendamping tetap, lihat bawaPasang), yang tumbang di ronde lalu
    bangkit dulu selama RV_LAMA sementara yang lain menunggu, K.O. terjadi satu per satu dengan jarak minimal KO_JEDA, dan pause baru datang setelah semuanya tumbang */
 const RV_LAMA=1.5,KO_JEDA=1.3,ULT_SEMPAT=5;
+/* versi 19.5: jatah skill satu babak latihan/live. pasti = selalu mendapat satu (karakter siswa), awal = di 4 dtk pertama; babak 20 dtk ke atas berpeluang mendapat skill kedua.
+   Yang akan tumbang (f.gd terisi): 50% satu skill sebelum dikeroyok, kecuali skill untuk diri sendiri (wujud, pemulihan) yang bisa menunda K.O.-nya */
+const SK_LAIN=.85,SK_DUA=.35,SK_TUMBANG=.5,SK_JARAK=7;
+function skJadwal(f,t0,D,akhir,pasti,awal){const U=ultOf(f);
+  if(f.gd!=null){const w=f.gd-t0-4;if(w>.6&&!U.self&&ultKey(f)!=="ksatrianaga"&&Math.random()<SK_TUMBANG)f.ultQ.push({t:t0+rand(.5,Math.min(3,w))});return}
+  if(!pasti&&Math.random()>=SK_LAIN)return;
+  const w=Math.max(1,D-akhir),dua=D>=20&&w>SK_JARAK+1&&!["waktu","doppelganger","ksatrianaga"].includes(ultKey(f))&&Math.random()<SK_DUA,t=rand(.6,Math.max(1,Math.min(awal?4:w*.7,dua?w-SK_JARAK:w))); /* 30% akhir dikosongkan: skill yang tertunda karena terikat atau sibuk masih sempat keluar */
+  f.ultQ.push({t:t0+t});if(dua)f.ultQ.push({t:t0+rand(t+SK_JARAK,w)})}
 function bangkitAnim(S,t,n){t.busy=Math.max(t.busy||0,n+RV_LAMA);t.ov={t0:n,t1:n+1.3,own:1,fn:(m,p)=>({lift:Math.sin(Math.PI*p)*30,a:Math.min(1,p*3),arms:{R:-2.4,L:2.3,eR:.5,eL:-.5}})};
   S.fx.push({k:"txt",txt:"REVIVE!",x:Math.max(150,Math.min(BW-150,t.hx)),y:t.hy-S.fs*1.75,t0:n,life:1.7,col:"#fde047",size:30});
   UF(S,{t0:n,life:1.3,under:1,draw(g,m,p){const fs=S.fs;g.save();g.globalAlpha=1-p;g.translate(t.x,t.gy);g.scale(1,.34);g.strokeStyle="#fde047";g.lineWidth=5;for(const k of[0,.45]){g.beginPath();g.arc(0,0,fs*(.5+((p+k)%1)*1.2),0,7);g.stroke()}g.restore()}});
@@ -27197,7 +27205,7 @@ function ltbBabak(L,t0,D,doom){const S=L.S,n=doom.length;L.t0=t0;L.Dr=D;L.doom=d
   for(const f of ltbHidup(S)){Object.assign(f,{fin:false,finBy:null,finAtt:null,finUlt:null,finT:null,finHit:null,debt:false,killBy:null,gd:null,gg:0});const i=doom.indexOf(f);
     if(i>=0){f.die=L.tunda?t0+rand(6,Math.max(6.5,Math.min(D-6.5,14.5))):t0+3.5+2.6*(i+1);f.killBy=f===L.me?null:L.tunda||i===n-1?L.me:null;f.gd=f.die;f.die=LB_JAUH}
     else f.die=LB_JAUH;f.lbv={h0:f.hp,h1:ltbHpTurun(L,f.hp,L.ronde,f.lbk),t0,t1:t0+D};
-    f.ultQ=[];if(i<0&&Math.random()<.6)f.ultQ.push({t:t0+rand(.6,Math.max(1,D-5))});dopBabak(S,f,t0,t0+D)}}
+    f.ultQ=[];skJadwal(f,t0,D,5,f===L.me,f===L.me);dopBabak(S,f,t0,t0+D)}}
 function ltbTick(L){const S=L.S,now=S.now;if(L.nh!==ltbHidup(S).length)ltbBawah(L,L.txt);if(S.hold||L.fase!=="tarung"||now<L.t0)return;const sisa=L.doom.filter(f=>f.alive);if(!S.ts)for(const f of sisa)keroyok(S,f,now,"lbv");
   if(sisa.length&&now>sisa[0].gd+(sisa[0].gl||2.5)+2.5&&!S.ts){const f=sisa[0],e=f.killBy&&f.killBy.alive?f.killBy:ltbHidup(S).find(o=>o!==f&&!L.doom.includes(o))||ltbHidup(S).find(o=>o!==f);if(e){f.fin=false;koByUlt(S,e,f,now)}} /* pengaman: hasil paling lambat ±25 dtk */
   if(L.doom.some(f=>f.alive))return;
@@ -27529,7 +27537,7 @@ function lvxTarung(m){const M=LVX.M||lvxMulai();if(!M)return;const S=M.S;lvxTunt
     S.habis=C+D;if(bk.length){S.next=Math.max(S.next,t0);for(const q of S.mins)q.next=Math.max(q.next||0,t0+rand(.2,1));for(const f of bk)bangkitAnim(S,f,C)}
     for(const f of lvxHidup(S)){const g=m.gugur.find(x=>x.id===f.s.id),h=m.ronde?lvxHp(f,p0,M,m.ronde):100;f.ultQ=[];f.killBy=null;f.lvv={h0:h,h1:lvxHp(f,p1,M,m.ronde+1),t0,t1:C+D};lvxHpPasang(S,f,h);
       if(doom.includes(f)){const K=g.oleh&&cari(g.oleh);f.gd=baru?C+g.t/1000:M.seri?t0+D-3.4:t0+g.t/1000*(D-4.6)/(D-3);f.gg=0;f.die=LVX_JAUH;f.killBy=null;f.lvK=K&&K.alive?K:null}
-      else{f.gd=null;f.die=LVX_JAUH;if(Math.random()<.6)f.ultQ.push({t:t0+rand(.6,Math.max(1,D-6))})}dopBabak(S,f,t0,C+D)}
+      else{f.gd=null;f.die=LVX_JAUH}skJadwal(f,t0,D,6,true,false);dopBabak(S,f,t0,C+D)}
     LVX.hitung.pose(S,C)});
   if(M.mk)for(const g of m.gugur)M.gg[g.id]=g.n||0;
   if(m.bangkit){if(m.bangkit.length&&m.lalu<1500)sfx("heal")}else if(m.lalu<1500){let b=0;for(const id of bangkit){const f=cari(id);if(f&&f.alive){b=1;S.fx.push({k:"txt",txt:"REVIVE!",x:Math.max(150,Math.min(BW-150,f.hx)),y:f.hy-S.fs*2.2,t0:C,life:1.7,col:"#fde047",size:28})}}if(b)sfx("heal")}
