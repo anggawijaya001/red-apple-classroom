@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="versi" content="37f8ed1f47a5">
+<meta name="versi" content="47345dfa83e6">
 <meta name="robots" content="noindex, nofollow">
 <style>body.pboot{background:#faf7f2!important}html.pdark body.pboot{background:#16110f!important}body.pboot>*{visibility:hidden;animation:pbShow 0s 8s forwards}@keyframes pbShow{to{visibility:visible}}</style>
 <script>try{if(localStorage.getItem("raa-aca-dark")==="1")document.documentElement.classList.add("pdark")}catch(e){}</script>
@@ -1526,10 +1526,10 @@ var RP=(()=>{
       g.fillStyle="rgba(8,6,20,.82)";rrect(g,cx-bw/2-1.5,y-bh-1.5,bw+3,bh+3,3);g.fill();
       const pois=f.alive&&(f.poisonUntil>now||f.acidUntil>now),burn=f.alive&&f.burnUntil>now,frz=f.alive&&f.frozenUntil>now;
       g.fillStyle=burn?"#f97316":f.alive&&f.phxUntil>now?PHX_DOT[f.phxB||0][0]:pois?"#65a30d":frz?"#38bdf8":f.hp>60?"#4ade80":f.hp>30?"#facc15":"#ef4444";g.fillRect(cx-bw/2,y-bh,bw*Math.max(0,Math.min(100,f.hp))/100,bh);
-      if(q.me||tim){g.strokeStyle=q.me?"#fde047":tim==="A"?"#60a5fa":"#f87171";g.lineWidth=kecil?3:1.8;rrect(g,cx-bw/2-1.5,y-bh-1.5,bw+3,bh+3,3);g.stroke()}
+      if(tim){g.strokeStyle=q.me?"#fde047":tim==="A"?"#60a5fa":"#f87171";g.lineWidth=kecil?3:1.8;rrect(g,cx-bw/2-1.5,y-bh-1.5,bw+3,bh+3,3);g.stroke()}
       const yn=y-bh-3-ph;
-      if(n){g.fillStyle=f.alive?tim?tim==="A"?"rgba(12,42,110,.9)":"rgba(122,18,30,.9)":q.me?"rgba(20,72,190,.97)":"rgba(10,6,30,.66)":"rgba(60,10,10,.7)";rrect(g,cx-tw/2,yn,tw,ph,6);g.fill();
-        if(q.me||S.teams){g.lineWidth=q.me?2.5:2;g.strokeStyle=q.me?"#fde047":TEAM_COL[f.team];g.stroke()}
+      if(n){g.fillStyle=f.alive?tim?tim==="A"?"rgba(12,42,110,.9)":"rgba(122,18,30,.9)":q.me?"rgba(10,6,30,.78)"/* latihan: gelap seperti aslinya, biru hanya untuk Tim Biru */:"rgba(10,6,30,.66)":"rgba(60,10,10,.7)";rrect(g,cx-tw/2,yn,tw,ph,6);g.fill();
+        if(q.me||S.teams){g.lineWidth=q.me&&tim?2.5:2;g.strokeStyle=q.me?tim?"#fde047":"rgba(255,255,255,.35)":TEAM_COL[f.team];g.stroke()}
         g.font=ft;g.textAlign="center";g.textBaseline="middle";g.fillStyle=f.alive?"#fff":"#fca5a5";g.fillText(nm,cx,yn+ph/2+1);
         if(!f.alive){g.strokeStyle="#fca5a5";g.lineWidth=2;g.beginPath();g.moveTo(cx-tw/2+7,yn+ph/2);g.lineTo(cx+tw/2-7,yn+ph/2);g.stroke()}}
       const ya=n?yn:y-bh-3;
@@ -22317,7 +22317,7 @@ function btFighter(S,g,f,now){if(SKT){const t=SKT;SKT=null;try{return btFighter(
   const top=y-fs*1.5*(f.sy>1.1?f.sy:1)-(f.a.mt?fs*MT.rise:0)-(f.wolfRide?fs*.6:0)-((f.a.bk||1)-1)*fs*1.55,nm=(S.won&&S.mvp&&S.mvp.includes(f.s.id)?"⭐ MVP ":"")+f.s.name; /* mode tim: kedua MVP ditandai setelah pemenang diumumkan. Label ikut naik saat tubuh membesar (mis. BERSERKER RAGE) */g.font=`bold ${(f.winT!=null?24:17)/Math.max(.72,V2CK)}px Consolas,monospace`;g.textAlign="center";g.textBaseline="middle";
   if(RP.nama(S,g,f,now,x,top,nm)){g.restore();return}
   const tw=Math.max(72,g.measureText(nm).width+20),ph=f.winT!=null?32:25;
-  if(!f.dop)S2.box(g,x-tw/2,top-ph-12,tw,ph,f.alive?f.tim&&S.lvx?f.tim==="A"?"rgba(12,42,110,.88)":"rgba(122,18,30,.88)":S.lb&&f===S.lb.me?"rgba(20,72,190,.96)":"rgba(10,6,30,.78)":"rgba(60,10,10,.75)",f.winT!=null?"#f2c14e":S.teams?TEAM_COL[f.team]:S.lb&&f===S.lb.me?"#bfdbfe":"rgba(255,255,255,.35)",S.teams?3:2); /* mode tim: bingkai nama berwarna tim; latihan: kotak nama pemain biru */
+  if(!f.dop)S2.box(g,x-tw/2,top-ph-12,tw,ph,f.alive?f.tim&&S.lvx?f.tim==="A"?"rgba(12,42,110,.88)":"rgba(122,18,30,.88)":"rgba(10,6,30,.78)":"rgba(60,10,10,.75)",f.winT!=null?"#f2c14e":S.teams?TEAM_COL[f.team]:"rgba(255,255,255,.35)",S.teams?3:2); /* mode tim: bingkai nama berwarna tim */
   g.fillStyle=f.alive?"#fff":"#fca5a5";f.dop||g.fillText(nm,x,top-12-ph/2);
   if(!f.alive){g.strokeStyle="#fca5a5";g.lineWidth=2;g.beginPath();g.moveTo(x-tw/2+8,top-12-ph/2);g.lineTo(x+tw/2-8,top-12-ph/2);g.stroke()}
   const bw=f.winT!=null?110:84; /* panjang health bar sama untuk semua pemain, tidak bergantung panjang nama */g.fillStyle="rgba(0,0,0,.65)";g.fillRect(x-bw/2,top-8,bw,7);
@@ -26403,7 +26403,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
    Buka langsung ke portal dengan menambahkan ?portal di akhir alamat aplikasi. */
 const PORTAL_MK=[{"nama": "Kriptografi", "url": "https://red-apple-server.redappleclassroom.workers.dev/m/kriptografi"}];
 /* PORTAL_SITE: true hanya di salinan untuk GitHub Pages (dibuat buat_portal_publik.py) — situs langsung membuka portal tamu; ?dosen membuka mode dosen */
-const APP_VERSI="19.3",VERSI_TGL="29 Des 2026";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
+const APP_VERSI="19.3.1",VERSI_TGL="29 Des 2026";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
 const PORTAL_SITE=true;
 const IS_GUEST=/[?&#]portal\b/.test(location.search+location.hash)||(PORTAL_SITE&&!/[?&#]pengajar\b/.test(location.search+location.hash));
 function portalMKs(){const out=[],seen=new Set();
