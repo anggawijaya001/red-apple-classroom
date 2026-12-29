@@ -2,12 +2,17 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<meta name="versi" content="83b8dc24210c">
 <meta name="robots" content="noindex, nofollow">
 <style>body.pboot{background:#faf7f2!important}html.pdark body.pboot{background:#16110f!important}body.pboot>*{visibility:hidden;animation:pbShow 0s 8s forwards}@keyframes pbShow{to{visibility:visible}}</style>
 <script>try{if(localStorage.getItem("raa-aca-dark")==="1")document.documentElement.classList.add("pdark")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Red Apple Classroom by Angga Wijaya</title>
 <style>
+#versi-baru{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:12px 14px 12px 18px;border-radius:16px;background:#2b1712;color:#fff6ee;font:15px/1.45 "Segoe UI",sans-serif;box-shadow:0 12px 32px rgba(30,10,5,.35)}
+#versi-baru.hidden{display:none}#versi-baru span{flex:1 1 190px}#versi-baru b{display:block}
+#versi-baru button{font:inherit;font-weight:600;border:0;border-radius:99px;padding:9px 16px;cursor:pointer;background:transparent;color:#f0cfc0}#versi-baru button.u{background:#c8102e;color:#fff}#versi-baru button:focus-visible{outline:2px solid #f2c14e;outline-offset:2px}
+@media (max-width:900px){#versi-baru{bottom:calc(84px + env(safe-area-inset-bottom))}}@media (max-width:480px){#versi-baru span{flex-basis:100%}#versi-baru button{flex:1}}
 :root{--gold:#f2c14e;--gold2:#b8862b;--ink:#2b1d0e;--text:#eee8ff;--muted:#a99fd0;--green:#4ade80;--red:#f87171;--cw:38px}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -1144,7 +1149,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
     <div id="map-npc"></div>
     <div class="box"><div class="ttl">🧭 Aktivitas kelas</div><div id="map-old"></div><div class="stages" id="stages"></div><div style="text-align:right;margin-top:10px" class="hidden" id="map-movebar"><button class="btn sm" id="map-move">✔ Selesai mengatur</button></div></div>
     <div class="map-actions"><button class="btn alt" id="map-exit">← Semua kelas</button></div>
-    <footer class="map-foot">🍎 <b>Red Apple Classroom</b> — by Angga Wijaya</footer>
+    <footer class="map-foot">🍎 <b>Red Apple Classroom</b> — by Angga Wijaya <span data-versi></span></footer>
   </section>
 
   <section id="scr-siswa" class="screen">
@@ -1231,7 +1236,7 @@ body.role-dosen .mng>div:has(>#mm-portal){display:none!important}
       <div class="a-user" id="a-user"></div>
     </div></header>
     <div class="a-wrap" id="a-body"></div>
-    <footer class="a-foot"><div class="a-wrap"><span>🍎 <b>Red Apple Classroom</b> — by Angga Wijaya</span></div></footer>
+    <footer class="a-foot"><div class="a-wrap"><span>🍎 <b>Red Apple Classroom</b> — by Angga Wijaya</span><span data-versi></span></div></footer>
     <div class="a-warp" id="a-warp"><div>⚔ ARENA</div></div>
   </section>
 </main>
@@ -22301,7 +22306,8 @@ if("url" in settings||"key" in settings||"demo" in settings||"forms" in settings
 CLS.list.forEach(c=>{if(c.conn===undefined)c.conn=settings.legacyDemo?DEMO_ID:(settings.conns[0]?settings.conns[0].id:"")});saveCls();
 const connById=id=>id===DEMO_ID?DEMO_CONN:CLOUD&&/^mk\d+$/.test(String(id))?CLOUD_CONNS()[Number(String(id).slice(2))]||null:settings.conns.find(c=>c.id===id)||null;
 const curConn=()=>klass?connById(klass.conn):null;
-const connName=id=>{const c=connById(id);return c?c.name:"(belum ada koneksi)"};
+const cNm=c=>!c?"":c.cloud?"server":c.name;   /* koneksi online cukup disebut "server", bukan nama mata pelajaran */
+const connName=id=>{const c=connById(id);return c?cNm(c):"(belum ada koneksi)"};
 /* versi 7.7: kelas sungguhan hanya online (masuk dengan Google); file lokal hanya untuk 🧪 Mode uji */
 const connOptions=sel=>(connById(sel)?"":`<option value="" selected>— pilih —</option>`)+
   `<option value="${DEMO_ID}" ${sel===DEMO_ID?"selected":""}>🧪 Mode uji (data contoh)</option>`;
@@ -22313,7 +22319,7 @@ function connBadge(){
   const ic={demo:"🧪",none:"⚪",unk:"⚪",ok:"🟢",err:"🔴"}[st];
   /* versi 8.3: tombol biru "Sinkronisasi" (dulu bulatan status); merah bila sinkronisasi gagal. Status lengkap tetap di tooltip */
   if(b){const gagal=st==="err"||(isCloudK()&&CLD.st===3);b.className="conn sync"+(gagal?" err":"");b.textContent=(gagal?"⚠️ ":"🔄 ")+"Sinkronisasi"+(isCloudK()&&(CLD.st===1||CLD.st===2)?" ⏳":"");
-    b.title=(c?(c.demo?"🧪 Mode uji (data contoh)":`Koneksi: ${c.name} ${ic}`)+"\n":"⚪ Belum ada koneksi\n")+(CONN.msg&&CONN.id===(c&&c.id)?CONN.msg+"\n":"")+"Klik untuk sinkronkan data dengan Google"}
+    b.title=(c?(c.demo?"🧪 Mode uji (data contoh)":`Koneksi: ${cNm(c)} ${ic}`)+"\n":"⚪ Belum ada koneksi\n")+(CONN.msg&&CONN.id===(c&&c.id)?CONN.msg+"\n":"")+"Klik untuk sinkronkan data dengan Google"}
   const ci=$("#conn-info");
   if(ci)ci.textContent="💻 File di komputer ini hanya untuk 🧪 Mode uji (data contoh). Kelas sungguhan dipakai lewat situs Red Apple Classroom dengan masuk akun Google.";
   const mc=$("#map-conn");if(mc&&!mc.contains(document.activeElement))drawMapConn();
@@ -22321,7 +22327,7 @@ function connBadge(){
 function connHTML(){
   const c=curConn(),st=connState(c),k=klass;
   const head={demo:"🧪 <b>Mode uji</b> — data contoh, tanpa Google",none:"⚪ <b>Kelas ini belum memilih data</b> — pilih 🧪 Mode uji di bawah",
-    unk:`⚪ <b>${esc(c?c.name:"")}</b> — belum dicek`,ok:`🟢 Terhubung ke <b>${esc(c?c.name:"")}</b>`,err:`🔴 Gagal terhubung ke <b>${esc(c?c.name:"")}</b>`}[st];
+    unk:`⚪ <b>${esc(cNm(c))}</b> — belum dicek`,ok:`🟢 Terhubung ke <b>${esc(cNm(c))}</b>`,err:`🔴 Gagal terhubung ke <b>${esc(cNm(c))}</b>`}[st];
   return `<div>${head}</div>`+(st==="err"?`<div class="hint" style="color:var(--red)">${esc(CONN.msg)}</div>`:"")+
     (isCloudK()?`<div class="hint" style="margin:6px 0">☁️ Data kelas & poin tersimpan di Google Drive admin. Masuk sebagai <b>${esc(AUTH.email)}</b> (${CLD.admin?"admin":"pengajar"}).</div>`:`<div class="row-in" style="margin:8px 0 4px"><label class="aw-maplbl">🔌 Koneksi kelas ini <select id="map-connsel">${connOptions(k?k.conn:"")}</select></label></div>`)+
     (k?`<div class="hint">📒 Database kelas ${esc(k.code)}: <b>${(k.roster||[]).length}</b> siswa • berkarakter <b>${k.students.length}</b>${k.lastSync?` • sinkron terakhir ${fmtT(k.lastSync)}`:" • belum pernah sinkron"}</div>`:"")+
@@ -22362,7 +22368,7 @@ function pubPost(c,action,p){return muatJaga(p,q=>pubPost0(c,action,q))}
 /* versi script tiap mata kuliah (dari setiap jawaban; kelasAmbil membalas versi DATA berupa angka → dilewati) */
 const MKVER={};function verCatat(c,j){if(j&&typeof j.versi==="string")MKVER[c.id]=j.versi}
 const verOk=(c,v)=>!!c&&parseFloat(MKVER[c.id]||"0")>=v;
-const VER_MAT=8.5,verPesan=(c,v)=>`Fitur ini butuh Script Google versi ${v||VER_MAT}${c?` untuk ${c.name}`:""}. Tempel RedAppleClassroom_Setup.gs terbaru, lalu Deploy → Kelola deployment → Versi baru.`;
+const VER_MAT=8.5,verPesan=(c,v)=>`Fitur ini butuh server versi ${v||VER_MAT}. Minta admin memperbarui servernya.`;
 async function api0(action,p={},conn=curConn()){
   if(!conn)throw new Error("Kelas ini belum memilih koneksi — pilih di 🗂️ Kelola kelas pada Ruang Kelas");
   if(conn.demo)return demoApi(action,p);
@@ -22853,14 +22859,14 @@ function drawMatk(){if(BHDRAG)return;const P=pubLama(),B=klass.bahan||(klass.bah
   const R=$("#scr-bhn"),cari=b=>bhnOf(b.dataset.id),on=(q,f)=>$$(q,R).forEach(b=>b.onclick=()=>{sfx("click");f(b)});   /* objek dicari saat diklik: data kelas bisa diganti sinkronisasi latar */
   const tukar=(b,d)=>{const x=cari(b),g=matKelompok(klass.bahan.filter(y=>x&&bhnTmb(y)===bhnTmb(x)),klass.bfolder),L=(g.F.find(y=>y.f.id===(x&&x.f))||{L:g.lepas}).L,j=L.indexOf(x)+d;if(x&&L[j])bhnTaruh(x.id,x.f||"",L[j].id,d>0)};
   on("[data-amb]",b=>bhnTaruh(b.dataset.id,"",""));on("#mk-semua",()=>{const n=pubLama().map(b=>pubAmbil(b.id)).filter(Boolean).length;saveClass();drawMatk();toast(`📚 ${n} materi masuk ke daftar kelas`)});
-  on("[data-tb]",b=>{if(!verOk(curConn(),VER_BAG)){tell("⚠️ Script Google masih versi lama",verPesan(curConn(),VER_BAG));return}let id=b.dataset.id;const pm=/^pm-/.test(id);if(pm&&!(id=pubAmbil(id)))return;
+  on("[data-tb]",b=>{if(!verOk(curConn(),VER_BAG)){tell("⚠️ Server masih versi lama",verPesan(curConn(),VER_BAG));return}let id=b.dataset.id;const pm=/^pm-/.test(id);if(pm&&!(id=pubAmbil(id)))return;
     const x=klass.bahan.find(y=>y.id===id);if(!x)return;x.tmb=pm||!bhnTmb(x)?1:0;saveClass();drawMatk();matKedip(id);toast("Dipindahkan ke "+BAG_NM[x.tmb])});
   on("[data-up]",b=>tukar(b,-1));on("[data-dn]",b=>tukar(b,1));
   on("[data-bk]",b=>goBhn(b.dataset.id));on("[data-ed]",b=>{const x=cari(b);if(x)editBhn(x)});on("[data-hp]",b=>hapusBhn(cari(b)));
   on("[data-cp]",b=>{const x=cari(b);if(!x)return;if(x.jenis==="lokal"){toast("⚠️ File lokal tidak bisa dibagikan ke kelas lain");return}openMatCp({j:x.judul,u:x.link,l:x.label||"",pid:x.pid||"",priv:x.priv,tmb:bhnTmb(x),kls:klass.code,conn:klass.conn})});
-  on("[data-pv]",b=>{const x=cari(b);if(!x)return;if(!x.priv&&!verOk(curConn(),VER_MAT)){tell("⚠️ Script Google masih versi lama",verPesan(curConn()));return}if(x.priv)delete x.priv;else x.priv=1;saveClass();drawMatk();toast(x.priv?"🔒 Disembunyikan dari siswa":"👁️ Terlihat oleh siswa")});
+  on("[data-pv]",b=>{const x=cari(b);if(!x)return;if(!x.priv&&!verOk(curConn(),VER_MAT)){tell("⚠️ Server masih versi lama",verPesan(curConn()));return}if(x.priv)delete x.priv;else x.priv=1;saveClass();drawMatk();toast(x.priv?"🔒 Disembunyikan dari siswa":"👁️ Terlihat oleh siswa")});
   on("#mk-pus",()=>openPus());on("#mk-link",()=>editBhn(null));on("#mk-up",()=>{editBhn(null);$("#bh-up").click()});
-  on("#mk-atur",()=>{if(!verOk(curConn(),VER_BAG)){tell("⚠️ Script Google masih versi lama",verPesan(curConn(),VER_BAG));return}MATUR=true;drawMatk()});
+  on("#mk-atur",()=>{if(!verOk(curConn(),VER_BAG)){tell("⚠️ Server masih versi lama",verPesan(curConn(),VER_BAG));return}MATUR=true;drawMatk()});
   on("#mk-ok",()=>{MATUR=false;drawMatk()});
   const namaF=async(j,v)=>{const n=await askText(j,"Nama folder, misalnya Minggu ke-1",v,60);return n?String(n).replace(/\s+/g," ").trim().slice(0,60):""},kembar=(n,id)=>klass.bfolder.some(f=>f.id!==id&&f.n.toLowerCase()===n.toLowerCase());
   on("#mk-fnew",async()=>{const k=klass;if(F.length>=60){toast("⚠️ Maksimal 60 folder per kelas");return}const n=await namaF("📁 Folder baru","");if(!n||klass!==k)return;if(kembar(n)){toast("⚠️ Folder itu sudah ada");return}klass.bfolder.push({id:"f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n});saveClass();drawMatk()});
@@ -23052,7 +23058,7 @@ $("#bh-ok").onclick=()=>{
   const link=$("#bh-link").value.trim().replace(/^["']+|["']+$/g,"").trim(),c=bhnHref(link,BHJ);if(c.err){sfx("neq");toast("⚠️ "+c.err);$("#bh-link").focus();return}
   const judul=$("#bh-judul").value.replace(/\s+/g," ").trim().slice(0,80),b=BHE,simpan=BHJ==="lokal"?link:c.href;const jd=jdwAmbil("bhn");if(jd===null)return;
   const CL=isCloudK(),priv=CL&&(($("#bh-priv input:checked")||{}).value==="1"),label=$("#bh-label").value.replace(/\s+/g," ").trim().slice(0,40),fd=CL?$("#bh-folder").value:"";
-  if(priv&&!verOk(curConn(),VER_MAT)){tell("⚠️ Script Google masih versi lama",verPesan(curConn()));return}
+  if(priv&&!verOk(curConn(),VER_MAT)){tell("⚠️ Server masih versi lama",verPesan(curConn()));return}
   const isi=o=>{if(label)o.label=label;else delete o.label;if(priv)o.priv=1;else delete o.priv;if(CL){o.li=1;o.tmb=+($("#bh-bag input:checked")||{value:1}).value}if(fd)o.f=fd;else delete o.f;if(jd)o.jadwal=jd;else delete o.jadwal};
   if(b){const o=(klass.bahan||[]).find(x=>x.id===b.id);if(!o){hideM("#modal-bhn");return}o.judul=judul||(o.judul==="Contoh Bahan Ajar"?o.judul:defBhnName());if(o.link!==simpan)delete o.pid;o.link=simpan;o.jenis=BHJ;isi(o)}
   else{const n={id:bhnId(),judul:judul||defBhnName(),link:simpan,jenis:BHJ};isi(n);(klass.bahan||(klass.bahan=[])).push(n);if(!CL)urutTambah(n.id)}
@@ -26290,6 +26296,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
    Buka langsung ke portal dengan menambahkan ?portal di akhir alamat aplikasi. */
 const PORTAL_MK=[{"nama": "Kriptografi", "url": "https://red-apple-server.redappleclassroom.workers.dev/m/kriptografi"}];
 /* PORTAL_SITE: true hanya di salinan untuk GitHub Pages (dibuat buat_portal_publik.py) — situs langsung membuka portal tamu; ?dosen membuka mode dosen */
+const APP_VERSI="17.5",VERSI_TGL="29 Des 2026";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
 const PORTAL_SITE=true;
 const IS_GUEST=/[?&#]portal\b/.test(location.search+location.hash)||(PORTAL_SITE&&!/[?&#]pengajar\b/.test(location.search+location.hash));
 function portalMKs(){const out=[],seen=new Set();
@@ -26499,7 +26506,7 @@ async function acLoadPub(){const L=portalMKs();AC.mat=null;
   const seen=new Set();AC.mat=R.flatMap(o=>o.mat.filter(x=>/^https?:\/\//i.test(x.u||"")).map(x=>({id:x.id||"",j:x.j||x.u,u:x.u,tag:x.tag!=null?String(x.tag):o.m.nama,f:x.f||"t-"+(tagsOf(x.tag)[0]||"Umum"),fn:x.fn||"",fi:+x.fi||0,v:x.v===2?2:0})))
     .filter(x=>{const k=x.id||x.u;if(seen.has(k))return false;seen.add(k);return true});
   {const o=R.find(x=>x.F&&x.F.length);CLD.matF=o?o.F:[]}
-  AC.errs=R.filter(o=>o.err).map(o=>o.m.nama+": "+o.err);
+  AC.errs=R.filter(o=>o.err).map(o=>o.err);
   if(AUTH.tok&&LOGIN_OK){const tok=AUTH.tok,LL=await matLogin().catch(()=>null);if(LL&&AUTH.tok===tok)AC.mat=LL}acDraw()}
 /* ---------- Papan Peringkat (versi 14.7): halaman awal = dua kartu besar + cari akun. Peringkat Umum → 50 besar apple semua akun (termasuk Akun Umum);
    Peringkat Kelas → daftar kelas per mata kuliah → 10 besar poin keaktifan & 10 besar apple kelas itu. Baris 50 besar & hasil pencarian → profil akun.
@@ -26510,7 +26517,7 @@ const arAwal=()=>Object.assign(AC.ar,{kq:"",sel:null,info:null,ierr:"",hal:"",pr
 /* gambar ulang tanpa memutus ketikan di kotak cari */
 function arGambar(){if(AC.view!=="arena")return;const f=document.activeElement,a=f&&f.id==="ar-q"?[f.selectionStart,f.selectionEnd]:null;acDraw();const q=a&&$("#ar-q");if(q){q.focus({preventScroll:true});try{q.setSelectionRange(a[0],a[1])}catch(e){}}}
 async function acLoadArena(){const A=AC.ar;A.L=null;A.P={};A.err=[];A.cid="";arGambar();
-  const R=await Promise.all(CLOUD_CONNS().map(async c=>{try{const j=await pubCall(c,"pubKelas");if(j.paralel&&j.paralel.apel)A.P[c.id]=j.paralel;if(j.cari&&!A.cid)A.cid=c.id;return(j.kelas||[]).map(k=>({cid:c.id,mk:c.name,kode:k.kode,nama:k.nama||k.kode,semester:k.semester||"",n:+k.n||0}))}catch(e){A.err.push(c.name+": "+e.message);return[]}}));
+  const R=await Promise.all(CLOUD_CONNS().map(async c=>{try{const j=await pubCall(c,"pubKelas");if(j.paralel&&j.paralel.apel)A.P[c.id]=j.paralel;if(j.cari&&!A.cid)A.cid=c.id;return(j.kelas||[]).map(k=>({cid:c.id,mk:c.name,kode:k.kode,nama:k.nama||k.kode,semester:k.semester||"",n:+k.n||0}))}catch(e){A.err.push(e.message);return[]}}));
   A.L=R.flat();arGambar()}
 /* maju satu halaman: posisi gulir diingat untuk tombol kembali */
 function arMaju(f){const A=AC.ar;A.ys.push(scrollY);f(A);AC.goT=performance.now();AC.view="arena";acDraw();window.scrollTo(0,0)}
@@ -26730,7 +26737,7 @@ function fdKirim(j,aksi,p){FDN++;FDQ=FDQ.then(()=>apiPost(aksi,p,CLOUD_CONNS()[0
    layar sentuh: lewat tombol ⠿ (supaya halaman tetap bisa digulir); papan tombol: fokus ke ⠿ lalu tombol panah. */
 function dgPasang(dg,ids){const pos=x=>{const i=ids.indexOf(x);return i<0?1e6:i};
   if(dg==="kelas"){if(!klass)return;klass.latihan=ids;saveClass();drawLat();return}
-  const[j,apa]=dg.split("|"),C=CLOUD_CONNS()[0],F=fdF(j);if(!verOk(C,VER_LATP)){acDraw();tell("⚠️ Script Google masih versi lama",verPesan(C,VER_LATP));return}
+  const[j,apa]=dg.split("|"),C=CLOUD_CONNS()[0],F=fdF(j);if(!verOk(C,VER_LATP)){acDraw();tell("⚠️ Server masih versi lama",verPesan(C,VER_LATP));return}
   if(apa==="topik"){F.sort((a,b)=>pos(a.id)-pos(b.id));if(j==="materi"&&AC.mat)AC.mat.forEach(m=>{const i=F.findIndex(x=>x.id===m.f);if(i>=0)m.fi=i});acDraw();fdKirim(j,"folderUrut",{j,ids:F.map(x=>x.id)});return}
   const G=AC.mat.filter(x=>ids.includes(x.id)).sort((a,b)=>pos(a.id)-pos(b.id))[Symbol.iterator]();AC.mat=AC.mat.map(x=>ids.includes(x.id)?G.next().value:x);CLD.mat=AC.mat;acDraw();
   fdKirim("materi","materiUrut",{ids:F.flatMap(x=>AC.mat.filter(y=>y.f===x.id)).map(x=>x.id)})}
@@ -26757,9 +26764,9 @@ document.addEventListener("keydown",e=>{if(DGS&&DGS.on&&e.key==="Escape"){e.prev
   const it=g.closest("[data-urut]"),w=it.parentElement,ids=dgIds(w),id=it.dataset.urut,i=ids.indexOf(id),k=i+d,dg=w.dataset.dg;if(k<0||k>=ids.length)return;[ids[i],ids[k]]=[ids[k],ids[i]];dgPasang(dg,ids);
   const n=document.querySelector(`[data-dg="${dg}"]>[data-urut="${CSS.escape(id)}"] .dg-grip`);if(n)n.focus()},true);
 async function fdAksi(j,a,id,b){const C=CLOUD_CONNS()[0],F=fdF(j),f=F.find(x=>x.id===id);sfx("click");
-  if(a!=="lihat"&&!verOk(C,VER_LATP)){tell("⚠️ Script Google masih versi lama",verPesan(C,VER_LATP));return}
+  if(a!=="lihat"&&!verOk(C,VER_LATP)){tell("⚠️ Server masih versi lama",verPesan(C,VER_LATP));return}
   if(a==="muat")return luMuat();
-  if(a==="baru"||a==="nama"){const v=VER_CARD;if(!verOk(C,v)){tell("⚠️ Script Google masih versi lama",verPesan(C,v));return}if(a==="baru"||f)openTopik(j,f);return}
+  if(a==="baru"||a==="nama"){const v=VER_CARD;if(!verOk(C,v)){tell("⚠️ Server masih versi lama",verPesan(C,v));return}if(a==="baru"||f)openTopik(j,f);return}
   if(a==="fhapus"){if(!f)return;const n=fdIsi(j,id).length;if(n){tell("📁 Topik masih berisi",`Topik "${f.n}" berisi ${n} ${j}. Pindahkan atau hapus dulu isinya.`);return}if(!await askYes("🗑️ Hapus topik","Ya, hapus",1,`Hapus topik "${f.n}" yang kosong?`))return;
     try{const r=await apiPost("folderHapus",{j,id,jaga:f.g?await jagaFile(f.g):0},C);fdPasang(j,r);toast("🗑️ Topik dihapus");kabarBuang(r)}catch(e){toast("⚠️ "+e.message)}return}
   if(j==="latihan"){if(a==="tambah"||a==="ubah")latEdit(a==="ubah"?id:"",a==="tambah"?id:"");else if(a==="lihat")latPrev(id,"pus");else if(a==="buang")latDel(id);return}
@@ -27789,7 +27796,7 @@ async function cloudHome(){
   if(!AUTH.tok){cloudTitle();return}
   CLD.loading=true;cloudTitle();const L=[],E=[];let adm=false,mh=false;const memo=SAYA_MEMO&&Date.now()-SAYA_MEMO.t<15000?SAYA_MEMO.m:null;SAYA_MEMO=null;   /* versi 7.9: pakai hasil login barusan */
   await Promise.all(CLOUD_CONNS().map(async c=>{try{const j=(memo&&memo[c.id])||await api("saya",{},c);if(j.admin)adm=true;if(j.mhs)mh=true;if(j.pjr!=null)AC.pjN=j.pjr;if(j.logo!=null)AC.mkLogo[c.name]=j.logo;(j.kelas||[]).forEach(k=>L.push({conn:c.id,mk:c.name,code:k.kode,title:k.nama||k.kode,dosen:k.dosen||[],semester:k.semester||"",arsip:!!k.arsip}))}
-    catch(e){E.push(c.name+": "+e.message)}}));
+    catch(e){E.push(e.message)}}));
   const C0=CLOUD_CONNS()[0];
   await Promise.all([matLogin().then(L=>L||pubCall(C0,"pubMateri").then(j=>j.materi||[])).then(L=>{CLD.mat=L}).catch(()=>{}),adm?api("dosenDaftar",{},C0).then(j=>{CLD.dosen=j.dosen||[]}).catch(e=>E.push("Daftar dosen: "+e.message)):0]);
   CLD.list=L;CLD.errs=E;CLD.admin=adm;CLD.mhs=mh&&!adm&&!L.length;CLD.loading=false;CLD.done=true;cloudTitle();if(!$("#modal-akdsn").classList.contains("hidden"))drawDsn();
@@ -27858,7 +27865,7 @@ function drawDsn(){const L=CLD.dosen||[],cnt=e=>CLD.list.filter(k=>!k.arsip&&k.d
   $("#dsn-list").innerHTML=L.length?L.map((d,i)=>`<div class="adm-row"><span class="t"><b>${esc(d.nama||"(tanpa nama)")}</b><small>${esc(d.email)} • mengajar ${cnt(d.email)} kelas aktif</small></span><button class="btn alt sm dsn-ed" data-i="${i}" title="Ubah">✏️</button><button class="btn alt sm dsn-del" data-i="${i}" title="Hapus">🗑️</button></div>`).join(""):`<i class="hint">Belum ada pengajar.</i>`;
   $$("#dsn-list .dsn-ed").forEach(b=>b.onclick=()=>{sfx("click");dsnForm(L[b.dataset.i]);$("#dsn-email").focus()});
   $$("#dsn-list .dsn-del").forEach(b=>b.onclick=()=>dsnDel(L[b.dataset.i]))}
-async function dsnSemua(lama,baru){const E=[];for(const c of CLOUD_CONNS()){try{await apiPost("dosenGanti",{lama,baru},c)}catch(e){E.push(c.name+": "+e.message)}}if(E.length)toast("⚠️ Sebagian mata pelajaran belum diperbarui — "+E.join("; "))}
+async function dsnSemua(lama,baru){const E=[];for(const c of CLOUD_CONNS()){try{await apiPost("dosenGanti",{lama,baru},c)}catch(e){E.push(e.message)}}if(E.length)toast("⚠️ Data pengajar di kelas belum diperbarui: "+E.join("; "))}
 $("#dsn-ok").onclick=async()=>{const email=$("#dsn-email").value.trim().toLowerCase(),nama=normName($("#dsn-nama").value),lama=DSE?DSE.email:"";
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("⚠️ Email pengajar belum benar");$("#dsn-email").focus();return}
   const b=$("#dsn-ok");b.disabled=true;
@@ -27890,7 +27897,7 @@ function matForm(m){MTE=m;$("#mat-judul").value=m?m.j:"";$("#mat-link").value=m?
    Materi 🔒 lama yang labelnya bukan nama mata kuliah dibiarkan memakai cara lama supaya tidak hilang dari mahasiswa. */
 const matLama=()=>(CLD.mat||[]).filter(m=>m.v!==2&&(!m.k||CLOUD_CONNS().some(c=>tagHas(m.tag,c.name))));
 async function matPindahKelas(){const L=matLama(),C=CLOUD_CONNS(),ids=L.map(m=>m.id);if(!L.length)return;
-  const tua=C.find(c=>!verOk(c,VER_MAT));if(tua){tell("⚠️ Script Google masih versi lama",verPesan(tua));return}
+  const tua=C.find(c=>!verOk(c,VER_MAT));if(tua){tell("⚠️ Server masih versi lama",verPesan(tua));return}
   if(!await askYes("➡️ Pindahkan materi lama","Ya, pindahkan",0,`Salin ${L.length} materi ke daftar materi kelas sesuai mata pelajarannya?\nMateri tetap terlihat oleh siswa, dan materi publik tetap publik. Foldernya tidak berubah.`))return;
   const b=$("#mat-pindah");if(b){b.disabled=true;b.textContent="⏳ Memindahkan…"}
   try{let k=0;for(const c of C){const r=await apiPost("materiPindah",{mk:c.name,ids},c);k+=r.kelas||0}
@@ -27936,12 +27943,12 @@ $("#mcp-ok").onclick=async()=>{const m=MCP,K=$$("#mcp-list .mcp-k:checked").map(
     let u=m.u;if(m.multi){const c=bhnHref($("#mcp-link").value,"publik");if(c.err){toast("⚠️ "+c.err);$("#mcp-link").focus();return}u=c.href}
     item=[Object.assign({judul,link:u,jadwal:m.t||0,pid:m.pid||""},m.tmb!=null?{tmb:m.tmb}:{},umum)]}
   if(!item.length)return;if(item.length>100){toast("⚠️ Maksimal 100 materi sekaligus");return}
-  const v=folder?VER_FOL:VER_MAT,cs=[...new Set(K.map(k=>k.conn))],tua=cs.map(connById).find(c=>!verOk(c,v));if(tua){tell("⚠️ Script Google masih versi lama",verPesan(tua,v));return}
+  const v=folder?VER_FOL:VER_MAT,cs=[...new Set(K.map(k=>k.conn))],tua=cs.map(connById).find(c=>!verOk(c,v));if(tua){tell("⚠️ Server masih versi lama",verPesan(tua,v));return}
   const b=$("#mcp-ok");b.disabled=true;
   const kini=klass&&isCloudK()&&K.some(k=>k.code===klass.code&&k.conn===klass.conn);   /* kelas yang sedang dibuka: kirim perubahan dulu, lalu ambil hasilnya */
   let n=0,lewat=0;const gagal=[];
   if(kini&&!await cloudFlush()){b.disabled=false;return}
-  await Promise.all(cs.map(async id=>{const c=connById(id);try{const r=await apiPost("bahanTambah",{kelas:K.filter(k=>k.conn===id).map(k=>k.code),item,folder},c);(r.hasil||[]).forEach(x=>x.n?n++:lewat++)}catch(e){gagal.push(c.name+": "+e.message)}}));
+  await Promise.all(cs.map(async id=>{const c=connById(id);try{const r=await apiPost("bahanTambah",{kelas:K.filter(k=>k.conn===id).map(k=>k.code),item,folder},c);(r.hasil||[]).forEach(x=>x.n?n++:lewat++)}catch(e){gagal.push(e.message)}}));
   if(kini){await cloudPull(true);if(SCR==="scr-bhn")drawBhn()}
   b.disabled=false;if(gagal.length){sfx("neq");tell("⚠️ Sebagian belum ditambahkan",gagal.join("\n"));return}
   sfx("quest");toast(`📋 ${item.length>1?item.length+" materi ditambahkan":"Ditambahkan"} ke ${n} kelas${lewat?` • ${lewat} kelas sudah punya`:""}`,"gold");hideM("#modal-matcp")};
@@ -28022,6 +28029,25 @@ if(IS_GUEST)document.body.classList.add("guest");
 if(ACDF&&CLOUD)AC.view=AUTH.tok?"daftar":"masuk";else if(CLOUD&&!IS_GUEST)AC.view="ruang";   /* ?dosen: langsung ke Ruang Kelas */
 if(CLOUD||IS_GUEST)goPortal();document.body.classList.remove("pboot");
 if(CLOUD)gisInit().then(()=>{acDraw();if(AUTH.tok&&AC.view==="ruang"&&!CLD.loading&&!CLD.done)cloudHome()}).catch(e=>toast("⚠️ "+e.message));
+/* ---------- NOMOR VERSI & PEMBERITAHUAN VERSI BARU (versi 17.5) ----------
+   buat_portal_publik.py menulis <meta name="versi"> (sidik isi halaman) di awal index.html. Halaman yang sedang terbuka membaca 1 KB pertama
+   index.html di situs (tidak memakai jatah server) dan menawarkan muat ulang bila sidiknya berbeda. Tidak pernah memuat ulang sendiri. */
+const VRS={kini:(document.querySelector('meta[name="versi"]')||{}).content||"",baru:"",nanti:0,cek:Date.now(),sibuk:0};
+document.querySelectorAll("[data-versi]").forEach(e=>e.textContent="Versi "+APP_VERSI+(VERSI_TGL?" • "+VERSI_TGL:""));
+/* jangan mengganggu: pertarungan, latihan, ujian, ruang & pertandingan live, chat, jendela isian, ujian kelas yang sedang dibuka */
+const vrsSibuk=()=>!!(BT||AC.view==="ujian"||!ltbEl().classList.contains("hidden")||LVX.M||LVX.r||CH.on||document.querySelector(".modal:not(.hidden)")||klass&&Object.values(klass.sets||{}).some(x=>x&&x.phase==="live"));
+async function vrsCek(){if(!VRS.kini||VRS.baru||VRS.sibuk||document.hidden)return;VRS.sibuk=1;VRS.cek=Date.now();
+  try{const r=await fetch(location.origin+location.pathname,{headers:{Range:"bytes=0-1023"},cache:"no-store"});
+    if(r.ok&&r.body){const b=r.body.getReader(),d=new TextDecoder();let t="";while(t.length<1024){const x=await b.read();if(x.done)break;t+=d.decode(x.value.subarray(0,2048),{stream:true})}b.cancel().catch(()=>{});
+      const m=/<meta name="versi" content="([0-9a-f]{12})">/.exec(t);if(m&&m[1]!==VRS.kini)VRS.baru=m[1]}else if(r.body)r.body.cancel().catch(()=>{})}
+  catch(e){}finally{VRS.sibuk=0}vrsGambar()}
+function vrsGambar(){const tampil=!!VRS.baru&&Date.now()>=VRS.nanti&&!vrsSibuk();let e=document.getElementById("versi-baru");if(!e&&!tampil)return;
+  if(!e){e=document.createElement("div");e.id="versi-baru";e.setAttribute("role","status");e.innerHTML='<span><b>Versi baru tersedia</b>Muat ulang untuk memakainya.</span><button type="button" data-v="nanti">Nanti</button><button type="button" class="u" data-v="muat">Muat ulang</button>';document.body.appendChild(e);
+    e.onclick=async x=>{const b=x.target.closest("[data-v]");if(!b)return;if(b.dataset.v==="nanti"){VRS.nanti=Date.now()+36e5;vrsGambar();return}
+      b.disabled=true;b.textContent="Memuat…";if(isCloudK()&&CLD.dirty&&!await cloudFlush()){b.disabled=false;b.textContent="Muat ulang";return}location.reload()}}   /* perubahan kelas disimpan dulu */
+  e.classList.toggle("hidden",!tampil)}
+if(VRS.kini&&/^https?:$/.test(location.protocol)){setInterval(()=>{if(Date.now()-VRS.cek>9e5)vrsCek();vrsGambar()},5000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-VRS.cek>3e5)vrsCek()})}
 </script>
 </body>
 </html>
