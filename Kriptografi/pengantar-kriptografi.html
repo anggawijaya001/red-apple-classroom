@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="id" data-warna="merah">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Materi interaktif Red Apple Classroom: Pengantar Kriptografi. Dibuat dari kerangka versi 2 (Desember 2026). -->
+<!-- Penghubung apple: jangan diubah -->
+<script>
+(function(){var ok={};
+function kirim(d){try{if(window.parent!==window){d.red_apple="materi";window.parent.postMessage(d,"*")}}catch(e){}}
+window.apelMateri=function(n){if(n>=1&&n<=20&&!ok[n]){ok[n]=1;kirim({bagian:n})}};
+kirim({siap:1})})();
+</script>
+<title>Pengantar Kriptografi — Kriptografi</title>
+<style>
+/* ===== 1. TEMA WARNA: ganti di baris paling atas file, misalnya <html lang="id" data-warna="biru">.
+   Pilihan: merah, biru, toska, ungu, jingga, arang. Jangan menulis warna langsung di komponen, pakai variabel ini. ===== */
+:root,[data-warna=merah]{--a-bg:#faf7f2;--a-sf:#ffffff;--a-sf2:#f3eee6;--a-ink:#1f1a17;--a-mut:#6f655d;--a-line:#e6ddd1;--a-aks:#c8102e;--a-aks2:#9e0c24;--a-aksS:#fbe9ec}
+[data-warna=biru]{--a-bg:#f4f8fb;--a-sf:#ffffff;--a-sf2:#e8eff5;--a-ink:#16202a;--a-mut:#586673;--a-line:#d5e0ea;--a-aks:#1d5c8f;--a-aks2:#14446b;--a-aksS:#e3eff8}
+[data-warna=toska]{--a-bg:#f3f9f7;--a-sf:#ffffff;--a-sf2:#e5f0ed;--a-ink:#14211f;--a-mut:#566864;--a-line:#d1e2de;--a-aks:#0f6f68;--a-aks2:#0a524d;--a-aksS:#dff2ef}
+[data-warna=ungu]{--a-bg:#f8f6fb;--a-sf:#ffffff;--a-sf2:#eeeaf5;--a-ink:#1e1a28;--a-mut:#675f75;--a-line:#dfd8ea;--a-aks:#5b4b8a;--a-aks2:#43366a;--a-aksS:#ede8f8}
+[data-warna=jingga]{--a-bg:#fcf7f1;--a-sf:#ffffff;--a-sf2:#f6ecdf;--a-ink:#241a12;--a-mut:#71624f;--a-line:#eaddc9;--a-aks:#a8481c;--a-aks2:#823511;--a-aksS:#fbe8dc}
+[data-warna=arang]{--a-bg:#f6f7f8;--a-sf:#ffffff;--a-sf2:#ebedf0;--a-ink:#1a1d21;--a-mut:#5f666e;--a-line:#dbdfe3;--a-aks:#3d4651;--a-aks2:#272e36;--a-aksS:#e6e9ed}
+.gelap,.gelap [data-warna=merah]{--a-bg:#16110f;--a-sf:#211a17;--a-sf2:#2a211d;--a-ink:#f3ece4;--a-mut:#b3a79c;--a-line:#3a2f29;--a-aks:#e0364f;--a-aks2:#c8102e;--a-aksS:#3a1a1f}
+.gelap[data-warna=biru],.gelap [data-warna=biru]{--a-bg:#0f151b;--a-sf:#18212a;--a-sf2:#202b36;--a-ink:#e8eff5;--a-mut:#a2b1bf;--a-line:#2e3c4a;--a-aks:#6db1e6;--a-aks2:#246aa3;--a-aksS:#172c3e}
+.gelap[data-warna=toska],.gelap [data-warna=toska]{--a-bg:#0e1615;--a-sf:#172221;--a-sf2:#1f2d2b;--a-ink:#e5f1ee;--a-mut:#9fb3ae;--a-line:#2c3f3b;--a-aks:#55c0b4;--a-aks2:#127068;--a-aksS:#14322f}
+.gelap[data-warna=ungu],.gelap [data-warna=ungu]{--a-bg:#141119;--a-sf:#1e1a26;--a-sf2:#272232;--a-ink:#eeeaf5;--a-mut:#b0a7bf;--a-line:#393247;--a-aks:#a996e6;--a-aks2:#65549c;--a-aksS:#2b2440}
+.gelap[data-warna=jingga],.gelap [data-warna=jingga]{--a-bg:#17110c;--a-sf:#221a13;--a-sf2:#2c2219;--a-ink:#f5ebdf;--a-mut:#b9a896;--a-line:#3e3125;--a-aks:#ee8f5c;--a-aks2:#ad4d20;--a-aksS:#3b2315}
+.gelap[data-warna=arang],.gelap [data-warna=arang]{--a-bg:#111315;--a-sf:#1b1e21;--a-sf2:#24282c;--a-ink:#eceef0;--a-mut:#a8afb6;--a-line:#353b41;--a-aks:#aab6c3;--a-aks2:#4c5866;--a-aksS:#2a3037}
+/* tetap sama di semua tema supaya artinya tidak berubah: merah = salah, hijau = benar, emas = catatan & langkah aktif */
+:root{--a-red:#c8102e;--a-redS:#fbe9ec;--a-gold:#b8892f;--a-goldS:#f6eedd;--a-leaf:#3f7d4e;
+  --a-sh:0 1px 2px rgba(40,25,15,.05),0 8px 28px rgba(40,25,15,.07);
+  --a-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --a-sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color-scheme:light}
+:root.gelap{--a-red:#e0364f;--a-redS:#3a1a1f;--a-gold:#d8b26a;--a-goldS:#352a19;--a-leaf:#6fae7e;
+  --a-sh:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+
+/* ===== 2. DASAR ===== */
+*{box-sizing:border-box}
+body{margin:0;background:var(--a-bg);color:var(--a-ink);font:16px/1.6 var(--a-sans);min-height:100vh}
+h1,h2,h3{font-family:var(--a-serif);font-weight:600;letter-spacing:-.01em;margin:0}
+h2{font-size:32px;line-height:1.2}h3{font-size:19px}
+p{margin:0 0 12px}button{font:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--a-aks) 45%,transparent);outline-offset:2px}
+.hidden{display:none!important}
+.a-wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.a-mut{color:var(--a-mut)}
+
+/* ===== 3. NAVIGASI ===== */
+.a-nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--a-bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--a-line)}
+.a-nav .a-wrap{display:flex;align-items:center;gap:18px;height:66px}
+.a-brand{display:flex;align-items:center;gap:10px;font:600 20px/1.15 var(--a-serif);border:0;background:none;color:inherit;cursor:pointer;padding:0;text-align:left;min-width:0}
+.a-brand svg{flex:none}.a-brand span{min-width:0}
+.a-brand small{display:block;font:600 11px/1.2 var(--a-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--a-aks);margin-top:3px}
+.a-menu{display:flex;gap:2px;margin-left:auto}
+.a-menu button{border:0;background:none;color:var(--a-mut);padding:8px 13px;border-radius:999px;font:500 14.5px var(--a-sans);cursor:pointer}
+.a-menu button:hover,.a-menu button.on{color:var(--a-ink);background:var(--a-sf2)}
+.a-alat{display:flex;gap:8px}
+.a-tbtn{border:1px solid var(--a-line);background:var(--a-sf);color:var(--a-ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.a-tbtn:hover{border-color:var(--a-ink)}
+
+/* ===== 4. TOMBOL & ISIAN ===== */
+.a-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:600 15px var(--a-sans);padding:11px 20px;border-radius:999px;transition:.2s;background:var(--a-sf);color:var(--a-ink);border:1px solid var(--a-line)}
+.a-btn:hover{border-color:var(--a-ink)}
+.a-btn.pri{background:var(--a-aks);color:#fff;border-color:transparent;box-shadow:0 6px 18px color-mix(in srgb,var(--a-aks) 32%,transparent)}
+.a-btn.pri:hover{background:var(--a-aks2);transform:translateY(-1px)}
+.a-btn.sm{padding:7px 14px;font-size:13.5px}
+.a-btn:disabled{opacity:.5;cursor:default;transform:none}
+.a-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number],select{font:500 15px var(--a-sans);background:var(--a-sf2);color:var(--a-ink);border:1px solid var(--a-line);border-radius:12px;padding:10px 14px;max-width:100%}
+input:focus,select:focus{border-color:var(--a-aks);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--a-aks) 16%,transparent)}
+input[type=range],input[type=checkbox]{accent-color:var(--a-aks)}
+.a-chips{display:flex;gap:8px;flex-wrap:wrap}
+.a-chips button{border:1px solid var(--a-line);background:var(--a-sf);color:var(--a-mut);padding:7px 15px;border-radius:999px;font:500 13.5px var(--a-sans);cursor:pointer}
+.a-chips button.on{background:var(--a-ink);color:var(--a-bg);border-color:var(--a-ink)}
+
+/* ===== 5. PANEL DAN KOTAK INFORMASI ===== */
+.a-panel{background:var(--a-sf);border:1px solid var(--a-line);border-radius:22px;padding:24px;box-shadow:var(--a-sh)}
+.a-panel+.a-panel{margin-top:20px}.a-panel h3{margin-bottom:10px}
+.a-note,.a-err{border-radius:14px;padding:12px 16px;font-size:14px;margin:14px 0}
+.a-note{background:var(--a-goldS);border:1px dashed var(--a-gold)}
+.a-err{background:var(--a-redS);border:1px solid var(--a-red)}
+:root.gelap .a-btn.pri{background:var(--a-aks2)}
+
+/* ===== 6. PESAN, DIALOG, KAKI HALAMAN ===== */
+#toasts{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
+.toast{background:var(--a-sf);border:1px solid var(--a-line);border-radius:14px;padding:9px 18px;font:600 14.5px var(--a-sans);box-shadow:var(--a-sh);animation:masuk .35s;transition:opacity .4s}
+.toast.gold{border-color:var(--a-gold);background:var(--a-goldS)}.toast.out{opacity:0}
+@keyframes masuk{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+.modal{position:fixed;inset:0;background:rgba(30,20,14,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--a-sf);border:1px solid var(--a-line);border-radius:18px;padding:22px;box-shadow:var(--a-sh)}
+.modal h2{font-size:24px;margin-bottom:10px}.modal .kaki{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.a-foot{border-top:4px solid;border-image:linear-gradient(90deg,#2b62b5,#6d3fc0,#a83279,#b5521b,#0e7490) 1;padding:28px 0 40px;margin-top:48px;color:var(--a-mut);font-size:14px}
+
+/* ===== 7. MOTIF KARTU JUDUL: hanya bentuk, tanpa tulisan ===== */
+:root{--m-label:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22130%22 height=%2290%22 viewBox=%220 0 130 90%22><g fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22><path d=%22M22 28H70L92 45 70 62H22Z%22/><circle cx=%2272%22 cy=%2245%22 r=%225%22/></g></svg>");
+--m-lingkaran:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22110%22 height=%2280%22 viewBox=%220 0 110 80%22><g fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22><circle cx=%2242%22 cy=%2240%22 r=%2224%22/><circle cx=%2268%22 cy=%2240%22 r=%2224%22 stroke-dasharray=%226 6%22/></g></svg>");
+--m-titik:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2296%22 height=%2296%22 viewBox=%220 0 96 96%22><g fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22><path d=%22M48 10 86 48 48 86 10 48Z%22/></g><g fill=%22%23fff%22><circle cx=%2248%22 cy=%2210%22 r=%226%22/><circle cx=%2286%22 cy=%2248%22 r=%226%22/><circle cx=%2248%22 cy=%2286%22 r=%226%22/><circle cx=%2210%22 cy=%2248%22 r=%226%22/></g></svg>");
+--m-kotak:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22 viewBox=%220 0 80 80%22><g fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22><rect x=%228%22 y=%228%22 width=%2224%22 height=%2224%22 rx=%225%22/><rect x=%2248%22 y=%2248%22 width=%2224%22 height=%2224%22 rx=%225%22/></g><g fill=%22%23fff%22><rect x=%2247%22 y=%227%22 width=%2226%22 height=%2226%22 rx=%225%22/><rect x=%227%22 y=%2247%22 width=%2226%22 height=%2226%22 rx=%225%22/></g></svg>");
+--m-ombak:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2260%22 viewBox=%220 0 120 60%22><g fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22><path d=%22M0 15Q15 -5 30 15T60 15T90 15T120 15%22/><path d=%22M0 45Q30 15 60 45T120 45%22/></g></svg>");
+--m-piksel:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22128%22 viewBox=%220 0 160 128%22><g fill=%22%23fff%22><rect x=%221%22 y=%2217%22 width=%2214%22 height=%2214%22 opacity=%221%22/><rect x=%221%22 y=%2233%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%221%22 y=%2281%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%221%22 y=%2297%22 width=%2214%22 height=%2214%22 opacity=%221%22/><rect x=%2217%22 y=%2217%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2217%22 y=%2233%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2217%22 y=%2265%22 width=%2214%22 height=%2214%22 opacity=%221%22/><rect x=%2217%22 y=%2297%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2233%22 y=%221%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2233%22 y=%2217%22 width=%2214%22 height=%2214%22 opacity=%221%22/><rect x=%2233%22 y=%2233%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2233%22 y=%2281%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2233%22 y=%2297%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2249%22 y=%221%22 width=%2214%22 height=%2214%22 opacity=%221%22/><rect x=%2249%22 y=%2233%22 width=%2214%22 height=%2214%22 opacity=%221%22/><rect x=%2249%22 y=%2249%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2249%22 y=%2265%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2249%22 y=%2281%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2249%22 y=%2297%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2249%22 y=%22113%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2265%22 y=%221%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2265%22 y=%2249%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2265%22 y=%2265%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2265%22 y=%2281%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2265%22 y=%2297%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2281%22 y=%2265%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2281%22 y=%2281%22 width=%2214%22 height=%2214%22 opacity=%221%22/><rect x=%2281%22 y=%2297%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2297%22 y=%221%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%2297%22 y=%2217%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2297%22 y=%2249%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2297%22 y=%2265%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%2297%22 y=%22113%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%22113%22 y=%221%22 width=%2214%22 height=%2214%22 opacity=%221%22/><rect x=%22113%22 y=%2217%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%22113%22 y=%2233%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/><rect x=%22113%22 y=%2249%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%22113%22 y=%2281%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%22113%22 y=%22113%22 width=%2214%22 height=%2214%22 opacity=%221%22/><rect x=%22129%22 y=%2265%22 width=%2214%22 height=%2214%22 opacity=%220.3%22/><rect x=%22145%22 y=%221%22 width=%2214%22 height=%2214%22 opacity=%220.6%22/></g></svg>");
+--m-perisai:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22110%22 height=%22110%22 viewBox=%220 0 110 110%22><g fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22><path d=%22M55 14 88 26V54Q88 82 55 97Q22 82 22 54V26Z%22/><path d=%22M40 55 52 67 72 43%22/></g></svg>");
+--m-alur:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%2280%22 viewBox=%220 0 150 80%22><g fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22><path d=%22M22 40H60M90 40H128%22/><circle cx=%2275%22 cy=%2240%22 r=%2213%22/><path d=%22M128 40H150M0 40H0%22/><rect x=%220%22 y=%2229%22 width=%2222%22 height=%2222%22 rx=%224%22/></g></svg>");
+--m-film:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2290%22 viewBox=%220 0 120 90%22><g fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22><rect x=%222%22 y=%2224%22 width=%22116%22 height=%2242%22 rx=%224%22/></g><g fill=%22%23fff%22><rect x=%228%22 y=%227%22 width=%2214%22 height=%2210%22 rx=%222%22/><rect x=%228%22 y=%2273%22 width=%2214%22 height=%2210%22 rx=%222%22/><rect x=%2238%22 y=%227%22 width=%2214%22 height=%2210%22 rx=%222%22/><rect x=%2238%22 y=%2273%22 width=%2214%22 height=%2210%22 rx=%222%22/><rect x=%2268%22 y=%227%22 width=%2214%22 height=%2210%22 rx=%222%22/><rect x=%2268%22 y=%2273%22 width=%2214%22 height=%2210%22 rx=%222%22/><rect x=%2298%22 y=%227%22 width=%2214%22 height=%2210%22 rx=%222%22/><rect x=%2298%22 y=%2273%22 width=%2214%22 height=%2210%22 rx=%222%22/></g></svg>")}
+
+/* ===== 8. HALAMAN: judul, beranda, daftar bagian ===== */
+:root{--a-isi:var(--a-aks);--a-judul:linear-gradient(120deg,var(--a-aks2),color-mix(in srgb,var(--a-aks) 92%,#fff));--pek:.14}
+:root.gelap{--a-isi:var(--a-aks2);--a-judul:linear-gradient(120deg,color-mix(in srgb,var(--a-aks2) 50%,#14121c),color-mix(in srgb,var(--a-aks2) 76%,#14121c));--pek:.11}
+html{scroll-padding:84px 0 80px}
+/* kartu judul: satu warna tema di semua halaman. Motif hanya bentuk, di sisi kanan, tidak di HP */
+.a-hero,.spanduk{position:relative;overflow:hidden;background:var(--a-judul);color:#fff;margin:24px 0 20px}
+.a-hero>*,.spanduk>*{position:relative;z-index:1}
+.a-hero::after,.spanduk::after{content:"";position:absolute;inset:0;opacity:var(--pek);background-image:var(--motif);-webkit-mask-image:linear-gradient(90deg,transparent 62%,#000 96%);mask-image:linear-gradient(90deg,transparent 62%,#000 96%)}
+.a-hero{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;border-radius:26px;padding:34px 32px}
+.a-hero .art{width:130px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:64px;line-height:1;background:rgba(255,255,255,.2)}
+.a-hero h1{font-size:clamp(32px,5vw,58px);line-height:1.08;margin:0}.a-hero h1 em{font-style:italic;color:#ffe3a3}
+.a-lead{font-size:18px;line-height:1.6;margin:0 4px 22px}
+.spanduk{display:flex;gap:20px;align-items:center;border-radius:24px;padding:24px 28px}.spanduk h2{margin-top:8px}.spanduk p{margin:6px 0 0;max-width:560px}
+.spanduk .ik{flex:none;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:38px;line-height:1}
+:root.gelap .a-hero .art,:root.gelap .spanduk .ik{background:rgba(255,255,255,.13)}
+.a-eye{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}.a-eye::before{content:"";width:22px;height:1.5px;background:currentColor;flex:none}
+.a-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.a-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px 20px;border-radius:18px;border:2px solid color-mix(in srgb,var(--a-aks) 45%,var(--a-sf));background:color-mix(in srgb,var(--a-aks) 13%,var(--a-sf));color:var(--a-ink);cursor:pointer;text-align:left;transition:.15s}
+.a-tile:hover{border-color:var(--a-aks);background:color-mix(in srgb,var(--a-aks) 20%,var(--a-sf));transform:translateY(-3px);box-shadow:var(--a-sh)}
+.a-tile .ic{font-size:30px;line-height:1}.a-tile b{font:600 21px var(--a-serif)}.a-tile small{font-size:13.5px}
+.a-tiles+.a-panel{margin-top:20px}
+.tuju{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;counter-reset:t}
+.tuju li{counter-increment:t;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--t) 11%,var(--a-sf))}
+.tuju li::before{content:counter(t);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--w);color:#fff;font-weight:700}
+.bab{margin-bottom:20px}.bab button{border-color:color-mix(in srgb,var(--a-aks) 45%,var(--a-sf))!important;color:var(--a-ink)!important;font-weight:600!important}
+.bab button.on{background:var(--a-isi)!important;border-color:var(--a-isi)!important;color:#fff!important}
+.navbab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+/* ===== 9. APPLE: emas selama masih bisa diambil, hijau setelah didapat ===== */
+.apl{display:table;background:#ffcf5c;border:2px solid #b8892f;color:#2b2108;border-radius:999px;padding:5px 15px;font-size:14px;font-weight:600;margin:0 0 12px;transition:.4s}.apl.ok{background:#1f7a45;border-color:#1f7a45;color:#fff}
+.a-panel.adaapel{border:2px solid #d9a83a;border-top:6px solid #d9a83a;transition:border-color .4s}.a-panel.adaapel.dapat{border-color:#2f9e5e}
+.slot{list-style:none;margin:6px 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.slot li{border:2px dashed #d9a83a;background:color-mix(in srgb,#ffcf5c 13%,var(--a-sf));border-radius:16px;padding:14px;text-align:center}
+.slot span{display:block;font-size:34px;line-height:1.3;filter:grayscale(1);opacity:.35}.slot b{font-size:14px;font-weight:600}
+.slot .sudah{border:2px solid #2f9e5e;background:color-mix(in srgb,#2f9e5e 16%,var(--a-sf))}.slot .sudah span{filter:none;opacity:1}
+
+/* ===== 10. JENIS KARTU: garis atas dan label menunjukkan jenisnya ===== */
+:root{--k1:#2b62b5;--k2:#b5521b;--k3:#a83279;--k4:#0e7490;--k-sed:#0f6f68;--k-sedS:#dff2ef;--k-teo:#1d5c8f;--k-teoS:#e3eff8;--k-prk:#a8481c;--k-prkS:#fbe8dc}
+:root.gelap{--k1:#8fb8f5;--k2:#f0a274;--k3:#ea94c6;--k4:#6fc9dd;--k-sed:#55c0b4;--k-sedS:#14322f;--k-teo:#6db1e6;--k-teoS:#172c3e;--k-prk:#ee8f5c;--k-prkS:#3b2315}
+.k-sed{--k:var(--k-sed);--kS:var(--k-sedS)}.k-teo{--k:var(--k-teo);--kS:var(--k-teoS)}.k-prk{--k:var(--k-prk);--kS:var(--k-prkS)}.k-akt{--k:var(--a-aks);--kS:var(--a-aksS)}
+.k-sed,.k-teo,.k-prk,.k-akt{border-top:6px solid var(--k)}.cerita{border-top:6px solid var(--k1)}
+.jc{display:table;background:var(--kS);color:var(--k);border-radius:999px;padding:4px 13px;font-size:13px;font-weight:600;margin-bottom:9px}
+.k-akt{background:color-mix(in srgb,var(--a-aks) 6%,var(--a-sf))}.k-akt .jc{background:var(--a-aks2);color:#fff}
+.klik{display:block;font-size:13.5px;font-weight:600;color:var(--a-aks);margin:0 0 10px}.a-tile .klik,.balik .klik{margin:auto 0 0;padding-top:8px}
+:root.gelap .a-panel svg[viewBox],:root.gelap .a-panel canvas{filter:brightness(.9)}
+
+/* ===== 11. ISI BACAAN ===== */
+.daf{margin:0 0 12px;padding-left:20px}.daf li{margin:5px 0}
+.tbl{overflow-x:auto;margin:12px 0}.tbl table{border-collapse:collapse;width:100%;font-size:14.5px}.tbl th,.tbl td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--a-line)}
+.tbl th{font-weight:600;font-size:13px;background:color-mix(in srgb,var(--k1) 14%,var(--a-sf))}.tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--k1) 5%,var(--a-sf))}
+.rumus{font:600 18px/1.5 var(--a-serif);background:color-mix(in srgb,var(--k1) 13%,var(--a-sf));border-left:5px solid var(--k1);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0;overflow-wrap:anywhere}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;align-items:center}
+.kartu4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.kartu4>div{border-left:5px solid var(--t);background:linear-gradient(90deg,color-mix(in srgb,var(--t) 10%,var(--a-sf)),var(--a-sf));border-radius:0 12px 12px 0;padding:10px 16px;font-size:15px}.kartu4>div>b:first-child{display:block;font-size:16px;margin-bottom:4px}
+.a-stat{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 14px}.a-stat>div{border-radius:14px;padding:10px 16px;background:color-mix(in srgb,var(--k4) 13%,var(--a-sf))}.a-stat>div+div{background:color-mix(in srgb,var(--k3) 11%,var(--a-sf))}.a-stat b{display:block;font:600 30px/1.2 var(--a-serif)}.a-stat span{font-size:13px;color:var(--a-ink)}
+.ilu svg,.ilu img{display:block;width:100%;height:auto;border-radius:16px}.ilu{margin:0 0 18px}.sumber{font-size:14px;color:var(--a-mut);margin-top:8px}.sumber summary{cursor:pointer;padding:6px 0}.sumber a{color:var(--a-aks)}
+code{font-family:Consolas,"Courier New",monospace;font-size:.95em}
+/* cerita */
+.titik{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.titik button{width:36px;height:36px;border-radius:50%;border:2px solid var(--t);background:var(--a-sf);color:var(--a-ink);cursor:pointer;font-weight:600;font-size:14px;padding:0}.titik .lw{background:color-mix(in srgb,var(--t) 18%,var(--a-sf))}.titik .on{background:var(--w);border-color:var(--w);color:#fff;transform:scale(1.12)}
+.cerita .jd{font-size:25px;line-height:1.25;margin:4px 0 12px}.cerita .teks{max-width:760px}
+.obrol{margin:18px 0;display:grid;gap:12px;max-width:760px}.obrol>div{display:flex;gap:10px;align-items:flex-end}.obrol .kn{flex-direction:row-reverse}.obrol .wj{font-size:32px;line-height:1.1;flex:none}
+.obrol p{margin:0;background:color-mix(in srgb,var(--k2) 12%,var(--a-sf));border-radius:16px 16px 16px 4px;padding:10px 15px}.obrol .kn p{background:color-mix(in srgb,var(--k4) 14%,var(--a-sf));border-radius:16px 16px 4px 16px}.obrol p b:first-child{display:block;font-size:13px}
+
+/* ===== 12. TOMBOL WARNA-WARNI DI AKTIVITAS: hijau dan merah tidak dipakai karena berarti benar dan salah ===== */
+.warni>:nth-child(6n+1){--w:#2b62b5}.warni>:nth-child(6n+2){--w:#b5521b}.warni>:nth-child(6n+3){--w:#a83279}.warni>:nth-child(6n+4){--w:#0e7490}.warni>:nth-child(6n+5){--w:#6d3fc0}.warni>:nth-child(6n){--w:#7a5a10}
+.warni>*{--t:var(--w)}:root.gelap .warni>*{--t:color-mix(in srgb,var(--w) 55%,#fff)}
+.a-btn.w-ck{--w:#a83279}.a-btn.w-ak{--w:#b5521b}.a-btn.w-ub{--w:#2b62b5}.a-btn.w-ul{--w:#0e7490}
+.a-btn.w-ck,.a-btn.w-ak,.a-btn.w-ub,.a-btn.w-ul{color:#fff;border-color:transparent;background:var(--w)}.a-btn[class*=" w-"]:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.a-chips.warni button{border:2px solid var(--t);color:var(--a-ink);background:color-mix(in srgb,var(--t) 13%,var(--a-sf));font-weight:600}.a-chips.warni button:hover{background:color-mix(in srgb,var(--t) 26%,var(--a-sf))}.a-chips.warni button.on{background:var(--w);border-color:var(--w);color:#fff}
+
+/* ===== 13. BENTUK AKTIVITAS ===== */
+.a-op{display:block;width:100%;text-align:left;border:2px solid color-mix(in srgb,var(--a-line) 55%,var(--a-aks));background:var(--a-sf);color:var(--a-ink);border-radius:12px;padding:11px 14px;margin:8px 0;cursor:pointer;transition:.15s;overflow-wrap:anywhere}
+.a-op:hover:not(:disabled){border-color:var(--a-aks);transform:translateY(-2px)}.a-op:disabled{cursor:default}
+.warni>.a-op:not(.ok):not(.no){background:var(--w);border-color:var(--w);color:#fff;font-weight:600}.warni>.a-op:hover:not(:disabled){filter:brightness(1.12)}.warni>.a-op:disabled:not(.ok):not(.no){opacity:.4}.a-op.pilih{outline:4px solid var(--a-gold);outline-offset:2px}
+.a-op.ok{border-color:var(--a-leaf);background:color-mix(in srgb,var(--a-leaf) 16%,var(--a-sf))}.a-op.no{border-color:var(--a-red);background:var(--a-redS);text-decoration:line-through}
+.opsi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 12px}.situasi{display:flex;gap:14px;align-items:center;margin-bottom:10px}.situasi span{font-size:38px;line-height:1}.situasi p{margin:0;font-size:17px}
+.jodoh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.cent{margin-bottom:14px}.cent label,.urut .kt{display:flex;gap:12px;align-items:center;border:1px solid color-mix(in srgb,var(--a-line) 55%,var(--a-aks));border-left:8px solid var(--t);background:var(--a-sf);border-radius:12px;padding:10px 12px;margin:8px 0}.cent label{cursor:pointer}.cent input{width:19px;height:19px;flex:none;margin:0;accent-color:var(--w)}
+/* nomor = posisi: di luar kartu dan tetap di tempat; yang berpindah hanya kartunya beserta warnanya */
+.urut{padding:0;margin:0 0 14px;list-style:none;counter-reset:q}.urut li{counter-increment:q;display:flex;align-items:center;gap:12px}.urut li::before{content:counter(q);width:26px;text-align:center;font:600 20px var(--a-serif);color:var(--a-ink);flex:none}.urut .kt{flex:1;min-width:0;gap:8px}.urut span{flex:1}
+.urut button{width:38px;height:38px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-sf2);color:var(--a-ink);cursor:pointer;flex:none}.urut button:disabled{opacity:.35;cursor:default}.urut .ok .kt::after{content:"✔";color:var(--a-leaf)}.urut .no .kt::after{content:"✘";color:var(--a-red)}
+.isi{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}.isi label{flex:1 1 100%}.isi input{display:block;margin-top:8px;width:190px;font-size:18px;background:var(--a-sf);border-color:color-mix(in srgb,var(--a-line) 45%,var(--a-aks))}
+.petak{position:relative;max-width:560px;margin:0 auto}.petak svg,.petak img,.petak canvas{display:block;width:100%;height:auto;border-radius:12px}.jala{position:absolute;inset:0;display:grid}.jala button{background:none;border:0;padding:0;cursor:pointer;min-width:0;min-height:0}.jala button:hover:not(:disabled){box-shadow:inset 0 0 0 3px var(--a-gold)}.jala .ya{box-shadow:inset 0 0 0 5px var(--a-leaf)}.jala .tdk{box-shadow:inset 0 0 0 4px var(--a-red)}
+.balik{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}.balik button{border:2px solid var(--t);background:color-mix(in srgb,var(--t) 10%,var(--a-sf));color:var(--a-ink);border-radius:16px;padding:16px;text-align:left;cursor:pointer;min-height:150px;display:flex;flex-direction:column;gap:5px;transition:.15s}.balik button:hover{transform:translateY(-3px);box-shadow:var(--a-sh)}.balik .ic{font-size:28px;line-height:1.2}.balik small{font-size:14px}.balik .on{background:var(--a-goldS);border-color:var(--a-gold)}.balik .klik{color:inherit}
+.alat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 16px}.alat div{border:2px solid color-mix(in srgb,var(--t) 40%,var(--a-sf));background:color-mix(in srgb,var(--t) 8%,var(--a-sf));border-radius:14px;padding:14px 8px;text-align:center;transition:.25s}.alat span{display:block;font-size:30px;line-height:1.3}.alat b{font-size:14px}.alat .lw{border-color:var(--t);background:color-mix(in srgb,var(--t) 22%,var(--a-sf))}.alat .kn{border-color:var(--w);background:var(--w);color:#fff;transform:translateY(-4px)}
+.urai{list-style:none;counter-reset:u;margin:0 0 14px;padding:0}.urai li{counter-increment:u;position:relative;padding:8px 12px 10px 46px;border-radius:12px}.urai li::before{content:counter(u);position:absolute;left:8px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--k-teoS);display:grid;place-items:center;font-size:13px;font-weight:700}.urai .kn{background:var(--a-goldS)}.urai li>b:first-child{display:block}.rm{display:block;font:600 16.5px/1.5 var(--a-serif);margin:4px 0;overflow-wrap:anywhere;color:var(--k-teo)}
+.geser{display:block;font-size:14px;font-weight:600}.geser input{display:block;width:100%;margin-top:6px}
+.a-bar{height:6px;border-radius:99px;background:var(--a-sf2);overflow:hidden;margin:0 0 18px}.a-bar i{display:block;height:100%;width:0;background:var(--a-leaf);transition:width .4s}
+.a-bh{margin:12px 0;padding:9px 12px;border-left:3px solid var(--a-gold);background:var(--a-goldS);border-radius:0 10px 10px 0;font-size:14px}
+.a-score{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:16px;background:var(--a-goldS);margin-bottom:16px}.a-score b{font:600 34px var(--a-serif)}
+
+/* eksplorasi konsep: duga, coba, simpulkan */
+.tahap.ekt{justify-content:flex-start;margin:0 0 16px}.ek+.ek:not(:empty){border-top:2px dashed color-mix(in srgb,var(--a-line) 55%,var(--a-aks));margin-top:16px;padding-top:18px}.misi{background:var(--a-goldS);border:2px solid var(--a-gold);border-radius:14px;padding:11px 16px;margin-bottom:16px}
+.a-op.pilih{outline:4px solid var(--a-gold);outline-offset:2px}.a-panel .warni>.a-op.pilih:disabled{opacity:1!important}
+/* rujukan dan daftar referensi */
+.ruj{display:inline;border:0;background:none;padding:0;font:inherit;font-size:.92em;color:var(--a-aks);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.ruj:hover{text-decoration-style:solid}
+.kutip{margin:14px 0;padding:12px 18px;border-left:5px solid var(--a-aks);background:color-mix(in srgb,var(--a-aks) 8%,var(--a-sf));border-radius:0 14px 14px 0}.kutip q{font:italic 600 19px/1.5 var(--a-serif)}.kutip footer{font-size:14px;margin-top:6px}
+.drf{list-style:none;margin:0;padding:0}.drf li{padding:11px 14px 11px 40px;text-indent:-26px;border-radius:12px;overflow-wrap:anywhere;scroll-margin-top:90px}.drf li+li{border-top:1px solid var(--a-line)}.drf li.tuju-ref{background:var(--a-goldS);outline:2px solid var(--a-gold)}.drf a{color:var(--a-aks)}
+/* konsep dasar: teori pengantar di awal setiap bagian */
+.k-kon{--k:var(--k3);--kS:color-mix(in srgb,var(--k3) 15%,var(--a-sf));border-top:6px solid var(--k)}.k-kon p{max-width:78ch}.k-kon h3{font-size:22px}
+.istilah{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}.istilah div{border-left:5px solid var(--t);background:color-mix(in srgb,var(--t) 9%,var(--a-sf));border-radius:0 12px 12px 0;padding:9px 14px}.istilah dt{font-weight:700}.istilah dd{margin:2px 0 0;font-size:15px}
+.spanduk h2{margin-bottom:0}
+
+/* ===== 14. SIMULASI ===== */
+.atur{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}.atur label{font-size:13.5px;font-weight:600}.atur select{display:block;width:100%;margin-top:5px;border:2px solid var(--t);background:color-mix(in srgb,var(--t) 9%,var(--a-sf))}
+.tahap{list-style:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0;margin:22px 0 0;font-size:13px}.tahap li{padding:5px 12px;border-radius:999px;border:2px solid color-mix(in srgb,var(--t) 55%,var(--a-sf));background:color-mix(in srgb,var(--t) 8%,var(--a-sf))}.tahap .lalu{background:color-mix(in srgb,var(--t) 26%,var(--a-sf))}.tahap .kini{background:var(--w);border-color:var(--w);color:#fff;font-weight:600}
+.sim{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.sel{width:56px;padding:10px 0 6px;text-align:center;border-radius:12px;border:2px solid var(--a-line);background:var(--a-sf2);color:var(--a-ink);font:600 20px/1.2 var(--a-serif);transition:.25s}.sel small{display:block;font:500 11px var(--a-sans);color:var(--a-mut);margin-top:3px}
+button.sel{cursor:pointer}.sel.buang{opacity:.35}.sel.kini{border-color:var(--a-gold);background:var(--a-goldS);transform:translateY(-4px)}.sel.dapat{border-color:var(--a-leaf);background:color-mix(in srgb,var(--a-leaf) 18%,var(--a-sf));transform:translateY(-4px)}
+.ket{min-height:56px;max-width:680px;text-align:center;margin:0 auto 16px}
+
+/* ===== 15. HP DAN PENGATURAN PERANGKAT ===== */
+@media (max-width:900px){
+  .a-menu{position:fixed;bottom:0;left:0;right:0;background:var(--a-sf);border-top:1px solid var(--a-line);justify-content:space-around;padding:6px 4px;margin:0;z-index:30}
+  .a-menu{gap:0}.a-menu button{font-size:12px;padding:6px 4px;min-height:40px}
+  .a-nav{backdrop-filter:none;background:var(--a-bg)} /* blur membuat menu bawah ikut menempel di atas */
+  .a-nav .a-wrap{height:58px;gap:8px}.a-brand{font-size:17px;margin-right:auto}.a-brand small{display:none}
+  .a-hero{gap:16px;padding:24px 18px}.a-hero .art{width:80px;font-size:40px}.a-lead{font-size:16px}.spanduk{padding:18px;gap:14px}.spanduk .ik{width:54px;height:54px;font-size:28px}
+  .a-tiles{grid-template-columns:1fr 1fr;gap:10px}.a-tile{padding:16px 14px}.a-tile b{font-size:17px}
+  h2{font-size:26px}.a-panel{padding:18px}.sel{width:48px}.a-foot{padding-bottom:90px}
+}
+@media (max-width:700px){.a-hero::after,.spanduk::after{display:none}}
+@media (max-width:480px){.a-wrap{padding:0 16px}.a-tbtn{width:36px;height:36px}.jodoh .a-op{font-size:14px;padding:10px 11px}.cerita .jd{font-size:21px}.bab{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.bab button{flex:none}}
+/* HP: dua tombol pindah berdampingan dan sama lebar */
+@media (max-width:560px){.navbab{flex-wrap:nowrap}.navbab>.a-btn{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px;font-size:14px;white-space:normal;text-wrap:balance;text-align:center;justify-content:center;line-height:1.3}.navbab>span:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.a-hero::after,.spanduk::after{display:none}}
+/* ===== TAMBAHAN KHUSUS MATERI INI ===== */
+.sandi{font:700 clamp(19px,4.4vw,28px)/1.5 Consolas,"Courier New",monospace;letter-spacing:.04em;text-align:center;background:color-mix(in srgb,var(--k1) 11%,var(--a-sf));border:2px dashed var(--k1);border-radius:14px;padding:16px 12px;margin:0 0 14px;overflow-wrap:anywhere}
+.sandi.kecil{font-size:16px;text-align:left;letter-spacing:.03em}.sandi mark{background:var(--a-gold);color:#1f1a17;border-radius:4px}
+.lk{align-items:center}.lk span{min-width:128px;text-align:center}
+.waktu{margin-bottom:14px}.tonggak{border:2px solid color-mix(in srgb,var(--a-aks) 35%,var(--a-line));background:var(--a-sf);border-radius:16px;padding:16px 20px;min-height:250px}.tonggak .thn{font-weight:700;color:var(--a-aks);margin:0 0 2px;font-size:14px}.tonggak h3{font-size:22px;margin-bottom:10px}.tonggak dl{margin:0;display:grid;gap:8px}.tonggak dt{font-weight:700;font-size:14px}.tonggak dd{margin:0}
+.frek{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;padding:4px 2px 8px}.frek button{flex:1 0 26px;border:0;background:none;color:var(--a-ink);cursor:pointer;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:8px}.frek i{display:block;width:80%;background:var(--k1);border-radius:5px 5px 0 0}.frek small{font-size:12px}.frek button:hover{background:color-mix(in srgb,var(--k1) 14%,var(--a-sf))}.frek .on{background:var(--a-goldS);outline:2px solid var(--a-gold)}.frek b{font-family:Consolas,"Courier New",monospace}
+.puisi{border-left:5px solid var(--k3);background:color-mix(in srgb,var(--k3) 8%,var(--a-sf));border-radius:0 12px 12px 0;padding:12px 18px;margin:0 0 14px;font:18px/1.7 var(--a-serif)}
+.b64{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:12px}.b64 button{border:0;border-radius:12px;background:var(--w);color:#fff;padding:9px 4px;cursor:pointer;font-family:Consolas,"Courier New",monospace}.b64 small{display:block;font-size:15px}.b64 b{display:block;font-size:21px;white-space:pre}.b64 button:disabled{background:color-mix(in srgb,var(--w) 16%,var(--a-sf));color:var(--a-ink);cursor:default}
+.jalur{display:flex;gap:14px;align-items:center;max-width:680px;margin:12px auto;border:2px solid var(--a-line);background:var(--a-sf);border-radius:14px;padding:12px 16px}.jalur>span{font-size:30px;line-height:1.1}.jalur div{min-width:0}.jalur small{display:block;font-size:13px;color:var(--a-mut)}.jalur b{display:block;font:700 18px/1.4 Consolas,"Courier New",monospace;overflow-wrap:anywhere}.jalur em{display:block;font-style:normal;font-size:14px;overflow-wrap:anywhere}.jalur.bahaya{border-color:var(--a-red);background:var(--a-redS)}.jalur.tahan{border-color:var(--a-gold);background:var(--a-goldS)}
+/* merah tema diterangkan untuk teks kecil di mode gelap */
+:root.gelap .klik,:root.gelap .ruj,:root.gelap .drf a,:root.gelap .sumber a,:root.gelap .a-brand small,:root.gelap .tonggak .thn{color:#ff8b9a}:root.gelap .balik .klik{color:inherit}
+@media (max-width:560px){.frek{gap:1px;overflow:visible}.frek button{flex:1 1 0;min-width:0}.frek b{font-size:14px}.frek small{font-size:11px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="a-ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8394f"/><stop offset=".55" stop-color="#c8102e"/><stop offset="1" stop-color="#8e0a20"/></linearGradient>
+  <symbol id="a-apple" viewBox="0 0 64 64"><path d="M32 18c-6-5-17-4-21 5-5 11 1 29 9 34 4 3 8 2 12 0 4 2 8 3 12 0 8-5 14-23 9-34-4-9-15-10-21-5z" fill="url(#a-ag)"/><path d="M32 18c0-5 2-9 5-12" stroke="#5b3a22" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 11c5-6 13-6 16-3-4 6-11 7-16 3z" fill="#3f7d4e"/><path d="M18 28c1-4 4-7 8-7" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<header class="a-nav"><div class="a-wrap">
+  <button class="a-brand" data-hal="beranda"><svg width="32" height="32" aria-hidden="true"><use href="#a-apple"/></svg><span></span></button>
+  <nav class="a-menu" aria-label="Menu utama">
+    <button data-hal="beranda">Beranda</button><button data-hal="materi">Materi</button><button data-hal="simulasi">Simulasi</button><button data-hal="referensi">Referensi</button>  </nav>
+  <div class="a-alat"><button class="a-tbtn" id="b-suara"></button><button class="a-tbtn" id="b-tema"></button><button class="a-tbtn" id="b-penuh" title="Layar penuh" aria-label="Layar penuh">⛶</button></div>
+</div></header>
+
+<main class="a-wrap">
+  <section id="p-beranda">
+    <div id="b-salah"></div>
+    <div class="a-hero"><div class="art" aria-hidden="true"></div><div><h1></h1></div></div>
+    <p class="a-lead"></p>
+    <div class="a-tiles">
+      <button class="a-tile" data-hal="materi"><span class="ic" aria-hidden="true">📘</span><b>Materi</b><small id="b-mat"></small><span class="klik">👆 Klik untuk mulai belajar</span></button>
+      <button class="a-tile" data-hal="simulasi"><span class="ic" aria-hidden="true">🧪</span><b>Simulasi</b><small id="b-sim"></small><span class="klik">👆 Klik untuk membuka simulasi</span></button>
+    </div>
+    <div class="a-panel"><h3>🎯 Setelah belajar, Anda dapat</h3><ul class="tuju warni" id="b-tuju"></ul></div>
+    <div class="a-panel" id="b-apel"><h3>🍎 Progres belajar untuk mendapatkan apple</h3><p id="b-jml"></p><ul class="slot" id="b-prog"></ul><p id="b-ket" style="margin:0"></p><p class="a-mut" style="font-size:14px;margin:12px 0 0">Apple hanya tercatat jika materi dibuka dari dalam Red Apple Classroom, bukan lewat Tab baru.</p></div>
+    <div class="navbab" style="justify-content:flex-end"><button class="a-btn pri" data-hal="materi">Lanjut ke Materi →</button></div>
+  </section>
+
+  <section id="p-materi" class="hidden">
+    <div class="spanduk" id="m-kep"><span class="ik" aria-hidden="true"></span><div><span class="a-eye">Materi</span><h2></h2></div></div>
+    <nav class="a-chips bab" id="m-nav" aria-label="Daftar bagian"></nav>
+    <div id="m-isi"></div>
+  </section>
+
+  <section id="p-simulasi" class="hidden">
+    <div class="spanduk" id="s-kep"><span class="ik" aria-hidden="true"></span><div><span class="a-eye">Simulasi</span><h2></h2></div></div>
+    <div id="s-isi"></div>
+    <div class="navbab"><button class="a-btn" data-hal="materi">← Kembali ke Materi</button><button class="a-btn pri" data-hal="referensi">Lanjut ke Referensi →</button></div>
+  </section>
+
+  <section id="p-referensi" class="hidden">
+    <div class="spanduk" style="--motif:var(--m-kotak)"><span class="ik" aria-hidden="true">📚</span><div><span class="a-eye">Sumber</span><h2>Daftar Referensi</h2></div></div>
+    <div id="r-isi"></div>
+  </section>
+
+  </main>
+<footer class="a-foot"><div class="a-wrap">🍎 <b>Red Apple</b> — materi interaktif</div></footer>
+<div id="toasts" role="status"></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ingat=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+/* ===== SUARA: dibuat dari gelombang, tanpa file. Aktif setelah sentuhan pertama (aturan browser). ===== */
+const AU={ctx:null,out:null,mati:ingat("materi-mute")==="1"};
+const VOL=.7,mtof=n=>440*Math.pow(2,(n-69)/12);
+function auInit(){
+  if(AU.ctx){if(AU.ctx.state==="suspended")AU.ctx.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  AU.ctx=new C();AU.out=AU.ctx.createGain();AU.out.gain.value=AU.mati?0:VOL;AU.out.connect(AU.ctx.destination)}
+function tone(f,t,dur,type,vol,f2){
+  const o=AU.ctx.createOscillator(),g=AU.ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(AU.out);o.start(t);o.stop(t+dur+.03)}
+const SFX={
+  click:t=>tone(660,t,.06,"square",.12),
+  open:t=>{tone(523,t,.1,"triangle",.25);tone(784,t+.08,.16,"triangle",.25)},
+  step:t=>tone(1500,t,.018,"square",.035),
+  benar:t=>{tone(880,t,.07,"square",.13);tone(1320,t+.06,.08,"square",.1)},
+  salah:t=>tone(230,t,.22,"sawtooth",.18,70),
+  simpan:t=>[79,84,91].forEach((n,i)=>tone(mtof(n),t+i*.08,.18,"square",.11)),
+  temuan:t=>[72,76,79,84,88].forEach((n,i)=>tone(mtof(n),t+i*.09,.2,"square",.13)),
+  selesai:t=>[60,64,67,72,67,72,76,84].forEach((n,i)=>tone(mtof(n),t+i*.08,.22,"square",.12))};
+const AKHIR={};
+function sfx(n){auInit();if(!AU.ctx||AU.mati)return;const s=performance.now();if(s-(AKHIR[n]||-99)<45)return;AKHIR[n]=s;SFX[n](AU.ctx.currentTime)}
+
+/* ===== TOMBOL ALAT: suara, tema, layar penuh ===== */
+function ikon(){
+  const g=document.documentElement.classList.contains("gelap"),s=$("#b-suara"),t=$("#b-tema");
+  s.textContent=AU.mati?"🔇":"🔊";s.title=AU.mati?"Nyalakan suara":"Matikan suara";s.setAttribute("aria-label",s.title);
+  t.textContent=g?"☀️":"🌙";t.title=g?"Mode terang":"Mode gelap";t.setAttribute("aria-label",t.title)}
+$("#b-suara").onclick=()=>{AU.mati=!AU.mati;ingat("materi-mute",AU.mati?"1":"0");auInit();if(AU.out)AU.out.gain.value=AU.mati?0:VOL;ikon();sfx("click");toast(AU.mati?"🔇 Suara dimatikan":"🔊 Suara dinyalakan")};
+/* kunci "raa-aca-dark" sama dengan Red Apple Classroom: bila alamat situsnya sama, tema materi ikut pilihan di aplikasi */
+if(ingat("raa-aca-dark")==="1")document.documentElement.classList.add("gelap");
+$("#b-tema").onclick=()=>{ingat("raa-aca-dark",document.documentElement.classList.toggle("gelap")?"1":"0");ikon();sfx("click")};
+if(window.self!==window.top||!document.documentElement.requestFullscreen)$("#b-penuh").classList.add("hidden"); /* di dalam aplikasi sudah ada tombol Layar penuh */
+$("#b-penuh").onclick=()=>{sfx("click");document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+
+/* ===== PINDAH HALAMAN ===== */
+const HAL=["beranda","materi","simulasi","referensi","komponen"].filter(h=>$("#p-"+h));
+function buka(h){if(!HAL.includes(h))h=HAL[0];HAL.forEach(x=>$("#p-"+x).classList.toggle("hidden",x!==h));
+  $$(".a-menu button").forEach(b=>{const on=b.dataset.hal===h;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hal]");if(b){sfx("open");b.dataset.hal==="referensi"?bukaRef(""):buka(b.dataset.hal)}});
+
+
+/* ===== PESAN & DIALOG (jangan pakai alert/confirm bawaan) ===== */
+function toast(msg,jenis=""){const t=document.createElement("div");t.className="toast "+jenis;t.textContent=msg;$("#toasts").append(t);setTimeout(()=>t.classList.add("out"),2900);setTimeout(()=>t.remove(),3400)}
+function tanya(judul,isi,ya="Ya",tidak="Batal"){return new Promise(ok=>{
+  const asal=document.activeElement,m=document.createElement("div");m.className="modal";
+  m.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-labelledby="m-j"><h2 id="m-j"></h2><p></p><div class="kaki"><button class="a-btn"></button><button class="a-btn pri"></button></div></div>';
+  $("h2",m).textContent=judul;$("p",m).textContent=isi;const[b0,b1]=$$("button",m);b0.textContent=tidak;b1.textContent=ya;
+  const tutup=v=>{m.remove();if(asal)asal.focus();sfx("click");ok(v)};
+  b0.onclick=()=>tutup(false);b1.onclick=()=>tutup(true);m.onclick=e=>{if(e.target===m)tutup(false)};
+  m.onkeydown=e=>{if(e.key==="Escape")tutup(false);if(e.key==="Tab"){e.preventDefault();(document.activeElement===b1?b0:b1).focus()}};
+  document.body.append(m);b1.focus();sfx("open")})}
+
+
+/* =====================================================================================
+   ISI MATERI: hanya blok ini yang diganti untuk materi baru.
+   Susunan: identitas → cerita (boleh dihapus) → bagian → simulasi (boleh dihapus).
+
+   KARTU   {jenis, judul, isi, istilah:[[kata, arti], …], gambar, aktivitas, apple, sumber}
+     jenis : "teori" | "baca" | "coba" | "eksplorasi" | "sederhana" | "teoritis" | "praktis" | "nyata" | "cek"
+     Kartu pertama setiap bagian selalu "teori" (Konsep dasar), dan ada tepat satu kartu "cek".
+   AKTIVITAS {bentuk, petunjuk, …data}
+     bentuk: "eksplorasi" | "pilihan" | "jodoh" | "centang" | "urutkan" | "isian" | "klikArea" | "balik" | "proses" | "uraian" | "geser" | "khusus"
+     Data tiap bentuk dijelaskan di STANDAR_ANTARMUKA.md bagian 9.
+   APPLE   beri apple:1, apple:2, … pada kartu, halaman cerita, atau simulasi. Jumlahnya sama dengan MATERI.apple.
+   RUJUKAN tulis [[id]] di dalam isi, lalu daftarkan di MATERI.referensi. Daftar Referensi dibuat otomatis di halaman Referensi, setelah Simulasi.
+   MOTIF   label, lingkaran, titik, kotak, ombak, piksel, perisai, alur, film
+   ===================================================================================== */
+/* ===== ALAT BANTU KHUSUS MATERI INI ===== */
+const AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const geserHuruf=(t,k)=>[...t].map(h=>{const i=AZ.indexOf(h);return i<0?h:AZ[(i+k+2600)%26]}).join("");
+const hitungHuruf=t=>{const n={};[...t].forEach(h=>{if(AZ.includes(h))n[h]=(n[h]||0)+1});return n};
+const acakAbjad=()=>{let a;do{a=[...AZ];for(let i=25;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}while(a.some((h,i)=>h===AZ[i]));return a.join("")}; /* tidak ada huruf yang tetap */
+const gantiHuruf=(t,a)=>[...t].map(h=>{const i=AZ.indexOf(h);return i<0?h:a[i]}).join("");
+const TEKS_PANITIA="SEMUA ANGGOTA PANITIA DIMINTA DATANG PADA HARI SABTU PAGI DAN MEMBAWA SURAT TUGAS MASING MASING";
+const KAMUS=new Set("ADA AKAN ANDA AULA BAWA BESOK BERTEMU DAN DARI DATANG DI DELAPAN DUA EMPAT ENAM GEDUNG HARI INI ITU JAM KAFE KAMI KAMPUS KE KELAS KITA KODE KUNCI KUMPUL LIMA LUSA MALAM NANTI PADA PAGI PESAN PINDAH PINTU RAPAT RUANG SABTU SATU SAYA SEMBILAN SENIN SEPULUH SIANG SORE TIGA TUJUH UNTUK YANG".split(" "));
+const cocokKamus=t=>t.split(" ").filter(k=>KAMUS.has(k)).length;
+const orang=(x,y,b,r)=>`<circle cx="${x}" cy="${y}" r="24" fill="#d9a37c"/><path d="M${x-25} ${y-4}a25 25 0 0 1 50 0q-25-16-50 0z" fill="${r}"/><path d="M${x-40} ${y+92}v-30q0-34 40-34t40 34v30z" fill="${b}"/>`;
+const surat=(x,y,s=1,p=0)=>`<g transform="translate(${x} ${y}) rotate(${p}) scale(${s})"><rect width="54" height="38" rx="4" fill="#fffaf0" stroke="#c9b48c" stroke-width="2"/><path d="M10 12h34M10 20h34M10 28h20" stroke="#8a7a5c" stroke-width="3" stroke-linecap="round"/></g>`;
+const lorong=`<svg viewBox="0 0 760 250" role="img" aria-label="Empat orang berdiri berjajar di lorong kampus dan meneruskan secarik kertas"><rect width="760" height="250" fill="#f1dfc8"/><rect y="200" width="760" height="50" fill="#b98f6a"/>${[60,250,440,630].map(x=>`<rect x="${x}" y="24" width="80" height="84" rx="6" fill="#cfe3ea" stroke="#9b7653" stroke-width="5"/>`).join("")}${orang(110,130,"#2b62b5","#3a2a20")}${orang(290,130,"#0e7490","#1f1a17")}${orang(470,130,"#a83279","#4a3020")}${orang(650,130,"#b5521b","#1f1a17")}${surat(172,150,1,-8)}${surat(352,146,1,6)}${surat(532,150,1,-5)}</svg>`;
+const mejaSandi=`<svg viewBox="0 0 760 230" role="img" aria-label="Selembar kertas berisi huruf acak di atas meja, di sebelah gembok dan pensil"><rect width="760" height="230" fill="#6b4a35"/><path d="M0 60h760M0 130h760M0 195h760" stroke="#5c3e2c" stroke-width="4"/><g transform="rotate(-3 330 115)"><rect x="130" y="34" width="400" height="160" rx="6" fill="#fff8e8"/>${[0,1,2].map(r=>[...Array(9-r)].map((_,i)=>`<rect x="${158+i*40}" y="${60+r*42}" width="26" height="26" rx="5" fill="${["#c9d8ee","#f0d3c0","#e6c9dc","#c6dfe5"][(i+r)%4]}"/>`).join("")).join("")}</g><path d="M612 96v-20a30 30 0 0 1 60 0v20" fill="none" stroke="#d6d9de" stroke-width="11"/><rect x="594" y="94" width="96" height="78" rx="12" fill="#e3b23c"/><circle cx="642" cy="126" r="10" fill="#6b4a1a"/><path d="M642 130v22" stroke="#6b4a1a" stroke-width="8" stroke-linecap="round"/><path d="M40 190 108 60" stroke="#e8b84b" stroke-width="13" stroke-linecap="round"/><path d="m34 202 2-18 12 7z" fill="#2b211b"/></svg>`;
+/* garis waktu: [ikon, tahun, nama, masalah, cara, akhir] */
+const WAKTU=[
+["🪵","Yunani kuno","Scytale","Perintah militer harus sampai tanpa mudah dibaca.","Pita kulit dililitkan pada tongkat, ditulisi, lalu dilepas sehingga hurufnya terpencar.","Cukup dicoba dengan tongkat berukuran sama. Para sejarawan juga masih memperdebatkan apakah alat ini benar-benar dipakai untuk menyandi [[scytale]]."],
+["🏛️","Abad ke-1 SM","Sandi Caesar","Caesar menulis hal rahasia kepada orang dekatnya.","Setiap huruf diganti dengan huruf keempat menurut abjad, misalnya A menjadi D [[suet]].","Kemungkinan pergeserannya sedikit, sehingga bisa dicoba semuanya."],
+["📜","Abad ke-9","Analisis frekuensi Al-Kindi","Pesan bersandi harus dibaca tanpa kuncinya.","Al-Kindi menghitung seberapa sering tiap lambang muncul, lalu mencocokkannya dengan kebiasaan bahasa [[alkadi]].","Cara ini membuat sandi yang hanya mengganti huruf tidak aman lagi."],
+["⚙️","1930–1940-an","Mesin Enigma","Pesan radio militer Jerman mudah ditangkap siapa pun.","Mesin dengan rotor mengganti huruf, dan penggantinya berubah setiap kali tombol ditekan.","Dipecahkan matematikawan Polandia dan dilanjutkan tim Inggris [[rejew]]."],
+["📐","1949","Teori Shannon","Belum ada ukuran yang jelas tentang seberapa aman sebuah sandi.","Shannon menyusun teori matematika untuk sistem kerahasiaan [[shan]].","Tidak ditinggalkan. Teorinya masih menjadi dasar sampai sekarang."],
+["🔑","1976","Kunci publik","Dua pihak harus bertukar kunci rahasia dahulu, padahal salurannya tidak aman.","Diffie dan Hellman mengusulkan cara menyepakati kunci lewat saluran terbuka [[dh]].","Masih dipakai. Algoritmanya terus diperbarui, sekarang juga untuk menghadapi komputer kuantum."],
+["💾","1977","DES","Bank dan instansi membutuhkan satu standar enkripsi bersama.","DES ditetapkan sebagai standar pemerintah Amerika Serikat pada 1977 [[nist]].","Dicabut pada 2005 karena tidak lagi cukup aman, dan AES dianjurkan sebagai gantinya [[nist]]."]];
+
+const MATERI={
+kunci:"pengantar-kriptografi",
+judul:["Pengantar","Kriptografi"],
+matkul:"Kriptografi",
+ikon:"🔐",motif:"perisai",
+pembuka:"Mengenal cara melindungi pesan, dari tongkat kayu di Yunani kuno sampai kunci di aplikasi pesan Anda.",
+kartuMateri:"Cerita pengantar dan lima bagian yang bisa dicoba langsung",
+kartuSimulasi:"Kirim pesan, lalu lihat apa yang dibaca penyadap",
+apple:3,
+tujuan:["memakai istilah dasar kriptografi dengan tepat;","menceritakan perkembangan kriptografi dan alasan sebuah cara ditinggalkan;","membedakan kriptografi simetris, kunci publik, fungsi hash, dan protokol;","membedakan kriptografi dari bidang yang berdekatan;","menjelaskan mengapa Base64 bukan enkripsi."],
+
+cerita:{judul:"Cerita Pengantar",ikon:"✉️",motif:"alur",
+  tokoh:[["Sekar","👩‍🎓"],["Bonar","👨‍🏫"]],
+  halaman:[
+  {judul:"Kejutan yang bocor",gambar:lorong,isi:"<p>Sekar menyiapkan bintang tamu kejutan untuk pentas seni kampus. Namanya ia tulis di secarik kertas, lalu dititipkan kepada tiga teman sampai ke ketua panitia.</p><p>Sorenya, seluruh angkatan sudah tahu siapa yang akan datang.</p>",
+   obrol:[["Sekar","Kertasnya sampai, Pak. Tetapi rahasianya juga sampai ke semua orang."],["Bonar","Wajar. Siapa pun yang memegang kertas itu bisa membacanya. Bagaimana kalau yang tertulis tidak bisa dimengerti?"]]},
+  {judul:"Kertas kedua",gambar:mejaSandi,isi:"<p>Pak Bonar mengirim pesan baru. Setiap hurufnya digeser beberapa langkah menurut abjad, dan hanya ia yang tahu berapa langkah.</p><p>Bantu Sekar menemukan isinya. Mundurkan hurufnya sampai kalimatnya terbaca.</p>",apple:1,
+   aktivitas:{bentuk:"khusus",petunjuk:"Klik tombol panah untuk menggeser huruf, lalu klik Ini pesannya",pasang(el,ok){const D=["DATANG BESOK JAM TUJUH","KUMPUL DI AULA SABTU PAGI","KUNCI RUANG ADA DI KAMI"];let p,k,g,n;
+     const gbr=t=>{$(".sandi",el).textContent=geserHuruf(p,k-g);$(".lk b",el).textContent=g;if(t!==undefined)$(".hs",el).innerHTML=t};
+     const mulai=()=>{p=D[acakAngka(0,D.length-1)];k=acakAngka(4,22);g=0;n=0;el.innerHTML=`<div class="sandi" aria-live="polite"></div><div class="a-cta lk"><button class="a-btn w-ub" data-l="-1" aria-label="Kurangi satu langkah">◀</button><span>Mundur <b>0</b> langkah</span><button class="a-btn w-ub" data-l="1" aria-label="Tambah satu langkah">▶</button><button class="a-btn w-ck">Ini pesannya</button><button class="a-btn w-ul">↺ Pesan baru</button></div>${HS}`;gbr();
+       $$("[data-l]",el).forEach(b=>b.onclick=()=>{sfx("step");n++;g=(g+ +b.dataset.l+26)%26;gbr("")});$(".w-ul",el).onclick=()=>{sfx("click");mulai()};
+       $(".w-ck",el).onclick=()=>{const y=g===k;sfx(y?"temuan":"salah");gbr(bh(y,y?`Isinya “${p}”. Pergeserannya ${k} langkah, dan Anda menemukannya setelah ${n} kali menggeser.`:"Kalimatnya belum terbaca. Geser lagi satu langkah demi satu langkah."));if(y){$$("[data-l],.w-ck",el).forEach(b=>b.disabled=true);ok()}}};mulai()}}},
+  {judul:"Berhasil, tetapi belum aman",isi:"<p>Sekar senang karena teman yang membawa kertas itu tidak bisa membacanya. Namun Anda baru saja membukanya <b>tanpa diberi tahu kuncinya</b>, cukup dengan mencoba satu per satu.</p><p>Kalau Anda bisa, orang lain juga bisa.</p>",
+   obrol:[["Sekar","Jadi menyembunyikan arti pesan saja belum cukup?"],["Bonar","Betul. Selama ribuan tahun, ada yang membuat sandi dan ada yang membongkarnya. Dari situlah <b>kriptografi</b> berkembang."]]}]},
+
+bagian:[
+{menu:"Istilah dasar",judul:"Bahasa sehari-hari kriptografi",ikon:"🗝️",motif:"label",kartu:[
+  {jenis:"teori",judul:"Apa itu kriptografi?",isi:"<p><b>Kriptografi</b> mempelajari teknik matematika untuk mengamankan informasi. Tujuannya bukan hanya merahasiakan isi, tetapi juga menjaga keutuhan data dan memastikan siapa pengirimnya [[hac]].</p><p>Pesan asli diubah menjadi bentuk yang tidak terbaca, dikirim, lalu dikembalikan oleh penerima yang memiliki kuncinya.</p>",istilah:[["Plaintext","Pesan asli yang bisa dibaca."],["Ciphertext","Pesan yang sudah disandikan."],["Kunci","Nilai rahasia yang menentukan hasil penyandian."],["Enkripsi","Mengubah plaintext menjadi ciphertext."],["Dekripsi","Mengembalikan ciphertext menjadi plaintext."]]},
+  {jenis:"coba",judul:"Ikuti perjalanan satu pesan",aktivitas:{bentuk:"proses",tahap:[["✍️","Plaintext","Fitri menulis <b>TEMUI SAYA</b>. Siapa pun masih bisa membacanya."],["🔒","Enkripsi","Setiap huruf digeser 5 langkah. Angka 5 adalah <b>kuncinya</b>."],["📨","Ciphertext",`Yang dikirim adalah <b>${geserHuruf("TEMUI SAYA",5)}</b>. Orang yang menyadap hanya melihat ini.`],["🔓","Dekripsi","Penerima memakai kunci 5 untuk memundurkan setiap huruf."],["📖","Plaintext lagi","Pesan <b>TEMUI SAYA</b> terbaca kembali."]]}},
+  {jenis:"sederhana",judul:"Koper dengan kunci angka",isi:"<p>Wayan menitipkan koper kepada sopir travel. Semua orang tahu cara kerja kunci angkanya: putar sampai susunannya benar. Yang tidak mereka tahu adalah <b>angkanya</b>.</p><p>Begitu juga kriptografi yang baik. Cara kerjanya boleh diketahui umum, tetapi kuncinya harus dirahasiakan.</p>"},
+  {jenis:"baca",judul:"Tiga kata yang sering tertukar",isi:'<p>Ketiganya berbeda peran [[hac]].</p><div class="kartu4 warni"><div><b>Kriptografi</b>Merancang cara mengamankan informasi.</div><div><b>Kriptanalisis</b>Mempelajari cara membongkar pengamanan itu, biasanya tanpa kunci.</div><div><b>Kriptologi</b>Bidang ilmu yang mencakup keduanya.</div></div>'},
+  {jenis:"praktis",judul:"Gembok di aplikasi pesan",isi:"<p>WhatsApp memakai <b>enkripsi ujung ke ujung</b>. Pesan disandikan di perangkat pengirim dan baru dibuka di perangkat penerima [[wa]].</p>",sumber:["wa"],
+   aktivitas:{bentuk:"centang",petunjuk:"Centang semua yang memegang kunci untuk membaca isi pesannya",bahas:"Kuncinya hanya ada pada pengirim dan penerima. Pihak di tengah hanya meneruskan ciphertext.",pilihan:[["Pengirim",1],["Penerima",1],["Perusahaan WhatsApp",0],["Penyedia internet",0]]}},
+  {jenis:"cek",isi:"<p>Hubungkan setiap kejadian dengan istilahnya.</p>",aktivitas:{bentuk:"jodoh",petunjuk:"Klik satu kejadian di kiri, lalu klik istilahnya di kanan",bahas:"Dekripsi memakai kunci yang benar, sedangkan kriptanalisis berusaha tanpa kunci itu.",pasangan:[["Togar mengubah catatan menjadi huruf acak memakai kunci","Enkripsi"],["Nurul membuka pesan dengan kunci yang benar","Dekripsi"],["Yusuf menebak isi pesan tanpa diberi kunci","Kriptanalisis"],["Deretan huruf acak yang tertangkap di jaringan","Ciphertext"]]}}]},
+
+{menu:"Sejarah",judul:"Yang membuat dan yang membongkar",ikon:"🏺",motif:"film",kartu:[
+  {jenis:"teori",judul:"Mengapa cara menyandi terus berganti?",isi:"<p>Selama berabad-abad, kriptografi terutama dipakai oleh militer, diplomat, dan pemerintah [[hac]]. Setiap kali sebuah cara berhasil dibongkar, orang mencari cara yang lebih kuat.</p><p>Sandi lama umumnya memakai dua gagasan berikut.</p>",istilah:[["Substitusi","Mengganti huruf dengan huruf atau lambang lain."],["Transposisi","Mengacak urutan huruf tanpa menggantinya."],["Frekuensi huruf","Seberapa sering sebuah huruf muncul dalam teks."]]},
+  {jenis:"coba",judul:"Tujuh tonggak sejarah",isi:"<p>Buka ketujuhnya. Perhatikan masalah yang ingin diselesaikan dan alasan cara itu akhirnya ditinggalkan.</p>",aktivitas:{bentuk:"khusus",petunjuk:"Klik setiap tonggak untuk membukanya",data:WAKTU,pasang(el,ok){const L=new Set();let sudah=0;
+     const g=i=>{L.add(i);const[e,t,n,a,b,c]=WAKTU[i];el.innerHTML=`<div class="a-chips warni waktu">${WAKTU.map((w,j)=>`<button data-w="${j}" class="${j===i?"on":""}" aria-pressed="${j===i}">${L.has(j)?"✔ ":""}${w[0]} ${w[2]}</button>`).join("")}</div><div class="tonggak" aria-live="polite"><p class="thn">${t}</p><h3>${e} ${n}</h3><dl><dt>Masalahnya</dt><dd>${a}</dd><dt>Caranya</dt><dd>${kutip(b)}</dd><dt>Akhirnya</dt><dd>${kutip(c)}</dd></dl></div><p class="a-mut" style="margin:10px 0 0;font-size:14px">Sudah dibuka ${L.size} dari ${WAKTU.length}</p>`;
+       $$("[data-w]",el).forEach(b=>b.onclick=()=>{const j=+b.dataset.w;sfx("open");g(j);$(`[data-w="${j}"]`,el).focus({preventScroll:true})});if(L.size===WAKTU.length&&!sudah){sudah=1;ok()}};g(0)}}},
+  {jenis:"eksplorasi",judul:"Hurufnya berganti. Polanya?",isi:"<p>Pesan panitia ini disandikan dengan mengganti setiap huruf secara acak. Sandi seperti ini punya sangat banyak kemungkinan kunci, jauh lebih banyak daripada sandi geser.</p>",aktivitas:{bentuk:"eksplorasi",
+    duga:{soal:"dengan kunci sebanyak itu, apakah pesannya bisa dibongkar tanpa mencoba semua kunci?",opsi:["Tidak, semua kunci harus dicoba","Bisa, karena ada petunjuk yang tertinggal","Hanya bisa jika tahu panjang pesannya"],kunci:1},
+    coba:{misi:"temukan huruf sandi yang mewakili huruf <b>A</b>. Petunjuk: dalam pesan aslinya, A adalah huruf yang paling sering muncul.",pasang(el,tercapai,belum){const a=acakAbjad(),s=gantiHuruf(TEKS_PANITIA,a),n=hitungHuruf(s),L=Object.keys(n).sort(),m=Math.max(...Object.values(n));let on="";
+      const g=()=>{el.innerHTML=`<p class="klik">👆 Klik salah satu huruf pada grafik</p><p class="sandi kecil">${[...s].map(h=>h===on?`<mark>${h}</mark>`:h).join("")}</p><div class="frek" role="group" aria-label="Jumlah kemunculan huruf sandi">${L.map(h=>`<button data-h="${h}" class="${h===on?"on":""}" aria-label="Huruf ${h}, muncul ${n[h]} kali"><small>${n[h]}</small><i style="height:${Math.round(90*n[h]/m)+4}px"></i><b>${h}</b></button>`).join("")}</div>`;
+        $$("[data-h]",el).forEach(b=>b.onclick=()=>{on=b.dataset.h;g();on===a[0]?tercapai(`Huruf <b>${on}</b> muncul ${n[on]} kali, paling sering dari semuanya. Itulah pengganti huruf A.`):belum(`Huruf ${on} hanya muncul ${n[on]} kali. Cari batang yang lebih tinggi.`)})};g()}},
+    simpul:{soal:"mengapa huruf A bisa ditemukan tanpa kunci?",opsi:["Karena pesannya terlalu pendek","Karena huruf A tidak ikut diganti","Karena seberapa sering huruf muncul tidak ikut berubah"],kunci:2,bahas:"Mengganti huruf tidak menyembunyikan frekuensinya. Inilah gagasan yang ditulis Al-Kindi pada abad ke-9.",bantuan:"Bandingkan tinggi batang pada grafik. Apa yang tetap sama walaupun hurufnya sudah berganti?"}}},
+  {jenis:"nyata",judul:"Matematikawan melawan mesin",isi:"<p>Militer Jerman mengandalkan mesin Enigma untuk pesan radionya. Terobosan pertama dibuat oleh matematikawan Polandia, <b>Marian Rejewski</b>, memakai teori permutasi. Ia lalu bekerja bersama Henryk Zygalski dan Jerzy Różycki [[rejew]].</p><p>Menjelang perang, hasil mereka diserahkan kepada Inggris, dan tim Alan Turing melanjutkannya [[nsa]]. Sejak itu, membongkar sandi menjadi pekerjaan matematika, bukan hanya permainan bahasa.</p>",sumber:["rejew","nsa"]},
+  {jenis:"cek",isi:"<p>Susun dari yang paling awal sampai yang paling baru.</p>",aktivitas:{bentuk:"urutkan",bahas:"Urutannya: abad ke-1 SM, abad ke-9, 1930-an, 1949, lalu 1976.",urutan:["Caesar menggeser huruf dalam suratnya","Al-Kindi menulis tentang analisis frekuensi","Rejewski membongkar Enigma","Shannon menerbitkan teori sistem kerahasiaan","Diffie dan Hellman mengusulkan kunci publik"]}}]},
+
+{menu:"Pembagian besar",judul:"Empat keluarga kriptografi",ikon:"🧩",motif:"kotak",kartu:[
+  {jenis:"teori",judul:"Apa yang membedakan tiap keluarga?",isi:'<p>Pembedanya adalah <b>kunci yang dipakai</b> dan <b>tugasnya</b> [[hac]].</p><div class="kartu4 warni"><div><b>🔑 Simetris</b>Satu kunci rahasia yang sama untuk enkripsi dan dekripsi. Cepat, tetapi kuncinya harus dibagikan dengan aman.</div><div><b>🗝️ Kunci publik</b>Sepasang kunci: satu boleh diketahui umum, satu dirahasiakan pemiliknya.</div><div><b>🧾 Fungsi hash</b>Meringkas data menjadi nilai pendek. Dipakai untuk memeriksa keutuhan, bukan untuk dibuka kembali.</div><div><b>🤝 Protokol</b>Urutan langkah antara beberapa pihak yang memakai ketiganya untuk mencapai satu tujuan.</div></div>'},
+  {jenis:"sederhana",judul:"Kotak surat di depan rumah",isi:"<p>Siapa pun boleh memasukkan surat ke kotak surat Dewi. Lubangnya terbuka untuk umum. Namun hanya Dewi yang punya anak kunci untuk membukanya.</p><p>Itulah gagasan kunci publik: semua orang bisa <b>mengunci</b> pesan untuk Dewi, tetapi hanya Dewi yang bisa <b>membukanya</b>.</p>"},
+  {jenis:"eksplorasi",judul:"Berapa kunci untuk satu komunitas?",isi:"<p>Dalam sebuah komunitas, setiap dua orang ingin berkirim pesan rahasia yang tidak bisa dibaca anggota lain.</p>",aktivitas:{bentuk:"eksplorasi",
+    duga:{soal:"jika jumlah anggota menjadi dua kali lipat, banyaknya kunci rahasia pada cara simetris menjadi …",opsi:["sekitar dua kali lipat","sekitar empat kali lipat","tetap sama"],kunci:1},
+    coba:{misi:"temukan jumlah anggota <b>paling sedikit</b> yang membutuhkan <b>lebih dari 1.000</b> kunci rahasia pada cara simetris.",label:"Jumlah anggota",min:2,max:80,nilai:10,tulis:v=>v+" orang",
+      tampil:v=>`<div class="a-stat"><div><b>${angka(v*(v-1)/2)}</b><span>Simetris: satu kunci untuk setiap dua orang</span></div><div><b>${angka(v)}</b><span>Kunci publik: satu pasang kunci untuk setiap orang</span></div></div>`,
+      capai:v=>v===46,berhasil:()=>"Dengan 46 anggota dibutuhkan 1.035 kunci rahasia, sedangkan 45 anggota baru 990.",belum:v=>v<46?"Belum lebih dari 1.000 kunci. Tambah anggotanya.":"Sudah lebih dari 1.000 kunci, tetapi masih bisa dengan anggota yang lebih sedikit."},
+    simpul:{soal:"apa yang terjadi saat anggotanya bertambah?",opsi:["Kunci rahasia pada cara simetris bertambah jauh lebih cepat daripada pasangan kunci publik","Keduanya bertambah sama cepat","Pasangan kunci publik bertambah lebih cepat"],kunci:0,bahas:"Pada cara simetris, setiap anggota baru membutuhkan satu kunci dengan setiap anggota lama. Masalah membagikan kunci inilah yang mendorong lahirnya kunci publik.",bantuan:"Bandingkan kedua angka saat anggotanya 20 dan 40."}}},
+  {jenis:"teoritis",judul:"Menghitung kunci untuk 12 orang",aktivitas:{bentuk:"uraian",langkah:[["Hitung kunci tiap orang","Setiap orang membutuhkan satu kunci dengan 11 orang lainnya."],["Kalikan dengan jumlah orang",'<span class="rm">12 × 11 = 132</span>Setiap kunci terhitung dua kali, sekali dari masing-masing pemiliknya.'],["Bagi dua",'<span class="rm">132 / 2 = 66 kunci rahasia</span>'],["Tulis sebagai rumus",'<span class="rm">n × (n − 1) / 2</span>Dengan kunci publik, 12 orang cukup memiliki 12 pasang kunci.']]}},
+  {jenis:"praktis",judul:"Gembok di alamat situs",isi:"<p>Saat Anda membuka situs berawalan <code>https</code>, bekerja sebuah protokol bernama <b>TLS</b>. Peramban dan situs lebih dahulu memastikan identitas dan menyepakati kunci dengan teknik kunci publik. Setelah itu, isi percakapannya dilindungi dengan enkripsi simetris yang lebih cepat [[tls]].</p><p>Jadi, satu gembok kecil memakai beberapa keluarga sekaligus.</p>",sumber:["tls"]},
+  {jenis:"coba",judul:"Pilih keluarga yang tepat",apple:2,aktivitas:{bentuk:"pilihan",opsi:["Simetris","Kunci publik","Fungsi hash","Protokol"],soal:[
+    ["💻","Rani mengunci berkas skripsi di laptopnya. Ia sendiri yang mengunci dan membukanya, dan ingin prosesnya cepat.",0,"Hanya satu orang yang memakai kuncinya, jadi satu kunci rahasia sudah cukup."],
+    ["🌐","Dua orang yang belum pernah bertemu ingin menyepakati kunci rahasia lewat jaringan terbuka.",1,"Mereka belum punya rahasia bersama, sehingga membutuhkan teknik kunci publik."],
+    ["📦","Bagas ingin tahu apakah berkas yang diunduhnya sama persis dengan aslinya.",2,"Cukup bandingkan nilai hash keduanya."],
+    ["🎓","Kampus menandai ijazah digital supaya siapa pun bisa memeriksa keasliannya.",1,"Kampus menandatangani dengan kunci privat, lalu semua orang memeriksa dengan kunci publik."],
+    ["🔁","Aturan tentang siapa mengirim apa lebih dahulu, sampai peramban dan situs saling percaya.",3,"Urutan langkah antara beberapa pihak disebut protokol."]]}},
+  {jenis:"cek",isi:"<p>Mana pernyataan yang benar?</p>",aktivitas:{bentuk:"centang",bahas:"Yang dirahasiakan pada kunci publik adalah pasangannya, yaitu kunci privat.",pilihan:[["Kriptografi simetris memakai kunci yang sama untuk enkripsi dan dekripsi",1],["Nilai hash tidak dibuat untuk dikembalikan menjadi data asli",1],["Kunci publik harus dirahasiakan",0],["Satu protokol hanya boleh memakai satu keluarga kriptografi",0]]}}]},
+
+{menu:"Bidang berkerabat",judul:"Tetangga dekat kriptografi",ikon:"🏘️",motif:"lingkaran",kartu:[
+  {jenis:"teori",judul:"Bidang apa saja yang berdekatan?",isi:'<p>Kriptografi melindungi <b>isi</b> pesan. Steganografi menyembunyikan <b>keberadaannya</b> [[petit]]. Bidang lain di sekitarnya juga menjaga data, tetapi tujuannya berbeda.</p>',istilah:[["Steganografi","Menyembunyikan pesan di dalam benda lain agar tidak ada yang curiga."],["Watermarking","Menanam tanda di dalam foto, lagu, atau video, misalnya tanda pemilik."],["Teori pengodean","Menambah data tertentu agar kerusakan saat pengiriman bisa diketahui atau diperbaiki."],["Keamanan jaringan","Menjaga perangkat dan lalu lintas data. Kriptografi adalah salah satu alatnya."]]},
+  {jenis:"coba",judul:"Ada pesan di dalam puisi ini",isi:'<p>Puisi berikut tampak biasa, dan itulah tujuannya.</p><div class="puisi">Taman kota ramai sejak pagi<br>Udara masih terasa sejuk<br>Jalan setapak penuh pelari<br>Uap kopi mengepul di sudut<br>Hujan baru turun menjelang sore</div>',aktivitas:{bentuk:"isian",tipe:"teks",petunjuk:"Ketik kata yang tersembunyi, lalu klik Periksa",soal:"Kata apa yang tersembunyi?",jawab:"tujuh",bahas:"Huruf pertama setiap baris membentuk kata TUJUH. Tidak ada huruf yang disandikan. Pesannya hanya disembunyikan.",bantuan:"Perhatikan huruf pertama setiap baris dari atas ke bawah."}},
+  {jenis:"teoritis",judul:"Memperbaiki data yang rusak",isi:"<p>Teori pengodean menambah data berlebih supaya kesalahan bisa dikenali dan diperbaiki [[ham]]. Cara paling sederhana adalah mengirim setiap bit tiga kali.</p>",aktivitas:{bentuk:"uraian",langkah:[["Data asli",'<span class="rm">1 0 1</span>'],["Kirim setiap bit tiga kali",'<span class="rm">111 000 111</span>'],["Terjadi gangguan",'<span class="rm">111 010 111</span>Satu bit di kelompok kedua berubah.'],["Ambil suara terbanyak",'<span class="rm">1 0 1</span>Kelompok 010 berisi lebih banyak 0, jadi dibaca 0. Datanya pulih.'],["Bandingkan dengan enkripsi","Tidak ada yang dirahasiakan di sini. Siapa pun bisa membaca datanya. Tujuannya adalah ketahanan, bukan kerahasiaan."]]}},
+  {jenis:"cek",isi:"<p>Hubungkan setiap tujuan dengan bidang yang paling sesuai.</p>",aktivitas:{bentuk:"jodoh",petunjuk:"Klik satu tujuan di kiri, lalu klik bidangnya di kanan",bahas:"Dalam praktiknya, bidang-bidang ini sering dipakai bersama.",pasangan:[["Isi pesan tidak bisa dimengerti orang lain","Kriptografi"],["Orang lain tidak sadar bahwa ada pesan","Steganografi"],["Pemilik sebuah foto bisa dibuktikan","Watermarking"],["Data yang rusak di perjalanan bisa diperbaiki","Teori pengodean"],["Lalu lintas ke server kampus dibatasi dan dipantau","Keamanan jaringan"]]}}]},
+
+{menu:"Sandi, kode, encoding",judul:"Mirip, tetapi berbeda tujuan",ikon:"🔀",motif:"titik",kartu:[
+  {jenis:"teori",judul:"Apa beda sandi, kode, dan encoding?",isi:'<p>Dalam percakapan sehari-hari ketiganya sering dianggap sama. Dalam kriptografi, bedanya jelas.</p><div class="kartu4 warni"><div><b>🔐 Sandi (cipher)</b>Bekerja pada huruf atau bit satu per satu, dan memakai kunci.</div><div><b>📕 Kode (code)</b>Mengganti kata atau kalimat utuh dengan kata atau angka tertentu memakai buku kode [[fm]].</div><div><b>🔤 Encoding</b>Mengubah bentuk data agar mudah disimpan atau dikirim. Aturannya terbuka untuk umum.</div></div>'},
+  {jenis:"nyata",judul:"Telegram yang hanya berisi angka",isi:"<p>Pada Januari 1917, Menteri Luar Negeri Jerman Arthur Zimmermann mengirim telegram yang tampak seperti deretan angka, misalnya 130, 13042, dan 13401. Kelompok angka itu mewakili kata menurut buku kode.</p><p>Badan intelijen Inggris membacanya dengan bantuan buku kode Jerman yang berhasil mereka rebut. Isinya diumumkan pada 1 Maret 1917 dan ikut mendorong Amerika Serikat masuk ke Perang Dunia I [[nara]].</p><p>Pelajarannya: keamanan sebuah <b>kode</b> bergantung pada bukunya. Begitu buku itu jatuh ke tangan lain, seluruh pesan terbuka.</p>",sumber:["nara"]},
+  {jenis:"teoritis",judul:"Mengubah “Hai” menjadi Base64",isi:"<p>Base64 adalah encoding yang menulis data dengan 64 lambang yang aman dikirim sebagai teks [[b64]].</p>",aktivitas:{bentuk:"uraian",langkah:[["Ubah huruf menjadi angka",'<span class="rm">H = 72, a = 97, i = 105</span>Angka ini berasal dari tabel ASCII.'],["Tulis sebagai 8 bit",'<span class="rm">01001000 01100001 01101001</span>'],["Kelompokkan ulang menjadi 6 bit",'<span class="rm">010010 000110 000101 101001</span>'],["Baca sebagai angka",'<span class="rm">18, 6, 5, 41</span>'],["Cari di tabel Base64",'<span class="rm">S, G, F, p → SGFp</span>Tabelnya sama untuk semua orang, dan tidak ada kunci di langkah mana pun.']]}},
+  {jenis:"eksplorasi",judul:"Tampak acak. Apakah aman?",isi:"<p>Bayu menyimpan kata sandi rekaan di sebuah berkas. Karena tidak ingin terbaca, ia mengubahnya menjadi Base64.</p>",aktivitas:{bentuk:"eksplorasi",
+    duga:{soal:"apa yang dibutuhkan orang lain untuk membaca kata sandi itu?",opsi:["Kunci milik Bayu","Komputer yang sangat cepat","Tidak perlu rahasia apa pun"],kunci:2},
+    coba:{misi:"kembalikan seluruh tulisan itu ke bentuk aslinya.",pasang(el,tercapai,belum){const s=btoa("kopiHitam#27tanpaGula!!x".slice(0,24)),K=s.match(/.{4}/g),b=new Set();
+      const g=()=>{el.innerHTML=`<p class="klik">👆 Klik setiap kelompok untuk membacanya dengan tabel Base64</p><div class="b64 warni">${K.map((x,i)=>`<button data-i="${i}" ${b.has(i)?"disabled":""}><small>${x}</small><b>${b.has(i)?atob(x):"?"}</b></button>`).join("")}</div>`;
+        $$("[data-i]",el).forEach(t=>t.onclick=()=>{const i=+t.dataset.i;b.add(i);g();b.size===K.length?tercapai(`Tulisan aslinya <b>${atob(s)}</b>. Anda tidak pernah dimintai kunci.`):belum(`Terbaca ${b.size} dari ${K.length} kelompok.`)})};g()}},
+    simpul:{soal:"mengapa Base64 bukan enkripsi?",opsi:["Karena hasilnya lebih panjang","Karena siapa pun bisa membaliknya tanpa kunci","Karena hanya bisa dipakai untuk teks"],kunci:1,bahas:"Base64 hanya mengubah bentuk. Dokumen standarnya sendiri menyatakan bahwa encoding semacam ini tidak memberi kerahasiaan.",bantuan:"Ingat lagi apa saja yang Anda butuhkan saat membuka setiap kelompok."}}},
+  {jenis:"praktis",judul:"Login yang hanya tampak acak",isi:"<p>Pada cara login web yang disebut <b>Basic</b>, nama pengguna dan kata sandi dikirim dalam bentuk Base64. Dokumen resminya mengingatkan bahwa cara ini tidak aman jika tidak dilindungi jalur seperti TLS, karena isinya sama saja dengan dikirim terbuka [[basic]].</p><p>Karena itu, pengembang harus memastikan situsnya memakai <code>https</code>.</p>",sumber:["basic"]},
+  {jenis:"cek",aktivitas:{bentuk:"pilihan",nama:"Sandi, kode, atau encoding",opsi:["Sandi","Kode","Encoding"],soal:[["📷","Isi sebuah gambar ditulis sebagai teks Base64 supaya bisa dikirim lewat surel.",2,"Tujuannya mengubah bentuk, dan siapa pun bisa mengembalikannya."],["📻","“Elang mendarat” diucapkan di radio, dan artinya sudah disepakati: rombongan tiba.",1,"Satu kalimat utuh mewakili satu arti yang disepakati."],["🔢","Setiap huruf diubah dengan perhitungan yang bergantung pada kunci rahasia.",0,"Bekerja per huruf dan memakai kunci."],["⠿","Huruf ditulis dalam Braille agar bisa diraba.",2,"Braille mengubah bentuk tulisan. Aturannya terbuka untuk umum."]]}}]}],
+
+referensi:[
+{id:"hac",jenis:"akademik",singkat:"Menezes dkk., 1996",teks:"Menezes, A. J., van Oorschot, P. C., & Vanstone, S. A. (1996). <i>Handbook of Applied Cryptography</i>, Bab 1: Overview of Cryptography. CRC Press.",url:"https://cacr.uwaterloo.ca/hac/"},
+{id:"shan",jenis:"akademik",singkat:"Shannon, 1949",teks:"Shannon, C. E. (1949). Communication theory of secrecy systems. <i>The Bell System Technical Journal, 28</i>(4), 656–715.",url:"https://ieeexplore.ieee.org/document/6769090"},
+{id:"dh",jenis:"akademik",singkat:"Diffie & Hellman, 1976",teks:"Diffie, W., & Hellman, M. E. (1976). New directions in cryptography. <i>IEEE Transactions on Information Theory, 22</i>(6), 644–654.",url:"https://doi.org/10.1109/TIT.1976.1055638"},
+{id:"alkadi",jenis:"akademik",singkat:"Al-Kadit, 1992",teks:"Al-Kadit, I. A. (1992). Origins of cryptology: The Arab contributions. <i>Cryptologia, 16</i>(2), 97–126.",url:"https://doi.org/10.1080/0161-119291866801"},
+{id:"rejew",jenis:"akademik",singkat:"Rejewski, 1981",teks:"Rejewski, M. (1981). How Polish mathematicians broke the Enigma cipher. <i>Annals of the History of Computing, 3</i>(3), 213–234.",url:"https://doi.org/10.1109/MAHC.1981.10033"},
+{id:"scytale",jenis:"akademik",singkat:"Diepenbroek, 2020",teks:"Diepenbroek, M. L. M. (2020). <i>Myths and Histories of the Spartan scytale</i> [Disertasi doktor, University of Bristol].",url:"https://research-information.bris.ac.uk/ws/files/263833703/Myths_and_Histories_of_the_Spartan_scytale_29_11_2020.pdf"},
+{id:"suet",jenis:"akademik",singkat:"Suetonius, sekitar 120 M",teks:"Suetonius. (1913). <i>The Life of Julius Caesar</i>, pasal 56 (J. C. Rolfe, Penerj.). Loeb Classical Library. Karya asli sekitar tahun 120 M.",url:"https://lexundria.com/suet_jul/56/r"},
+{id:"petit",jenis:"akademik",singkat:"Petitcolas dkk., 1999",teks:"Petitcolas, F. A. P., Anderson, R. J., & Kuhn, M. G. (1999). Information hiding—a survey. <i>Proceedings of the IEEE, 87</i>(7), 1062–1078.",url:"https://doi.org/10.1109/5.771065"},
+{id:"ham",jenis:"akademik",singkat:"Hamming, 1950",teks:"Hamming, R. W. (1950). Error detecting and error correcting codes. <i>The Bell System Technical Journal, 29</i>(2), 147–160.",url:"https://doi.org/10.1002/j.1538-7305.1950.tb00463.x"},
+{id:"fm",jenis:"resmi",singkat:"U.S. Army, 1990",teks:"Department of the Army. (1990). <i>FM 34-40-2: Basic Cryptanalysis</i>.",url:"https://irp.fas.org/doddir/army/fm34-40-2/index.html"},
+{id:"nist",jenis:"resmi",singkat:"NIST, 2005",teks:"National Institute of Standards and Technology. (2005, 2 Juni). <i>NIST Withdraws Outdated Data Encryption Standard</i>.",url:"https://www.nist.gov/news-events/news/2005/06/nist-withdraws-outdated-data-encryption-standard"},
+{id:"nsa",jenis:"resmi",singkat:"NSA, t.t.",teks:"National Security Agency. (t.t.). <i>How Mathematicians Helped Win WWII</i>.",url:"https://nsa.gov/about/cryptologic-heritage/historical-figures-publications/publications/wwii/how-math-helped-win"},
+{id:"nara",jenis:"resmi",singkat:"Bellamy, 2016",teks:"Bellamy, J. (2016). The Zimmermann Telegram. <i>Prologue Magazine, 48</i>(4). U.S. National Archives.",url:"https://www.archives.gov/publications/prologue/2016/winter/zimmermann-telegram.html"},
+{id:"wa",jenis:"resmi",singkat:"WhatsApp, t.t.",teks:"WhatsApp. (t.t.). <i>About end-to-end encryption</i>. Pusat Bantuan WhatsApp.",url:"https://faq.whatsapp.com/820124435853543"},
+{id:"tls",jenis:"resmi",singkat:"Rescorla, 2018",teks:"Rescorla, E. (2018). <i>RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3</i>. IETF.",url:"https://datatracker.ietf.org/doc/html/rfc8446"},
+{id:"b64",jenis:"resmi",singkat:"Josefsson, 2006",teks:"Josefsson, S. (2006). <i>RFC 4648: The Base16, Base32, and Base64 Data Encodings</i>. IETF.",url:"https://www.rfc-editor.org/rfc/rfc4648.txt"},
+{id:"basic",jenis:"resmi",singkat:"Reschke, 2015",teks:"Reschke, J. (2015). <i>RFC 7617: The 'Basic' HTTP Authentication Scheme</i>. IETF.",url:"https://www.rfc-editor.org/rfc/rfc7617.txt"}],
+
+simulasi:{judul:"Pesan melawan penyadap",ikon:"🕵️",motif:"alur",apple:3,
+  tugas:"Pilih pesan dan cara melindunginya, lalu tekan <b>Langkah</b> sampai tahap <b>Diterima</b>. Satu kali sudah cukup, tetapi cobalah beberapa cara dan bandingkan hasilnya di catatan. Semua hasil dihitung langsung di perangkat Anda.",
+  atur:[{id:"pesan",label:"Pesan",awal:"0",opsi:[["0","BERTEMU JAM TUJUH"],["1","KODE PINTU EMPAT ENAM"],["2","RAPAT PINDAH KE AULA"]]},
+    {id:"cara",label:"Cara melindungi",awal:"caesar",opsi:[["polos","Tanpa perlindungan"],["base64","Base64"],["caesar","Sandi geser (Caesar)"],["acak","Ganti huruf secara acak"],["otp","Kunci acak sepanjang pesan (one-time pad)"]]}],
+  tahap:["Ditulis","Disandikan","Disadap","Diterima"],catatan:["Cara","Penyadap","Penerima"],
+  mulai(v){const P=["BERTEMU JAM TUJUH","KODE PINTU EMPAT ENAM","RAPAT PINDAH KE AULA"][+v.pesan],U=["BERTEMU JAM EMPAT","KODE PINTU TUJUH ENAM","RAPAT PINDAH KE KAFE"][+v.pesan];return{p:P,umpan:U,c:v.cara,n:MATERI.simulasi.atur[1].opsi.find(o=>o[0]===v.cara)[1],tahap:0,ket:"Pesan sudah ditulis. Tekan <b>Langkah</b> untuk mengirimnya."}},
+  langkah(k){const beda=(a,b)=>[...a].map((h,i)=>AZ.includes(h)?AZ[(AZ.indexOf(h)-AZ.indexOf(b[i])+26)%26]:h).join("");k.tahap++;
+    if(k.tahap===1){if(k.c==="polos"){k.s=k.p;k.ket="Pesan dikirim apa adanya, tanpa kunci."}
+      if(k.c==="base64"){k.s=btoa(k.p);k.ket="Bentuknya berubah, tetapi tidak ada kunci yang dipakai."}
+      if(k.c==="caesar"){k.k=acakAngka(1,25);k.s=geserHuruf(k.p,k.k);k.kunci=k.k+" langkah";k.ket="Setiap huruf digeser dengan jumlah langkah yang sama."}
+      if(k.c==="acak"){k.k=acakAbjad();k.s=gantiHuruf(k.p,k.k);k.kunci="A→"+k.k[0]+", B→"+k.k[1]+", C→"+k.k[2]+", …";k.ket="Setiap huruf punya pengganti tetap yang dipilih secara acak."}
+      if(k.c==="otp"){k.k=[...k.p].map(h=>AZ.includes(h)?AZ[acakAngka(0,25)]:h).join("");k.s=[...k.p].map((h,i)=>AZ.includes(h)?AZ[(AZ.indexOf(h)+AZ.indexOf(k.k[i]))%26]:h).join("");k.kunci=k.k;k.ket="Setiap huruf digeser dengan jumlah langkah yang berbeda dan acak. Kuncinya sepanjang pesan dan hanya boleh dipakai sekali."}return}
+    if(k.tahap===2){
+      if(k.c==="polos"){k.t=k.p;k.hs="Terbaca";k.ket="Penyadap langsung membaca pesannya."}
+      if(k.c==="base64"){k.t=atob(k.s);k.hs="Terbaca";k.ket="Penyadap mengenali bentuk Base64 dan membaliknya dengan tabel umum. Tidak perlu kunci."}
+      if(k.c==="caesar"){let b=[-1,"",0];for(let i=1;i<26;i++){const t=geserHuruf(k.s,-i),n=cocokKamus(t);if(n>b[0])b=[n,t,i]}k.t=b[1];k.hs=k.t===k.p?"Terbaca":"Belum terbaca";k.ket=`Penyadap mencoba 25 pergeseran dan memilih yang paling banyak berisi kata dalam kamusnya. Pergeseran ${b[2]} cocok.`}
+      if(k.c==="acak"){const n=hitungHuruf(k.s),L=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,3);k.t="Huruf tersering: "+L.map(([h,j])=>`${h} (${j}×)`).join(", ");k.hs="Belum terbaca, pola terlihat";k.ket="Kunci yang mungkin terlalu banyak untuk dicoba. Pesannya juga masih pendek. Namun huruf yang sama selalu diganti dengan huruf yang sama, sehingga pesan yang lebih panjang bisa dibongkar lewat frekuensinya."}
+      if(k.c==="otp"){k.palsu=beda(k.s,k.umpan);k.t=beda(k.s,k.palsu);k.hs="Tidak bisa dipastikan";k.ket=`Penyadap menemukan kunci yang menghasilkan kalimat masuk akal. Sayangnya bagi dia, kunci lain menghasilkan kalimat lain yang sama masuk akalnya. Ia tidak tahu mana yang benar.`}return}
+    k.d=k.c==="polos"?k.s:k.c==="base64"?atob(k.s):k.c==="caesar"?geserHuruf(k.s,-k.k):k.c==="acak"?gantiHuruf(k.s,[...AZ].map(h=>AZ[k.k.indexOf(h)]).join("")):beda(k.s,k.k);
+    k.tamat=1;k.hasil=[k.n,k.hs,k.d===k.p?"Terbaca":"Gagal"];k.ket=k.kunci?"Penerima memakai kunci yang benar, sehingga pesannya kembali utuh. Bandingkan dengan yang diperoleh penyadap.":"Penerima bisa membaca pesannya, tetapi begitu juga penyadap."},
+  gambar(k,el){const b=(i,j,t,x,c="")=>`<div class="jalur ${c}"><span aria-hidden="true">${i}</span><div><small>${j}</small><b>${t}</b>${x?`<em>${x}</em>`:""}</div></div>`;
+    el.innerHTML=b("✍️","Pengirim menulis",k.p)+(k.tahap>0?b("📨","Yang lewat di jaringan",k.s,k.kunci?"Kunci rahasia: "+k.kunci:"Tanpa kunci"):"")+(k.tahap>1?b("🕵️","Penyadap memperoleh",k.t,k.hs,k.hs==="Terbaca"?"bahaya":"tahan"):"")+(k.tahap>2?b("📖","Penerima membaca",k.d):"")}}
+};
+
+/* =====================================================================================
+   MESIN: tidak perlu diubah untuk materi baru. Semua isi diambil dari MATERI di atas.
+   ===================================================================================== */
+/* ===== PROGRES: disimpan di perangkat, hanya daftar yang selesai ===== */
+const KP="materi-"+MATERI.kunci,P=Object.assign({bab:{},beres:{}},(()=>{try{return JSON.parse(ingat(KP))||{}}catch(e){return{}}})());
+const simpanP=()=>ingat(KP,JSON.stringify(P)),NA=MATERI.apple;
+const DALAM=window.self!==window.top; /* di luar aplikasi apple tidak tercatat, jadi tandanya dibedakan */
+function segarApel(){$$("[data-apl]").forEach(e=>{const ok=!!P.beres[e.dataset.apl],p=e.closest(".a-panel");e.classList.toggle("ok",ok);if(p){p.classList.add("adaapel");p.classList.toggle("dapat",ok)}
+  e.innerHTML=ok?(DALAM?"✔ Selesai! 1 apple didapat":"✔ Selesai (pratinjau, tanpa apple)"):"🍎 Selesaikan, dapat <b>1 apple</b>"})}
+function selesai(n){const baru=!P.beres[n];P.beres[n]=1;simpanP();apelMateri(n);progres();if(baru)toast(DALAM?"🍎 Selamat! Anda mendapatkan 1 apple":"✅ Aktivitas selesai","gold")}
+/* Beranda hanya menunjukkan jumlah yang didapat, tanpa menyebut letak aktivitasnya */
+function progres(){if(!NA)return;const n=[...Array(NA)].filter((_,i)=>P.beres[i+1]).length;$("#b-prog").innerHTML=[...Array(NA)].map((_,i)=>`<li class="${i<n?"sudah":""}"><span aria-hidden="true">🍎</span><b>${i<n?(DALAM?"✔ Sudah didapatkan":"✔ Aktivitas selesai"):"Belum didapatkan"}</b></li>`).join("");
+  $("#b-ket").textContent=n===NA?"Semua aktivitas apple sudah selesai. Anda boleh mengulang bagian mana pun.":"Aktivitasnya tersebar di dalam materi dan akan diberi tanda saat Anda menemukannya.";segarApel()}
+
+const REFERENSI=MATERI.referensi||[];
+/* ===== RUJUKAN: tulis [[id]] di dalam teks, dan daftarnya di REFERENSI ===== */
+const JREF={akademik:"📚 Buku, jurnal, dan prosiding",resmi:"🏛️ Dokumen dan pernyataan resmi",media:"📰 Berita dan media"};
+const kutip=h=>h.replace(/\[\[([\w-]+)\]\]/g,(m,i)=>{const r=REFERENSI.find(x=>x.id===i);return r?`<button class="ruj" data-ruj="${i}" aria-label="Buka referensi ${r.singkat}">(${r.singkat})</button>`:`<b style="color:var(--a-red)">[rujukan ${i} tidak ada]</b>`});
+const isiRef=()=>Object.entries(JREF).map(([k,n])=>{const L=REFERENSI.filter(r=>r.jenis===k).sort((a,b)=>a.teks.replace(/<[^>]+>/g,"").localeCompare(b.teks.replace(/<[^>]+>/g,""),"id"));return L.length?`<div class="a-panel"><h3>${n}</h3><ul class="drf">${L.map(r=>`<li id="ref-${r.id}">${r.teks}${r.url?` <a href="${r.url}" target="_blank" rel="noopener">${r.url.replace(/^https?:\/\/(www\.)?/,"")}</a>`:""}</li>`).join("")}</ul></div>`:""}).join("");
+
+/* ===== KARTU ===== */
+const JENIS={teori:["k-kon","📖 Konsep dasar"],coba:["k-akt","🖐️ Coba sendiri"],eksplorasi:["k-akt","🔭 Eksplorasi konsep"],cek:["k-akt","✏️ Cek singkat"],sederhana:["k-sed","🌱 Contoh sederhana"],teoritis:["k-teo","📐 Contoh teoritis"],praktis:["k-prk","💼 Contoh praktis"],nyata:["k-prk","📰 Kasus nyata"],baca:["",""]};
+/* sumber di dekat materi: ["id", …] dari daftar referensi, atau [["nama","alamat"], …] */
+const sumber=s=>s&&s.length?`<details class="sumber"><summary>Sumber</summary><ul class="daf">${s.map(x=>{if(typeof x!=="string")return `<li><a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a></li>`;const q=REFERENSI.find(y=>y.id===x);return `<li>${q?q.teks+(q.url?` <a href="${q.url}" target="_blank" rel="noopener">Buka</a>`:""):"rujukan "+x+" tidak ada"}</li>`}).join("")}</ul></details>`:"";
+const istilah=a=>a&&a.length?`<dl class="istilah warni">${a.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}</dl>`:"";
+/* wadah = elemen tujuan, k = data kartu, usai = dipanggil saat aktivitasnya selesai */
+function pasangKartu(wadah,k,usai){const[c,l]=JENIS[k.jenis||"baca"],a=k.aktivitas,p=document.createElement("div");p.className="a-panel "+c;
+  p.innerHTML=(k.apple?`<p class="apl" data-apl="${k.apple}"></p>`:"")+(l&&!(k.apple&&k.jenis==="coba")?`<span class="jc">${l}${k.jenis==="cek"&&a?" · "+(a.nama||BENTUK[a.bentuk].nama):""}</span>`:"")+(k.judul?`<h3>${k.judul}</h3>`:"")+(k.gambar?`<div class="ilu">${k.gambar}</div>`:"")+kutip(k.isi||"")+istilah(k.istilah)+'<div class="akt"></div>'+sumber(k.sumber);
+  wadah.append(p);pasangAktivitas($(".akt",p),k,usai)}
+function pasangAktivitas(el,k,usai){const a=k.aktivitas;if(!a)return;const ok=()=>{if(k.apple)selesai(k.apple);if(usai)usai()};
+  if(a.petunjuk||BENTUK[a.bentuk].klik)el.insertAdjacentHTML("beforebegin",`<p class="klik">👆 ${a.petunjuk||BENTUK[a.bentuk].klik}</p>`);BENTUK[a.bentuk].f(el,a,ok)}
+
+/* ===== BENTUK AKTIVITAS: f(el, data, ok). ok() dipanggil saat aktivitas benar-benar selesai ===== */
+const kocok=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const acakAngka=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),angka=(x,d=1)=>x.toLocaleString("id",{maximumFractionDigits:d});
+const bacaAngka=v=>{let t=v.trim().replace(/\s|%$/g,"");if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,"");t=t.replace(",",".");return t===""?NaN:Number(t)};
+const bh=(ok,t)=>`<div class="a-bh"><b>${ok?"Benar.":"Belum tepat."}</b> ${t||""}</div>`,HS='<div class="hs" aria-live="polite"></div>';
+const BENTUK={
+/* pilihan ganda, benar/salah, mitos/fakta: {opsi:[...], soal:[[ikon, teks, nomorKunci, pembahasan, opsiKhusus?], ...]} selesai bila nilai minimal 70% */
+pilihan:{nama:"Pilihan ganda",klik:"Klik salah satu jawaban",f(el,d,ok){let i=0,b=0;const n=d.soal.length;
+  const soal=()=>{const[e,t,k,p,o=d.opsi]=d.soal[i];el.innerHTML=(n>1?`<div class="a-bar"><i style="width:${100*i/n}%"></i></div>`:"")+`<div class="situasi"><span aria-hidden="true">${e}</span><p>${t}</p></div><div class="opsi warni">${o.map(x=>`<button class="a-op">${x}</button>`).join("")}</div>${HS}`;
+    $$(".a-op",el).forEach((x,j,A)=>x.onclick=()=>{const y=j===k;if(y)b++;A.forEach((z,q)=>{z.disabled=true;if(q===k){z.classList.add("ok");z.prepend("✔ ")}else if(z===x){z.classList.add("no");z.prepend("✘ ")}});sfx(y?"benar":"salah");
+      $(".hs",el).innerHTML=bh(y,p)+`<button class="a-btn sm w-ck">${i<n-1?"Berikutnya →":"Lihat hasil"}</button>`;$(".hs button",el).onclick=()=>{sfx("click");i++;i<n?soal():hasil()}})};
+  const hasil=()=>{const l=b/n>=.7;sfx(l?"selesai":"salah");el.innerHTML=`<div class="a-score"><b>${b}/${n}</b><span>${b===n?"Semua tepat. Bagus sekali!":l?"Sudah cukup baik.":"Belum mencapai 70%. Coba sekali lagi."}</span></div><button class="a-btn sm w-ul">↺ Main lagi</button>`;$("button",el).onclick=()=>{sfx("click");i=b=0;soal()};if(l)ok()};soal()}},
+/* {pasangan:[[kiri,kanan],...], bahas} */
+jodoh:{nama:"Menjodohkan",klik:"Klik satu kotak di kiri, lalu klik pasangannya di kanan",f(el,d,ok){const D=d.pasangan,I=D.map((_,i)=>i),A=kocok(I);let p=null,n=0,K;do K=kocok(I);while(I.length>2&&K.filter((x,i)=>x===A[i]).length>1); /* paling banyak satu pasangan yang sejajar */
+  el.innerHTML=`<div class="jodoh"><div class="warni">${A.map(i=>`<button class="a-op" data-a="${i}" aria-pressed="false">${D[i][0]}</button>`).join("")}</div><div>${K.map(i=>`<button class="a-op" data-b="${i}">${D[i][1]}</button>`).join("")}</div></div>${HS}`;const s=$(".hs",el);
+  $$("[data-a]",el).forEach(b=>b.onclick=()=>{sfx("click");p=b;$$("[data-a]",el).forEach(x=>{x.classList.toggle("pilih",x===b);x.setAttribute("aria-pressed",x===b)})});
+  $$("[data-b]",el).forEach(b=>b.onclick=()=>{if(!p){s.innerHTML='<div class="a-bh">Pilih dahulu satu kotak di kiri.</div>';return}if(p.dataset.a!==b.dataset.b){sfx("salah");s.innerHTML=bh(0,`Itu bukan pasangan “${D[p.dataset.a][0]}”. Coba yang lain.`);return}
+    n++;[p,b].forEach(x=>{x.disabled=true;x.classList.remove("pilih");x.classList.add("ok");x.prepend(`✔ ${n}. `)});p=null;sfx("benar");s.innerHTML=n===D.length?bh(1,d.bahas||"Semua pasangan sudah tepat."):"";if(n===D.length)ok()})}},
+/* {pilihan:[[teks, 1 jika benar],...], bahas} */
+centang:{nama:"Kotak centang",klik:"Centang semua jawaban yang tepat",f(el,d,ok){const O=kocok(d.pilihan);el.innerHTML=`<div class="cent warni">${O.map(([t])=>`<label><input type="checkbox"><span>${t}</span></label>`).join("")}</div><button class="a-btn w-ck">Periksa</button>${HS}`;
+  $("button",el).onclick=()=>{const v=$$("input",el),s=O.filter((o,i)=>!!o[1]!==v[i].checked).length;sfx(s?"salah":"benar");$(".hs",el).innerHTML=bh(!s,s?`Masih ada ${s} pilihan yang perlu diperbaiki.`:d.bahas);if(!s){v.forEach(x=>x.disabled=true);$("button",el).disabled=true;ok()}}}},
+/* {urutan:[langkah pertama, kedua, ...], bahas} */
+urutkan:{nama:"Mengurutkan",klik:"Klik ▲ atau ▼ untuk memindahkan",f(el,d,ok){const B=d.urutan,n=B.length;let u;do u=kocok(B.map((_,i)=>i));while(n>2&&u.filter((x,i)=>x===i).length>1);const wr=kocok(["#2b62b5","#b5521b","#a83279","#0e7490","#6d3fc0","#7a5a10"]); /* warna melekat pada langkahnya, diacak agar tidak membocorkan urutan */
+  el.innerHTML=`<ol class="urut warni"></ol><button class="a-btn w-ck">Periksa urutan</button>${HS}`;const ol=$(".urut",el),s=$(".hs",el);
+  const g=(fk,ar)=>{ol.innerHTML=u.map((x,i)=>`<li style="--w:${wr[x%6]}"><div class="kt"><span>${B[x]}</span><button data-i="${i}" data-d="-1" aria-label="Naikkan: ${B[x]}" ${i?"":"disabled"}>▲</button><button data-i="${i}" data-d="1" aria-label="Turunkan: ${B[x]}" ${i<n-1?"":"disabled"}>▼</button></div></li>`).join("");
+    $$("button",ol).forEach(b=>b.onclick=()=>{sfx("step");const i=+b.dataset.i,j=i+ +b.dataset.d;[u[i],u[j]]=[u[j],u[i]];s.innerHTML="";g(j,b.dataset.d)});if(fk!==undefined){const b=$(`[data-i="${fk}"][data-d="${ar}"]`,ol);(b.disabled?$(`[data-i="${fk}"][data-d="${-ar}"]`,ol):b).focus()}};g();
+  $(".w-ck",el).onclick=()=>{const k=u.filter((x,i)=>x===i).length;$$("li",ol).forEach((l,i)=>l.className=u[i]===i?"ok":"no");sfx(k===n?"benar":"salah");s.innerHTML=bh(k===n,k===n?d.bahas:`${k} dari ${n} langkah sudah di tempat yang tepat.`);if(k===n){$$("button",el).forEach(x=>x.disabled=true);ok()}}}},
+/* {tipe:"angka"|"teks", soal, jawab, bahas, bantuan} atau {tipe, buat:()=>({soal,jawab,bahas,bantuan})} bila angkanya diacak */
+isian:{nama:"Isian",f(el,d,ok){const q=d.buat?d.buat():d,t=d.tipe==="teks";el.innerHTML=`<form class="isi"><label>${q.soal}<input type="text" ${t?"":'inputmode="decimal"'} autocomplete="off"></label><button class="a-btn w-ck">Periksa</button></form>${HS}`;
+  $("form",el).onsubmit=e=>{e.preventDefault();const i=$("input",el);if(!i.value.trim())return i.focus();const y=t?i.value.trim().toLowerCase()===String(q.jawab).toLowerCase():Math.abs(bacaAngka(i.value)-q.jawab)<=(q.toleransi||1e-9);sfx(y?"benar":"salah");$(".hs",el).innerHTML=bh(y,y?q.bahas:q.bantuan);if(y){i.disabled=true;$("button",el).disabled=true;ok()}else i.select()}}},
+/* {gambar:"<svg…>", kolom, baris, benar:[nomor petak mulai 0 dari kiri atas], nama:(i)=>label, bahas, bantuan} */
+klikArea:{nama:"Klik area gambar",klik:"Klik bagian yang tepat pada gambar",f(el,d,ok){el.innerHTML=`<div class="petak">${d.gambar}<div class="jala" style="grid-template:repeat(${d.baris},1fr)/repeat(${d.kolom},1fr)">${[...Array(d.kolom*d.baris)].map((_,i)=>`<button aria-label="${d.nama?d.nama(i):`Baris ${Math.floor(i/d.kolom)+1}, kolom ${i%d.kolom+1}`}"></button>`).join("")}</div></div>${HS}`;
+  $$(".jala button",el).forEach((b,i,A)=>b.onclick=()=>{const y=d.benar.includes(i);sfx(y?"benar":"salah");b.classList.add(y?"ya":"tdk");$(".hs",el).innerHTML=bh(y,y?d.bahas:d.bantuan);if(y){A.forEach(x=>x.disabled=true);ok()}})}},
+/* {kartu:[[ikon, nama, sisi depan, sisi belakang],...], depan:"Klik untuk …"} selesai bila semua pernah dibalik */
+balik:{nama:"Kartu balik",f(el,d,ok){const L=new Set(),a="👆 "+(d.ajakan||"Klik untuk melihat jawabannya");el.innerHTML=`<div class="balik warni">${d.kartu.map(([e,n,x])=>`<button aria-pressed="false"><span class="ic" aria-hidden="true">${e}</span><b>${n}</b><small>${x}</small><span class="klik">${a}</span></button>`).join("")}</div>`;
+  $$("button",el).forEach((b,i)=>b.onclick=()=>{sfx("click");const o=b.classList.toggle("on");b.setAttribute("aria-pressed",o);$("small",b).textContent=d.kartu[i][o?3:2];$(".klik",b).textContent=o?"👆 Klik untuk kembali":a;const n=L.size;L.add(i);if(n<d.kartu.length&&L.size===d.kartu.length)ok()})}},
+/* {tahap:[[ikon, nama, penjelasan],...]} proses yang dijalankan satu per satu */
+proses:{nama:"Proses",f(el,d,ok){let t=0;el.innerHTML='<div class="alat warni"></div><p class="ket" aria-live="polite"></p><div class="a-cta" style="justify-content:center"><button class="a-btn sm w-ul">↺ Ulangi</button><button class="a-btn sm pri">Langkah →</button></div>';const[u,m]=$$(".a-btn",el);
+  const g=()=>{$(".alat",el).innerHTML=d.tahap.map(([e,n],i)=>`<div class="${i<t?"lw":i===t?"kn":""}"><span aria-hidden="true">${e}</span><b>${n}</b></div>`).join("");$(".ket",el).innerHTML=d.tahap[t][2];m.disabled=t===d.tahap.length-1};
+  m.onclick=()=>{sfx("step");t++;g();if(t===d.tahap.length-1)ok()};u.onclick=()=>{sfx("click");t=0;g()};g()}},
+/* {langkah:[[judul, isi],...]} hitungan yang dibuka satu per satu; pakai <span class="rm"> untuk rumus */
+uraian:{nama:"Uraian",f(el,d,ok){let t=0;el.innerHTML='<ol class="urai" aria-live="polite"></ol><div class="a-cta"><button class="a-btn sm w-ul">↺ Ulangi</button><button class="a-btn sm pri">Langkah →</button><span class="a-mut" style="font-size:14px"></span></div>';const[u,m]=$$(".a-btn",el),N=d.langkah.length;
+  const g=()=>{$(".urai",el).innerHTML=d.langkah.slice(0,t+1).map(([j,x],i)=>`<li class="${i===t?"kn":""}"><b>${j}</b>${x}</li>`).join("");$(".a-cta .a-mut",el).textContent=`Langkah ${t+1} dari ${N}`;m.disabled=t===N-1};
+  m.onclick=()=>{sfx("step");t++;g();if(t===N-1)ok()};u.onclick=()=>{sfx("click");t=0;g()};g()}},
+/* {label, min, max, nilai, langkah, tulis:(v)=>teks nilai, tampil:(v)=>html} */
+geser:{nama:"Penggeser",f(el,d){el.innerHTML=`<label class="geser">${d.label}: <span></span><input type="range" min="${d.min}" max="${d.max}" step="${d.langkah||1}" value="${d.nilai}"></label><div class="hs" aria-live="polite" style="margin-top:14px"></div>`;const i=$("input",el),g=()=>{$("span",el).textContent=d.tulis?d.tulis(+i.value):i.value;$(".hs",el).innerHTML=d.tampil(+i.value)};i.oninput=g;g()}},
+/* duga → coba → simpulkan: {duga:{soal,opsi,kunci}, coba:{misi, …}, simpul:{soal,opsi,kunci,bahas,bantuan}}
+   coba bisa berupa penggeser {label,min,max,nilai,langkah,tulis,tampil, capai:(v)=>true/false, berhasil:(v)=>teks, belum:(v)=>teks}
+   atau buatan sendiri {pasang:(el, tercapai, belum)=>{…}}; panggil tercapai(teks) saat misi berhasil */
+eksplorasi:{nama:"Eksplorasi",f(el,d,ok){const c=d.coba;if(!c.pasang)d={...d,coba:{misi:c.misi,pasang(e,ya,blm){e.innerHTML='<div></div><button class="a-btn sm w-ck">Periksa misi</button>';const w=e.firstChild;BENTUK.geser.f(w,c);$("button",e).onclick=()=>{const v=+$("input",w).value;c.capai(v)?ya(c.berhasil&&c.berhasil(v)):blm(c.belum&&c.belum(v))}}}};
+  let t,du;const T=["Duga","Coba","Simpulkan"];
+  const tahap=()=>$(".tahap",el).innerHTML=T.map((x,i)=>`<li class="${i<t?"lalu":i===t?"kini":""}">${i<t?"✔":i+1+"."} ${x}</li>`).join(""),pil=o=>`<div class="opsi warni">${o.map(x=>`<button class="a-op">${x}</button>`).join("")}</div>`;
+  const mulai=()=>{t=0;el.innerHTML=`<ol class="tahap ekt warni" aria-label="Tahap eksplorasi"></ol><div class="ek"><p><b>Dugaan Anda:</b> ${d.duga.soal}</p>${pil(d.duga.opsi)}</div><div class="ek"></div><div class="ek"></div>`;tahap();const[A,B,C]=$$(".ek",el);
+    $$(".a-op",A).forEach((b,i,O)=>b.onclick=()=>{sfx("click");du=i;O.forEach(x=>x.disabled=true);b.classList.add("pilih");A.insertAdjacentHTML("beforeend",'<p class="a-mut">Dugaan dicatat. Sekarang buktikan sendiri.</p>');t=1;tahap();coba(B,C)})};
+  const coba=(B,C)=>{B.innerHTML=`<div class="misi"><b>🎯 Misi:</b> ${d.coba.misi}</div><div class="ekc"></div><div class="hs" aria-live="polite"></div>`;const h=x=>{$(":scope>.hs",B).innerHTML=x};
+    d.coba.pasang($(".ekc",B),x=>{if(t>1)return;t=2;tahap();sfx("benar");h(`<div class="a-bh"><b>✔ Misi tercapai.</b> ${x||""}</div>`);simpul(C)},x=>{if(t>1)return;sfx("salah");h(`<div class="a-bh"><b>Belum tercapai.</b> ${x||""}</div>`)})};
+  const simpul=C=>{const s=d.simpul;C.innerHTML=`<p><b>Simpulkan:</b> ${s.soal}</p>${pil(s.opsi)}<div class="hs" aria-live="polite"></div>`;$$(".a-op",C).forEach((b,i,O)=>b.onclick=()=>{const y=i===s.kunci,h=$(".hs",C);b.disabled=true;b.classList.add(y?"ok":"no");b.prepend(y?"✔ ":"✘ ");
+    if(!y){sfx("salah");h.innerHTML=bh(0,s.bantuan||"Lihat lagi hasil percobaan Anda.");return}O.forEach(x=>x.disabled=true);t=3;tahap();sfx("temuan");const g=du===d.duga.kunci;
+    h.innerHTML=bh(1,s.bahas)+`<p>Dugaan awal Anda: “${d.duga.opsi[du]}”. ${g?"<b>Terbukti.</b>":"<b>Hasilnya ternyata berbeda</b>, dan sekarang Anda tahu alasannya."}</p><button class="a-btn sm w-ul">↺ Ulangi eksplorasi</button>`;$("button",h).onclick=()=>{sfx("click");mulai()};ok()})};mulai()}},
+/* {pasang:(el, ok)=>{…}} untuk aktivitas buatan sendiri; panggil ok() saat selesai */
+khusus:{nama:"Aktivitas",f(el,d,ok){d.pasang(el,ok)}}};
+
+/* ===== MATERI: cerita pengantar dan bagian ===== */
+const BAG=MATERI.bagian,CR=MATERI.cerita,AWAL=CR?-1:0;let bab=AWAL,CI=0;
+function kepala(el,k){$(".ik",el).textContent=k.ikon;$("h2",el).textContent=k.judul;el.style.setProperty("--motif",`var(--m-${k.motif||"titik"})`)}
+function babNav(){const v=$("#m-nav"),t=(i,n,b)=>`<button data-bab="${i}" class="${i===bab?"on":""}" ${i===bab?'aria-current="true"':""}>${b?"✔ ":""}${n}</button>`;v.innerHTML=(CR?t(-1,"Cerita Pengantar",P.bab.cerita):"")+BAG.map((b,i)=>t(i,`${i+1}. ${b.menu}`,P.bab[i])).join("");const o=$(".on",v);v.scrollLeft=o.offsetLeft-v.offsetLeft-20}
+const kaki=(kiri,kanan)=>`<div class="navbab">${kiri}${kanan}</div>`,tb=(i,t,c="")=>`<button class="a-btn ${c}" data-bab="${i}">${t}</button>`;
+function bukaBab(i,gulir=true){bab=i;CI=0;const m=$("#m-isi");m.innerHTML="";kepala($("#m-kep"),i<0?CR:BAG[i]);$("#m-kep .a-eye").textContent=i<0?"Materi":"Bagian "+(i+1);babNav();if(gulir)window.scrollTo(0,0);if(i<0)return gambarCerita();
+  BAG[i].kartu.forEach(k=>pasangKartu(m,k,k.jenis==="cek"?()=>{P.bab[i]=1;simpanP();babNav()}:null));
+  m.insertAdjacentHTML("beforeend",kaki(i>AWAL?tb(i-1,i?"← Kembali ke Bagian "+i:"← Kembali ke Cerita"):'<button class="a-btn" data-hal="beranda">← Kembali ke Beranda</button>',i<BAG.length-1?tb(i+1,`Lanjut ke Bagian ${i+2} →`,"pri"):MATERI.simulasi?'<button class="a-btn pri" data-hal="simulasi">Lanjut ke Simulasi →</button>':REFERENSI.length?'<button class="a-btn pri" data-hal="referensi">Lanjut ke Referensi →</button>':""));segarApel()}
+const obrol=o=>o?`<div class="obrol">${o.map(([w,t])=>{const k=CR.tokoh.findIndex(x=>x[0]===w);return `<div class="${k%2?"kn":""}"><span class="wj" aria-hidden="true">${CR.tokoh[k][1]}</span><p><b>${w}</b>${kutip(t)}</p></div>`}).join("")}</div>`:"";
+function gambarCerita(){const H=CR.halaman,h=H[CI],n=H.length,m=$("#m-isi");m.innerHTML=`<div class="a-panel cerita"><div class="titik warni">${H.map((_,i)=>`<button data-h="${i}" class="${i<CI?"lw":i===CI?"on":""}" aria-label="Halaman ${i+1}" ${i===CI?'aria-current="true"':""}>${i+1}</button>`).join("")}</div>${h.gambar?`<div class="ilu">${h.gambar}</div>`:""}<h3 class="jd">${h.judul}</h3><div class="teks">${kutip(h.isi||"")}</div>${h.apple?`<p class="apl" data-apl="${h.apple}"></p>`:""}<div class="akt"></div>${obrol(h.obrol)}${sumber(h.sumber)}${kaki(CI?`<button class="a-btn" data-h="${CI-1}">← Sebelumnya</button>`:'<button class="a-btn" data-hal="beranda">← Kembali ke Beranda</button>',CI<n-1?`<button class="a-btn pri" data-h="${CI+1}">Lanjut →</button>`:tb(0,"Lanjut ke Bagian 1 →","pri"))}</div>`;
+  pasangAktivitas($(".akt",m),h);$$("[data-h]",m).forEach(b=>b.onclick=()=>{sfx("open");CI=+b.dataset.h;gambarCerita();window.scrollTo(0,0)});if(CI===n-1&&!P.bab.cerita){P.bab.cerita=1;simpanP();babNav()}segarApel()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bab]"),q=e.target.closest("[data-ruj]");if(b){sfx("open");bukaBab(+b.dataset.bab)}if(q){sfx("open");bukaRef(q.dataset.ruj)}});
+/* ===== REFERENSI: halaman terakhir. Dari rujukan di teks, tombolnya kembali ke tempat membaca semula ===== */
+function bukaRef(id){const asal=HAL.find(h=>!$("#p-"+h).classList.contains("hidden")),y=window.scrollY,s=HAL.includes("simulasi");buka("referensi");
+  $("#r-isi").innerHTML=isiRef()+`<div class="navbab">${id?'<button class="a-btn pri" id="r-balik">← Kembali ke bacaan</button>':`<button class="a-btn" data-hal="${s?"simulasi":"materi"}">← Kembali ke ${s?"Simulasi":"Materi"}</button>`}</div>`;
+  if(id)$("#r-balik").onclick=()=>{sfx("open");buka(asal);window.scrollTo(0,y)};
+  const l=id&&$("#ref-"+id);if(l){l.classList.add("tuju-ref");l.scrollIntoView({block:"center"})}}
+
+/* ===== SIMULASI ===== */
+function siapkanSimulasi(){const S=MATERI.simulasi;if(!REFERENSI.length){$("#p-referensi").remove();$$('[data-hal="referensi"]').forEach(b=>b.remove());HAL.splice(HAL.indexOf("referensi"),1)}if(!S){$("#p-simulasi").remove();$$('[data-hal="simulasi"]').forEach(b=>b.remove());HAL.splice(HAL.indexOf("simulasi"),1);return}
+  kepala($("#s-kep"),S);const w=$("#s-isi"),A=S.atur||[],log=[];
+  w.innerHTML=`<div class="a-panel k-akt">${S.apple?`<p class="apl" data-apl="${S.apple}"></p>`:'<span class="jc">🖐️ Coba sendiri</span>'}<h3>Tugas Anda</h3><p style="margin:0">${S.tugas}</p></div><div class="a-panel k-akt"><div class="atur warni">${A.map(a=>`<label>${a.label}<select data-id="${a.id}">${a.opsi.map(([v,t])=>`<option value="${v}" ${v===a.awal?"selected":""}>${t}</option>`).join("")}</select></label>`).join("")}</div><ol class="tahap warni" aria-label="Tahap simulasi"></ol><div class="gb"></div><p class="ket" aria-live="polite"></p><div class="a-cta" style="justify-content:center"><button class="a-btn w-ul">↺ Ulangi</button><button class="a-btn pri">Langkah →</button></div></div>${S.catatan?'<div class="a-panel"><h3>📒 Catatan percobaan</h3><div class="log"></div></div>':""}`;
+  const[u,m]=$$(".a-btn",w);let k;const nilai=()=>Object.fromEntries($$("select",w).map(s=>[s.dataset.id,s.value]));
+  const g=t=>{$(".gb",w).innerHTML="";S.gambar(k,$(".gb",w));$(".ket",w).innerHTML=t;m.disabled=!!k.tamat;$(".tahap",w).innerHTML=(S.tahap||[]).map((x,i)=>`<li class="${i<k.tahap?"lalu":i===k.tahap?"kini":""}">${i<k.tahap?"✔ ":""}${x}</li>`).join("")};
+  const tulis=()=>{if(S.catatan)$(".log",w).innerHTML=log.length?`<div class="tbl"><table><tr>${S.catatan.map(x=>`<th>${x}</th>`).join("")}</tr>${log.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>`:'<p class="a-mut">Belum ada percobaan. Hasil setiap simulasi yang selesai akan muncul di sini, sehingga mudah dibandingkan.</p>'};
+  const ulang=()=>{k=S.mulai(nilai());g(k.ket)};u.onclick=()=>{sfx("click");ulang()};$$("select",w).forEach(s=>s.onchange=ulang);
+  m.onclick=()=>{S.langkah(k);sfx(k.tamat?"temuan":"step");g(k.ket);if(k.tamat){if(S.catatan&&k.hasil){log.unshift(k.hasil);log.length=Math.min(log.length,8);tulis()}if(S.apple)selesai(S.apple)}};ulang();tulis()}
+
+/* ===== BERANDA ===== */
+function siapkanBeranda(){const M=MATERI,j=M.judul,bil=["nol","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh"][NA]||NA;
+  document.title=j.join(" ")+" — "+M.matkul;$(".a-brand span").innerHTML=`${j.join(" ")}<small>${M.matkul}</small>`;const h=$(".a-hero");h.style.setProperty("--motif",`var(--m-${M.motif||"label"})`);$(".art",h).textContent=M.ikon;$("h1",h).innerHTML=`${j[0]} <em>${j[1]||""}</em>`;$(".a-lead").textContent=M.pembuka;
+  $("#b-mat").textContent=M.kartuMateri;if(M.simulasi)$("#b-sim").textContent=M.kartuSimulasi;$("#b-tuju").innerHTML=M.tujuan.map(t=>`<li>${t}</li>`).join("");
+  if(NA)$("#b-jml").innerHTML=`Ada <b>${bil} apple</b> yang bisa Anda dapatkan di materi ini. Pelajari semua bagian dan kerjakan aktivitas di dalamnya untuk menemukannya.`;else $("#b-apel").remove()}
+
+/* ===== PEMERIKSA: kesalahan pengisian langsung terlihat di Beranda ===== */
+function periksaMateri(){const M=MATERI,s=[],A=[],lihat=(k,di)=>{if(k.apple){A.push(k.apple);if(!k.aktivitas)s.push(`${di}: ada apple tetapi tidak ada aktivitas.`);else if(k.aktivitas.bentuk==="geser")s.push(`${di}: penggeser tidak bisa memberi apple.`)}if(k.aktivitas&&!BENTUK[k.aktivitas.bentuk])s.push(`${di}: bentuk aktivitas “${k.aktivitas.bentuk}” tidak dikenal.`);if(k.jenis&&!JENIS[k.jenis])s.push(`${di}: jenis kartu “${k.jenis}” tidak dikenal.`)};
+  ["kunci","judul","matkul","ikon","pembuka","tujuan","kartuMateri","bagian"].forEach(x=>{if(!M[x])s.push(`MATERI.${x} belum diisi.`)});
+  if(CR)CR.halaman.forEach((h,i)=>{lihat(h,"Cerita halaman "+(i+1));(h.obrol||[]).forEach(([w])=>{if(!CR.tokoh.some(t=>t[0]===w))s.push(`Cerita halaman ${i+1}: tokoh “${w}” belum ada di daftar tokoh.`)})});
+  M.bagian.forEach((b,i)=>{b.kartu.forEach((k,j)=>lihat(k,`Bagian ${i+1} kartu ${j+1}`));if(b.kartu.filter(k=>k.jenis==="cek").length!==1)s.push(`Bagian ${i+1}: harus ada tepat satu kartu cek.`);if(!b.kartu.length||b.kartu[0].jenis!=="teori")s.push(`Bagian ${i+1}: kartu pertama harus berjenis teori (Konsep dasar).`);else{const k=b.kartu[0],x=k.isi||"";if(!/\[\[/.test(x)&&(x.replace(/<[^>]+>/g,"").length>320||k.istilah))s.push(`Bagian ${i+1}: Konsep dasar tanpa rujukan harus berupa pengantar singkat saja.`)}});
+  if(M.simulasi&&M.simulasi.apple)A.push(M.simulasi.apple);const mau=[...Array(NA)].map((_,i)=>i+1).join();if([...A].sort((a,b)=>a-b).join()!==mau)s.push(`Nomor apple harus ${mau||"kosong"}, masing-masing satu kali. Sekarang: ${A.join()||"kosong"}.`);if(NA>20)s.push("Apple paling banyak 20.");
+  const pakai=new Set();JSON.stringify(M,(k,v)=>k==="referensi"?undefined:typeof v==="function"?""+v:v).replace(/\[\[([\w-]+)\]\]/g,(_,i)=>pakai.add(i));(CR?CR.halaman:[]).concat(...M.bagian.map(b=>b.kartu)).forEach(k=>(k.sumber||[]).forEach(x=>typeof x==="string"&&pakai.add(x)));
+  pakai.forEach(i=>{if(!REFERENSI.some(q=>q.id===i))s.push(`Rujukan “${i}” dipakai tetapi tidak ada di referensi.`)});REFERENSI.forEach(q=>{if(!pakai.has(q.id))s.push(`Referensi “${q.id}” tidak pernah dirujuk di materi.`);if(!JREF[q.jenis])s.push(`Referensi “${q.id}”: jenis harus akademik, resmi, atau media.`)});return s}
+
+/* ===== JALANKAN ===== */
+{const s=periksaMateri();if(s.length){$("#b-salah").innerHTML=`<div class="a-err"><b>⚠️ Isi materi perlu diperbaiki:</b><ul class="daf">${s.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;console.error(s.join("\n"))}}
+siapkanBeranda();siapkanSimulasi();ikon();progres();bukaBab(AWAL,false);buka("beranda");
+/* apple yang sudah tercatat selesai dilaporkan lagi, supaya yang belum terkirim tetap masuk */
+Object.keys(P.beres).forEach(n=>apelMateri(+n));
+</script>
+</body>
+</html>
