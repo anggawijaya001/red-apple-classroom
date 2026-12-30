@@ -42,8 +42,8 @@ footer{color:var(--mut);font-size:.85rem;text-align:center;margin-top:24px}
 <section>
 <h2>Data belajar yang disimpan</h2>
 <ul>
-<li>Daftar siswa per kelas: nomor induk bila ada, nama, gender, email akun, dan kode kelas. Data ini diisi oleh pengajar atau admin, atau oleh Anda sendiri lewat formulir pendaftaran kelas. Pengajar kelas itu dapat melihatnya.</li>
-<li>Karakter yang Anda pilih: nickname, jenis karakter, dan gender karakter.</li>
+<li>Daftar siswa per kelas: email akun dan kode kelas. Data ini diisi oleh pengajar atau admin, atau tercatat saat Anda ikut kelas lewat link. Pengajar kelas itu dan admin dapat melihat email dan nama Anda; siswa lain tidak melihat email Anda. Bila email sekolah Anda memuat nomor, nomor itu dipakai sebagai kunci akun di dalam sistem. Data kelas yang dibuat sebelum versi ini mungkin masih menyimpan nama, gender, dan nomor induk lama, tetapi nama dan nomor itu tidak lagi ditampilkan bila email Anda sudah tercatat.</li>
+<li>Akun Anda: nama, jenis karakter, dan gender karakter.</li>
 <li>Poin keaktifan beserta keterangannya.</li>
 <li>Jawaban, skor, dan waktu pengerjaan ujian serta latihan.</li>
 <li>Pilihan tim, bila kelas memakai pertarungan tim.</li>
@@ -56,7 +56,7 @@ footer{color:var(--mut);font-size:.85rem;text-align:center;margin-top:24px}
 <p>Setiap kelas memiliki ruang chat yang hanya dapat dibuka oleh <b>siswa kelas tersebut, pengajarnya, dan admin</b>. Chat tidak pernah ditampilkan untuk umum.</p>
 <ul>
 <li><b>Yang disimpan:</b> pesan, stiker, dan gambar yang Anda kirim, waktu pengiriman, emot yang Anda berikan, pesan terakhir yang sudah Anda baca, serta laporan yang Anda buat.</li>
-<li><b>Yang dilihat anggota kelas:</b> nickname dan karakter Anda, isi pesan Anda, emot yang Anda berikan, dan apakah Anda sudah membaca sebuah pesan. Nama asli Anda hanya ditampilkan kepada pengajar dan admin. Nomor induk dan email Anda tidak ditampilkan di chat.</li>
+<li><b>Yang dilihat anggota kelas:</b> nama dan karakter Anda, isi pesan Anda, emot yang Anda berikan, dan apakah Anda sudah membaca sebuah pesan. Email Anda tidak ditampilkan di chat.</li>
 <li><b>Laporan:</b> laporan tentang pesan siswa dapat dilihat pengajar kelas dan admin, sedangkan laporan tentang pesan pengajar atau admin hanya dapat dilihat admin. Nama pelapor terlihat oleh mereka, tetapi pengirim pesan tidak diberi tahu.</li>
 <li><b>Penghapusan:</b> Anda dapat menghapus pesan Anda sendiri kapan saja selama masih menjadi anggota kelas. Pengajar dapat menghapus pesan siswa, dan admin dapat menghapus semua pesan. Isi pesan yang dihapus hilang dari chat dan hanya menyisakan penanda bahwa pesan telah dihapus. Salinannya masih dapat tersimpan sementara di cadangan database (paling lama 30 hari) dan di sampah Google Drive pengelola.</li>
 <li><b>Gambar:</b> disimpan di Google Drive pengelola aplikasi tanpa tautan publik.</li>
@@ -71,7 +71,7 @@ footer{color:var(--mut);font-size:.85rem;text-align:center;margin-top:24px}
 
 <section>
 <h2>Yang tampil untuk umum</h2>
-<p>Halaman <b>Ruang Kelas</b> yang dapat dilihat tanpa login hanya menampilkan <b>10 besar</b> tiap kelas dalam bentuk nickname, karakter, dan poin. Nomor induk, nama asli, email, dan nilai ujian <b>tidak pernah</b> ditampilkan untuk umum. Admin dapat menyembunyikan sebuah kelas dari halaman ini.</p>
+<p>Halaman <b>Ruang Kelas</b> yang dapat dilihat tanpa login hanya menampilkan <b>10 besar</b> tiap kelas dalam bentuk nama, karakter, dan poin. Email dan nilai ujian <b>tidak pernah</b> ditampilkan untuk umum. Admin dapat menyembunyikan sebuah kelas dari halaman ini.</p>
 </section>
 
 <section>
