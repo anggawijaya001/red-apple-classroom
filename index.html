@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="versi" content="8a4aa41be935">
+<meta name="versi" content="92e1b19268cc">
 <meta name="robots" content="noindex, nofollow">
 <style>body.pboot{background:#faf7f2!important}html.pdark body.pboot{background:#16110f!important}body.pboot>*{visibility:hidden;animation:pbShow 0s 8s forwards}@keyframes pbShow{to{visibility:visible}}</style>
 <script>try{if(localStorage.getItem("raa-aca-dark")==="1")document.documentElement.classList.add("pdark")}catch(e){}</script>
@@ -29825,7 +29825,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
    Buka langsung ke portal dengan menambahkan ?portal di akhir alamat aplikasi. */
 const PORTAL_MK=[{"nama": "Kriptografi", "url": "https://red-apple-server.redappleclassroom.workers.dev/m/kriptografi"}];
 /* PORTAL_SITE: true hanya di salinan untuk GitHub Pages (dibuat buat_portal_publik.py) — situs langsung membuka portal tamu; ?dosen membuka mode dosen */
-const APP_VERSI="24.0",VERSI_TGL="1 Jan 2027";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
+const APP_VERSI="24.1",VERSI_TGL="1 Jan 2027";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
 const PORTAL_SITE=true;
 const IS_GUEST=/[?&#]portal\b/.test(location.search+location.hash)||(PORTAL_SITE&&!/[?&#]pengajar\b/.test(location.search+location.hash));
 function portalMKs(){const out=[],seen=new Set();
@@ -31204,15 +31204,14 @@ async function ujAmbilSoal(U,ulang){if(AC.uj!==U||U.soal)return;const k=acKls(U.
   ["contextmenu","dragstart","selectstart"].forEach(t=>document.addEventListener(t,e=>{if(kena(e.target))e.preventDefault()}))})();
 /* --- mengerjakan ujian --- */
 const ujIsi=U=>U.soal?U.soal.filter((q,i)=>jwLengkap(q,U.jawab[i])).length:0;   /* soal yang jawabannya sudah lengkap */
-const ujSimpan=()=>{const U=AC.uj;if(U&&!U.res)try{localStorage.setItem("raa-uj-"+U.id,JSON.stringify(U.jawab));localStorage.setItem("raa-ujt-"+U.id,String(Date.now()))}catch(e){}};
+const ujSimpan=()=>{const U=AC.uj;if(U&&!U.res)try{localStorage.setItem("raa-uj-"+U.id,JSON.stringify(U.jawab))}catch(e){}};
 /* versi 7.8: penanda ujian yang sedang dibuka — bila mahasiswa tak sengaja keluar, membuka situs lagi langsung kembali ke ujian ini */
 const UJA="raa-ujaktif";
 function ujAktif(){try{const a=JSON.parse(localStorage.getItem(UJA)||"null");if(a&&a.uj&&Date.now()-(+a.t||0)<12*3600e3)return a;localStorage.removeItem(UJA)}catch(e){}return null}
 function ujAktifHapus(){try{localStorage.removeItem(UJA)}catch(e){}}
 function ujBersih(id){ujAktifHapus();try{localStorage.removeItem("raa-uj-"+id);localStorage.removeItem("raa-ujt-"+id)}catch(e){}}
 /* waktu habis / ujian ditutup padahal ada jawaban di HP yang belum terkirim */
-function ujGagal(U){const jw=U.jawab||{},n=Object.keys(jw).length;if(!n)return false;let t=0;try{t=+localStorage.getItem("raa-ujt-"+U.id)||0}catch(e){}
-  U.gagal={n,m:(U.soal&&U.soal.length)||0,t,jw:Object.assign({},jw)};ujAktifHapus();return true}
+function ujGagal(U){if(!Object.keys(U.jawab||{}).length)return false;U.gagal=1;ujAktifHapus();return true}
 async function acOpenUj(id){const key=AC.kls,k=acKls(key);if(!k)return;sfx("click");let jw={};try{jw=JSON.parse(localStorage.getItem("raa-uj-"+id)||"{}")||{}}catch(e){}
   const L=AC.live[key],x=L&&[...(L.ujian||[]),...(L.siap||[])].find(y=>y.id===id);
   AC.uj={key,id,nama:x?x.nama:"Ujian",soal:null,jawab:jw,res:null,busy:0,err:""};try{localStorage.setItem(UJA,JSON.stringify({uj:id,k:k.kode,cid:k.cid,t:Date.now()}))}catch(e){}AC.view="ujian";acDraw();window.scrollTo(0,0);
@@ -31233,8 +31232,7 @@ async function ujCekWaktu(U){const k=acKls(U.key);if(AC.uj!==U||U.res)return;
   if(AC.uj===U)acKirimUj(true)}
 function acUjHTML(){const U=AC.uj;if(!U)return acKelasHTML();
   let h=`<section class="a-sec"><button class="a-btn sm" id="a-uback">← Kembali ke kelas</button><div class="a-head" style="margin-top:18px"><div><span class="a-eye">Ujian di kelas</span><h2>${esc(U.nama)}</h2>${U.soal&&U.soal.length?`<p>${U.soal.length} soal • satu kali kirim</p>`:""}</div></div>`;
-  if(U.gagal){const G=U.gagal,pl=Object.keys(G.jw).map(Number).sort((a,b)=>a-b).map(i=>{const q=U.soal&&U.soal[i];if(q&&q.b||typeof G.jw[i]!=="number")return`${i+1}: ${esc(q?jwTeks(q,G.jw[i]):String(G.jw[i]))}`;const d=q?opUrut(U.x,U.id,q).indexOf(G.jw[i]):G.jw[i];return `${i+1}${HRF[d]||"?"}`}).join(", ");
-    return h+`<div class="a-err"><b>⏰ Jawaban Anda TIDAK tercatat.</b><br>Waktu ujian sudah habis atau ujian sudah ditutup pengajar sebelum jawaban dari HP ini terkirim.<br><br>Tersimpan di HP ini: <b>${G.n}${G.m?` dari ${G.m}`:""} jawaban</b>${G.t?`, terakhir dipilih pukul <b>${new Date(G.t).toLocaleTimeString("id-ID")}</b>`:""}.<br><small>Pilihan: ${pl}</small><br><br><b>Segera lapor ke pengajar Anda</b> dan tunjukkan layar ini.</div></section>`}
+  if(U.gagal)return h+`<div class="a-err"><b>⏰ Jawaban Anda tidak tercatat.</b><br>Waktu ujian sudah habis atau ujian sudah ditutup sebelum jawaban terkirim, jadi skor Anda 0.</div></section>`;
   if(U.err)return h+`<div class="a-err">⚠️ ${esc(U.err)}</div></section>`;
   /* versi 8.0: hitung mundur tampil SEJAK dosen menekan Buka (waktu mulai dari server), walau soal masih diunduh tersebar */
   if(!U.res&&U.openAt&&ujNow(U)<U.openAt&&!(U.soal&&!U.soal.length)){const siap=!!(U.soal&&U.soal.length);if(siap)U.pre=1;else U.cd=1;
