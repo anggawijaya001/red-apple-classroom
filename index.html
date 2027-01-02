@@ -2,7 +2,7 @@
 <html lang="id" class="uv uv-t ab">
 <head>
 <meta charset="UTF-8">
-<meta name="versi" content="6537dd09b81d">
+<meta name="versi" content="54f9dcc8bde6">
 <meta name="robots" content="noindex, nofollow">
 <style>body.pboot{background:#faf7f2!important}html.pdark body.pboot{background:#16110f!important}body.pboot>*{visibility:hidden;animation:pbShow 0s 8s forwards}@keyframes pbShow{to{visibility:visible}}</style>
 <script>try{if(localStorage.getItem("raa-aca-dark")==="1")document.documentElement.classList.add("pdark")}catch(e){}</script>
@@ -33260,7 +33260,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
    Buka langsung ke portal dengan menambahkan ?portal di akhir alamat aplikasi. */
 const PORTAL_MK=[{"nama": "Kriptografi", "url": "https://red-apple-server.redappleclassroom.workers.dev/m/kriptografi"}];
 /* PORTAL_SITE: true hanya di salinan untuk GitHub Pages (dibuat buat_portal_publik.py) — situs langsung membuka portal tamu; ?dosen membuka mode dosen */
-const APP_VERSI="36.2",VERSI_TGL="2 Jan 2027";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
+const APP_VERSI="36.3",VERSI_TGL="2 Jan 2027";   /* naikkan APP_VERSI tiap pembaruan; VERSI_TGL diisi buat_portal_publik.py */
 const PORTAL_SITE=true;
 const IS_GUEST=/[?&#]portal\b/.test(location.search+location.hash)||(PORTAL_SITE&&!/[?&#]pengajar\b/.test(location.search+location.hash));
 function portalMKs(){const out=[],seen=new Set();
@@ -35402,6 +35402,15 @@ html.ab .ab-hd.k-tentang{background:var(--dd1)}.ab-tt .a-panel{margin-bottom:18p
 @media (max-width:640px){html.ab .a-head.ab-hd.k-tentang{padding-bottom:190px}.ab-tg{grid-template-columns:1fr}.ab-tb{align-items:flex-start}.ab-tb img{width:54px;height:54px}}
 @media (min-width:480px) and (max-width:900px){html.ab .ab-hd.k-tentang>div:not(.ab-g,.lk){max-width:45%!important}}
 html.ab .ab-tt a.ab-te{color:var(--a-red)!important;text-decoration:underline!important}
+/* kepala halaman: tulisan dan kotak cari tidak menimpa gambar (tablet: sisi kiri; HP: di atas gambar) */
+@media (min-width:461px) and (max-width:900px){html.ab .a-head.ab-hd:not(.k-tentang)>*:not(.ab-g,.lk){max-width:46%}html.ab .a-head.ab-hd .a-cari{min-width:0;width:100%}}
+@media (min-width:461px) and (max-width:600px){html.ab .a-head.ab-hd:is(.k-arena,.k-capai)>*:not(.ab-g,.lk){max-width:38%}}
+@media (max-width:460px){html.ab .a-head.ab-hd:is(.k-mat,.k-arena,.k-capai){padding-bottom:204px}}
+@media (min-width:601px) and (max-width:1100px){html.ab .a-head.ab-hd.k-latihan>*:not(.ab-g,.lk){max-width:36%}html.ab .a-head.ab-hd.k-latihan{padding-bottom:64px}}
+@media (min-width:821px) and (max-width:1100px){html.ab .a-head.ab-hd.k-mat{padding-bottom:76px}}
+/* baris atas di HP: tombol Keluar tidak keluar layar */
+@media (max-width:500px){html.ab .a-nav .a-wrap{gap:4px;padding:0 12px}html.ab .a-nav .a-brand{font-size:15px;gap:7px;line-height:1.1}html.ab .a-nav .a-brand svg{width:26px;height:26px}html.ab .a-nav .a-tbtn,html.ab .a-nav #ab-pdb.a-tbtn{width:32px!important;height:34px!important;min-width:0;padding:0;margin:0!important}html.ab .a-nav .a-user .a-btn.sm{padding:6px 10px}}
+@media (max-width:350px){html.ab .a-nav #a-fs{display:none!important}html.ab .a-nav .a-wrap{padding:0 8px}}
 /* ===== PANDUAN ===== */
 
 .ab-pd{display:grid;grid-template-columns:272px minmax(0,1fr);gap:20px;align-items:start}html.ab .ab-pd>.a-panel{margin:0}.ab-pd .pd-s{position:sticky;top:72px;padding:14px;display:flex;flex-direction:column;max-height:calc(100vh - 92px)}
